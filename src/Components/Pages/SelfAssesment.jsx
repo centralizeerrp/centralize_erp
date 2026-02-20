@@ -107,8 +107,16 @@ export default function SelfAssessmentPage() {
       setErrors(validationErrors);
       addToast(Object.values(validationErrors)[0], "error");
 
-      // Use the ref-based scroll if implemented, otherwise stay with window scroll
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => {
+        const firstErrorElement = document.querySelector(".border-red-500");
+
+        if (firstErrorElement) {
+          firstErrorElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }
+      }, 100);
       return;
     }
 
