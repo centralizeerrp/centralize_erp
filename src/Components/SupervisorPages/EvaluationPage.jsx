@@ -48,8 +48,10 @@ export default function EvaluationPage() {
   const addToast = (message, type = "success") => {
     const id = Date.now();
     setToasts((prev) => [...prev, { id, message, type }]);
-
-    setTimeout(() => removeToast(id), 3000);
+    setTimeout(
+      () => setToasts((prev) => prev.filter((t) => t.id !== id)),
+      3000,
+    );
   };
 
   const removeToast = (id) => {
