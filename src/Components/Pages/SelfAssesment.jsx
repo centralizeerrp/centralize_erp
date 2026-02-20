@@ -3,7 +3,14 @@ import SelfAssesmentIcon from "../../Icons/self_reflecticon.png";
 import star from "../../Icons/sparkles_light.png";
 import DatePicker from "../Helper/DatePicker";
 import { db } from "../../lib/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import {
+  collection,
+  addDoc,
+  serverTimestamp,
+  query,
+  where,
+  getDocs,
+} from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 
 const PURPLE = "#4B1B78";
@@ -26,8 +33,7 @@ export default function SelfAssessmentPage() {
   const today = useMemo(() => formatLongDate(new Date()), []);
 
   const [toasts, setToasts] = useState([]);
-  const [lastEvalStart, setLastEvalStart] = useState("");
-  const [nextEvalStart, setEndEvalStart] = useState("");
+
   const [isSubmitSelfAss, setIsSubmitSelfAss] = useState(false);
   const [accomplishments, setAccomplishments] = useState("");
   const [improvements, setImprovements] = useState("");
@@ -35,6 +41,8 @@ export default function SelfAssessmentPage() {
   const [advice, setAdvice] = useState("");
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   const addToast = (message, type = "success") => {
     const id = Date.now();
@@ -46,12 +54,41 @@ export default function SelfAssessmentPage() {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
+    // Changed to async
     e.preventDefault();
     let validationErrors = {};
+    const userName = localStorage.getItem("userName"); // Get current user name
 
-    if (!lastEvalStart) validationErrors.lastEvalStart = "Start date required.";
-    if (!nextEvalStart) validationErrors.nextEvalStart = "End date required.";
+    // --- NEW: DATABASE CHECK FOR SINGLE SUBMISSION ---
+    try {
+      setLoading(true); // Show loading state while checking
+      const q = query(
+        collection(db, "self_assessments"),
+        where("employeeName", "==", userName),
+      );
+      const querySnapshot = await getDocs(q);
+
+      if (!querySnapshot.empty) {
+        addToast(
+          "You have already submitted your self-assessment for this period.",
+          "error",
+        );
+        setLoading(false);
+        return;
+      }
+    } catch (error) {
+      console.error("Error checking submission status:", error);
+      addToast("Error verifying submission status. Please try again.", "error");
+      setLoading(false);
+      return;
+    } finally {
+      setLoading(false);
+    }
+
+    // --- EXISTING VALIDATION LOGIC ---
+    if (!startDate) validationErrors.lastEvalStart = "Start date required.";
+    if (!endDate) validationErrors.nextEvalStart = "End date required.";
 
     const validateText = (text) => {
       if (!text || !text.trim()) return "Please fill up required fields.";
@@ -69,6 +106,8 @@ export default function SelfAssessmentPage() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       addToast(Object.values(validationErrors)[0], "error");
+
+      // Use the ref-based scroll if implemented, otherwise stay with window scroll
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -85,8 +124,8 @@ export default function SelfAssessmentPage() {
         designation: localStorage.getItem("userPos"),
         position: localStorage.getItem("userPos"),
         dateHired: localStorage.getItem("dateHired"),
-        lastEvalStart,
-        nextEvalStart,
+        startDate,
+        endDate,
         accomplishments,
         improvements,
         goals,
@@ -151,22 +190,26 @@ export default function SelfAssessmentPage() {
 
             <hr className="my-8 border-gray-100" />
 
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+            <div className="flex flex-col md:flex-row gap-6 p-6">
               <DateInput
                 label="Last Evaluation Start Date"
-                error={errors.lastEvalStart}
+                value={startDate}
+                disableFuture={true} // Usually you don't archive future dates
+                max={endDate} // Cannot pick a start date AFTER the end date
                 onChange={(val) => {
-                  setLastEvalStart(val);
-                  setErrors((prev) => ({ ...prev, lastEvalStart: null }));
+                  setStartDate(val);
+                  if (endDate && val > endDate) setEndDate("");
                 }}
+                error={errors.lastEvalStart}
               />
+
               <DateInput
                 label="Last Evaluation End Date"
+                value={endDate}
+                disableFuture={true}
+                min={startDate} // Cannot pick an end date BEFORE the start date
+                onChange={(val) => setEndDate(val)}
                 error={errors.nextEvalStart}
-                onChange={(val) => {
-                  setEndEvalStart(val);
-                  setErrors((prev) => ({ ...prev, nextEvalStart: null }));
-                }}
               />
             </div>
 
@@ -278,20 +321,25 @@ export default function SelfAssessmentPage() {
   );
 }
 
-function DateInput({ label, error, onChange }) {
+function DateInput({ label, error, onChange, value, min, max, disableFuture }) {
   return (
-    <div>
-      <label className="mb-2 block text-xs font-bold uppercase tracking-widest">
-        {label}
-        <span className="text-red-500">*</span>
+    <div className="flex-1">
+      <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-gray-500">
+        {label} <span className="text-red-500">*</span>
       </label>
       <div
-        className={`rounded-xl transition-all ${error ? "ring-1 ring-red-500" : ""}`}
+        className={`rounded-xl transition-all ${error ? "ring-2 ring-red-500" : ""}`}
       >
-        <DatePicker disableFuture={true} onChange={onChange} />
+        <DatePicker
+          value={value}
+          onChange={onChange}
+          min={min}
+          max={max}
+          disableFuture={disableFuture}
+        />
       </div>
       {error && (
-        <p className="text-[10px] text-red-600 font-bold mt-1 ml-1 uppercase">
+        <p className="text-[10px] text-red-600 font-bold mt-1 ml-1 uppercase tracking-wider">
           {error}
         </p>
       )}

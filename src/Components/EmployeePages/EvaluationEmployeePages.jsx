@@ -19,7 +19,7 @@ function RatingDot({ disabled, isError }) {
           disabled
             ? "border-gray-100 bg-gray-50 cursor-not-allowed"
             : isError
-              ? "border-red-500 bg-white animate-pulse" // Highlight red if error
+              ? "border-red-500 bg-white animate-pulse"
               : "border-gray-300 bg-white peer-checked:border-[#4B1B78] peer-checked:bg-[#4B1B78] group-hover:border-[#6D3AA4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9B7AC8] cursor-pointer"
         }`}
     >

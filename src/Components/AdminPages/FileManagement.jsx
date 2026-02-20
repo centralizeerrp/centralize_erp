@@ -603,8 +603,8 @@ const FileManagement = () => {
       <div className="max-w-7xl mx-auto w-full p-6 space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <h1 className="text-3xl font-black flex items-center gap-3">
-            <FileArchive size={32} className="text-purple-700" /> Archive
-            Repository
+            <FileArchive size={32} className="text-purple-700" /> File
+            Management
           </h1>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -630,8 +630,14 @@ const FileManagement = () => {
                 <input
                   type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="text-xs font-bold outline-none cursor-pointer"
+                  onChange={(e) => {
+                    const newStart = e.target.value;
+                    setStartDate(newStart);
+                    if (endDate && newStart > endDate) {
+                      setEndDate("");
+                    }
+                  }}
+                  className="text-xs font-bold outline-none cursor-pointer bg-transparent"
                 />
               </div>
               <span className="text-gray-300">|</span>
@@ -639,8 +645,16 @@ const FileManagement = () => {
                 <input
                   type="date"
                   value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="text-xs font-bold outline-none cursor-pointer"
+                  min={startDate}
+                  onChange={(e) => {
+                    const newEnd = e.target.value;
+                    if (startDate && newEnd < startDate) {
+                      addToast("End date cannot be before start date", "error");
+                    } else {
+                      setEndDate(newEnd);
+                    }
+                  }}
+                  className="text-xs font-bold outline-none cursor-pointer bg-transparent"
                 />
               </div>
             </div>
