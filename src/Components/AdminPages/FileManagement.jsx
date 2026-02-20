@@ -34,7 +34,7 @@ const FileManagement = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isConfirmSignout, setIsConfirmSignout] = useState(false);
-
+  const [toasts, setToasts] = useState([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
@@ -46,12 +46,10 @@ const FileManagement = () => {
   const addToast = (message, type = "success") => {
     const id = Date.now();
     setToasts((prev) => [...prev, { id, message, type }]);
-
-    setTimeout(() => removeToast(id), 3000);
-  };
-
-  const removeToast = (id) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    setTimeout(
+      () => setToasts((prev) => prev.filter((t) => t.id !== id)),
+      3000,
+    );
   };
 
   // Initialize Hooks and Refs
@@ -71,8 +69,8 @@ const FileManagement = () => {
 
   const handleDeletePermanent = async () => {
     if (!selectedRecord) return;
+
     try {
-      // Determine the collection name based on category
       let collectionName = "";
       if (selectedRecord.category === "Supervisory")
         collectionName = "archivedEvaluations";
@@ -83,6 +81,12 @@ const FileManagement = () => {
 
       if (collectionName) {
         await deleteDoc(doc(db, collectionName, selectedRecord.id));
+
+        // Update local state immediately to refresh the table
+        setArchivedData((prev) =>
+          prev.filter((item) => item.id !== selectedRecord.id),
+        );
+
         setShowDeleteModal(false);
         addToast("Record permanently deleted", "success");
       }
