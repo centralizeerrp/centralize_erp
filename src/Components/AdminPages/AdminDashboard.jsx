@@ -1468,7 +1468,9 @@ const AdminDashboard = () => {
                     placeholder="Surname"
                     value={regData.surname}
                     onChange={(e) => {
-                      setRegData({ ...regData, surname: e.target.value });
+                      // Regex: Replace anything that is NOT a letter or a space with an empty string
+                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                      setRegData({ ...regData, surname: value });
                       if (formErrors.surname)
                         setFormErrors({ ...formErrors, surname: null });
                     }}
@@ -1492,7 +1494,9 @@ const AdminDashboard = () => {
                     placeholder="Firstname"
                     value={regData.firstName}
                     onChange={(e) => {
-                      setRegData({ ...regData, firstName: e.target.value });
+                      // Regex: Replace anything that is NOT a letter or a space with an empty string
+                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                      setRegData({ ...regData, firstName: value });
                       if (formErrors.firstName)
                         setFormErrors({ ...formErrors, firstName: null });
                     }}
@@ -1520,7 +1524,12 @@ const AdminDashboard = () => {
                     maxLength="1"
                     value={regData.middleInitial}
                     onChange={(e) => {
-                      setRegData({ ...regData, middleInitial: e.target.value });
+                      // Regex: Replace anything that is NOT a letter with an empty string
+                      const value = e.target.value.replace(/[^a-zA-Z]/g, "");
+                      setRegData({
+                        ...regData,
+                        middleInitial: value.toUpperCase(),
+                      });
                       if (formErrors.middleInitial)
                         setFormErrors({ ...formErrors, middleInitial: null });
                     }}

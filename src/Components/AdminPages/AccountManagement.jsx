@@ -626,7 +626,9 @@ const AccountManagement = () => {
                     placeholder="Surname"
                     value={regData.surname}
                     onChange={(e) => {
-                      setRegData({ ...regData, surname: e.target.value });
+                      // Regex: Replace anything that is NOT a letter or a space with an empty string
+                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                      setRegData({ ...regData, surname: value });
                       if (formErrors.surname)
                         setFormErrors({ ...formErrors, surname: null });
                     }}
@@ -645,12 +647,14 @@ const AccountManagement = () => {
                     First Name<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
-                    maxLength={25}
+                    maxLength={20}
                     type="text"
                     placeholder="Firstname"
                     value={regData.firstName}
                     onChange={(e) => {
-                      setRegData({ ...regData, firstName: e.target.value });
+                      // Regex: Replace anything that is NOT a letter or a space with an empty string
+                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                      setRegData({ ...regData, firstName: value });
                       if (formErrors.firstName)
                         setFormErrors({ ...formErrors, firstName: null });
                     }}
@@ -678,7 +682,12 @@ const AccountManagement = () => {
                     maxLength="1"
                     value={regData.middleInitial}
                     onChange={(e) => {
-                      setRegData({ ...regData, middleInitial: e.target.value });
+                      // Regex: Replace anything that is NOT a letter with an empty string
+                      const value = e.target.value.replace(/[^a-zA-Z]/g, "");
+                      setRegData({
+                        ...regData,
+                        middleInitial: value.toUpperCase(),
+                      });
                       if (formErrors.middleInitial)
                         setFormErrors({ ...formErrors, middleInitial: null });
                     }}
