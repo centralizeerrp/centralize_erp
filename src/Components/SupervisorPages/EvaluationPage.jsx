@@ -14,14 +14,17 @@ import { useNavigate } from "react-router-dom";
 const PURPLE = "#4B1B78";
 const BG = "#F9FAFB";
 
-function RatingDot({ disabled }) {
+function RatingDot({ disabled, isError }) {
+  // Add isError prop
   return (
     <span
       className={`relative inline-flex h-4 w-4 sm:h-[18px] sm:w-[18px] items-center justify-center rounded-full border-2 transition shadow-sm
         ${
           disabled
             ? "border-gray-100 bg-gray-50 cursor-not-allowed"
-            : "border-gray-300 bg-white peer-checked:border-[#4B1B78] peer-checked:bg-[#4B1B78] group-hover:border-[#6D3AA4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9B7AC8] cursor-pointer"
+            : isError
+              ? "border-red-500 bg-white animate-pulse" // Highlight red if error
+              : "border-gray-300 bg-white peer-checked:border-[#4B1B78] peer-checked:bg-[#4B1B78] group-hover:border-[#6D3AA4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9B7AC8] cursor-pointer"
         }`}
     >
       <span
@@ -64,6 +67,7 @@ export default function EvaluationPage() {
     const unrated = criteria.filter((c) => ratings[c.key] === null);
     if (unrated.length > 0)
       validationErrors.ratings = "Please rate all criteria.";
+
     if (usedCounts.used5 > 3)
       validationErrors.used5 = "Max of three '5' ratings allowed.";
 
@@ -85,7 +89,17 @@ export default function EvaluationPage() {
       const firstErrorMessage = Object.values(validationErrors)[0];
       addToast(firstErrorMessage, "error");
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => {
+        const firstErrorElement = document.querySelector(".border-red-500");
+
+        if (firstErrorElement) {
+          firstErrorElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }
+      }, 100);
+
       return;
     }
 
@@ -315,7 +329,10 @@ export default function EvaluationPage() {
                           }));
                         }}
                       />
-                      <RatingDot disabled={isDisabled} />
+                      <RatingDot
+                        disabled={isDisabled}
+                        isError={errors.ratings && ratings[c.key] === null} // Pass error state here
+                      />
                     </label>
                   </div>
                 );
