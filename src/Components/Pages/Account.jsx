@@ -112,9 +112,10 @@ const Account = () => {
   const navigate = useNavigate();
 
   const handleSignOut = () => {
-    localStorage.clear();
-
-    navigate("/", { replace: true });
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    navigate("/");
   };
 
   const [isUpdating, setIsUpdating] = useState(false);
@@ -153,10 +154,13 @@ const Account = () => {
   const handleUpdatePassword = async () => {
     const newErrors = {};
 
-    // 1. Basic Validation
     if (!currentPwd) newErrors.current = "Current password is required";
     if (!newPwd) newErrors.new = "New password is required";
     if (!confirmPwd) newErrors.confirm = "Please confirm your new password";
+    if (currentPwd === newPwd) {
+      newErrors.confirm =
+        "The current password cannot be the same please enter different password";
+    }
 
     if (newPwd && newPwd.length < 6) {
       newErrors.new = "Password must be at least 6 characters long";
@@ -212,7 +216,6 @@ const Account = () => {
 
       addToast("Password updated successfully!", "success");
 
-      // Reset form and close modal
       setCurrentPwd("");
       setNewPwd("");
       setConfirmPwd("");

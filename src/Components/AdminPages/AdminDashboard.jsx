@@ -731,9 +731,10 @@ const AdminDashboard = () => {
   };
 
   const handleSignOut = () => {
-    localStorage.clear();
-
-    navigate("/", { replace: true });
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    navigate("/");
   };
 
   const [regData, setRegData] = useState({
@@ -1462,6 +1463,7 @@ const AdminDashboard = () => {
                     Surname<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={15}
                     type="text"
                     placeholder="Surname"
                     value={regData.surname}
@@ -1485,6 +1487,7 @@ const AdminDashboard = () => {
                     First Name<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={20}
                     type="text"
                     placeholder="Firstname"
                     value={regData.firstName}
@@ -1540,6 +1543,7 @@ const AdminDashboard = () => {
                     Employee ID<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={20}
                     type="text"
                     placeholder="Employee ID"
                     value={regData.employeeId}
@@ -1594,6 +1598,7 @@ const AdminDashboard = () => {
                     Department<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={20}
                     type="text"
                     placeholder="Department"
                     value={regData.department}
@@ -1681,6 +1686,7 @@ const AdminDashboard = () => {
                   Username<span className="text-red-500 ml-1">*</span>
                 </label>
                 <input
+                  maxLength={20}
                   type="text"
                   placeholder="Username"
                   value={regData.username}

@@ -6,9 +6,9 @@ import { db } from "../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { comparePassword } from "../Helper/authHelper";
 const Login = () => {
-  const [employeeId, setEmployeeId] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
@@ -26,6 +26,10 @@ const Login = () => {
     }
   };
 
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -40,14 +44,12 @@ const Login = () => {
 
       if (querySnapshot.empty) {
         setErrors({ username: "This username is not registered." });
-        setLoading(false); // Important: stop loading
+        setLoading(false);
         return;
       }
 
       const userData = querySnapshot.docs[0].data();
 
-      // 2. USE BCRYPT COMPARISON
-      // Instead of: if (userData.password !== password)
       const isPasswordCorrect = await comparePassword(
         password,
         userData.password,
@@ -59,7 +61,6 @@ const Login = () => {
         return;
       }
 
-      // 3. CHECK IF ACCOUNT IS ACTIVE
       if (userData.isActive === false) {
         setErrors({ general: "This account has been deactivated." });
         setLoading(false);
@@ -130,12 +131,16 @@ const Login = () => {
                 Username
               </label>
               <input
-                type="username"
+                type="text"
                 placeholder="Enter your username"
                 value={username}
                 onChange={(e) => handleInputChange("username", e.target.value)}
                 className={`w-full p-4 rounded-2xl border transition-all outline-none 
-                                ${errors.username ? "border-red-400 bg-red-50" : "border-gray-100 bg-gray-50/50 focus:border-[#4B1B78]"}`}
+                                ${
+                                  errors.username
+                                    ? "border-red-400 bg-red-50"
+                                    : "border-gray-100 bg-gray-50/50 focus:border-[#4B1B78]"
+                                }`}
               />
               {errors.username && (
                 <span className="text-red-500 text-[11px] font-bold ml-1 uppercase tracking-wider italic">
@@ -148,15 +153,65 @@ const Login = () => {
               <label className="text-xs font-black uppercase tracking-[0.15em] text-black opacity-70">
                 Password
               </label>
-              <input
-                type="password"
-                placeholder="Enter your password"
-                autoComplete="one-time-code"
-                value={password}
-                onChange={(e) => handleInputChange("password", e.target.value)}
-                className={`w-full p-4 rounded-2xl border transition-all outline-none 
-                                ${errors.password ? "border-red-400 bg-red-50" : "border-gray-100 bg-gray-50/50 focus:border-[#4B1B78]"}`}
-              />
+              {/* NEW: Relative container for the eye icon */}
+              <div className="relative group">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  autoComplete="one-time-code"
+                  value={password}
+                  onChange={(e) =>
+                    handleInputChange("password", e.target.value)
+                  }
+                  className={`w-full p-4 pr-12 rounded-2xl border transition-all outline-none 
+                                  ${
+                                    errors.password
+                                      ? "border-red-400 bg-red-50"
+                                      : "border-gray-100 bg-gray-50/50 focus:border-[#4B1B78]"
+                                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={togglePasswordVisibility}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#4B1B78] transition-colors"
+                >
+                  {showPassword ? (
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      />
+                    </svg>
+                  ) : (
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                      />
+                    </svg>
+                  )}
+                </button>
+              </div>
               {errors.password && (
                 <span className="text-red-500 text-[11px] font-bold ml-1 uppercase tracking-wider italic">
                   {errors.password}

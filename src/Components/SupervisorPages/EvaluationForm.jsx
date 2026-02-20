@@ -303,6 +303,7 @@ function EvaluationForm() {
                       <input
                         type="radio"
                         name="designation"
+                        disabled="true"
                         value={role}
                         checked={formData.designation === role}
                         onChange={(e) =>
@@ -311,7 +312,7 @@ function EvaluationForm() {
                             designation: e.target.value,
                           })
                         }
-                        className="w-5 h-5 accent-[var(--color-primary)]"
+                        className="w-5 h-5 accent-[var(--color-primary)] disabled:accent-gray-400"
                       />
                       <span className="ml-4 font-semibold text-gray-700">
                         {role}

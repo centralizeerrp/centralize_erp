@@ -137,6 +137,14 @@ const AccountManagement = () => {
     }
   };
 
+  const validations = async () => {
+    if (!editingUser.department) {
+      addToast("Please fill up department fields.", "error");
+      return;
+    }
+    setIsSaveModalOpen(true);
+  };
+
   const handleUpdate = async () => {
     try {
       if (!editingUser.department) {
@@ -303,9 +311,10 @@ const AccountManagement = () => {
   };
 
   const handleSignOut = () => {
-    localStorage.clear();
-
-    navigate("/", { replace: true });
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    navigate("/");
   };
 
   const filteredUsers = useMemo(() => {
@@ -399,7 +408,7 @@ const AccountManagement = () => {
                   }}
                   className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-purple-50 transition-colors"
                 >
-                  <UserPlus size={18} className="text-blue-600"/>
+                  <UserPlus size={18} className="text-blue-600" />
                   <span className="font-semibold">Create Account</span>
                 </button>
                 <button
@@ -605,11 +614,14 @@ const AccountManagement = () => {
               <div className="grid grid-cols-5 gap-3">
                 <div className="col-span-2 space-y-1">
                   <label
-                    className={`text-[10px] font-black uppercase ml-1 ${formErrors.surname ? "text-red-500" : "text-gray-400"}`}
+                    className={`text-[10px] font-black uppercase ml-1 ${
+                      formErrors.surname ? "text-red-500" : "text-gray-400"
+                    }`}
                   >
                     Surname<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={15}
                     type="text"
                     placeholder="Surname"
                     value={regData.surname}
@@ -626,11 +638,14 @@ const AccountManagement = () => {
 
                 <div className="col-span-2 space-y-1">
                   <label
-                    className={`text-[10px] font-black uppercase ml-1 ${formErrors.firstName ? "text-red-500" : "text-gray-400"}`}
+                    className={`text-[10px] font-black uppercase ml-1 ${
+                      formErrors.firstName ? "text-red-500" : "text-gray-400"
+                    }`}
                   >
                     First Name<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={25}
                     type="text"
                     placeholder="Firstname"
                     value={regData.firstName}
@@ -649,7 +664,11 @@ const AccountManagement = () => {
 
                 <div className="col-span-1 space-y-1">
                   <label
-                    className={`text-[10px] font-black uppercase ml-1 ${formErrors.middleInitial ? "text-red-500" : "text-gray-400"}`}
+                    className={`text-[10px] font-black uppercase ml-1 ${
+                      formErrors.middleInitial
+                        ? "text-red-500"
+                        : "text-gray-400"
+                    }`}
                   >
                     M.I.
                   </label>
@@ -675,11 +694,14 @@ const AccountManagement = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label
-                    className={`text-[10px] font-black uppercase ml-1 ${formErrors.employeeId ? "text-red-500" : "text-gray-400"}`}
+                    className={`text-[10px] font-black uppercase ml-1 ${
+                      formErrors.employeeId ? "text-red-500" : "text-gray-400"
+                    }`}
                   >
                     Employee ID<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={20}
                     type="text"
                     placeholder="Employee ID"
                     value={regData.employeeId}
@@ -727,11 +749,14 @@ const AccountManagement = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label
-                    className={`text-[10px] font-black uppercase ml-1 ${formErrors.department ? "text-red-500" : "text-gray-400"}`}
+                    className={`text-[10px] font-black uppercase ml-1 ${
+                      formErrors.department ? "text-red-500" : "text-gray-400"
+                    }`}
                   >
                     Department<span className="text-red-500 ml-1">*</span>
                   </label>
                   <input
+                    maxLength={20}
                     type="text"
                     placeholder="Department"
                     value={regData.department}
@@ -750,7 +775,9 @@ const AccountManagement = () => {
 
                 <div className="space-y-1">
                   <label
-                    className={`text-[10px] font-black uppercase ml-1 ${formErrors.position ? "text-red-500" : "text-gray-400"}`}
+                    className={`text-[10px] font-black uppercase ml-1 ${
+                      formErrors.position ? "text-red-500" : "text-gray-400"
+                    }`}
                   >
                     Position<span className="text-red-500 ml-1">*</span>
                   </label>
@@ -763,7 +790,7 @@ const AccountManagement = () => {
                     }}
                     className={`w-full border p-2 rounded-xl outline-none text-sm font-semibold bg-white cursor-pointer transition-all ${
                       formErrors.position
-                        ? "border-red-500  text-red-900"
+                        ? "border-red-500 text-red-900"
                         : "border-gray-200"
                     }`}
                   >
@@ -810,11 +837,14 @@ const AccountManagement = () => {
 
               <div className="space-y-1">
                 <label
-                  className={`text-[10px] font-black uppercase ml-1 ${formErrors.username ? "text-red-500" : "text-gray-400"}`}
+                  className={`text-[10px] font-black uppercase ml-1 ${
+                    formErrors.username ? "text-red-500" : "text-gray-400"
+                  }`}
                 >
                   Username<span className="text-red-500 ml-1">*</span>
                 </label>
                 <input
+                  maxLength={20}
                   type="text"
                   placeholder="Username"
                   value={regData.username}
@@ -831,7 +861,9 @@ const AccountManagement = () => {
 
               <div className="space-y-1">
                 <label
-                  className={`text-[10px] font-black uppercase ml-1 ${formErrors.role ? "text-red-500" : "text-gray-400"}`}
+                  className={`text-[10px] font-black uppercase ml-1 ${
+                    formErrors.role ? "text-red-500" : "text-gray-400"
+                  }`}
                 >
                   System Role<span className="text-red-500 ml-1">*</span>
                 </label>
@@ -844,7 +876,7 @@ const AccountManagement = () => {
                   }}
                   className={`w-full border p-2 rounded-xl outline-none text-sm font-bold bg-white cursor-pointer transition-all ${
                     formErrors.role
-                      ? "border-red-500  text-red-900"
+                      ? "border-red-500 text-red-900"
                       : "border-gray-200 text-purple-700"
                   }`}
                 >
@@ -1056,8 +1088,9 @@ const AccountManagement = () => {
                     Department
                   </label>
                   <input
+                    maxLength={20}
                     type="text"
-                    placeholder="IT"
+                    placeholder="Department"
                     value={editingUser.department}
                     onChange={(e) =>
                       setEditingUser({
@@ -1227,7 +1260,9 @@ const AccountManagement = () => {
               </div>
 
               <button
-                onClick={() => setIsSaveModalOpen(true)}
+                onClick={() => {
+                  validations();
+                }}
                 className="w-full py-4 mt-2 bg-gray-900 text-white rounded-2xl font-black tracking-widest text-xs hover:bg-black transition-all"
               >
                 SAVE CHANGES

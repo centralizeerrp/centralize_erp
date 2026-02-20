@@ -306,12 +306,20 @@ function Field({ label, required, value, onChange, error }) {
         {label} {required ? <span className="text-red-500">*</span> : null}
       </div>
       <textarea
+        maxLength={250}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`mt-4 h-32 w-full resize-none rounded-2xl border px-5 py-4 text-sm outline-none transition-all 
           ${error ? "border-red-500 bg-red-50/10" : "border-gray-200 bg-gray-50/30 focus:bg-white focus:border-purple-400"}`}
         placeholder="Enter your response..."
       />
+      <span
+        className={`text-xs flex justify-end mt-1 ${
+          value.length >= 250 ? "text-red-500 font-bold" : "text-gray-400"
+        }`}
+      >
+        {value.length} / 250
+      </span>
       {error && <p className="mt-2 text-xs font-bold text-red-600">{error}</p>}
     </div>
   );

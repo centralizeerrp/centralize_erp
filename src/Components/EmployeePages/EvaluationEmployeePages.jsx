@@ -344,6 +344,7 @@ export default function EvaluationEmployeePages() {
               </p>
 
               <textarea
+                maxLength={250}
                 className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.accomplishments
@@ -359,6 +360,15 @@ export default function EvaluationEmployeePages() {
                     setErrors((prev) => ({ ...prev, accomplishments: null }));
                 }}
               />
+              <span
+                className={`text-xs flex justify-end mt-1 ${
+                  accomplishments.length >= 250
+                    ? "text-red-500 font-bold"
+                    : "text-gray-400"
+                }`}
+              >
+                {accomplishments.length} / 250
+              </span>
               {errors.accomplishments && (
                 <p className="mt-1 text-xs font-bold text-red-500">
                   Field is required
@@ -377,6 +387,7 @@ export default function EvaluationEmployeePages() {
               </p>
 
               <textarea
+                maxLength={250}
                 className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.improve
@@ -392,6 +403,15 @@ export default function EvaluationEmployeePages() {
                     setErrors((prev) => ({ ...prev, improve: null }));
                 }}
               />
+              <span
+                className={`text-xs flex justify-end mt-1 ${
+                  improve.length >= 250
+                    ? "text-red-500 font-bold"
+                    : "text-gray-400"
+                }`}
+              >
+                {improve.length} / 250
+              </span>
               {errors.improve && (
                 <p className="mt-1 text-xs font-bold text-red-500">
                   Field is required
@@ -412,6 +432,7 @@ export default function EvaluationEmployeePages() {
               </p>
 
               <textarea
+                maxLength={250}
                 className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.ksa
@@ -426,6 +447,13 @@ export default function EvaluationEmployeePages() {
                   if (errors.ksa) setErrors((prev) => ({ ...prev, ksa: null }));
                 }}
               />
+              <span
+                className={`text-xs flex justify-end mt-1 ${
+                  ksa.length >= 250 ? "text-red-500 font-bold" : "text-gray-400"
+                }`}
+              >
+                {ksa.length} / 250
+              </span>
               {errors.ksa && (
                 <p className="mt-1 text-xs font-bold text-red-500">
                   Field is required
@@ -446,6 +474,7 @@ export default function EvaluationEmployeePages() {
               </p>
 
               <textarea
+                maxLength={250}
                 className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.attitude
@@ -461,6 +490,15 @@ export default function EvaluationEmployeePages() {
                     setErrors((prev) => ({ ...prev, attitude: null }));
                 }}
               />
+              <span
+                className={`text-xs flex justify-end mt-1 ${
+                  attitude.length >= 250
+                    ? "text-red-500 font-bold"
+                    : "text-gray-400"
+                }`}
+              >
+                {attitude.length} / 250
+              </span>
               {errors.attitude && (
                 <p className="mt-1 text-xs font-bold text-red-500">
                   Field is required
@@ -490,6 +528,7 @@ export default function EvaluationEmployeePages() {
               </p>
 
               <textarea
+                maxLength={250}
                 className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.comments
@@ -505,6 +544,15 @@ export default function EvaluationEmployeePages() {
                     setErrors((prev) => ({ ...prev, comments: null }));
                 }}
               />
+              <span
+                className={`text-xs flex justify-end mt-1 ${
+                  comments.length >= 250
+                    ? "text-red-500 font-bold"
+                    : "text-gray-400"
+                }`}
+              >
+                {comments.length} / 250
+              </span>
               {errors.comments && (
                 <p className="mt-1 text-xs font-bold text-red-500">
                   Field is required

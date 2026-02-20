@@ -336,6 +336,7 @@ export default function EvaluationPage() {
                   <span className="text-red-500 ml-1">*</span>
                 </p>
                 <textarea
+                  maxLength={250}
                   placeholder="e.g., Strength: Consistently meets sprint goals..."
                   className={`w-full rounded-lg border p-4 outline-none transition-all bg-gray-50/30 
                         ${
@@ -351,6 +352,15 @@ export default function EvaluationPage() {
                       setErrors((prev) => ({ ...prev, keyStrength: null }));
                   }}
                 />
+                <span
+                  className={`text-xs flex justify-end mt-1 ${
+                    keyStrength.length >= 250
+                      ? "text-red-500 font-bold"
+                      : "text-gray-400"
+                  }`}
+                >
+                  {keyStrength.length} / 250
+                </span>
               </div>
             </div>
           </div>
@@ -372,6 +382,7 @@ export default function EvaluationPage() {
                 <span className="text-red-500 ml-1">*</span>
               </p>
               <textarea
+                maxLength={250}
                 placeholder="Enter your comment"
                 className={`w-full rounded-lg border p-4 text-base outline-none transition-all bg-gray-50/30 
                       ${
@@ -387,6 +398,15 @@ export default function EvaluationPage() {
                     setErrors((prev) => ({ ...prev, comments: null }));
                 }}
               />
+              <span
+                className={`text-xs flex justify-end mt-1 ${
+                  comments.length >= 250
+                    ? "text-red-500 font-bold"
+                    : "text-gray-400"
+                }`}
+              >
+                {comments.length} / 250
+              </span>
             </div>
           </div>
 

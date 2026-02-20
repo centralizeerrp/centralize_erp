@@ -13,16 +13,20 @@ import AdminDashboard from "./Components/AdminPages/AdminDashboard";
 import AccountManagement from "./Components/AdminPages/AccountManagement";
 import FileManagement from "./Components/AdminPages/FileManagement";
 import Login from "./Components/Pages/Login";
+import PublicRoute from "./Components/Helper/PublicRoute";
 
 function App() {
-  //asdsa
   return (
     <Router>
       <ScrollToTop />
       <Header />
       <Routes>
-        <Route path="/" element={<Login />} />
+        {/* Wrap the Login route to prevent logged-in users from seeing it */}
+        <Route element={<PublicRoute />}>
+          <Route path="/" element={<Login />} />
+        </Route>
 
+        {/* --- Protected Routes for Employees/Supervisors --- */}
         <Route
           element={<ProtectedRoute allowedRoles={["Supervisor", "Employee"]} />}
         >
@@ -38,6 +42,7 @@ function App() {
           />
         </Route>
 
+        {/* --- Protected Routes for Admins --- */}
         <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
           <Route path="/admin-dashboard" element={<AdminDashboard />} />
           <Route path="/account-management" element={<AccountManagement />} />
