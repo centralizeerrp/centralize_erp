@@ -6,8 +6,6 @@ const PublicRoute = () => {
   const userRole = localStorage.getItem("userRole");
 
   if (isLoggedIn) {
-    // If logged in, redirect them away from the Login page
-    // Admin goes to dashboard, others go to home
     return userRole === "Admin" ? (
       <Navigate to="/admin-dashboard" replace />
     ) : (

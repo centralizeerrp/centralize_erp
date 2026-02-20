@@ -338,7 +338,7 @@ export default function EvaluationPage() {
                 <textarea
                   maxLength={250}
                   placeholder="e.g., Strength: Consistently meets sprint goals..."
-                  className={`w-full rounded-lg border p-4 outline-none transition-all bg-gray-50/30 
+                  className={`w-full rounded-lg border p-4 outline-none transition-all bg-gray-50/30 resize-none
                         ${
                           errors.keyStrength
                             ? "border-red-500 focus:border-red-500 focus:ring-4 focus:ring-red-100"
@@ -384,7 +384,7 @@ export default function EvaluationPage() {
               <textarea
                 maxLength={250}
                 placeholder="Enter your comment"
-                className={`w-full rounded-lg border p-4 text-base outline-none transition-all bg-gray-50/30 
+                className={`w-full rounded-lg border p-4 text-base outline-none transition-all bg-gray-50/30  resize-none
                       ${
                         errors.comments
                           ? "border-red-500 focus:border-red-500 focus:ring-4 focus:ring-red-100"

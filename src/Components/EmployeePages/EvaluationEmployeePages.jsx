@@ -345,7 +345,7 @@ export default function EvaluationEmployeePages() {
 
               <textarea
                 maxLength={250}
-                className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
+                className={`w-full rounded-lg border p-4 text-base resize-none outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.accomplishments
                           ? "border-red-500 ring-1 ring-red-500/10"
@@ -388,7 +388,7 @@ export default function EvaluationEmployeePages() {
 
               <textarea
                 maxLength={250}
-                className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
+                className={`w-full rounded-lg border p-4 resize-none text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.improve
                           ? "border-red-500 ring-1 ring-red-500/10"
@@ -433,7 +433,7 @@ export default function EvaluationEmployeePages() {
 
               <textarea
                 maxLength={250}
-                className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
+                className={`w-full rounded-lg border p-4 resize-none text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.ksa
                           ? "border-red-500 ring-1 ring-red-500/10"
@@ -475,7 +475,7 @@ export default function EvaluationEmployeePages() {
 
               <textarea
                 maxLength={250}
-                className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
+                className={`w-full rounded-lg border resize-none p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
                       ${
                         errors.attitude
                           ? "border-red-500 ring-1 ring-red-500/10"
@@ -529,7 +529,7 @@ export default function EvaluationEmployeePages() {
 
               <textarea
                 maxLength={250}
-                className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400
+                className={`w-full rounded-lg border p-4 text-base outline-none transition-all focus:ring-4 bg-gray-50/30 placeholder:text-gray-400 resize-none
                       ${
                         errors.comments
                           ? "border-red-500 ring-1 ring-red-500/10"

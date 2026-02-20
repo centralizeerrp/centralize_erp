@@ -43,6 +43,17 @@ const FileManagement = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
+  const addToast = (message, type = "success") => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type }]);
+
+    setTimeout(() => removeToast(id), 3000);
+  };
+
+  const removeToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
+
   // Initialize Hooks and Refs
   const navigate = useNavigate();
   const profileRef = useRef(null);
@@ -720,6 +731,37 @@ const FileManagement = () => {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="fixed top-5 right-5 z-[300] flex flex-col gap-3 pointer-events-none">
+        {toasts.map((toast) => (
+          <div
+            key={toast.id}
+            className={`pointer-events-auto min-w-[300px] flex items-center justify-between p-4 rounded-2xl shadow-2xl text-white font-semibold animate-in slide-in-from-right duration-300
+              ${
+                toast.type === "success"
+                  ? "bg-emerald-500 shadow-emerald-200/50"
+                  : "bg-red-500 shadow-red-200/50"
+              }`}
+          >
+            <div className="flex items-center gap-3">
+              {toast.type === "success" ? (
+                <ShieldCheck size={20} />
+              ) : (
+                <AlertTriangle size={20} />
+              )}
+              <span>{toast.message}</span>
+            </div>
+            <button
+              onClick={() =>
+                setToasts((prev) => prev.filter((t) => t.id !== toast.id))
+              }
+              className="hover:bg-white/20 p-1 rounded-full transition-colors"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        ))}
       </div>
 
       {/* Logout Confirmation Modal */}
