@@ -1,9 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-
-import { type ChangeEvent } from 'react';
+import { useCallback, type ChangeEvent } from 'react';
 import toast from 'react-hot-toast';
+import { ListTable } from '@/components/forms/list-table';
+
+import { renderOptions } from '@/components/forms/render-options';
+import { TablePagination } from '@/components/forms/table-pagination';
 import { Button } from '@/components/ui/button';
 
 import {
@@ -18,188 +19,173 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
-import { eventType } from '@/constants/constant';
+import { eventType, initialValue } from '@/constants/constant';
 
+import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
 
-type EventTypeSelection =
-    | 'Training'
-    | 'Meeting'
-    | 'Cluster Assembly'
-    | 'Workshop';
-
-type ClusterType = {
-    region: string;
-    province: string;
-    municipality: string;
-    barangay: string;
-    cluster: string;
-    facilities?: string[];
-    address: string;
-};
-
-type EventType = {
-    name: string;
-
-    start_at: string;
-    end_at: string;
-    type: EventTypeSelection;
-    cluster?: ClusterType[];
-    region?: string;
-    province?: string;
-    municipality?: string;
-    barangay?: string;
-    facility_code: string;
-
-    address: string;
-    leader: string;
-    position: string;
-};
-
-export default function Events() {
-    const initialValue: EventType = {
-        name: '',
-        start_at: '',
-        end_at: '',
-        type: 'Training',
-        cluster: [],
-        province: '',
-        region: '',
-        municipality: '',
-        barangay: '',
-        facility_code: '',
-        address: '',
-        leader: '',
-        position: '',
-    };
-    const event = useForm(initialValue);
-
-    const regions = useQuery({
-        queryKey: ['regions'],
-        queryFn: async () => {
-            const { data } = await axios.get('/get-regions');
-            return data.regions;
-        },
-    });
-
-    const provinces = useQuery({
-        queryKey: ['province', event.data.region],
-        queryFn: async () => {
-            const { data } = await axios.get(
-                `/get-provinces/${event.data.region}`,
-            );
-
-            return data.provinces;
-        },
-
-        enabled: !!event.data.region,
-    });
-
-    const municipalities = useQuery({
-        queryKey: ['province', event.data.region, event.data.province],
-        queryFn: async () => {
-            const { data } = await axios.get(
-                `/get-municipalities/${event.data.province}`,
-            );
-
-            return data.municipalities;
-        },
-
-        enabled: !!event.data.region && !!event.data.province,
-    });
-
-    const barangays = useQuery({
-        queryKey: [
-            'barangay',
-            event.data.municipality,
-            event.data.region,
-            event.data.province,
-        ],
-        queryFn: async () => {
-            const { data } = await axios.get(
-                `/get-barangay/${event.data.municipality}`,
-            );
-
-            return data.barangays;
-        },
-
-        enabled:
-            !!event.data.municipality &&
-            !!event.data.region &&
-            !!event.data.province,
-    });
-
-    const facilities = useQuery({
-        queryKey: [
-            'facility',
-            event.data.municipality,
-            event.data.region,
-            event.data.province,
-            event.data.barangay,
-        ],
-        queryFn: async () => {
-            const { data } = await axios.get(
-                `/get-facilities/${encodeURIComponent(event.data.municipality!)}`,
-            );
-            return data.facilities;
-        },
-
-        enabled:
-            !!event.data.municipality &&
-            !!event.data.region &&
-            !!event.data.province &&
-            !!event.data.barangay,
-    });
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const onChangeInput = (fieldName: keyof EventType, value: any) => {
-        switch (fieldName) {
-            case 'region': {
-                event.setData('province', '');
-                event.setData('municipality', '');
-                event.setData('barangay', '');
-
-                event.setData('facility_code', '');
-
-                break;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function Events({ eventsList }: any) {
+    const event = useForm<EventType>(initialValue);
+    // Retrieves data
+    const { regions, provinces, municipalities, barangays, facilities } =
+        usePSGC({
+            region: event.data.region,
+            province: event.data.province,
+            municipality: event.data.municipality,
+            barangay: event.data.barangay,
+        });
+    const onChangeInput = useCallback(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (fieldName: keyof EventType, value: any) => {
+            if (fieldName === 'region') {
+                event.setData((prev: EventType) => ({
+                    ...prev,
+                    region: value,
+                    province: '',
+                    municipality: '',
+                    barangay: '',
+                    facility_code: '',
+                }));
+                return;
             }
-            case 'province': {
-                event.setData('municipality', '');
-                event.setData('barangay', '');
 
-                event.setData('facility_code', '');
-                break;
+            if (fieldName === 'province') {
+                event.setData((prev: EventType) => ({
+                    ...prev,
+                    province: value,
+                    municipality: '',
+                    barangay: '',
+                    facility_code: '',
+                }));
+                return;
             }
-            case 'municipality': {
-                event.setData('municipality', '');
-                event.setData('barangay', '');
-                break;
+
+            if (fieldName === 'municipality') {
+                event.setData((prev: EventType) => ({
+                    ...prev,
+                    municipality: value,
+                    barangay: '',
+                    facility_code: '',
+                }));
+                return;
             }
-            default: {
-                event.setData(fieldName, value);
+            // Add new cluster block, doesnt include any data
+            console.log(fieldName, value);
+            event.setData(fieldName, value);
+        },
+        [event],
+    );
+    const handleCluster = useCallback(
+        (
+            fieldName: keyof ClusterType | 'addNew' | 'delete',
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+            value?: any,
+            index?: number,
+        ) => {
+            if (fieldName === 'addNew') {
+                event.setData('cluster', [
+                    ...(event.data.cluster ?? []),
+                    {
+                        region: '',
+                        province: '',
+                        municipality: '',
+                        barangay: '',
+                        cluster_name: '',
+                        facilities: [],
+                        address: '',
+                    },
+                ]);
+                return;
             }
-        }
-        console.log(fieldName, value);
-        event.setData(fieldName, value);
-    };
+
+            if (fieldName === 'delete') {
+                if (index === 0) {
+                    toast.error('Cannot delete first Cluster!');
+                    return;
+                }
+                const newCluster = (event.data.cluster ?? []).filter(
+                    (_, i) => i !== index,
+                );
+                event.setData('cluster', newCluster);
+                return;
+            }
+
+            if (index === undefined || fieldName === undefined) return;
+
+            const newCluster = event.data.cluster?.map((cluster, i) => {
+                // If doesnt exist, return
+                if (i !== index) return cluster;
+
+                // Updates the facilities per cluster
+                if (fieldName === 'facilities') {
+                    const currentCluster = cluster.facilities ?? [];
+
+                    // Check if the selected facility is already included
+                    if (currentCluster.includes(value)) {
+                        // If true, remove that facility (uncheck)
+                        return {
+                            ...cluster,
+                            facilities: currentCluster.filter(
+                                (i) => i !== value,
+                            ),
+                        };
+                    }
+
+                    // Else, add that facility
+                    return {
+                        ...cluster,
+                        facilities: [...currentCluster, value],
+                    };
+                }
+
+                // Update al lthe fields normally
+                return { ...cluster, [fieldName]: value };
+            });
+
+            event.setData('cluster', newCluster);
+        },
+
+        [event],
+    );
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const onSubmit = (e: any) => {
         e.preventDefault();
+
+        event.transform((payload) => {
+            if (payload.type === 'Cluster') {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { facility_code, ...rest } = payload;
+
+                return rest;
+            }
+
+            if (payload.type === 'Training') {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { cluster, ...rest } = payload;
+                console.log(rest);
+                return rest;
+            }
+
+            if (payload.type === 'Workshop' || payload.type === 'Meeting') {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { cluster, facility_code, ...rest } = payload;
+                console.log(rest);
+                return rest;
+            }
+
+            return payload;
+        });
+
         event.post('/create-event', {
-            onSuccess: () => {
-                toast.success('Success Create Event!');
-            },
-            onError: () => {
-                toast.error('Failed to Create Event!');
-            },
+            onSuccess: () => toast.success('Success Create Event!'),
+            onError: () => toast.error('Failed to Create Event!'),
         });
     };
-
     return (
         <AppLayout>
             <Head title="Events!" />
-
             <Dialog>
                 <DialogTrigger asChild>
                     <Button variant="outline" size="default">
@@ -283,178 +269,24 @@ export default function Events() {
                                 </select>
                             </div>
 
-                            {/*  */}
-                            <div className="grid grid-cols-2 gap-1">
-                                <div className="w-full">
-                                    <Label htmlFor="region">Region</Label>
+                            {/* Conditional Rendering, Training, Cluster Assembly, Workshop, Meeting   */}
+                            {renderOptions({
+                                toRender: event.data.type,
+                                event: event.data,
+                                regions: regions.data ?? [],
+                                provinces: provinces.data ?? [],
+                                municipalities: municipalities.data ?? [],
+                                barangays: barangays.data ?? [],
+                                facilities: facilities.data ?? [],
+                                clusters: event.data.cluster,
+                                handleCluster: handleCluster,
+                                onChangeInput: onChangeInput,
+                            }) ?? (
+                                <>
+                                    <p>No event type selected.</p>
+                                </>
+                            )}
 
-                                    <select
-                                        name="region"
-                                        value={event.data.region}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLSelectElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'region',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                                    >
-                                        <option value="">Select Region</option>
-                                        {regions.data?.map(
-                                            (item: RegionsType) => (
-                                                <option
-                                                    key={
-                                                        item.psgc_10_digit_code
-                                                    }
-                                                    value={
-                                                        item.psgc_10_digit_code
-                                                    }
-                                                >
-                                                    {item.name}
-                                                </option>
-                                            ),
-                                        )}
-                                    </select>
-                                </div>
-                                <div className="w-full">
-                                    <Label htmlFor="province">Province</Label>
-                                    <select
-                                        name="province"
-                                        value={event.data.province}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLSelectElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'province',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                                    >
-                                        <option>Select Province</option>
-                                        {provinces.data?.map(
-                                            (item: ProvinceType) => (
-                                                <option
-                                                    key={item.id}
-                                                    value={
-                                                        item.psgc_10_digit_code
-                                                    }
-                                                >
-                                                    {item.name}
-                                                </option>
-                                            ),
-                                        )}
-                                    </select>
-                                </div>
-                                <div className="w-full">
-                                    <Label htmlFor="municipality">
-                                        Municipality
-                                    </Label>
-                                    <select
-                                        name="municipality"
-                                        value={event.data.municipality}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLSelectElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'municipality',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                                    >
-                                        <option>Select Municipality</option>
-                                        {municipalities.data?.map(
-                                            (item: MunicipalityType) => (
-                                                <option
-                                                    key={item.id}
-                                                    value={
-                                                        item.psgc_10_digit_code
-                                                    }
-                                                >
-                                                    {item.name}
-                                                </option>
-                                            ),
-                                        )}
-                                    </select>
-                                </div>
-                                <div className="w-full">
-                                    <Label htmlFor="barangay">Barangay</Label>
-                                    <select
-                                        name="barangay"
-                                        value={event.data.barangay}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLSelectElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'barangay',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                                    >
-                                        <option>Select Barangay</option>
-                                        {barangays.data?.map(
-                                            (item: BarangayType) => (
-                                                <option
-                                                    value={
-                                                        item.psgc_10_digit_code
-                                                    }
-                                                    key={item.id}
-                                                >
-                                                    {item.name}
-                                                </option>
-                                            ),
-                                        )}
-                                    </select>
-                                </div>
-                                <div className="col-span-2">
-                                    <select
-                                        name="facility_code"
-                                        value={event.data.facility_code}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLSelectElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'facility_code',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                                    >
-                                        <option>Select Facility</option>
-                                        {facilities.data?.map(
-                                            (item: FacilityType) => (
-                                                <option
-                                                    value={item.code}
-                                                    key={item.id}
-                                                >
-                                                    {item.facility_name}
-                                                </option>
-                                            ),
-                                        )}
-                                    </select>
-                                </div>
-                                <div className="col-span-2">
-                                    <Label htmlFor="address">Address</Label>
-                                    <input
-                                        name="address"
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'address',
-                                                e.target.value,
-                                            )
-                                        }
-                                        value={event.data.address}
-                                        placeholder="Block/Street/Address"
-                                        className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                                    ></input>
-                                </div>
-                            </div>
                             <div className="flex flex-col">
                                 <Label htmlFor="leader">
                                     Name of Signatory
@@ -505,6 +337,11 @@ export default function Events() {
                     </form>
                 </DialogContent>
             </Dialog>
+            <div className="px-5">
+                <ListTable eventsList={eventsList.data}></ListTable>
+            </div>
+
+            <TablePagination links={eventsList.links}></TablePagination>
         </AppLayout>
     );
 }

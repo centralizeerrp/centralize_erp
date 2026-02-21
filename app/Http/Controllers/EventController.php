@@ -16,7 +16,12 @@ class EventController extends Controller
      */
     public function index()
     {
-        return Inertia::render('Events');
+
+        $events = Event::where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10);
+
+        return Inertia::render('Events', [
+            'eventsList' => $events
+        ]);
     }
     /**
      * Show the form for creating a new resource.
@@ -52,8 +57,10 @@ class EventController extends Controller
         $fields['user_id'] = Auth::user()->id;
         $fields['code'] = Str::random(20);
 
-        $facility = Facility::where('code', $fields['facility_code'])->first();
-        $fields['facility'] = $facility->facility_name;
+        if (isset($fields['facility_code'])) {
+            $facility = Facility::where('code', $fields['facility_code'])->first();
+            $fields['facility'] = $facility->facility_name;
+        }
 
 
         Event::create($fields);
