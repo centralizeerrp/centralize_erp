@@ -2,8 +2,8 @@ import { Head, useForm } from '@inertiajs/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 
-import { useEffect, type ChangeEvent } from 'react';
-
+import { type ChangeEvent } from 'react';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 
 import {
@@ -29,55 +29,47 @@ type EventTypeSelection =
     | 'Workshop';
 
 type ClusterType = {
-    region_select: string;
-    province_select: string;
-    municipality_select: string;
-    barangay_select: string;
-    cluster_name: string;
-    facilities_select?: string[];
+    region: string;
+    province: string;
+    municipality: string;
+    barangay: string;
+    cluster: string;
+    facilities?: string[];
     address: string;
 };
 
 type EventType = {
-    event_name: string;
-    start_date: string;
-    end_date: string;
-    event_type: EventTypeSelection;
-    cluster?: ClusterType[];
-    region_select?: string;
-    province_select?: string;
-    municipality_select?: string;
-    barangay_select?: string;
-    facilities_select: string;
-    address: string;
-    signatory: string;
-    position: string;
-};
-
-type RegionsType = {
-    code: string;
-    created_at: string;
-    id: number;
     name: string;
-    population: number;
-    psgc_10_digit_code: string;
-    updated_at: string;
+
+    start_at: string;
+    end_at: string;
+    type: EventTypeSelection;
+    cluster?: ClusterType[];
+    region?: string;
+    province?: string;
+    municipality?: string;
+    barangay?: string;
+    facility_code: string;
+
+    address: string;
+    leader: string;
+    position: string;
 };
 
 export default function Events() {
     const initialValue: EventType = {
-        event_name: '',
-        start_date: '',
-        end_date: '',
-        event_type: 'Training',
+        name: '',
+        start_at: '',
+        end_at: '',
+        type: 'Training',
         cluster: [],
-        province_select: '',
-        region_select: '',
-        municipality_select: '',
-        barangay_select: '',
-        facilities_select: '',
+        province: '',
+        region: '',
+        municipality: '',
+        barangay: '',
+        facility_code: '',
         address: '',
-        signatory: '',
+        leader: '',
         position: '',
     };
     const event = useForm(initialValue);
@@ -86,19 +78,122 @@ export default function Events() {
         queryKey: ['regions'],
         queryFn: async () => {
             const { data } = await axios.get('/get-regions');
-            return data.regions; // 👈 THIS IS THE FIX
+            return data.regions;
         },
+    });
+
+    const provinces = useQuery({
+        queryKey: ['province', event.data.region],
+        queryFn: async () => {
+            const { data } = await axios.get(
+                `/get-provinces/${event.data.region}`,
+            );
+
+            return data.provinces;
+        },
+
+        enabled: !!event.data.region,
+    });
+
+    const municipalities = useQuery({
+        queryKey: ['province', event.data.region, event.data.province],
+        queryFn: async () => {
+            const { data } = await axios.get(
+                `/get-municipalities/${event.data.province}`,
+            );
+
+            return data.municipalities;
+        },
+
+        enabled: !!event.data.region && !!event.data.province,
+    });
+
+    const barangays = useQuery({
+        queryKey: [
+            'barangay',
+            event.data.municipality,
+            event.data.region,
+            event.data.province,
+        ],
+        queryFn: async () => {
+            const { data } = await axios.get(
+                `/get-barangay/${event.data.municipality}`,
+            );
+
+            return data.barangays;
+        },
+
+        enabled:
+            !!event.data.municipality &&
+            !!event.data.region &&
+            !!event.data.province,
+    });
+
+    const facilities = useQuery({
+        queryKey: [
+            'facility',
+            event.data.municipality,
+            event.data.region,
+            event.data.province,
+            event.data.barangay,
+        ],
+        queryFn: async () => {
+            const { data } = await axios.get(
+                `/get-facilities/${encodeURIComponent(event.data.municipality!)}`,
+            );
+            return data.facilities;
+        },
+
+        enabled:
+            !!event.data.municipality &&
+            !!event.data.region &&
+            !!event.data.province &&
+            !!event.data.barangay,
     });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const onChangeInput = (fieldName: keyof EventType, value: any) => {
+        switch (fieldName) {
+            case 'region': {
+                event.setData('province', '');
+                event.setData('municipality', '');
+                event.setData('barangay', '');
+
+                event.setData('facility_code', '');
+
+                break;
+            }
+            case 'province': {
+                event.setData('municipality', '');
+                event.setData('barangay', '');
+
+                event.setData('facility_code', '');
+                break;
+            }
+            case 'municipality': {
+                event.setData('municipality', '');
+                event.setData('barangay', '');
+                break;
+            }
+            default: {
+                event.setData(fieldName, value);
+            }
+        }
+        console.log(fieldName, value);
         event.setData(fieldName, value);
     };
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const onSubmit = (e: any) => {
         e.preventDefault();
-        console.log('submit!');
+        event.post('/create-event', {
+            onSuccess: () => {
+                toast.success('Success Create Event!');
+            },
+            onError: () => {
+                toast.error('Failed to Create Event!');
+            },
+        });
     };
 
     return (
@@ -122,35 +217,30 @@ export default function Events() {
 
                         <div className="no-scrollbar -mx-4 flex max-h-[50vh] flex-col gap-5 overflow-y-auto px-4">
                             <div className="flex flex-col">
-                                <Label htmlFor="event_name">Name</Label>
+                                <Label htmlFor="ename">Name</Label>
                                 <input
-                                    value={event.data.event_name}
+                                    value={event.data.name}
                                     onChange={(
                                         e: ChangeEvent<HTMLInputElement>,
-                                    ) =>
-                                        onChangeInput(
-                                            'event_name',
-                                            e.target.value,
-                                        )
-                                    }
-                                    id="event_name"
-                                    name="event_name"
+                                    ) => onChangeInput('name', e.target.value)}
+                                    id="name"
+                                    name="name"
                                     required
                                     className="mt-2 rounded border px-2 py-2 shadow-2xs"
                                 />
                             </div>
                             <div className="flex flex-col">
-                                <Label htmlFor="start_date">Start Date</Label>
+                                <Label htmlFor="start_at">Start Date</Label>
                                 <input
-                                    value={event.data.start_date}
+                                    value={event.data.start_at}
                                     type="date"
-                                    id="start_date"
-                                    name="start_date"
+                                    id="start_at"
+                                    name="start_at"
                                     onChange={(
                                         e: ChangeEvent<HTMLInputElement>,
                                     ) =>
                                         onChangeInput(
-                                            'start_date',
+                                            'start_at',
                                             e.target.value,
                                         )
                                     }
@@ -161,36 +251,28 @@ export default function Events() {
                             <div className="flex flex-col">
                                 <Label htmlFor="end_date">End Date</Label>
                                 <input
-                                    value={event.data.end_date}
+                                    value={event.data.end_at}
                                     type="date"
-                                    id="end_date"
-                                    name="end_date"
+                                    id="end_at"
+                                    name="end_at"
                                     onChange={(
                                         e: ChangeEvent<HTMLInputElement>,
                                     ) =>
-                                        onChangeInput(
-                                            'end_date',
-                                            e.target.value,
-                                        )
+                                        onChangeInput('end_at', e.target.value)
                                     }
                                     required
                                     className="mt-2 rounded border px-2 py-2 shadow-2xs"
                                 />
                             </div>
                             <div className="flex flex-col">
-                                <Label htmlFor="event_type">Type</Label>
+                                <Label htmlFor="type">Type</Label>
                                 <select
-                                    value={event.data.event_type}
+                                    value={event.data.type}
                                     required
-                                    name="event_type"
+                                    name="type"
                                     onChange={(
                                         e: ChangeEvent<HTMLSelectElement>,
-                                    ) =>
-                                        onChangeInput(
-                                            'event_type',
-                                            e.target.value,
-                                        )
-                                    }
+                                    ) => onChangeInput('type', e.target.value)}
                                     className="mt-2 rounded border px-2 py-2 shadow-2xs"
                                 >
                                     {eventType.map((type: string) => (
@@ -201,20 +283,19 @@ export default function Events() {
                                 </select>
                             </div>
 
+                            {/*  */}
                             <div className="grid grid-cols-2 gap-1">
                                 <div className="w-full">
-                                    <Label htmlFor="region_select">
-                                        Region
-                                    </Label>
+                                    <Label htmlFor="region">Region</Label>
 
                                     <select
-                                        name="region_select"
-                                        value={event.data.region_select}
+                                        name="region"
+                                        value={event.data.region}
                                         onChange={(
                                             e: ChangeEvent<HTMLSelectElement>,
                                         ) =>
                                             onChangeInput(
-                                                'region_select',
+                                                'region',
                                                 e.target.value,
                                             )
                                         }
@@ -224,8 +305,12 @@ export default function Events() {
                                         {regions.data?.map(
                                             (item: RegionsType) => (
                                                 <option
-                                                    key={item.id}
-                                                    value={item.id}
+                                                    key={
+                                                        item.psgc_10_digit_code
+                                                    }
+                                                    value={
+                                                        item.psgc_10_digit_code
+                                                    }
                                                 >
                                                     {item.name}
                                                 </option>
@@ -234,80 +319,122 @@ export default function Events() {
                                     </select>
                                 </div>
                                 <div className="w-full">
-                                    <Label htmlFor="province_select">
-                                        Province
-                                    </Label>
+                                    <Label htmlFor="province">Province</Label>
                                     <select
-                                        name="province_select"
-                                        value={event.data.province_select}
+                                        name="province"
+                                        value={event.data.province}
                                         onChange={(
                                             e: ChangeEvent<HTMLSelectElement>,
                                         ) =>
                                             onChangeInput(
-                                                'province_select',
+                                                'province',
                                                 e.target.value,
                                             )
                                         }
                                         className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                                     >
                                         <option>Select Province</option>
+                                        {provinces.data?.map(
+                                            (item: ProvinceType) => (
+                                                <option
+                                                    key={item.id}
+                                                    value={
+                                                        item.psgc_10_digit_code
+                                                    }
+                                                >
+                                                    {item.name}
+                                                </option>
+                                            ),
+                                        )}
                                     </select>
                                 </div>
                                 <div className="w-full">
-                                    <Label htmlFor="municipality_select">
+                                    <Label htmlFor="municipality">
                                         Municipality
                                     </Label>
                                     <select
-                                        name="municipality_select"
-                                        value={event.data.municipality_select}
+                                        name="municipality"
+                                        value={event.data.municipality}
                                         onChange={(
                                             e: ChangeEvent<HTMLSelectElement>,
                                         ) =>
                                             onChangeInput(
-                                                'municipality_select',
+                                                'municipality',
                                                 e.target.value,
                                             )
                                         }
                                         className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                                     >
                                         <option>Select Municipality</option>
+                                        {municipalities.data?.map(
+                                            (item: MunicipalityType) => (
+                                                <option
+                                                    key={item.id}
+                                                    value={
+                                                        item.psgc_10_digit_code
+                                                    }
+                                                >
+                                                    {item.name}
+                                                </option>
+                                            ),
+                                        )}
                                     </select>
                                 </div>
                                 <div className="w-full">
-                                    <Label htmlFor="barangay_select">
-                                        Barangay
-                                    </Label>
+                                    <Label htmlFor="barangay">Barangay</Label>
                                     <select
-                                        name="barangay_select"
-                                        value={event.data.barangay_select}
+                                        name="barangay"
+                                        value={event.data.barangay}
                                         onChange={(
                                             e: ChangeEvent<HTMLSelectElement>,
                                         ) =>
                                             onChangeInput(
-                                                'barangay_select',
+                                                'barangay',
                                                 e.target.value,
                                             )
                                         }
                                         className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                                     >
                                         <option>Select Barangay</option>
+                                        {barangays.data?.map(
+                                            (item: BarangayType) => (
+                                                <option
+                                                    value={
+                                                        item.psgc_10_digit_code
+                                                    }
+                                                    key={item.id}
+                                                >
+                                                    {item.name}
+                                                </option>
+                                            ),
+                                        )}
                                     </select>
                                 </div>
                                 <div className="col-span-2">
                                     <select
-                                        name="facilities_select"
-                                        value={event.data.facilities_select}
+                                        name="facility_code"
+                                        value={event.data.facility_code}
                                         onChange={(
                                             e: ChangeEvent<HTMLSelectElement>,
                                         ) =>
                                             onChangeInput(
-                                                'facilities_select',
+                                                'facility_code',
                                                 e.target.value,
                                             )
                                         }
                                         className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                                     >
                                         <option>Select Facility</option>
+                                        {facilities.data?.map(
+                                            (item: FacilityType) => (
+                                                <option
+                                                    value={item.code}
+                                                    key={item.id}
+                                                >
+                                                    {item.facility_name}
+                                                </option>
+                                            ),
+                                        )}
                                     </select>
                                 </div>
                                 <div className="col-span-2">
@@ -329,21 +456,18 @@ export default function Events() {
                                 </div>
                             </div>
                             <div className="flex flex-col">
-                                <Label htmlFor="signatory">
+                                <Label htmlFor="leader">
                                     Name of Signatory
                                 </Label>
                                 <input
-                                    id="signatory"
-                                    name="signatory"
+                                    id="leader"
+                                    name="leader"
                                     onChange={(
                                         e: ChangeEvent<HTMLInputElement>,
                                     ) =>
-                                        onChangeInput(
-                                            'signatory',
-                                            e.target.value,
-                                        )
+                                        onChangeInput('leader', e.target.value)
                                     }
-                                    value={event.data.signatory}
+                                    value={event.data.leader}
                                     required
                                     className="mt-2 rounded border px-2 py-2 shadow-2xs"
                                     placeholder="Hon. (Name of the Municipal Head)"

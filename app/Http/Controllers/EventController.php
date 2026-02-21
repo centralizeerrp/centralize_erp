@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
+use App\Models\Facility;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Pest\Support\Str;
 
 class EventController extends Controller
 {
@@ -27,7 +31,33 @@ class EventController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
+
+        $fields = $request->validate([
+            'name' => 'required|string',
+            'facility_code' => 'nullable|string',
+            'start_at' => 'required|string',
+            'end_at' => 'required|string',
+            'type' => 'required|string',
+            'leader' => 'required|string',
+            'position' => 'required|string',
+            'logo' => 'string|nullable',
+            'region' => 'string|required',
+            'province' => 'string|required',
+            'municipality' => 'string|required',
+            'barangay' => 'string|required',
+            'address' => 'string|required',
+        ]);
+
+        $fields['user_id'] = Auth::user()->id;
+        $fields['code'] = Str::random(20);
+
+        $facility = Facility::where('code', $fields['facility_code'])->first();
+        $fields['facility'] = $facility->facility_name;
+
+
+        Event::create($fields);
+        return back();
     }
 
     /**
@@ -35,7 +65,7 @@ class EventController extends Controller
      */
     public function show(string $id)
     {
-        //
+        //s\
     }
 
     /**

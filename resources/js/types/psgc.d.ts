@@ -1,0 +1,32 @@
+type StandardType = {
+    code: string;
+    created_at: string;
+    id: number;
+    name: string;
+    population: number;
+    psgc_10_digit_code: string;
+    updated_at: string;
+};
+
+type RegionsType = StandardType;
+
+type ProvinceType = StandardType & {
+    region_id: string;
+};
+
+type MunicipalityType = StandardType & {
+    province_id: string;
+    geo_level: string;
+    income_class: string;
+};
+
+type BarangayType = StandardType & {
+    municipality_id: string;
+    urab_rural: string;
+};
+
+type FacilityType = {
+    id: number;
+    code: string;
+    facility_name: string;
+};

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('region_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('income_class');
-            $table->string('popultaion');
+            $table->string('population');
             $table->timestamps();
         });
     }

@@ -11,13 +11,18 @@ class Province extends Model
 {
     //
 
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class, 'province', 'psgc_10_digit_code');
+    }
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class);
     }
 
-    public function municipality(): HasMany
+    public function municipalities(): HasMany
     {
-        return $this->hasMany(Municipality::class);
+        return $this->hasMany(Municipality::class, 'province_id', 'id');
     }
 }

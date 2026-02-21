@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Event extends Model
+{
+
+    protected $fillable = [
+        'code',
+        'name',
+        'facility_code',
+        'start_at',
+        'end_at',
+        'user_id',
+        'type',
+        'facility',
+        'region',
+        'province',
+        'municipality',
+        'barangay',
+        'address',
+        'logo',
+        'leader',
+        'position',
+        'facility'
+    ];
+
+    public function eventRegion()
+    {
+        return $this->belongsTo(Region::class, 'region', 'psgc_10_digit_code');
+    }
+
+    public function eventProvince()
+    {
+        return $this->belongsTo(Province::class, 'province', 'psgc_10_digit_code');
+    }
+
+    public function eventMunicipality()
+    {
+        return $this->belongsTo(Municipality::class, 'municipality', 'psgc_10_digit_code');
+    }
+
+    public function eventBarangay()
+    {
+        return $this->belongsTo(Barangay::class, 'barangay', ownerKey: 'psgc_10_digit_code');
+    }
+
+    public function facilityCode()
+    {
+        return $this->belongsTo(Facility::class, 'facility_code', 'code');
+    }
+}
