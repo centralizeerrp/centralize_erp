@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Event extends Model
 {
@@ -50,5 +51,11 @@ class Event extends Model
     public function facilityCode()
     {
         return $this->belongsTo(Facility::class, 'facility_code', 'code');
+    }
+
+
+    public function clusters(): HasMany
+    {
+        return $this->hasMany(Cluster::class);
     }
 }

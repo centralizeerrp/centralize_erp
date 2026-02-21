@@ -8,7 +8,7 @@ type ClusterType = {
     municipality: string;
     barangay: string;
     cluster_name: string;
-    facilities?: string[];
+    facilities?: number[];
     address: string;
 };
 
@@ -17,7 +17,7 @@ type EventType = {
     start_at: string;
     end_at: string;
     type: EventTypeSelection;
-    cluster?: ClusterType[];
+    clusters?: ClusterType[];
     region?: string;
     province?: string;
     municipality?: string;

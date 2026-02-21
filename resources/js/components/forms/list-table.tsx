@@ -4,7 +4,6 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -29,7 +28,7 @@ export function ListTable({ eventsList }: ListTableProps) {
                     <TableHead>Start Date</TableHead>
                     <TableHead>End Date</TableHead>
                     <TableHead>Type</TableHead>
-                    <TableHead>Facility</TableHead>
+                    <TableHead>Facility/Cluster</TableHead>
 
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -43,11 +42,22 @@ export function ListTable({ eventsList }: ListTableProps) {
                         <TableCell>{item.end_at}</TableCell>
                         <TableCell>{item.type}</TableCell>
                         <TableCell>
-                            {item.type === 'Meeting' || item.type === 'Workshop'
-                                ? `Facility not availeable for event type: ${item.type}`
-                                : item.type === 'Training'
-                                  ? item.name
-                                  : ''}
+                            {item.type === 'Cluster' ? (
+                                <>
+                                    {item.clusters?.map((cluster, index) => (
+                                        <p key={index}>
+                                            {cluster.cluster_name}
+                                        </p>
+                                    ))}
+                                </>
+                            ) : item.type === 'Meeting' ||
+                              item.type === 'Workshop' ? (
+                                `Facility not availeable for event type: ${item.type}`
+                            ) : item.type === 'Training' ? (
+                                item.name
+                            ) : (
+                                ''
+                            )}
                         </TableCell>
 
                         <TableCell className="text-right">
@@ -65,11 +75,8 @@ export function ListTable({ eventsList }: ListTableProps) {
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                                    <DropdownMenuItem>
-                                        Duplicate
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem>Show</DropdownMenuItem>
+
                                     <DropdownMenuItem variant="destructive">
                                         Delete
                                     </DropdownMenuItem>

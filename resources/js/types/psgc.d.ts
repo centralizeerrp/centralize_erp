@@ -28,6 +28,5 @@ type BarangayType = StandardType & {
 type FacilityType = {
     id: number;
     code: string;
-
     facility_name: string;
 };

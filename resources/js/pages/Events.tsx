@@ -84,8 +84,8 @@ export default function Events({ eventsList }: any) {
             index?: number,
         ) => {
             if (fieldName === 'addNew') {
-                event.setData('cluster', [
-                    ...(event.data.cluster ?? []),
+                event.setData('clusters', [
+                    ...(event.data.clusters ?? []),
                     {
                         region: '',
                         province: '',
@@ -104,23 +104,23 @@ export default function Events({ eventsList }: any) {
                     toast.error('Cannot delete first Cluster!');
                     return;
                 }
-                const newCluster = (event.data.cluster ?? []).filter(
+                const newCluster = (event.data.clusters ?? []).filter(
                     (_, i) => i !== index,
                 );
-                event.setData('cluster', newCluster);
+                event.setData('clusters', newCluster);
                 return;
             }
 
             if (index === undefined || fieldName === undefined) return;
 
-            const newCluster = event.data.cluster?.map((cluster, i) => {
+            const newCluster = event.data.clusters?.map((cluster, i) => {
                 // If doesnt exist, return
                 if (i !== index) return cluster;
 
                 // Updates the facilities per cluster
                 if (fieldName === 'facilities') {
                     const currentCluster = cluster.facilities ?? [];
-
+                    console.log(typeof value);
                     // Check if the selected facility is already included
                     if (currentCluster.includes(value)) {
                         // If true, remove that facility (uncheck)
@@ -143,7 +143,7 @@ export default function Events({ eventsList }: any) {
                 return { ...cluster, [fieldName]: value };
             });
 
-            event.setData('cluster', newCluster);
+            event.setData('clusters', newCluster);
         },
 
         [event],
@@ -163,14 +163,14 @@ export default function Events({ eventsList }: any) {
 
             if (payload.type === 'Training') {
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { cluster, ...rest } = payload;
+                const { clusters, ...rest } = payload;
                 console.log(rest);
                 return rest;
             }
 
             if (payload.type === 'Workshop' || payload.type === 'Meeting') {
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { cluster, facility_code, ...rest } = payload;
+                const { clusters, facility_code, ...rest } = payload;
                 console.log(rest);
                 return rest;
             }
@@ -179,7 +179,10 @@ export default function Events({ eventsList }: any) {
         });
 
         event.post('/create-event', {
-            onSuccess: () => toast.success('Success Create Event!'),
+            onSuccess: () => {
+                toast.success('Success Create Event!');
+                event.reset();
+            },
             onError: () => toast.error('Failed to Create Event!'),
         });
     };
@@ -278,7 +281,7 @@ export default function Events({ eventsList }: any) {
                                 municipalities: municipalities.data ?? [],
                                 barangays: barangays.data ?? [],
                                 facilities: facilities.data ?? [],
-                                clusters: event.data.cluster,
+                                clusters: event.data.clusters,
                                 handleCluster: handleCluster,
                                 onChangeInput: onChangeInput,
                             }) ?? (

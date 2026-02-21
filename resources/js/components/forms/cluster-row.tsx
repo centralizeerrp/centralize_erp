@@ -143,11 +143,11 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                                 (facility: FacilityType) => (
                                     <div className="my-1 flex flex-row">
                                         <input
-                                            value={facility.code}
+                                            value={Number(facility.id)}
                                             key={facility.id}
                                             name="facilities"
                                             checked={item.facilities?.includes(
-                                                facility.code,
+                                                Number(facility.id),
                                             )}
                                             type="checkbox"
                                             onChange={(
@@ -155,7 +155,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                                             ) =>
                                                 handleCluster(
                                                     'facilities',
-                                                    e.target.value,
+                                                    Number(e.target.value),
                                                     index,
                                                 )
                                             }
