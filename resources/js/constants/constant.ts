@@ -3,7 +3,7 @@ export const eventType: string[] = [
     'Cluster',
     'Workshop',
     'Meeting',
-];
+] as const;
 export const initialValue: EventType = {
     name: '',
     start_at: '',
@@ -29,3 +29,42 @@ export const initialValue: EventType = {
     leader: '',
     position: '',
 };
+
+export const suffix = [
+    'Sr.',
+    'Jr.',
+    'II',
+    'III',
+    'IV',
+    'V',
+    'VI',
+    'VII',
+    'VIII',
+] as const;
+
+export const gender = ['male', 'female', 'others'] as const;
+
+export const designations = [
+    'Not Applicable',
+    'Barangay Health Worker',
+    'Clerk',
+    'Dental Aide',
+    'Dentist',
+    'Encoder',
+    'Lab Aide',
+    'Physician',
+    'Medical Technologist',
+    'Municipal Social Welfare and Development Officer',
+    'Midwife',
+    'Nursing Attendant',
+    'Nurse Deployment Program',
+    'Nutritionists/Dietitians',
+    'Public Health Assistant',
+    'Pharmacist',
+    'Radiologist',
+    'Rural Health Midwives Placement Program',
+    'Nurse',
+    'Sanitary Engineers',
+    'Sanitation Inspector',
+    "Women and Children's Protection Desk Officer",
+] as const;

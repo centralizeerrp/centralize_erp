@@ -1,3 +1,5 @@
+import type { UrlMethodPair } from '@inertiajs/core';
+import { Link } from '@inertiajs/react';
 import {
     BookOpen,
     Folder,
@@ -14,8 +16,6 @@ import { NavFooter } from '@/components/nav-footer';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarFooter } from '@/components/ui/sidebar';
 import type { NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
-import type { UrlMethodPair } from '@inertiajs/core';
 
 const footerNavItems: NavItem[] = [
     {
@@ -63,17 +63,17 @@ const navigationItem: {
     {
         name: 'QR Scanner',
         icon: QrCode,
-        url: '/qr',
+        url: '/qr-scanner',
     },
 ];
 
 export function AppSidebar() {
     return (
         <Sidebar variant="inset">
-            <div className="h-[10%]">
-                <img></img>
-                <h1 className="text-center text-3xl font-extrabold text-purple-800">
-                    WaHEMs
+            <div className="flex h-[10%] items-center justify-center">
+                <img src="/images/wahIcon.png" className="h-auto w-14"></img>
+                <h1 className="my-auto text-center text-3xl font-extrabold text-purple-800">
+                    WAHEMS
                 </h1>
             </div>
 

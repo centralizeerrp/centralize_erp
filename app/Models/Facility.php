@@ -11,8 +11,11 @@ class Facility extends Model
 {
     protected $table = "facilities";
 
+
+    // foreignKey is the name of the FK on the related class, while ownerkey is the name of the FK on the parent table.
     public function region(): BelongsTo
     {
+
         return $this->belongsTo(Region::class, 'region_code', 'psgc_10_digit_code');
     }
 

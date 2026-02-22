@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cluster extends Model
 
@@ -26,5 +27,10 @@ class Cluster extends Model
     public function facilities(): BelongsToMany
     {
         return $this->belongsToMany(Facility::class, "cluster_facility");
+    }
+
+    public function eventParticipants(): HasMany
+    {
+        return $this->hasMany(EventParticipant::class);
     }
 }

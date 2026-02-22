@@ -1,5 +1,8 @@
+import { Link } from '@inertiajs/react';
 import { MoreHorizontalIcon } from 'lucide-react';
+import { useRoute } from 'ziggy-js';
 import { Button } from '@/components/ui/button';
+
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -14,11 +17,13 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+
 interface ListTableProps {
     eventsList: EventListType[];
 }
 
 export function ListTable({ eventsList }: ListTableProps) {
+    const route = useRoute();
     return (
         <Table>
             <TableHeader>
@@ -54,7 +59,7 @@ export function ListTable({ eventsList }: ListTableProps) {
                               item.type === 'Workshop' ? (
                                 `Facility not availeable for event type: ${item.type}`
                             ) : item.type === 'Training' ? (
-                                item.name
+                                item.facility
                             ) : (
                                 ''
                             )}
@@ -75,7 +80,15 @@ export function ListTable({ eventsList }: ListTableProps) {
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                    <DropdownMenuItem>Show</DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link
+                                            href={route('attendance.show', {
+                                                eventId: item.id,
+                                            })}
+                                        >
+                                            View
+                                        </Link>
+                                    </DropdownMenuItem>
 
                                     <DropdownMenuItem variant="destructive">
                                         Delete

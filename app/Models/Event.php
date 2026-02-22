@@ -25,7 +25,7 @@ class Event extends Model
         'logo',
         'leader',
         'position',
-        'facility'
+
     ];
 
     public function eventRegion()
@@ -54,8 +54,16 @@ class Event extends Model
     }
 
 
+
+
     public function clusters(): HasMany
     {
         return $this->hasMany(Cluster::class);
+    }
+
+
+    public function eventParticipants(): HasMany
+    {
+        return $this->hasMany(EventParticipant::class, 'event_id');
     }
 }

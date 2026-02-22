@@ -30,3 +30,15 @@ type FacilityType = {
     code: string;
     facility_name: string;
 };
+
+type ParticipantType = {
+    first_name: string;
+    last_name: string;
+    middle_initial: string;
+    suffix: string;
+    age: number;
+    designation: string;
+    gender: string;
+    email: string;
+    mobile_number: number;
+};

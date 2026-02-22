@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\CertificatesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventParticipantController;
+use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
+use App\Http\Controllers\UsersController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
@@ -14,23 +19,35 @@ Route::get('/', function () {
 })->name('home');
 
 
+// Event
 Route::get('events', [EventController::class, 'index'])->name('event')->middleware('auth')->name('event.index');
+Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
+
+//Users
+Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
+
+
+// EventParticipant
+Route::post('register/{event}', [EventParticipantController::class, 'store'])->middleware('auth')->name('register-event.store');
+Route::get('user-register/{eventId}', [EventParticipantController::class, 'show'])->name('user-register-event.show');
+
+//Attendance
+Route::get('attendance/{eventId}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
 Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
 
 
+// Certificates
+Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 
 
+//QRScanner
+Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');
 
-
-Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
-
+// Handle retrieving of option fields
 Route::get('get-regions', [RegionsController::class, 'getRegions'])->middleware('auth');
 Route::get('get-provinces/{psgcCode}', [RegionsController::class, 'getProvinces'])->middleware(middleware: 'auth');
 Route::get('get-municipalities/{psgcCode}', [RegionsController::class, 'getMunicipalities'])->middleware(middleware: 'auth');
 Route::get('get-barangay/{psgcCode}', action: [RegionsController::class, 'getBarangays'])->middleware(middleware: 'auth');
 Route::get('get-facilities/{psgcCode}', action: [RegionsController::class, 'getFacilities'])->middleware(middleware: 'auth');
-
-
-
 
 require __DIR__ . '/settings.php';

@@ -7,6 +7,7 @@ import { renderOptions } from '@/components/forms/render-options';
 import { TablePagination } from '@/components/forms/table-pagination';
 import { Button } from '@/components/ui/button';
 
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogClose,
@@ -79,7 +80,7 @@ export default function Events({ eventsList }: any) {
     const handleCluster = useCallback(
         (
             fieldName: keyof ClusterType | 'addNew' | 'delete',
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             value?: any,
             index?: number,
         ) => {
@@ -341,7 +342,11 @@ export default function Events({ eventsList }: any) {
                 </DialogContent>
             </Dialog>
             <div className="px-5">
-                <ListTable eventsList={eventsList.data}></ListTable>
+                <Card>
+                    <CardContent>
+                        <ListTable eventsList={eventsList.data}></ListTable>
+                    </CardContent>
+                </Card>
             </div>
 
             <TablePagination links={eventsList.links}></TablePagination>
