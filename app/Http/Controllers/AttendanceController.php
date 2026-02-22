@@ -14,12 +14,16 @@ class AttendanceController extends Controller
     public function show(Request $request, $eventId)
     {
 
+
+        // Retrives all clusters with coresponding eventId and all the facilities under those cluster.
         $event = Event::with([
             'clusters.facilities',
         ])->find($eventId);
 
+
+        // Renders the participant table
         $eventParticipants = $event->eventParticipants()
-            ->with(['participant', 'attendances'])
+            ->with(['participant', 'attendances'])->orderByDesc('created_at')
             ->paginate(10);
 
         return Inertia::render(

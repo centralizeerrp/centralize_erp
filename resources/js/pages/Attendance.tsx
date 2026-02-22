@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Form, Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import {
     Building,
     CalendarCheck2,
@@ -11,12 +11,12 @@ import {
     User,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
 import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
 import { ParticipantTable } from '@/components/attendance/participant-table';
+import { TablePagination } from '@/components/forms/table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,15 +29,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 
+import { participantHandler } from '@/hooks/participantsHandler';
 import AppLayout from '@/layouts/app-layout';
 
-type FlashType = {
-    success?: string | undefined;
-    error?: string | undefined;
-};
-
 const Attendance = ({ event, eventParticipants }: any) => {
-    const { flash } = usePage<{ flash: FlashType }>().props;
     const [isRegistrationModalShown, toggleRegistraionModal] =
         useState<boolean>(false);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
@@ -47,11 +42,23 @@ const Attendance = ({ event, eventParticipants }: any) => {
     const [selectedParticipant, setSelectedParticipant] =
         useState<ParticipantType>();
 
-    const participantForm = useForm<ParticipantType>();
     const handleEditClick = (participant: ParticipantType) => {
+        console.log('EDIT CLICK', participant);
         setSelectedParticipant(participant);
         toggleEditModal(true);
     };
+    const {
+        participantForm,
+        onChangeVal,
+        onCreateNewParticipant,
+        onUpdateParticipant,
+    } = participantHandler({
+        event: event,
+        setSelectedParticipant: setSelectedParticipant,
+        toggleEditModal: toggleEditModal,
+        participantId: selectedParticipant?.id,
+    });
+    // Used for updating, fills all the field with user data if edit is pressed on participant table. If not, left empty for creating new
     useEffect(() => {
         if (selectedParticipant) {
             participantForm.setData({
@@ -62,34 +69,18 @@ const Attendance = ({ event, eventParticipants }: any) => {
                 age: Number(selectedParticipant.age) || 0,
                 designation: selectedParticipant.designation || '',
                 gender: selectedParticipant.gender || '',
+                facility_name: selectedParticipant.facility_name || '',
                 email: selectedParticipant.email || '',
-                mobile_number: Number(selectedParticipant.mobile_number) || 0,
+                mobile_number: selectedParticipant.mobile_number || '',
+
+                cluster_id: selectedParticipant?.cluster_id || '',
             });
+            console.log(participantForm.data);
         } else {
-            participantForm.reset(); // clear form for "Add Participant"
+            participantForm.reset();
         }
-    }, [participantForm, selectedParticipant]);
-
-    useEffect(() => {
-        if (flash.success) {
-            toast.success('Event Registered!');
-            toggleRegistraionModal((prev) => !prev);
-
-            return;
-        }
-        if (flash.error) {
-            toast.error('Failed to Register!');
-            return;
-        }
-    }, [flash]);
-    console.log(eventParticipants.data);
-
-    const onChangeVal = (
-        fieldName: keyof ParticipantType,
-        value: string | number,
-    ) => {
-        participantForm.setData(fieldName, value);
-    };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedParticipant]);
 
     return (
         <AppLayout>
@@ -203,17 +194,13 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     toggleEditModal={toggleEditModal}
                     handleEditClick={handleEditClick}
                 ></ParticipantTable>
+                {/* CREATE NEW */}
                 <Dialog
                     open={isRegistrationModalShown}
                     onOpenChange={toggleRegistraionModal}
                 >
                     <DialogContent className="min-w-[50%]">
-                        <Form
-                            method="post"
-                            action={route('register-event.store', {
-                                event: event.id,
-                            })}
-                        >
+                        <form onSubmit={onCreateNewParticipant}>
                             <DialogHeader>
                                 <DialogTitle>Add a Participant</DialogTitle>
                                 <DialogDescription>
@@ -238,13 +225,13 @@ const Attendance = ({ event, eventParticipants }: any) => {
                                 <User></User>
                                 Register Participant
                             </button>
-                        </Form>
+                        </form>
                     </DialogContent>
                 </Dialog>
                 {/* EDIT MODAL */}
                 <Dialog open={isEditModalShow} onOpenChange={toggleEditModal}>
                     <DialogContent className="min-w-[50%]">
-                        <Form method="put">
+                        <form onSubmit={onUpdateParticipant}>
                             <DialogHeader>
                                 <DialogTitle>Edit a Participant</DialogTitle>
                                 <DialogDescription>
@@ -257,19 +244,19 @@ const Attendance = ({ event, eventParticipants }: any) => {
                                 event_type: event.type,
                                 clusters: event.clusters,
                                 facility_name: event.facility,
-
                                 participantForm: participantForm,
                                 onChangeVal: onChangeVal,
                             }) ?? <p></p>}
 
-                            <button
+                            <Button
                                 type="submit"
-                                className="mt-3 flex w-full cursor-pointer justify-center gap-2 rounded border bg-white py-2 text-black"
+                                className="my-2 flex w-full gap-2"
+                                size="lg"
                             >
                                 <User></User>
                                 Update Participant
-                            </button>
-                        </Form>
+                            </Button>
+                        </form>
                     </DialogContent>
                 </Dialog>
                 <InvolvedFacilitiesModal
@@ -280,7 +267,10 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     toggleFacilitiesIncludedModal={
                         toggleFacilitiesIncludedModal
                     }
-                ></InvolvedFacilitiesModal>{' '}
+                ></InvolvedFacilitiesModal>
+                <TablePagination
+                    links={eventParticipants.links}
+                ></TablePagination>
             </div>
         </AppLayout>
     );

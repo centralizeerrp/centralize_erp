@@ -18,7 +18,6 @@ import { Button } from '../ui/button';
 
 export const ParticipantTable = ({
     eventParticipants,
-
     handleEditClick,
 }: any) => {
     return (
@@ -26,7 +25,6 @@ export const ParticipantTable = ({
             <TableHeader>
                 <TableRow>
                     <TableHead>ID</TableHead>
-
                     <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Age</TableHead>
@@ -76,9 +74,13 @@ export const ParticipantTable = ({
                                         <Button
                                             className="w-full"
                                             onClick={() => {
-                                                handleEditClick(
-                                                    item.participant,
-                                                );
+                                                const tmp = {
+                                                    ...item.participant,
+                                                    cluster_id: item.cluster_id,
+                                                    facility_name:
+                                                        item.facility_name,
+                                                };
+                                                handleEditClick(tmp);
                                             }}
                                         >
                                             Edit

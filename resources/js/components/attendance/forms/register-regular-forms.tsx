@@ -123,23 +123,15 @@ const RegisterRegularForms = ({
                         onChange={(e) =>
                             onChangeVal('designation', e.target.value)
                         }
+                        value={participantForm.data.designation || ''}
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     >
                         <option value="">Select Designation</option>
-                        {designations.map((item, index) => {
-                            if (participantForm.data.designation === item) {
-                                <option key={index} selected value={item}>
-                                    {item}
-                                </option>;
-                                return;
-                            }
-
-                            return (
-                                <option key={index} value={item}>
-                                    {item}
-                                </option>
-                            );
-                        })}
+                        {designations.map((item, index) => (
+                            <option key={index} value={item}>
+                                {item}
+                            </option>
+                        ))}
                     </select>
                 </div>
                 <div className="flex flex-col">
@@ -148,9 +140,7 @@ const RegisterRegularForms = ({
                         id="gender"
                         name="gender"
                         required
-                        onChange={(e) =>
-                            onChangeVal('mobile_number', e.target.value)
-                        }
+                        onChange={(e) => onChangeVal('gender', e.target.value)}
                         value={participantForm.data.gender || ''}
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     >
@@ -177,7 +167,9 @@ const RegisterRegularForms = ({
                         readOnly
                         name="facility_name"
                         className="mt-2 cursor-not-allowed rounded border px-2 py-2 shadow-2xs"
-                        value={facility_name}
+                        value={
+                            participantForm.data.facility_name || facility_name
+                        }
                         id="facility_name"
                     ></input>
                 </div>
@@ -208,7 +200,6 @@ const RegisterRegularForms = ({
                         maxLength={1}
                         // id="middle_initial"
                         // name="middle_initial"
-
                         required
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     />

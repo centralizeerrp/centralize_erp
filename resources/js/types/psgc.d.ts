@@ -32,6 +32,7 @@ type FacilityType = {
 };
 
 type ParticipantType = {
+    id?: string;
     first_name: string;
     last_name: string;
     middle_initial: string;
@@ -40,5 +41,10 @@ type ParticipantType = {
     designation: string;
     gender: string;
     email: string;
-    mobile_number: number;
+    facility_name;
+    mobile_number: string;
+
+    // for cluster assembly/Training type
+    cluster_id?: string;
+    facility_name?: string;
 };

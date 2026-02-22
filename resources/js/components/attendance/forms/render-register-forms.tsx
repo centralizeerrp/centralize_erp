@@ -34,7 +34,11 @@ const RenderRegisterForms = ({
     // Render
     const registerForms: { [key: keyof typeof tmp]: JSX.Element } = {
         Cluster: (
-            <RegisterClusterForms clusters={clusters}></RegisterClusterForms>
+            <RegisterClusterForms
+                clusters={clusters}
+                participantForm={participantForm}
+                onChangeVal={onChangeVal}
+            ></RegisterClusterForms>
         ),
         Regular: (
             <RegisterRegularForms

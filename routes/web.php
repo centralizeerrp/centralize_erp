@@ -7,6 +7,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventParticipantController;
 use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\UsersController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -27,9 +28,10 @@ Route::post('create-event', [EventController::class, 'store'])->middleware('auth
 Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
 
 
-// EventParticipant
-Route::post('register/{event}', [EventParticipantController::class, 'store'])->middleware('auth')->name('register-event.store');
-Route::get('user-register/{eventId}', [EventParticipantController::class, 'show'])->name('user-register-event.show');
+// Register
+Route::post('register/{event}', [RegisterController::class, 'store'])->middleware('auth')->name('register-event.store');
+Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->middleware('auth')->name('user-register-event.show');
+Route::put('user-update/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
 
 //Attendance
 Route::get('attendance/{eventId}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
