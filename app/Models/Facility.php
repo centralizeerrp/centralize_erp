@@ -11,6 +11,17 @@ class Facility extends Model
 {
     protected $table = "facilities";
 
+    public $timestamps = false;
+    protected $fillable = [
+        'facility_name',
+        'code',
+        'short_code',
+        'region_code',
+        'province_code',
+        'municipality_code',
+        'barangay_code',
+    ];
+
 
     // foreignKey is the name of the FK on the related class, while ownerkey is the name of the FK on the parent table.
     public function region(): BelongsTo

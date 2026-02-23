@@ -5,6 +5,7 @@ use App\Http\Controllers\CertificatesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventParticipantController;
+use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
@@ -37,7 +38,11 @@ Route::put('user-update/{participant}', action: [RegisterController::class, 'upd
 Route::get('attendance/{eventId}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
 Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
 
-
+//Facility Management
+Route::get('facilities-management', [FacilityController::class, 'index'])->name('facilities.index')->middleware('auth');
+Route::post('create-facility', [FacilityController::class, 'store'])->middleware('auth');
+Route::delete('delete-facility/{facility}', [FacilityController::class, 'destroy'])->middleware('auth')->name('facilities.destroy');
+Route::patch('/update-facility/{id}', [FacilityController::class, 'update'])->name('facility.update');
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 

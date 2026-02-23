@@ -8,7 +8,7 @@ import {
     ListCheck,
     Calendar,
     ShieldCheck,
-    QrCode,
+    QrCode,Hospital,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -54,6 +54,11 @@ const navigationItem: {
         name: 'Events',
         icon: Calendar,
         url: '/events',
+    },
+     {
+        name: 'Facilities',
+        icon: Hospital,
+        url: '/facilities-management',
     },
     {
         name: 'Certificates',
