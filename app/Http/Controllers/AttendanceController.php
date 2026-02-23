@@ -29,7 +29,10 @@ class AttendanceController extends Controller
         return Inertia::render(
             "Attendance",
             [
-                "event" => $event,
+                "event" => [
+                    ...$event->toArray(),
+                    "logo" => $event->logo()
+                ],
                 "eventParticipants" => $eventParticipants
             ]
         );

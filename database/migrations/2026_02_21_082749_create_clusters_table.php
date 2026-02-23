@@ -18,6 +18,7 @@ return new class extends Migration
             $table->binary('logo')->nullable();
             $table->string('region');
             $table->string('province');
+            $table->string('logo')->nullable();
             $table->string('municipality');
             $table->string('barangay');
             $table->string('address');

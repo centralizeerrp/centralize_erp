@@ -192,6 +192,22 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                         className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                     ></input>
                 </div>
+                <div className="flex flex-col">
+                    <Label htmlFor="logo">Municipality Logo</Label>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        id="logo"
+                        name="logo"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                            if (e.target.files && e.target.files[0])
+                                handleCluster('logo', e.target.files[0], index);
+                        }}
+                        required
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        placeholder="Hon. (Name of the Municipal Head)"
+                    />
+                </div>
             </div>
         </div>
     );

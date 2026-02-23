@@ -10,6 +10,7 @@ type TrainingFormsType = {
         barangay?: string;
         facility_code?: string;
         address: string;
+        logo: File | null | string;
     };
     regions: RegionsType[];
     provinces: ProvinceType[];
@@ -36,7 +37,7 @@ const TrainingForms = ({
 
                 <select
                     name="region"
-                    value={event.region}
+                    value={event.region || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('region', e.target.value)
                     }
@@ -57,7 +58,7 @@ const TrainingForms = ({
                 <Label htmlFor="province">Province</Label>
                 <select
                     name="province"
-                    value={event.province}
+                    value={event.province || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('province', e.target.value)
                     }
@@ -75,7 +76,7 @@ const TrainingForms = ({
                 <Label htmlFor="municipality">Municipality</Label>
                 <select
                     name="municipality"
-                    value={event.municipality}
+                    value={event.municipality || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('municipality', e.target.value)
                     }
@@ -93,7 +94,7 @@ const TrainingForms = ({
                 <Label htmlFor="barangay">Barangay</Label>
                 <select
                     name="barangay"
-                    value={event.barangay}
+                    value={event.barangay || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('barangay', e.target.value)
                     }
@@ -110,7 +111,7 @@ const TrainingForms = ({
             <div className="col-span-2">
                 <select
                     name="facility_code"
-                    value={event.facility_code}
+                    value={event.facility_code || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('facility_code', e.target.value)
                     }
@@ -131,10 +132,33 @@ const TrainingForms = ({
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                         onChangeInput('address', e.target.value)
                     }
-                    value={event.address}
+                    value={event.address || ''}
                     placeholder="Block/Street/Address"
                     className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                 ></input>
+            </div>
+
+            <div className="">
+                <Label htmlFor="logo">Municipality Logo</Label>
+                <input
+                    type="file"
+                    accept="image/*"
+                    id="logo"
+                    name="logo"
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                        if (e.target.files && e.target.files[0])
+                            onChangeInput('logo', e.target.files[0]);
+                    }}
+                    required
+                    className="mt-2 w-full rounded border px-2 py-2"
+                    placeholder="Hon. (Name of the Municipal Head)"
+                />
+                {event.logo && (
+                    <img
+                        src={event.logo as string}
+                        className="h-50 w-50 object-contain"
+                    ></img>
+                )}
             </div>
         </div>
     );

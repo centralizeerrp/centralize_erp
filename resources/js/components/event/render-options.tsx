@@ -14,6 +14,7 @@ type RenderOptionsType = {
         facility_code?: string;
         address: string;
         cluster_name?: string;
+        logo?: File | null | string;
     };
 
     clusters: ClusterType[] | undefined;
@@ -47,7 +48,7 @@ export const renderOptions = ({
     const render: { [key: string]: JSX.Element } = {
         Training: (
             <TrainingForms
-                event={event}
+                event={{ ...event, logo: event.logo ?? null }}
                 regions={regions}
                 provinces={provinces}
                 municipalities={municipalities}

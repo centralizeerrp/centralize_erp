@@ -10,26 +10,36 @@ import {
     Trash,
     User,
 } from 'lucide-react';
+
+import type { ChangeEvent } from 'react';
 import { useEffect, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
 import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
 import { ParticipantTable } from '@/components/attendance/participant-table';
-import { TablePagination } from '@/components/forms/table-pagination';
+import { renderOptions } from '@/components/event/render-options';
+import { TablePagination } from '@/components/event/table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 
+import { Label } from '@/components/ui/label';
+import { eventType } from '@/constants/constant';
+import useEventHandler from '@/hooks/eventHandler';
 import { participantHandler } from '@/hooks/participantsHandler';
+
+import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
 
 const Attendance = ({ event, eventParticipants }: any) => {
@@ -38,15 +48,18 @@ const Attendance = ({ event, eventParticipants }: any) => {
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
         useState<boolean>(false);
 
-    const [isEditModalShow, toggleEditModal] = useState<boolean>(false);
+    const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
+
     const [selectedParticipant, setSelectedParticipant] =
         useState<ParticipantType>();
 
     const handleEditClick = (participant: ParticipantType) => {
         console.log('EDIT CLICK', participant);
         setSelectedParticipant(participant);
-        toggleEditModal(true);
+        toggleRegistraionModal(true);
     };
+
+    // Used for updating, fills all the field with user data if edit is pressed on participant table. If not, left empty for creating new
     const {
         participantForm,
         onChangeVal,
@@ -55,10 +68,46 @@ const Attendance = ({ event, eventParticipants }: any) => {
     } = participantHandler({
         event: event,
         setSelectedParticipant: setSelectedParticipant,
-        toggleEditModal: toggleEditModal,
+        toggleEditModal: toggleRegistraionModal,
         participantId: selectedParticipant?.id,
     });
-    // Used for updating, fills all the field with user data if edit is pressed on participant table. If not, left empty for creating new
+
+    const {
+        event: currentEvent,
+        onChangeInput,
+        handleCluster,
+        onUpdateEvent,
+        // onSubmit,
+    } = useEventHandler();
+
+    useEffect(() => {
+        if (event) {
+            currentEvent.setData({
+                id: event.id || '',
+                name: event.name || '',
+                start_at: event.start_at || '',
+                end_at: event.end_at || '',
+                type: event.type || 'Training',
+                clusters: event.clusters || [],
+                logo: event.logo || null,
+                province: event.province || '',
+                region: event.region || '',
+                municipality: event.municipality || '',
+                barangay: event.barangay || '',
+                facility_code: event.facility_code || '',
+                address: event.address || '',
+                leader: event.leader || '',
+                position: event.position || '',
+            });
+        }
+    }, [event]);
+    const { regions, provinces, municipalities, barangays, facilities } =
+        usePSGC({
+            region: currentEvent.data.region,
+            province: currentEvent.data.province,
+            municipality: currentEvent.data.municipality,
+            barangay: currentEvent.data.barangay,
+        });
     useEffect(() => {
         if (selectedParticipant) {
             participantForm.setData({
@@ -108,14 +157,22 @@ const Attendance = ({ event, eventParticipants }: any) => {
                         </CardContent>
                     </Card>
                 </div>
+
                 <div className="ml-5 flex flex-1 flex-col items-start justify-center">
-                    <h1 className="scroll-m-20 text-center text-8xl font-extrabold tracking-tight text-balance">
-                        {event.name}
-                    </h1>
+                    <div className="flex flex-row">
+                        <img
+                            src={event.logo}
+                            className="h-25 w-auto rounded-full"
+                        ></img>
+                        <h1 className="scroll-m-20 text-center text-8xl font-extrabold tracking-tight text-balance">
+                            {event.name}
+                        </h1>
+                    </div>
+
                     <div className="flex flex-row gap-2">
                         <Badge className="mt-5">{event.type}</Badge>
                         <Badge variant="destructive" className="mt-5">
-                            Finished
+                            {event.status}
                         </Badge>
                     </div>
 
@@ -137,7 +194,18 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     </div>
 
                     <div className="mt-5 flex flex-row gap-3">
-                        <Button variant="default" size="lg">
+                        <Button
+                            variant="default"
+                            size="lg"
+                            // onClick={() => {
+                            //     console.log(currentEvent.data);
+                            //     console.log(regions.data);
+                            //     console.log(provinces.data);
+                            //     console.log(municipalities.data);
+                            //     console.log(barangays.data);
+                            // }}
+                            onClick={() => toggleEditEvent((prev) => !prev)}
+                        >
                             <Pencil />
                             Edit
                         </Button>
@@ -172,7 +240,10 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     ></Input>
 
                     <div className="flex flex-row gap-5">
-                        <Button size="lg">
+                        <Button
+                            size="lg"
+                            onClick={() => console.log(currentEvent.data.id)}
+                        >
                             <Download></Download>
                             Download as XLSX
                         </Button>
@@ -189,18 +260,22 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     </div>
                 </div>
                 <ParticipantTable
-                    event={event}
                     eventParticipants={eventParticipants.data}
-                    toggleEditModal={toggleEditModal}
                     handleEditClick={handleEditClick}
                 ></ParticipantTable>
-                {/* CREATE NEW */}
+                {/* CREATE NEW  OR EDIT*/}
                 <Dialog
                     open={isRegistrationModalShown}
                     onOpenChange={toggleRegistraionModal}
                 >
                     <DialogContent className="min-w-[50%]">
-                        <form onSubmit={onCreateNewParticipant}>
+                        <form
+                            onSubmit={
+                                selectedParticipant
+                                    ? onUpdateParticipant
+                                    : onCreateNewParticipant
+                            }
+                        >
                             <DialogHeader>
                                 <DialogTitle>Add a Participant</DialogTitle>
                                 <DialogDescription>
@@ -223,42 +298,180 @@ const Attendance = ({ event, eventParticipants }: any) => {
                                 className="mt-3 flex w-full cursor-pointer justify-center gap-2 rounded border bg-white py-2 text-black"
                             >
                                 <User></User>
-                                Register Participant
+                                {selectedParticipant
+                                    ? 'Update Participant'
+                                    : 'Create Participant'}
                             </button>
                         </form>
                     </DialogContent>
                 </Dialog>
-                {/* EDIT MODAL */}
-                <Dialog open={isEditModalShow} onOpenChange={toggleEditModal}>
+
+                {/* EDIT EVENT MDOAL */}
+                <Dialog open={isEditEventShown} onOpenChange={toggleEditEvent}>
                     <DialogContent className="min-w-[50%]">
-                        <form onSubmit={onUpdateParticipant}>
+                        <form>
                             <DialogHeader>
-                                <DialogTitle>Edit a Participant</DialogTitle>
+                                <DialogTitle>Edit Event</DialogTitle>
                                 <DialogDescription>
-                                    Modify the following fields
+                                    Edit the following event
                                 </DialogDescription>
                             </DialogHeader>
 
-                            {/* Renders different forms depending on the event_type */}
-                            {RenderRegisterForms({
-                                event_type: event.type,
-                                clusters: event.clusters,
-                                facility_name: event.facility,
-                                participantForm: participantForm,
-                                onChangeVal: onChangeVal,
-                            }) ?? <p></p>}
+                            <div className="no-scrollbar -mx-4 flex max-h-[50vh] flex-col gap-5 overflow-y-auto px-4">
+                                <div className="flex flex-col">
+                                    <Label htmlFor="ename">Name</Label>
+                                    <input
+                                        value={currentEvent.data.name || ''}
+                                        onChange={(
+                                            e: ChangeEvent<HTMLInputElement>,
+                                        ) =>
+                                            onChangeInput(
+                                                'name',
+                                                e.target.value,
+                                            )
+                                        }
+                                        id="name"
+                                        name="name"
+                                        required
+                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                    />
+                                </div>
+                                <div className="flex flex-col">
+                                    <Label htmlFor="start_at">Start Date</Label>
+                                    <input
+                                        value={currentEvent.data.start_at || ''}
+                                        type="date"
+                                        id="start_at"
+                                        name="start_at"
+                                        onChange={(
+                                            e: ChangeEvent<HTMLInputElement>,
+                                        ) =>
+                                            onChangeInput(
+                                                'start_at',
+                                                e.target.value,
+                                            )
+                                        }
+                                        required
+                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                    />
+                                </div>
+                                <div className="flex flex-col">
+                                    <Label htmlFor="end_date">End Date</Label>
+                                    <input
+                                        value={currentEvent.data.end_at || ''}
+                                        type="date"
+                                        id="end_at"
+                                        name="end_at"
+                                        onChange={(
+                                            e: ChangeEvent<HTMLInputElement>,
+                                        ) =>
+                                            onChangeInput(
+                                                'end_at',
+                                                e.target.value,
+                                            )
+                                        }
+                                        required
+                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                    />
+                                </div>
+                                <div className="flex flex-col">
+                                    <Label htmlFor="type">Type</Label>
+                                    <select
+                                        value={currentEvent.data.type || ''}
+                                        required
+                                        name="type"
+                                        onChange={(
+                                            e: ChangeEvent<HTMLSelectElement>,
+                                        ) =>
+                                            onChangeInput(
+                                                'type',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                    >
+                                        {eventType.map((type: string) => (
+                                            <option key={type} value={type}>
+                                                {type}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                            <Button
-                                type="submit"
-                                className="my-2 flex w-full gap-2"
-                                size="lg"
-                            >
-                                <User></User>
-                                Update Participant
-                            </Button>
+                                {/* Conditional Rendering, Training, Cluster Assembly, Workshop, Meeting   */}
+                                {renderOptions({
+                                    toRender: currentEvent.data.type,
+                                    event: currentEvent.data,
+                                    regions: regions.data ?? [],
+                                    provinces: provinces.data ?? [],
+                                    municipalities: municipalities.data ?? [],
+                                    barangays: barangays.data ?? [],
+                                    facilities: facilities.data ?? [],
+                                    clusters: currentEvent.data.clusters,
+                                    handleCluster: handleCluster,
+                                    onChangeInput: onChangeInput,
+                                }) ?? (
+                                    <>
+                                        <p>No event type selected.</p>
+                                    </>
+                                )}
+
+                                <div className="flex flex-col">
+                                    <Label htmlFor="leader">
+                                        Name of Signatory
+                                    </Label>
+                                    <input
+                                        id="leader"
+                                        name="leader"
+                                        onChange={(
+                                            e: ChangeEvent<HTMLInputElement>,
+                                        ) =>
+                                            onChangeInput(
+                                                'leader',
+                                                e.target.value,
+                                            )
+                                        }
+                                        value={currentEvent.data.leader || ''}
+                                        required
+                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                        placeholder="Hon. (Name of the Municipal Head)"
+                                    />
+                                </div>
+
+                                <div className="flex flex-col">
+                                    <Label htmlFor="position">
+                                        Position/Designation
+                                    </Label>
+                                    <input
+                                        id="position"
+                                        name="position"
+                                        onChange={(
+                                            e: ChangeEvent<HTMLInputElement>,
+                                        ) =>
+                                            onChangeInput(
+                                                'position',
+                                                e.target.value,
+                                            )
+                                        }
+                                        value={currentEvent.data.position || ''}
+                                        required
+                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                        placeholder="ex. Mayor/Kagawad/Kapitan"
+                                    />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button variant="outline">Cancel</Button>
+                                </DialogClose>
+                                <button onClick={onUpdateEvent} type="submit">
+                                    Update Event
+                                </button>
+                            </DialogFooter>
                         </form>
                     </DialogContent>
                 </Dialog>
+
                 <InvolvedFacilitiesModal
                     clusters={event.clusters}
                     isFacilitiesIncludedModalShown={

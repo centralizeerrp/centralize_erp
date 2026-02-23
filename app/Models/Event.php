@@ -28,6 +28,24 @@ class Event extends Model
 
     ];
 
+    protected $appends = ['status'];
+
+    public function getStatusAttribute()
+    {
+        $currentDate = now()->format('Y-m-d');
+
+        if ($currentDate < $this->start_at) {
+            $status = 'Upcoming';
+        } elseif ($currentDate > $this->end_at) {
+            $status = 'Finished';
+        } else {
+            $status = 'Ongoing';
+        }
+        return $status;
+    }
+
+
+
     public function eventRegion()
     {
         return $this->belongsTo(Region::class, 'region', 'psgc_10_digit_code');
@@ -65,5 +83,12 @@ class Event extends Model
     public function eventParticipants(): HasMany
     {
         return $this->hasMany(EventParticipant::class, 'event_id');
+    }
+    public function logo(): string | null
+    {
+        if ($this->logo) {
+            return asset('storage/' . $this->logo);
+        }
+        return null;
     }
 }

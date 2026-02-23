@@ -18,7 +18,8 @@ return new class extends Migration
             $table->integer('user_id');
             $table->string('type');
             $table->string('code');
-            $table->binary('logo')->nullable();
+            // Change to string temporary
+            $table->string('logo')->nullable();
             $table->string('leader');
             $table->string('position');
             $table->string('region');

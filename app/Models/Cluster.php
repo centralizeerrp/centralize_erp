@@ -16,6 +16,7 @@ class Cluster extends Model
         'province',
         'municipality',
         'barangay',
+        'logo',
         'cluster_name',
         'address'
     ];
