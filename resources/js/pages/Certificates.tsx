@@ -1,14 +1,12 @@
+import axios from 'axios';
 import { Head } from '@inertiajs/react';
-import Missing from '@/components/missing';
 import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { TablePagination } from '@/components/forms/table-pagination';
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -23,104 +21,149 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import { useState } from 'react';
 
-
 const Certificates = ({ events }: any) => {
-
-
-    const [eventInfo,setEventInfo]=useState({
-        name:"",
-        start_at:"",
-        end_at:""
-    });
+    const [eventInfo, setEventInfo] = useState({ id:"",name: "", participants: [] });
     const [open, setOpen] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    const handleRowClick = async (event:any) => {
+    setOpen(true);
+
+    setLoading(true);
+
+    try {
+        const response = await fetch(`/certificates/get-participants/${event.id}`, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest', // Tells Laravel this is an AJAX call
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`);
+        }
+
+        const data = await response.json(); // Fetch requires this manual step
+        setEventInfo({
+            id: event.id,
+            name: event.name,
+            participants: data
+        });
+    } catch (error) {
+        console.error("Fetch failed:", error);
+    } finally {
+        setLoading(false);
+    }
+};
 
     return (
         <AppLayout >
             <Head title="Certificates" />
 
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>{eventInfo.name}</DialogTitle>
+                        <DialogDescription>
+                            Select Participant to Manage Certificates
+                        </DialogDescription>
+                    </DialogHeader>
+                    
+                    <div className=" overflow-y-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>ID</TableHead>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead className="text-right">Action</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="text-center py-4">Loading...</TableCell>
+                                    </TableRow>
+                                ) : eventInfo.participants?.length > 0 ? (
+                                    eventInfo.participants.map((participant: any) => (
+                                        <tr key={participant.id} className="border-b hover:bg-slate-50 text-sm">
+                                            <td className="p-2">{participant.id}</td>
+                                            <td className="p-2 font-medium">
+                                                {participant.first_name} {participant.last_name}
+                                            </td>
+                                            <td className="p-2 text-right">
+                                                <Button size="sm" variant="outline" onClick={() => window.open(`/certificates/${participant.id}/${eventInfo.id}`, '_blank')}>
+                                                    Generate  {participant.id}
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="text-center p-4 text-gray-500">
+                                            No participants found.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
 
-            {/* DIALOG BOX FOR PARTICIPANTS */}
-              <Dialog open={open} onOpenChange={setOpen}>
-    
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{eventInfo.name}</DialogTitle>
-          <DialogDescription>
-            Select Participant to Manage Certificates
-          </DialogDescription>
-        </DialogHeader>
-            <table>
-                <th>
-                    <td>
-                        id
-                    </td>
-                    <td>
-                        
-                    </td>
-                </th>
-            </table>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Close</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Close</Button>
+                        </DialogClose>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
             <div className="flex flex-col p-20">
-                <h1 className=" ml-10 text-2xl font-bold">Certificates</h1>
-             <div className="px-5">
-                <Card>
-                    <CardContent>
-                           <Table className="w-[70%] place-self-center">
-               
-
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Event</TableHead>
-                        <TableHead>Start Date</TableHead>
-                        <TableHead>End Date</TableHead>
-                      
-                    </TableRow>
-                </TableHeader>
-
-                <TableBody>
-                    {events?.data.map((event: any) => (
-                        <TableRow key={event.id} onClick={()=> {setEventInfo(event); setOpen(true)}}>
-                            <TableCell className="font-medium">
-                                {event.name}
-                            </TableCell>
-                            <TableCell className="font-medium">
-                               {new Date(event.start_at).toLocaleDateString('en-US', {
-                                month: '2-digit',
-                                day: '2-digit',
-                                year: 'numeric',
-                            }).replace(/\//g, '-')}
-                            </TableCell>
-                            <TableCell className="font-medium">
-                               {new Date(event.end_at).toLocaleDateString('en-US', {
-                                month: '2-digit',
-                                day: '2-digit',
-                                year: 'numeric',
-                            }).replace(/\//g, '-')}
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-                    </CardContent>
-                </Card>
-
-                 <TablePagination links={events.links}></TablePagination>
+                <h1 className="ml-10 text-2xl font-bold mb-5">Certificates</h1>
+                <div className="px-5">
+                    <Card>
+                        <CardContent className="pt-6">
+                            <Table className="w-full">
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Event</TableHead>
+                                        <TableHead>Start Date</TableHead>
+                                        <TableHead>End Date</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {events?.data.map((event: any) => (
+                                        <TableRow 
+                                            key={event.id} 
+                                            className="cursor-pointer"
+                                            onClick={() => handleRowClick(event)}
+                                        >
+                                            <TableCell className="font-medium">
+                                                {event.name || event.title}
+                                            </TableCell>
+                                            <TableCell>
+                                                {new Date(event.start_at).toLocaleDateString('en-US', {
+                                                    month: '2-digit', day: '2-digit', year: 'numeric',
+                                                }).replace(/\//g, '-')}
+                                            </TableCell>
+                                            <TableCell>
+                                                {new Date(event.end_at).toLocaleDateString('en-US', {
+                                                    month: '2-digit', day: '2-digit', year: 'numeric',
+                                                }).replace(/\//g, '-')}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                    <div className="mt-4">
+                        <TablePagination links={events.links} />
+                    </div>
+                </div>
             </div>
-
-            </div>
-            
         </AppLayout>
     );
 };

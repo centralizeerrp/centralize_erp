@@ -41,6 +41,8 @@ Route::delete('delete-facility/{facility}', [FacilityController::class, 'destroy
 Route::patch('/update-facility/{id}', [FacilityController::class, 'update'])->name('facility.update');
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
+Route::get('/certificates/get-participants/{eventId}', [CertificatesController::class, 'getParticipants']);
+Route::get('/certificates/{participantId}/{eventId}', [CertificatesController::class, 'showMedTechCertificate'])->name('certificates.medtech.show')->middleware('auth');
 
 
 //QRScanner

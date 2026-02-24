@@ -26,6 +26,13 @@ class Participant extends Model
         return $this->hasMany(EventParticipant::class);
     }
 
+    public function events()
+{
+    return $this->belongsToMany(Event::class, 'event_participants', 'participant_id', 'event_id')
+                ->withPivot('registration_id')
+                ->withTimestamps();
+}
+
     // Diko pa alam ano ginagawa neto, dito muna sha
     // public function attendances()
     // {

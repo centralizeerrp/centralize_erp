@@ -77,6 +77,6 @@ class Event extends Model
    public function participants()
 {
     // This tells Laravel: "Get Participants by looking at the event_participant table"
-    return $this->belongsToMany(Participant::class, 'event_participant');
+    return $this->belongsToMany(Participant::class, 'event_participants');
 }
 }
