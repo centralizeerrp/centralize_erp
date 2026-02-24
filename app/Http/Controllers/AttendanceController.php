@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
 use App\Models\Event;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,8 +14,6 @@ class AttendanceController extends Controller
 
     public function show(Request $request, $eventId)
     {
-
-
         // Retrives all clusters with coresponding eventId and all the facilities under those cluster.
         $event = Event::with([
             'clusters.facilities',
@@ -25,7 +24,6 @@ class AttendanceController extends Controller
         $eventParticipants = $event->eventParticipants()
             ->with(['participant', 'attendances'])->orderByDesc('created_at')
             ->paginate(10);
-
         return Inertia::render(
             "Attendance",
             [
@@ -36,5 +34,21 @@ class AttendanceController extends Controller
                 "eventParticipants" => $eventParticipants
             ]
         );
+    }
+
+
+    public function update(Attendance $attendance, Request $request)
+    {
+        $fields = $request->validate([
+            'hasAttended' => 'required|boolean',
+            'hours_attended' => 'required|integer'
+        ]);
+
+        $attendance->fill($fields);
+
+        if ($attendance->isDirty()) {
+            $attendance->save();
+        }
+        return back();
     }
 }

@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 
-import type { ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { ListTable } from '@/components/event/list-table';
 
 import { renderOptions } from '@/components/event/render-options';
@@ -16,8 +16,8 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { eventType } from '@/constants/constant';
@@ -38,16 +38,27 @@ export default function Events({ eventsList }: any) {
             barangay: event.data.barangay,
         });
 
+    const [isCreateModalShown, toggleCreateModal] = useState<boolean>(false);
     return (
         <AppLayout>
             <Head title="Events!" />
 
-            <Dialog>
-                <DialogTrigger asChild>
-                    <Button variant="outline" size="default">
-                        Create Event
-                    </Button>
-                </DialogTrigger>
+            <div className="my-5 flex flex-row gap-5 px-5">
+                <Input
+                    name="search_event"
+                    className="px-3 py-2"
+                    placeholder="Search something"
+                ></Input>
+                <Button
+                    variant="outline"
+                    size="default"
+                    onClick={() => toggleCreateModal((prev) => !prev)}
+                >
+                    Create Event
+                </Button>
+            </div>
+
+            <Dialog open={isCreateModalShown} onOpenChange={toggleCreateModal}>
                 <DialogContent className="min-w-[50%]">
                     <form onSubmit={onSubmit}>
                         <DialogHeader>
@@ -88,6 +99,7 @@ export default function Events({ eventsList }: any) {
                                     }
                                     required
                                     className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                    min={new Date().toISOString().split('T')[0]}
                                 />
                             </div>
                             <div className="flex flex-col">
@@ -97,12 +109,14 @@ export default function Events({ eventsList }: any) {
                                     type="date"
                                     id="end_at"
                                     name="end_at"
+                                    disabled={!event.data.start_at}
                                     onChange={(
                                         e: ChangeEvent<HTMLInputElement>,
                                     ) =>
                                         onChangeInput('end_at', e.target.value)
                                     }
                                     required
+                                    min={event.data.start_at || ''}
                                     className="mt-2 rounded border px-2 py-2 shadow-2xs"
                                 />
                             </div>
@@ -193,12 +207,14 @@ export default function Events({ eventsList }: any) {
                     </form>
                 </DialogContent>
             </Dialog>
-            <div className="my-auto px-5">
+            <div className="px-5">
                 <Card className="">
                     <CardContent>
-                        <ListTable
-                            eventsList={eventsList.data ?? []}
-                        ></ListTable>
+                        <Card className="px-2">
+                            <ListTable
+                                eventsList={eventsList.data ?? []}
+                            ></ListTable>
+                        </Card>
                     </CardContent>
                 </Card>
             </div>

@@ -1,15 +1,22 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useForm } from '@inertiajs/react';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import { route } from 'ziggy-js';
 import { initialValue } from '@/constants/constant';
 
 const useEventHandler = () => {
+    // Form itself
     const event = useForm<EventType>(initialValue);
 
+    // Setters for delete function
+    const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
+    const [eventId, setEventId] = useState<number | null>(null);
+    // Handle input change
     const onChangeInput = useCallback(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (fieldName: keyof EventType, value: any) => {
+            // Empties next droptown if new region select
+
             if (fieldName === 'region') {
                 event.setData((prev: EventType) => ({
                     ...prev,
@@ -21,7 +28,7 @@ const useEventHandler = () => {
                 }));
                 return;
             }
-
+            // Empties next droptown if new province select
             if (fieldName === 'province') {
                 event.setData((prev: EventType) => ({
                     ...prev,
@@ -32,7 +39,7 @@ const useEventHandler = () => {
                 }));
                 return;
             }
-
+            // Empties next droptown if new municipality select
             if (fieldName === 'municipality') {
                 event.setData((prev: EventType) => ({
                     ...prev,
@@ -42,13 +49,14 @@ const useEventHandler = () => {
                 }));
                 return;
             }
-            // Add new cluster block, doesnt include any data
+            // Add the input to respective field
             console.log(fieldName, value);
             event.setData(fieldName, value);
         },
         [event],
     );
 
+    // Handles cluster types
     const handleCluster = useCallback(
         (
             fieldName: keyof ClusterType | 'addNew' | 'delete',
@@ -56,11 +64,12 @@ const useEventHandler = () => {
             value?: any,
             index?: number,
         ) => {
+            // adds new block but empty
             if (fieldName === 'addNew') {
                 event.setData('clusters', [
                     ...(event.data.clusters ?? []),
                     {
-                        id: null, // IMPORTANT: marks it as "new" for backend
+                        id: null,
                         region: '',
                         province: '',
                         municipality: '',
@@ -74,35 +83,40 @@ const useEventHandler = () => {
                 return;
             }
 
+            // Delete cluster block
             if (fieldName === 'delete') {
+                // Cant delete first
                 if (index === 0) {
                     toast.error('Cannot delete first Cluster!');
                     return;
                 }
+                // Filter the delete target
                 const newCluster = (event.data.clusters ?? []).filter(
                     (_, i) => i !== index,
                 );
+
                 event.setData('clusters', newCluster);
                 return;
             }
 
             if (index === undefined || fieldName === undefined) return;
-
             const newCluster = event.data.clusters?.map((cluster, i) => {
                 // If doesnt exist, return
                 if (i !== index) return cluster;
 
                 // Updates the facilities per cluster
                 if (fieldName === 'facilities') {
-                    const currentCluster = cluster.facilities ?? [];
-                    console.log(typeof value);
+                    const currentCluster = (cluster.facilities ?? []).map(
+                        (f: any) => (typeof f === 'number' ? f : Number(f.id)),
+                    );
+                    const numericValue = Number(value);
                     // Check if the selected facility is already included
                     if (currentCluster.includes(value)) {
                         // If true, remove that facility (uncheck)
                         return {
                             ...cluster,
                             facilities: currentCluster.filter(
-                                (i) => i !== value,
+                                (f) => f !== numericValue,
                             ),
                         };
                     }
@@ -124,10 +138,11 @@ const useEventHandler = () => {
         [event],
     );
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // Handle submit form
     const onSubmit = (e: any) => {
         e.preventDefault();
 
+        // Cleanup before sending
         event.transform((payload) => {
             if (payload.type === 'Cluster') {
                 console.log(payload);
@@ -163,7 +178,6 @@ const useEventHandler = () => {
         });
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const onUpdateEvent = (e: any) => {
         console.log(event.data);
         e.preventDefault();
@@ -201,8 +215,24 @@ const useEventHandler = () => {
             },
         });
     };
+    const handleDelete = (eventId: number) => {
+        setEventId(eventId);
+        toggleDeleteModal(true);
+    };
 
-    return { event, onChangeInput, handleCluster, onSubmit, onUpdateEvent };
+    // Exports ALL;
+    return {
+        event,
+        onChangeInput,
+        handleCluster,
+        onSubmit,
+        onUpdateEvent,
+        handleDelete,
+        isDeleteShown,
+        toggleDeleteModal,
+        eventId,
+        setEventId,
+    };
 };
 
 export default useEventHandler;

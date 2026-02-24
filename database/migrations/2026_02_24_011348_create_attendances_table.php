@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('attendances', function (Blueprint $table) {
+        Schema::create('attendance', function (Blueprint $table) {
             $table->id();
             $table->foreignId('event_participants_id')->constrained()->cascadeOnDelete();
             $table->timestamp('date_on');

@@ -20,6 +20,10 @@ Route::get('/', function () {
 })->name('home');
 
 
+// Dashboard
+Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
+
+
 // Event
 Route::get('events', [EventController::class, 'index'])->name('event')->middleware('auth')->name('event.index');
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
@@ -37,10 +41,7 @@ Route::put('user-update/{participant}', action: [RegisterController::class, 'upd
 
 //Attendance
 Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
-Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
-
-
-
+Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
 
 
 // Certificates

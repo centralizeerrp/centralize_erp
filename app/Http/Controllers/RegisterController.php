@@ -92,9 +92,16 @@ class RegisterController extends Controller
         $date_on = Carbon::parse($event->start_at);
         $end_at = Carbon::parse($event->end_at);
 
+        if ($date_on->gt($end_at)) {
+            [$date_on, $end_at] = [$end_at, $date_on]; // swap
+        }
 
         // Handles generation of events, will loop through until reaches the end of the event. ie 10-02-2026 - 10-04-2026, will add 3 new rows to attendance table
+
+
+
         while ($date_on <= $end_at) {
+
             Attendance::create([
                 'event_participants_id' => $eventParticipant->id,
                 'date_on' => $date_on,

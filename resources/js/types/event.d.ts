@@ -3,7 +3,7 @@
 type EventTypeSelection = 'Training' | 'Meeting' | 'Cluster' | 'Workshop';
 
 type ClusterType = {
-    id?: string | null;
+    id?: number | null;
     region: string;
     province: string;
     municipality: string;

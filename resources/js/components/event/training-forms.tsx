@@ -1,4 +1,4 @@
-import { type ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import React from 'react';
 import { Label } from '@/components/ui/label';
 
@@ -30,6 +30,19 @@ const TrainingForms = ({
     facilities,
     onChangeInput,
 }: TrainingFormsType) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [imagePreview, setImagePreview] = useState<any>();
+
+    const handlePreviewImage = (e: ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
+
+        const tmp = e.target.files[0];
+        const preview = URL.createObjectURL(tmp);
+        setImagePreview(preview);
+
+        onChangeInput('logo', tmp);
+    };
+
     return (
         <div className="grid grid-cols-2 gap-1">
             <div className="w-full">
@@ -147,18 +160,16 @@ const TrainingForms = ({
                     name="logo"
                     onChange={(e: ChangeEvent<HTMLInputElement>) => {
                         if (e.target.files && e.target.files[0])
-                            onChangeInput('logo', e.target.files[0]);
+                            handlePreviewImage(e);
                     }}
-                    required
                     className="mt-2 w-full rounded border px-2 py-2"
                     placeholder="Hon. (Name of the Municipal Head)"
                 />
-                {event.logo && (
-                    <img
-                        src={event.logo as string}
-                        className="h-50 w-50 object-contain"
-                    ></img>
-                )}
+                <img
+                    src={imagePreview ?? `${event.logo}`}
+                    alt="Logo Preview"
+                    className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
+                />
             </div>
         </div>
     );

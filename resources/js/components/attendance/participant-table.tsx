@@ -16,6 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+
 import { Button } from '../ui/button';
 import AttendanceModal from './attendance-modal';
 
@@ -65,19 +66,17 @@ export const ParticipantTable = ({
                                 {item.participant.mobile_number}
                             </TableCell>
                             <TableCell className="flex flex-wrap gap-5">
-                                {item.attendances.map(
-                                    (item: any, index: number) => (
+                                {item.attendances.map((item: any) => {
+                                    return (
                                         <Button
                                             key={item.id}
                                             onClick={() => {
                                                 setParticipantAttendance(item);
                                                 toggleAttendanceModal(true);
                                             }}
-                                        >
-                                            {index + 1}
-                                        </Button>
-                                    ),
-                                )}
+                                        ></Button>
+                                    );
+                                })}
                             </TableCell>
 
                             <TableCell className="text-right">

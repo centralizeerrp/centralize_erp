@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { MoreHorizontalIcon } from 'lucide-react';
 
-import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -19,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import useEventHandler from '@/hooks/eventHandler';
 import { DeleteEvent } from './delete-confirmation';
 
 interface ListTableProps {
@@ -26,13 +26,13 @@ interface ListTableProps {
 }
 
 export function ListTable({ eventsList }: ListTableProps) {
-    const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
-    const [eventId, setEventId] = useState<number | null>(null);
-
-    const handle = (eventId: number) => {
-        setEventId(eventId);
-        toggleDeleteModal(true);
-    };
+    const {
+        handleDelete,
+        isDeleteShown,
+        toggleDeleteModal,
+        eventId,
+        setEventId,
+    } = useEventHandler();
     return (
         <>
             <Table>
@@ -54,7 +54,7 @@ export function ListTable({ eventsList }: ListTableProps) {
                         console.log(item.id);
                         return (
                             <TableRow key={index}>
-                                <TableCell className="font-medium">
+                                <TableCell className="px-4 py-6 font-medium">
                                     {item.id}
                                 </TableCell>
                                 <TableCell>{item.name}</TableCell>
@@ -113,7 +113,7 @@ export function ListTable({ eventsList }: ListTableProps) {
                                             <DropdownMenuItem variant="destructive">
                                                 <Button
                                                     onClick={() =>
-                                                        handle(item.id)
+                                                        handleDelete(item.id)
                                                     }
                                                 >
                                                     Delete
@@ -136,7 +136,7 @@ export function ListTable({ eventsList }: ListTableProps) {
                         toggleDeleteModal(open);
 
                         if (!open) {
-                            setEventId(null); // 🔥 clear id when closing
+                            setEventId(null);
                         }
                     }}
                 ></DeleteEvent>

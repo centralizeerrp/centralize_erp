@@ -1,6 +1,6 @@
 import { type ChangeEvent } from 'react';
 import React from 'react';
-import { Label } from '@/components/ui/label';  
+import { Label } from '@/components/ui/label';
 type TrainingFormsType = {
     event: {
         region?: string;

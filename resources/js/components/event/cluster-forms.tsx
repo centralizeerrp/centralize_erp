@@ -44,6 +44,7 @@ export const ClusterForms = ({
     return (
         <>
             {clusters?.map((item, index: number) => {
+                console.log(typeof item.id);
                 return (
                     <ClusterRow
                         key={index}

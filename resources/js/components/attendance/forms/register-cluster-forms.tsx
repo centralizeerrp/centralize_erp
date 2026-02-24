@@ -75,7 +75,7 @@ const RegisterClusterForms = ({
 
             <div className="grid grid-cols-5 gap-5">
                 <div className="col-span-2 flex flex-col">
-                    <Label htmlFor="suffix">
+                    <Label htmlFor="middle_initial">
                         Middle Initial <span className="text-red-500">*</span>
                     </Label>
                     <input
@@ -100,7 +100,6 @@ const RegisterClusterForms = ({
                         name="suffix"
                         value={participantForm.data.suffix || ''}
                         onChange={(e) => onChangeVal('suffix', e.target.value)}
-                        required
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     >
                         <option value="">Not Applicable</option>

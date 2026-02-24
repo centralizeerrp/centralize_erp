@@ -11,13 +11,13 @@ import {
     User,
 } from 'lucide-react';
 
-import type { ChangeEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { type ChangeEvent, useEffect, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
 import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
 import { ParticipantTable } from '@/components/attendance/participant-table';
+import { DeleteEvent } from '@/components/event/delete-confirmation';
 import { renderOptions } from '@/components/event/render-options';
 import { TablePagination } from '@/components/event/table-pagination';
 import { Badge } from '@/components/ui/badge';
@@ -77,6 +77,11 @@ const Attendance = ({ event, eventParticipants }: any) => {
         onChangeInput,
         handleCluster,
         onUpdateEvent,
+        handleDelete,
+        isDeleteShown,
+        toggleDeleteModal,
+        eventId,
+        setEventId,
         // onSubmit,
     } = useEventHandler();
 
@@ -109,6 +114,8 @@ const Attendance = ({ event, eventParticipants }: any) => {
             municipality: currentEvent.data.municipality,
             barangay: currentEvent.data.barangay,
         });
+
+    // Determines if its updating or creating new
     useEffect(() => {
         if (selectedParticipant) {
             participantForm.setData({
@@ -195,22 +202,21 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     </div>
 
                     <div className="mt-5 flex flex-row gap-3">
+                        {event.status === 'Upcoming' && (
+                            <Button
+                                variant="default"
+                                size="lg"
+                                onClick={() => toggleEditEvent((prev) => !prev)}
+                            >
+                                <Pencil />
+                                Edit
+                            </Button>
+                        )}
                         <Button
-                            variant="default"
+                            variant="destructive"
                             size="lg"
-                            // onClick={() => {
-                            //     console.log(currentEvent.data);
-                            //     console.log(regions.data);
-                            //     console.log(provinces.data);
-                            //     console.log(municipalities.data);
-                            //     console.log(barangays.data);
-                            // }}
-                            onClick={() => toggleEditEvent((prev) => !prev)}
+                            onClick={() => handleDelete(event.id)}
                         >
-                            <Pencil />
-                            Edit
-                        </Button>
-                        <Button variant="destructive" size="lg">
                             <Trash />
                             Delete
                         </Button>
@@ -260,10 +266,13 @@ const Attendance = ({ event, eventParticipants }: any) => {
                         </Button>
                     </div>
                 </div>
-                <ParticipantTable
-                    eventParticipants={eventParticipants.data}
-                    handleEditClick={handleEditClick}
-                ></ParticipantTable>
+                <div>
+                    <ParticipantTable
+                        eventParticipants={eventParticipants.data}
+                        handleEditClick={handleEditClick}
+                    ></ParticipantTable>
+                </div>
+
                 {/* CREATE NEW  OR EDIT*/}
                 <Dialog
                     open={isRegistrationModalShown}
@@ -344,6 +353,7 @@ const Attendance = ({ event, eventParticipants }: any) => {
                                         type="date"
                                         id="start_at"
                                         name="start_at"
+                                        min={currentEvent.data.start_at || ''}
                                         onChange={(
                                             e: ChangeEvent<HTMLInputElement>,
                                         ) =>
@@ -363,6 +373,7 @@ const Attendance = ({ event, eventParticipants }: any) => {
                                         type="date"
                                         id="end_at"
                                         name="end_at"
+                                        min={currentEvent.data.start_at || ''}
                                         onChange={(
                                             e: ChangeEvent<HTMLInputElement>,
                                         ) =>
@@ -389,7 +400,8 @@ const Attendance = ({ event, eventParticipants }: any) => {
                                                 e.target.value,
                                             )
                                         }
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                        disabled={!!currentEvent.data.type}
+                                        className={`mt-2 rounded border px-2 py-2 shadow-2xs ${currentEvent.data.type ? 'cursor-not-allowed' : ''}`}
                                     >
                                         {eventType.map((type: string) => (
                                             <option key={type} value={type}>
@@ -482,6 +494,20 @@ const Attendance = ({ event, eventParticipants }: any) => {
                         toggleFacilitiesIncludedModal
                     }
                 ></InvolvedFacilitiesModal>
+
+                {isDeleteShown && (
+                    <DeleteEvent
+                        eventId={eventId}
+                        isDeleteShown={isDeleteShown}
+                        toggleDeleteModal={(open) => {
+                            toggleDeleteModal(open);
+
+                            if (!open) {
+                                setEventId(null);
+                            }
+                        }}
+                    ></DeleteEvent>
+                )}
                 <TablePagination
                     links={eventParticipants.links}
                 ></TablePagination>

@@ -157,7 +157,7 @@ const RegisterRegularForms = ({
             {event_type === 'Training' ? (
                 <div className="flex flex-col">
                     <Label htmlFor="gender">
-                        Facility
+                        Facility{' '}
                         <span className="font-bold text-red-500">
                             (Event under {event_type}. Cannot be edited)
                         </span>

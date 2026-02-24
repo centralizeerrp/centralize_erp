@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\Cluster;
 use App\Models\Event;
+use App\Models\EventParticipant;
 use App\Models\Facility;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -116,8 +117,8 @@ class EventController extends Controller
     {
         $event = Event::with('eventParticipants.attendances')->findOrFail($eventId);
 
-        $oldStartDate = $request->input('start_at');
-        $oldEndDate = $request->input('end_at');
+        $oldStartDate = $event->start_at;
+        $oldEndDate = $event->end_at;
 
 
         $fields = $request->validate([
@@ -137,12 +138,13 @@ class EventController extends Controller
 
 
             'clusters' => 'nullable|array',
-            'clusters.*.id' => 'nullable|string',
+            'clusters.*.id' => 'nullable|integer',
             'clusters.*.region' => 'string|required_with:clusters',
             'clusters.*.province' => 'string|required_with:clusters',
             'clusters.*.municipality' => 'string|required_with:clusters',
             'clusters.*.barangay' => 'string|required_with:clusters',
-            'clusters.*.logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048|required_with:clusters',
+
+            'clusters.*.logo' => 'nullable',
             'clusters.*.cluster_name' => 'string|required_with:clusters',
             'clusters.*.address' => 'string|required_with:clusters',
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
@@ -150,11 +152,10 @@ class EventController extends Controller
 
         $newStartDate = $fields['start_at'];
         $newEndDate = $fields['end_at'];
-
         if ($oldStartDate !== $newStartDate || $oldEndDate !== $newEndDate) {
             foreach ($event->eventParticipants as $participant) {
-                $pivot = \App\Models\EventParticipant::where('event_id', $event->id)
-                    ->where('participant_id', $participant->id)
+                $pivot = EventParticipant::where('event_id', $event->id)
+                    ->where('participant_id', $participant->participant_id)
                     ->first();
                 $this->updateDates(
                     $pivot,
@@ -184,8 +185,10 @@ class EventController extends Controller
                 $clusterFields = $clusterData;
                 unset($clusterFields['id'], $clusterFields['facilities']);
 
-                $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo', 'public');
 
+                if (!is_string($clusterFields['logo'])) {
+                    $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo', 'public');
+                }
 
                 $cluster->fill(attributes: $clusterFields);
                 if ($cluster->isDirty()) {
@@ -239,7 +242,7 @@ class EventController extends Controller
         }
         $event->delete();
 
-        return redirect()->back();
+        return redirect('/events')->with('success', 'Event deleted successfully');
     }
 
 
@@ -247,7 +250,6 @@ class EventController extends Controller
     {
         $newStartDate = Carbon::parse($newStartAt);
         $newEndDate = Carbon::parse($newEndAt);
-
         // Delete corresponding attendances outside the date range
         $eventParticipant->attendances()
             ->where(function ($query) use ($newStartDate, $newEndDate) {

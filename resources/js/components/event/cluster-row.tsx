@@ -24,6 +24,22 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
             barangay: item.barangay,
         });
     const [isShown, setShown] = useState<boolean>(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [imagePreview, setImagePreview] = useState<any>();
+
+    const handlePreviewImage = (
+        e: ChangeEvent<HTMLInputElement>,
+        index: number,
+    ) => {
+        if (!e.target.files) return;
+
+        const tmp = e.target.files[0];
+        const preview = URL.createObjectURL(tmp);
+        setImagePreview(preview);
+
+        handleCluster('logo', tmp, index);
+    };
+
     return (
         <div className="border-t-3 py-5">
             <input type="hidden"></input>
@@ -214,11 +230,16 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                         name="logo"
                         onChange={(e: ChangeEvent<HTMLInputElement>) => {
                             if (e.target.files && e.target.files[0])
-                                handleCluster('logo', e.target.files[0], index);
+                                handlePreviewImage(e, index);
                         }}
-                        required
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                         placeholder="Hon. (Name of the Municipal Head)"
+                    />
+
+                    <img
+                        src={imagePreview ?? `/storage/${item.logo}`}
+                        alt="Logo Preview"
+                        className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
                     />
                 </div>
             </div>
