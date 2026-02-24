@@ -109,9 +109,10 @@ export function ListTable({ eventsList }: ListTableProps) {
                                                     View
                                                 </Link>
                                             </DropdownMenuItem>
-
-                                            <DropdownMenuItem variant="destructive">
+                                            <DropdownMenuItem asChild>
                                                 <Button
+                                                    variant="destructive"
+                                                    className="w-full"
                                                     onClick={() =>
                                                         handleDelete(item.id)
                                                     }

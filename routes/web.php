@@ -44,6 +44,9 @@ Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('a
 Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
 
 
+//EventParticipant
+Route::delete('event/{eventId}/participant/{participantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
+
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 

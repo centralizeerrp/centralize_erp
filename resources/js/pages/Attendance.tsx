@@ -7,6 +7,7 @@ import {
     Download,
     Pencil,
     Plus,
+    Search,
     Trash,
     User,
 } from 'lucide-react';
@@ -54,7 +55,6 @@ const Attendance = ({ event, eventParticipants }: any) => {
         useState<ParticipantType>();
 
     const handleEditClick = (participant: ParticipantType) => {
-        console.log('EDIT CLICK', participant);
         setSelectedParticipant(participant);
         toggleRegistraionModal(true);
     };
@@ -82,7 +82,6 @@ const Attendance = ({ event, eventParticipants }: any) => {
         toggleDeleteModal,
         eventId,
         setEventId,
-        // onSubmit,
     } = useEventHandler();
 
     useEffect(() => {
@@ -143,29 +142,6 @@ const Attendance = ({ event, eventParticipants }: any) => {
         <AppLayout>
             <Head title="Dashboard" />
             <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
-                <div className="transition-scale w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
-                    <Card className="transition-bg col-span-1">
-                        <CardContent>
-                            <Link
-                                href={route('user-register-event.show', {
-                                    eventId: event.id,
-                                })}
-                            >
-                                <QRCode
-                                    size={500}
-                                    style={{
-                                        height: 'auto',
-                                        maxWidth: '100%',
-                                        width: '100%',
-                                    }}
-                                    value={`${window.location.href}/register/${event.id}`}
-                                    viewBox={`0 0 256 256`}
-                                />
-                            </Link>
-                        </CardContent>
-                    </Card>
-                </div>
-
                 <div className="ml-5 flex flex-1 flex-col items-start justify-center">
                     <div className="flex flex-row">
                         <img
@@ -237,16 +213,41 @@ const Attendance = ({ event, eventParticipants }: any) => {
                         )}
                     </div>
                 </div>
+                <div className="transition-scale w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
+                    <Card className="transition-bg col-span-1">
+                        <CardContent>
+                            <Link
+                                href={route('user-register-event.show', {
+                                    eventId: event.id,
+                                })}
+                            >
+                                <QRCode
+                                    size={500}
+                                    style={{
+                                        height: 'auto',
+                                        maxWidth: '100%',
+                                        width: '100%',
+                                    }}
+                                    value={`${window.location.href}/register/${event.id}`}
+                                    viewBox={`0 0 256 256`}
+                                />
+                            </Link>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
 
-            <div className="mx-3 mt-20">
+            <div className="mx-3 mt-10">
                 <div className="flex flex-row justify-between">
-                    <Input
-                        placeholder="Search something!"
-                        className="w-[30%]"
-                    ></Input>
+                    <div className="flex w-[30%] flex-row items-center gap-1">
+                        <Search></Search>
+                        <Input
+                            placeholder={`Search something!`}
+                            className="w-full"
+                        ></Input>
+                    </div>
 
-                    <div className="flex flex-row gap-5">
+                    <div className="mb-2 flex flex-row gap-5">
                         <Button
                             size="lg"
                             onClick={() => console.log(currentEvent.data.id)}
@@ -266,12 +267,14 @@ const Attendance = ({ event, eventParticipants }: any) => {
                         </Button>
                     </div>
                 </div>
-                <div>
+                <Card className="h-fit">
                     <ParticipantTable
                         eventParticipants={eventParticipants.data}
+                        event_id={event.id}
                         handleEditClick={handleEditClick}
+                        eventType={event.type}
                     ></ParticipantTable>
-                </div>
+                </Card>
 
                 {/* CREATE NEW  OR EDIT*/}
                 <Dialog
@@ -485,6 +488,7 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     </DialogContent>
                 </Dialog>
 
+                {/* MODALS */}
                 <InvolvedFacilitiesModal
                     clusters={event.clusters}
                     isFacilitiesIncludedModalShown={
