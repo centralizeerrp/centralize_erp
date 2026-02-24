@@ -38,7 +38,7 @@ const navigationItem: {
     {
         name: 'Dashboard',
         icon: LayoutDashboard,
-        url: '/dashboard',
+        url: '/',
     },
     {
         name: 'Users',

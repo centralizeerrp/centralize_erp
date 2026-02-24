@@ -27,6 +27,13 @@ class Event extends Model
         'position',
 
     ];
+    protected function casts(): array
+{
+    return [
+        'created_at' => 'datetime:m-d-Y',
+        'updated_at' => 'datetime:m-d-Y',
+    ];
+}
 
     public function eventRegion()
     {
@@ -66,4 +73,10 @@ class Event extends Model
     {
         return $this->hasMany(EventParticipant::class, 'event_id');
     }
+
+   public function participants()
+{
+    // This tells Laravel: "Get Participants by looking at the event_participant table"
+    return $this->belongsToMany(Participant::class, 'event_participant');
+}
 }

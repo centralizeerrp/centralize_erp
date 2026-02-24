@@ -52,6 +52,6 @@ class Facility extends Model
 
     public function clusters(): BelongsToMany
     {
-        return $this->belongsToMany(Cluster::class, 'cluster_facility');
+        return $this->belongsToMany(Cluster::class, 'cluster_facility', 'facility_id', 'cluster_id');
     }
 }

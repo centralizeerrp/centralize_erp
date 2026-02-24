@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cluster;
+use App\Models\Event;
 use App\Models\Facility;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Validation\ValidationException;
+use Pest\Collision\Events;
 
 class FacilityController extends Controller
 {
@@ -125,11 +129,22 @@ if($facility->isDirty()) {
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Facility $facility)
-    {
-        //
-        $facility->delete();
 
-        return redirect()->route('facilities.index')->with('success', 'Facility deleted successfully.');
+
+public function destroy(Facility $facility)
+{
+    $isInEvent = Event::where('facility_code', $facility->code)->exists();
+    $isInClusters = $facility->clusters()->exists();
+
+    if ($isInEvent || $isInClusters) {
+        // This sends the error into the Inertia "errors" prop
+        throw ValidationException::withMessages([
+            'delete' => 'Facility is associated with an event or cluster.'
+        ]);
     }
+
+    $facility->delete();
+    // Success can still be a simple redirect
+    return redirect()->route('facilities.index'); 
 }
+    }

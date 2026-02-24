@@ -14,11 +14,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
-Route::get('/', function () {
-    return Inertia::render('welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
-    ]);
-})->name('home');
+
 
 
 // Event
@@ -36,7 +32,7 @@ Route::put('user-update/{participant}', action: [RegisterController::class, 'upd
 
 //Attendance
 Route::get('attendance/{eventId}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
-Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
+Route::get('/', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
 
 //Facility Management
 Route::get('facilities-management', [FacilityController::class, 'index'])->name('facilities.index')->middleware('auth');

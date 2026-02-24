@@ -12,7 +12,16 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        return  Inertia::render('dashboard');
+
+        $eventCount = \App\Models\Event::count();
+        $participantCount = \App\Models\Participant::count();
+        $facilityCount = \App\Models\Facility::count();
+
+        return  Inertia::render('dashboard', [
+            'eventCount' => $eventCount,
+            'participantCount' => $participantCount,
+            'facilityCount' => $facilityCount,
+        ]);
     }
 
     /**

@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/table"
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -83,8 +82,19 @@ const refreshData = () => {
 
 const handleDelete = (id: number) => {
     if (confirm("Are you sure you want to delete this facility?")) {
-        axios.delete(`/delete-facility/${id}`)
-         refreshData();
+        router.delete(`/delete-facility/${id}`, {
+            // This runs if the ValidationException is thrown
+            onError: (errors) => {
+                if (errors.delete) {
+                    toast.error(errors.delete);
+                } else {
+                    toast.error("An unexpected error occurred.");
+                }
+            },
+            onSuccess: () => {
+                toast.success("Facility deleted successfully!");
+            },
+        });
     }
 }
 
