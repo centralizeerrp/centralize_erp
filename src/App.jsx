@@ -21,12 +21,10 @@ function App() {
       <ScrollToTop />
       <Header />
       <Routes>
-        {/* Wrap the Login route to prevent logged-in users from seeing it */}
         <Route element={<PublicRoute />}>
           <Route path="/" element={<Login />} />
         </Route>
 
-        {/* --- Protected Routes for Employees/Supervisors --- */}
         <Route
           element={<ProtectedRoute allowedRoles={["Supervisor", "Employee"]} />}
         >

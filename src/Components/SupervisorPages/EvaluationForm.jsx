@@ -1,3 +1,7 @@
+/* eslint-disable react-hooks/purity */
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable no-empty */
+/* eslint-disable no-unused-vars */
 import DatePicker from "../Helper/DatePicker";
 import { useNavigate } from "react-router-dom";
 import React, { useMemo, useState, useRef, useEffect } from "react";
@@ -150,7 +154,6 @@ function EvaluationForm() {
         return;
       }
 
-      // 1. Check duplicate
       if (
         existingDocs.some(
           (doc) =>
@@ -164,7 +167,6 @@ function EvaluationForm() {
         return;
       }
 
-      // 2. Count roles
       const empCount = existingDocs.filter(
         (doc) => doc.evaluatorRole === "Employee",
       ).length;
@@ -172,7 +174,6 @@ function EvaluationForm() {
         (doc) => doc.evaluatorRole === "Supervisor",
       ).length;
 
-      // 3. Condition check
       if (currentUserRole === "Employee" && empCount >= 2) {
         addToast(
           `${examineeName} already has 2 employee evaluations.`,

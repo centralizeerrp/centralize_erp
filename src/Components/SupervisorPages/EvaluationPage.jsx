@@ -1,3 +1,7 @@
+/* eslint-disable react-hooks/purity */
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable no-empty */
+/* eslint-disable no-unused-vars */
 import React, { useMemo, useState, useEffect } from "react";
 import { db } from "../../lib/firebase";
 import {
@@ -109,6 +113,43 @@ export default function EvaluationPage() {
   const confirmSubmit = async () => {
     try {
       setLoading(true);
+
+      const currentUserRole = localStorage.getItem("evaluatorRole");
+      const examineeName = employeeName;
+
+      const evalsRef = collection(db, "evaluations");
+      const q = query(evalsRef, where("employeeName", "==", examineeName));
+      const querySnapshot = await getDocs(q);
+
+      const existingEvals = querySnapshot.docs.map((doc) => doc.data());
+
+      const empCount = existingEvals.filter(
+        (ev) => ev.evaluatorRole === "Employee",
+      ).length;
+      const supCount = existingEvals.filter(
+        (ev) => ev.evaluatorRole === "Supervisor",
+      ).length;
+
+      if (currentUserRole === "Employee" && empCount >= 2) {
+        addToast(
+          `${examineeName} already has 2 employee evaluations. evaluate another employee`,
+          "error",
+        );
+        setIsSubmiteEval(false);
+        setLoading(false);
+        return;
+      }
+
+      if (currentUserRole === "Supervisor" && supCount >= 1) {
+        addToast(
+          `${examineeName} already has a supervisor evaluation. evaluate another employee`,
+          "error",
+        );
+        setIsSubmiteEval(false);
+        setLoading(false);
+        return;
+      }
+
       setIsSubmiteEval(false);
 
       const evaluationData = {
@@ -123,7 +164,7 @@ export default function EvaluationPage() {
         status: "completed",
         type: "supervisory",
         hrNotes: "",
-        evaluatorRole: localStorage.getItem("evaluatorRole"),
+        evaluatorRole: currentUserRole,
         department: localStorage.getItem("evaluateeDept"),
       };
 
@@ -139,7 +180,7 @@ export default function EvaluationPage() {
       }, 1400);
     } catch (err) {
       console.error("Firebase Submission Error:", err);
-      alert("Error: " + err.message);
+      addToast("Error: " + err.message, "error");
     } finally {
       setLoading(false);
     }

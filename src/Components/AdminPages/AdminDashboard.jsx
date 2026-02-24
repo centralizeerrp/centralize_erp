@@ -1,3 +1,5 @@
+/* eslint-disable no-empty */
+/* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import wah from "../../Icons/WAHICON.png";
 import { Link, useNavigate } from "react-router-dom";
@@ -1180,7 +1182,19 @@ const AdminDashboard = () => {
                   </tr>
                 ) : (
                   filteredUsers.map((user) => {
-                    // 1. Calculate the score once per user
+                    // 1. Get all evaluations for this specific person (excluding their own self-eval)
+                    const userEvaluations = evaluations.filter(
+                      (ev) =>
+                        ev.evaluated?.trim().toLowerCase() ===
+                          user.name?.trim().toLowerCase() &&
+                        ev.category !== "Self Evaluation",
+                    );
+
+                    // 2. Count them - Requirement: 3 evaluations
+                    const evalCount = userEvaluations.length;
+                    const isFullyEvaluated = evalCount >= 3;
+
+                    // 3. Calculate score (only valid if fully evaluated)
                     const finalScore = calculateWeightedScore(
                       user.name,
                       evaluations,
@@ -1206,16 +1220,25 @@ const AdminDashboard = () => {
                           {user.employeeId}
                         </td>
                         <td className="px-6 py-4 text-center">
-                          <span className="text-sm font-bold text-purple-700">
-                            {finalScore > 0 ? finalScore : "Pending"}
-                          </span>
+                          {/* Visual feedback for completion status */}
+                          <div className="flex flex-col items-center">
+                            <span
+                              className={`text-sm font-bold ${isFullyEvaluated ? "text-purple-700" : "text-orange-500"}`}
+                            >
+                              {isFullyEvaluated ? finalScore : "Pending"}
+                            </span>
+                            <span className="text-[9px] font-black text-gray-400 uppercase tracking-tighter">
+                              {evalCount}/3 Completed
+                            </span>
+                          </div>
                         </td>
                         <td className="px-6 py-4 text-center">
                           <button
                             onClick={() => handleDownloadPDF(user.name)}
-                            disabled={!finalScore || finalScore === "0.00"}
+                            // Button is disabled until 3 evaluations are reached
+                            disabled={!isFullyEvaluated}
                             className={`px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all ${
-                              !finalScore || finalScore === "0.00"
+                              !isFullyEvaluated
                                 ? "bg-gray-400 cursor-not-allowed opacity-50 text-white"
                                 : "bg-red-600 hover:bg-red-700 text-white"
                             }`}

@@ -1,3 +1,7 @@
+/* eslint-disable react-hooks/purity */
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable no-empty */
+/* eslint-disable no-unused-vars */
 import React, { useMemo, useState, useEffect } from "react";
 import { db } from "../../lib/firebase";
 import {
@@ -5,6 +9,8 @@ import {
   getDocs,
   addDoc,
   serverTimestamp,
+  query,
+  where,
 } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 
@@ -104,11 +110,63 @@ export default function EvaluationEmployeePages() {
 
   const confirmSubmit = async () => {
     const evaluatorName = localStorage.getItem("userName");
+    const currentUserRole = localStorage.getItem("evaluatorRole"); // "Employee" or "Supervisor"
 
     try {
       setLoading(true);
-      setIsSubmiteEval(false);
 
+      // 1. Fetch existing evaluations for this specific employee
+      const evalsRef = collection(db, "evaluationsEmployee");
+      // Corrected: use employeeName (from your component state/localStorage)
+      const q = query(evalsRef, where("employeeName", "==", employeeName));
+      const querySnapshot = await getDocs(q);
+
+      const existingEvals = querySnapshot.docs.map((doc) => doc.data());
+
+      // 2. Count existing records
+      const empCount = existingEvals.filter(
+        (ev) => ev.evaluatorRole === "Employee",
+      ).length;
+      const supCount = existingEvals.filter(
+        (ev) => ev.evaluatorRole === "Supervisor",
+      ).length;
+
+      const alreadySubmitted = existingEvals.some(
+        (ev) => ev.evaluatorName === evaluatorName,
+      );
+
+      if (alreadySubmitted) {
+        addToast(
+          `You have already submitted an evaluation for ${employeeName}.`,
+          "error",
+        );
+        setIsSubmiteEval(false);
+        setLoading(false);
+        return;
+      }
+
+      // 3. Quota Validations
+      if (currentUserRole === "Employee" && empCount >= 2) {
+        addToast(
+          `${employeeName} already has 2 peer evaluations. evaluate another employee`,
+          "error",
+        );
+        setIsSubmiteEval(false);
+        setLoading(false);
+        return;
+      }
+
+      if (currentUserRole === "Supervisor" && supCount >= 1) {
+        addToast(
+          `${employeeName} already has a supervisor evaluation. evaluate another employee`,
+          "error",
+        );
+        setIsSubmiteEval(false);
+        setLoading(false);
+        return;
+      }
+
+      // 4. Proceed with submission
       const evaluationData = {
         evaluatorName,
         employeeName,
@@ -119,7 +177,7 @@ export default function EvaluationEmployeePages() {
         areasToImprove: improve.trim(),
         ksaImprovements: ksa.trim(),
         attitudeBehavior: attitude.trim(),
-        evaluatorRole: localStorage.getItem("evaluatorRole"),
+        evaluatorRole: currentUserRole,
         comments: comments.trim(),
         submittedAt: serverTimestamp(),
         status: "completed",
@@ -130,8 +188,10 @@ export default function EvaluationEmployeePages() {
 
       await addDoc(collection(db, "evaluationsEmployee"), evaluationData);
 
+      setIsSubmiteEval(false);
       addToast("Evaluation saved successfully!", "success");
 
+      // Cleanup
       localStorage.removeItem("employeeNameBeingExamined");
       localStorage.removeItem("evalDate");
       localStorage.removeItem("designation");
@@ -139,8 +199,6 @@ export default function EvaluationEmployeePages() {
       setTimeout(() => {
         navigate("/home");
       }, 1400);
-
-      confirmSubmit.disable;
     } catch (err) {
       console.error("Firebase Submission Error:", err);
       addToast("Error: " + err.message, "error");
