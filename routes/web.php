@@ -17,22 +17,29 @@ use Laravel\Fortify\Features;
 
 
 
+// Dashboard
+Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
+
+
 // Event
 Route::get('events', [EventController::class, 'index'])->name('event')->middleware('auth')->name('event.index');
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
+Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
+Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
 
 //Users
 Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
 
 
 // Register
-Route::post('register/{event}', [RegisterController::class, 'store'])->middleware('auth')->name('register-event.store');
-Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->middleware('auth')->name('user-register-event.show');
+Route::post('register/{event}', [RegisterController::class, 'store'])->name('register-event.store');
+Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
 Route::put('user-update/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
 
 //Attendance
-Route::get('attendance/{eventId}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
-Route::get('/', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
+Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
+Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
+
 
 //Facility Management
 Route::get('facilities-management', [FacilityController::class, 'index'])->name('facilities.index')->middleware('auth');

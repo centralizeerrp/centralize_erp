@@ -3,16 +3,19 @@
 type EventTypeSelection = 'Training' | 'Meeting' | 'Cluster' | 'Workshop';
 
 type ClusterType = {
+    id?: number | null;
     region: string;
     province: string;
     municipality: string;
     barangay: string;
     cluster_name: string;
     facilities?: number[];
+    logo: File | null;
     address: string;
 };
 
 type EventType = {
+    id?: string;
     name: string;
     start_at: string;
     end_at: string;
@@ -23,7 +26,7 @@ type EventType = {
     municipality?: string;
     barangay?: string;
     facility_code?: string;
-
+    logo: File | null;
     address: string;
     leader: string;
     position: string;
@@ -32,6 +35,7 @@ type EventType = {
 type EventListType = EventType & {
     id: number;
     facility: string;
+    status?: string;
 };
 
 type ReturnedClusterType = {

@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('cluster_name');
             $table->foreignId('event_id')->constrained()->cascadeOnDelete();
-            $table->binary('logo')->nullable();
             $table->string('region');
             $table->string('province');
+            $table->string('logo')->nullable();
             $table->string('municipality');
             $table->string('barangay');
             $table->string('address');

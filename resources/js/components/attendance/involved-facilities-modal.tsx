@@ -25,11 +25,17 @@ const InvolvedFacilitiesModal = ({
             onOpenChange={toggleFacilitiesIncludedModal}
         >
             <DialogContent className="min-w-[50%]">
+                <div className="flex flex-row items-center gap-5">
+                    {' '}
+                    <Building />
+                    <h1 className="text-2xl font-extrabold">
+                        INVOLVED FACILITIES
+                    </h1>
+                </div>
                 {clusters.map((cluster: ReturnedClusterType, index: number) => (
                     <Card key={index}>
                         <CardContent>
                             <CardHeader className="mb-3 flex flex-row">
-                                <Building />
                                 {cluster.cluster_name}
                             </CardHeader>
                             <CardDescription>
@@ -47,7 +53,7 @@ const InvolvedFacilitiesModal = ({
                 ))}
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="outline">Close</Button>
+                        <Button variant="default">Close</Button>
                     </DialogClose>
                 </DialogFooter>
             </DialogContent>

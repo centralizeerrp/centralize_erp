@@ -35,6 +35,24 @@ class Event extends Model
     ];
 }
 
+    protected $appends = ['status'];
+
+    public function getStatusAttribute()
+    {
+        $currentDate = now()->format('Y-m-d');
+
+        if ($currentDate < $this->start_at) {
+            $status = 'Upcoming';
+        } elseif ($currentDate > $this->end_at) {
+            $status = 'Finished';
+        } else {
+            $status = 'Ongoing';
+        }
+        return $status;
+    }
+
+
+
     public function eventRegion()
     {
         return $this->belongsTo(Region::class, 'region', 'psgc_10_digit_code');
@@ -79,4 +97,11 @@ class Event extends Model
     // This tells Laravel: "Get Participants by looking at the event_participant table"
     return $this->belongsToMany(Participant::class, 'event_participants');
 }
+    public function logo(): string | null
+    {
+        if ($this->logo) {
+            return asset('storage/' . $this->logo);
+        }
+        return null;
+    }
 }

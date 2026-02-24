@@ -24,8 +24,26 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
             barangay: item.barangay,
         });
     const [isShown, setShown] = useState<boolean>(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [imagePreview, setImagePreview] = useState<any>();
+
+    const handlePreviewImage = (
+        e: ChangeEvent<HTMLInputElement>,
+        index: number,
+    ) => {
+        if (!e.target.files) return;
+
+        const tmp = e.target.files[0];
+        const preview = URL.createObjectURL(tmp);
+        setImagePreview(preview);
+
+        handleCluster('logo', tmp, index);
+    };
+
     return (
         <div className="border-t-3 py-5">
+            <input type="hidden"></input>
+
             <div className="flex flex-row justify-between">
                 <h1>Cluster: {index + 1}</h1>
                 <Button
@@ -140,31 +158,42 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                     <div className="absolute max-h-55 w-full overflow-y-scroll border bg-white px-5">
                         {isShown &&
                             (facilities.data ?? []).map(
-                                (facility: FacilityType) => (
-                                    <div className="my-1 flex flex-row">
-                                        <input
-                                            value={Number(facility.id)}
-                                            key={facility.id}
-                                            name="facilities"
-                                            checked={item.facilities?.includes(
-                                                Number(facility.id),
-                                            )}
-                                            type="checkbox"
-                                            onChange={(
-                                                e: ChangeEvent<HTMLInputElement>,
-                                            ) =>
-                                                handleCluster(
-                                                    'facilities',
-                                                    Number(e.target.value),
-                                                    index,
-                                                )
-                                            }
-                                        />
-                                        <p className="ml-2">
-                                            {facility.facility_name}
-                                        </p>
-                                    </div>
-                                ),
+                                (facility: FacilityType) => {
+                                    const selectedFacilityIds = (
+                                        item.facilities ?? []
+                                    )
+                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                        .map((f: any) =>
+                                            typeof f === 'number'
+                                                ? f
+                                                : Number(f.id),
+                                        );
+                                    return (
+                                        <div className="my-1 flex flex-row">
+                                            <input
+                                                value={Number(facility.id)}
+                                                key={facility.id}
+                                                name="facilities"
+                                                checked={selectedFacilityIds.includes(
+                                                    Number(facility.id),
+                                                )}
+                                                type="checkbox"
+                                                onChange={(
+                                                    e: ChangeEvent<HTMLInputElement>,
+                                                ) =>
+                                                    handleCluster(
+                                                        'facilities',
+                                                        Number(e.target.value),
+                                                        index,
+                                                    )
+                                                }
+                                            />
+                                            <p className="ml-2">
+                                                {facility.facility_name}
+                                            </p>
+                                        </div>
+                                    );
+                                },
                             )}
                     </div>
                 </div>
@@ -191,6 +220,27 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                         placeholder="Block/Street/Address"
                         className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                     ></input>
+                </div>
+                <div className="flex flex-col">
+                    <Label htmlFor="logo">Municipality Logo</Label>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        id="logo"
+                        name="logo"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                            if (e.target.files && e.target.files[0])
+                                handlePreviewImage(e, index);
+                        }}
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        placeholder="Hon. (Name of the Municipal Head)"
+                    />
+
+                    <img
+                        src={imagePreview ?? `/storage/${item.logo}`}
+                        alt="Logo Preview"
+                        className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
+                    />
                 </div>
             </div>
         </div>

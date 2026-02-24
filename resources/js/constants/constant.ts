@@ -5,6 +5,7 @@ export const eventType: string[] = [
     'Meeting',
 ] as const;
 export const initialValue: EventType = {
+    id: '',
     name: '',
     start_at: '',
     end_at: '',
@@ -18,8 +19,10 @@ export const initialValue: EventType = {
             cluster_name: '',
             facilities: [],
             address: '',
+            logo: null,
         },
     ],
+    logo: null,
     province: '',
     region: '',
     municipality: '',

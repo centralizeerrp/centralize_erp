@@ -1,7 +1,6 @@
 import { type ChangeEvent } from 'react';
 import React from 'react';
 import { Label } from '@/components/ui/label';
-
 type TrainingFormsType = {
     event: {
         region?: string;
@@ -118,6 +117,22 @@ const regularForms = ({
                     placeholder="Block/Street/Address"
                     className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                 ></input>
+            </div>
+            <div className="flex flex-col">
+                <Label htmlFor="logo">Municipality Logo</Label>
+                <input
+                    type="file"
+                    accept="image/*"
+                    id="logo"
+                    name="logo"
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                        if (e.target.files && e.target.files[0])
+                            onChangeInput('logo', e.target.files[0]);
+                    }}
+                    required
+                    className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                    placeholder="Hon. (Name of the Municipal Head)"
+                />
             </div>
         </div>
     );

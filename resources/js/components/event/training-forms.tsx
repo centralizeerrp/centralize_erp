@@ -1,4 +1,4 @@
-import { type ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import React from 'react';
 import { Label } from '@/components/ui/label';
 
@@ -10,6 +10,7 @@ type TrainingFormsType = {
         barangay?: string;
         facility_code?: string;
         address: string;
+        logo: File | null | string;
     };
     regions: RegionsType[];
     provinces: ProvinceType[];
@@ -29,6 +30,19 @@ const TrainingForms = ({
     facilities,
     onChangeInput,
 }: TrainingFormsType) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [imagePreview, setImagePreview] = useState<any>();
+
+    const handlePreviewImage = (e: ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
+
+        const tmp = e.target.files[0];
+        const preview = URL.createObjectURL(tmp);
+        setImagePreview(preview);
+
+        onChangeInput('logo', tmp);
+    };
+
     return (
         <div className="grid grid-cols-2 gap-1">
             <div className="w-full">
@@ -36,7 +50,7 @@ const TrainingForms = ({
 
                 <select
                     name="region"
-                    value={event.region}
+                    value={event.region || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('region', e.target.value)
                     }
@@ -57,7 +71,7 @@ const TrainingForms = ({
                 <Label htmlFor="province">Province</Label>
                 <select
                     name="province"
-                    value={event.province}
+                    value={event.province || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('province', e.target.value)
                     }
@@ -75,7 +89,7 @@ const TrainingForms = ({
                 <Label htmlFor="municipality">Municipality</Label>
                 <select
                     name="municipality"
-                    value={event.municipality}
+                    value={event.municipality || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('municipality', e.target.value)
                     }
@@ -93,7 +107,7 @@ const TrainingForms = ({
                 <Label htmlFor="barangay">Barangay</Label>
                 <select
                     name="barangay"
-                    value={event.barangay}
+                    value={event.barangay || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('barangay', e.target.value)
                     }
@@ -110,7 +124,7 @@ const TrainingForms = ({
             <div className="col-span-2">
                 <select
                     name="facility_code"
-                    value={event.facility_code}
+                    value={event.facility_code || ''}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                         onChangeInput('facility_code', e.target.value)
                     }
@@ -131,10 +145,31 @@ const TrainingForms = ({
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                         onChangeInput('address', e.target.value)
                     }
-                    value={event.address}
+                    value={event.address || ''}
                     placeholder="Block/Street/Address"
                     className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                 ></input>
+            </div>
+
+            <div className="">
+                <Label htmlFor="logo">Municipality Logo</Label>
+                <input
+                    type="file"
+                    accept="image/*"
+                    id="logo"
+                    name="logo"
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                        if (e.target.files && e.target.files[0])
+                            handlePreviewImage(e);
+                    }}
+                    className="mt-2 w-full rounded border px-2 py-2"
+                    placeholder="Hon. (Name of the Municipal Head)"
+                />
+                <img
+                    src={imagePreview ?? `${event.logo}`}
+                    alt="Logo Preview"
+                    className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
+                />
             </div>
         </div>
     );
