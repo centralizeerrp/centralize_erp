@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { MoreHorizontalIcon } from 'lucide-react';
 
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -18,96 +19,128 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { DeleteEvent } from './delete-confirmation';
 
 interface ListTableProps {
     eventsList: EventListType[];
 }
 
 export function ListTable({ eventsList }: ListTableProps) {
+    const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
+    const [eventId, setEventId] = useState<number | null>(null);
+
+    const handle = (eventId: number) => {
+        setEventId(eventId);
+        toggleDeleteModal(true);
+    };
     return (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Start Date</TableHead>
-                    <TableHead>End Date</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Facility/Cluster</TableHead>
-                    <TableHead>Status</TableHead>
+        <>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>ID</TableHead>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Start Date</TableHead>
+                        <TableHead>End Date</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Facility/Cluster</TableHead>
+                        <TableHead>Status</TableHead>
 
-                    <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {eventsList.map((item: EventListType, index: number) => {
-                    console.log(item.id);
-                    return (
-                        <TableRow key={index}>
-                            <TableCell className="font-medium">
-                                {item.id}
-                            </TableCell>
-                            <TableCell>{item.name}</TableCell>
-                            <TableCell>{item.start_at}</TableCell>
-                            <TableCell>{item.end_at}</TableCell>
-                            <TableCell>{item.type}</TableCell>
-                            <TableCell>
-                                {item.type === 'Cluster' ? (
-                                    <>
-                                        {item.clusters?.map(
-                                            (cluster, index) => (
-                                                <p key={index}>
-                                                    {cluster.cluster_name}
-                                                </p>
-                                            ),
-                                        )}
-                                    </>
-                                ) : item.type === 'Meeting' ||
-                                  item.type === 'Workshop' ? (
-                                    `Facility not availeable for event type: ${item.type}`
-                                ) : item.type === 'Training' ? (
-                                    item.facility
-                                ) : (
-                                    ''
-                                )}
-                            </TableCell>
-                            <TableCell>
-                                <Badge>{item.status}</Badge>
-                            </TableCell>
+                        <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {eventsList.map((item: EventListType, index: number) => {
+                        console.log(item.id);
+                        return (
+                            <TableRow key={index}>
+                                <TableCell className="font-medium">
+                                    {item.id}
+                                </TableCell>
+                                <TableCell>{item.name}</TableCell>
+                                <TableCell>{item.start_at}</TableCell>
+                                <TableCell>{item.end_at}</TableCell>
+                                <TableCell>{item.type}</TableCell>
+                                <TableCell>
+                                    {item.type === 'Cluster' ? (
+                                        <>
+                                            {item.clusters?.map(
+                                                (cluster, index) => (
+                                                    <p key={index}>
+                                                        {cluster.cluster_name}
+                                                    </p>
+                                                ),
+                                            )}
+                                        </>
+                                    ) : item.type === 'Meeting' ||
+                                      item.type === 'Workshop' ? (
+                                        `Facility not availeable for event type: ${item.type}`
+                                    ) : item.type === 'Training' ? (
+                                        item.facility
+                                    ) : (
+                                        ''
+                                    )}
+                                </TableCell>
+                                <TableCell>
+                                    <Badge>{item.status}</Badge>
+                                </TableCell>
 
-                            <TableCell className="text-right">
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="size-8"
-                                        >
-                                            <MoreHorizontalIcon />
-                                            <span className="sr-only">
-                                                Open menu
-                                            </span>
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem asChild>
-                                            <Link
-                                                href={'attendance/' + item.id}
+                                <TableCell className="text-right">
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="size-8"
                                             >
-                                                View
-                                            </Link>
-                                        </DropdownMenuItem>
+                                                <MoreHorizontalIcon />
+                                                <span className="sr-only">
+                                                    Open menu
+                                                </span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem asChild>
+                                                <Link
+                                                    href={
+                                                        'attendance/' + item.id
+                                                    }
+                                                >
+                                                    View
+                                                </Link>
+                                            </DropdownMenuItem>
 
-                                        <DropdownMenuItem variant="destructive">
-                                            Delete
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </TableCell>
-                        </TableRow>
-                    );
-                })}
-            </TableBody>
-        </Table>
+                                            <DropdownMenuItem variant="destructive">
+                                                <Button
+                                                    onClick={() =>
+                                                        handle(item.id)
+                                                    }
+                                                >
+                                                    Delete
+                                                </Button>
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                        );
+                    })}
+                </TableBody>
+            </Table>
+
+            {isDeleteShown && (
+                <DeleteEvent
+                    eventId={eventId}
+                    isDeleteShown={isDeleteShown}
+                    toggleDeleteModal={(open) => {
+                        toggleDeleteModal(open);
+
+                        if (!open) {
+                            setEventId(null); // 🔥 clear id when closing
+                        }
+                    }}
+                ></DeleteEvent>
+            )}
+        </>
     );
 }

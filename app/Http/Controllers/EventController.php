@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
+use App\Models\Cluster;
 use App\Models\Event;
 use App\Models\Facility;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Pest\Support\Str;
@@ -18,7 +20,6 @@ class EventController extends Controller
      */
     public function index()
     {
-
 
 
         $events = Event::with(['clusters' => function ($query) {
@@ -74,6 +75,8 @@ class EventController extends Controller
 
         ]);
 
+
+
         if ($request->hasFile('logo')) {
             $path = $request->file('logo')->store('events-logo', 'public');
             $fields['logo'] = $path;
@@ -90,9 +93,7 @@ class EventController extends Controller
 
 
         if ($fields['type'] === 'Cluster' && isset($fields['clusters'])) {
-
             foreach ($fields['clusters'] as $clusterData) {
-
                 $clusterToSave = $clusterData;
                 unset($clusterToSave['facilities']);
 
@@ -100,7 +101,6 @@ class EventController extends Controller
                     $path = $clusterToSave['logo']->store('cluster-logo', 'public');
                     $clusterToSave['logo'] = $path;
                 }
-
                 $cluster =  $event->clusters()->create($clusterToSave);
                 if (isset($clusterData['facilities'])) {
                     $cluster->facilities()->attach($clusterData['facilities']);
@@ -114,7 +114,6 @@ class EventController extends Controller
 
     public function update(Request $request, $eventId)
     {
-
         $event = Event::with('eventParticipants.attendances')->findOrFail($eventId);
 
         $oldStartDate = $request->input('start_at');
@@ -138,6 +137,7 @@ class EventController extends Controller
 
 
             'clusters' => 'nullable|array',
+            'clusters.*.id' => 'nullable|string',
             'clusters.*.region' => 'string|required_with:clusters',
             'clusters.*.province' => 'string|required_with:clusters',
             'clusters.*.municipality' => 'string|required_with:clusters',
@@ -164,19 +164,52 @@ class EventController extends Controller
             }
         }
 
-        if (isset($fields['facility_code'])) {
+
+        if (!empty($fields['facility_code'])) {
             $facility = Facility::where('code', $fields['facility_code'])->first();
-            $fields['facility'] = $facility->facility_name;
+            $fields['facility'] = $facility?->facility_name;
         }
+
 
         if ($request->hasFile('logo')) {
-            $path = $request->file('logo')->store('events-logo', 'public');
-            $fields['logo'] = $path;
+            $fields['logo'] = $request->file('logo')->store('events-logo', 'public');
         }
 
-        if ($fields['type'] !== 'Cluster') {
-            $event->fill($fields);
+
+        if (($fields['type'] ?? null) === 'Cluster') {
+            foreach (($fields['clusters'] ?? []) as $clusterData) {
+                $cluster = Cluster::findOrFail($clusterData['id']);
+
+
+                $clusterFields = $clusterData;
+                unset($clusterFields['id'], $clusterFields['facilities']);
+
+                $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo', 'public');
+
+
+                $cluster->fill(attributes: $clusterFields);
+                if ($cluster->isDirty()) {
+                    $cluster->save();
+                }
+
+
+                if (isset($clusterData['facilities'])) {
+                    $facilityIds = collect($clusterData['facilities'])
+                        ->map(fn($f) => is_array($f) ? ($f['id'] ?? null) : ($f->id ?? $f))
+                        ->filter()
+                        ->map(fn($id) => (int) $id)
+                        ->unique()
+                        ->values()
+                        ->all();
+
+                    $cluster->facilities()->sync($facilityIds);
+                }
+            }
         }
+
+
+        unset($fields['clusters']);
+        $event->fill($fields);
 
         if ($event->isDirty()) {
             $event->save();
@@ -187,10 +220,28 @@ class EventController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($eventId)
     {
-        //
+
+        $event = Event::with('clusters.facilities')->findOrFail($eventId);
+
+
+        if ($event->type === "Cluster") {
+            foreach ($event->clusters as $cluster) {
+                if ($cluster->logo && Storage::exists($cluster->logo)) {
+                    Storage::delete($cluster->logo);
+                }
+                $cluster->facilities()->detach();
+            }
+        }
+        if ($event->logo && Storage::exists($event->logo)) {
+            Storage::delete($event->logo);
+        }
+        $event->delete();
+
+        return redirect()->back();
     }
+
 
     public function updateDates($eventParticipant, $newStartAt, $newEndAt)
     {

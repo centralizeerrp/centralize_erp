@@ -24,14 +24,15 @@ Route::get('/', function () {
 Route::get('events', [EventController::class, 'index'])->name('event')->middleware('auth')->name('event.index');
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
+Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
 
 //Users
 Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
 
 
 // Register
-Route::post('register/{event}', [RegisterController::class, 'store'])->middleware('auth')->name('register-event.store');
-Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->middleware('auth')->name('user-register-event.show');
+Route::post('register/{event}', [RegisterController::class, 'store'])->name('register-event.store');
+Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
 Route::put('user-update/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
 
 //Attendance

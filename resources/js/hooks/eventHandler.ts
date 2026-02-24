@@ -60,6 +60,7 @@ const useEventHandler = () => {
                 event.setData('clusters', [
                     ...(event.data.clusters ?? []),
                     {
+                        id: null, // IMPORTANT: marks it as "new" for backend
                         region: '',
                         province: '',
                         municipality: '',
@@ -129,6 +130,7 @@ const useEventHandler = () => {
 
         event.transform((payload) => {
             if (payload.type === 'Cluster') {
+                console.log(payload);
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { facility_code, ...rest } = payload;
 

@@ -26,6 +26,8 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
     const [isShown, setShown] = useState<boolean>(false);
     return (
         <div className="border-t-3 py-5">
+            <input type="hidden"></input>
+
             <div className="flex flex-row justify-between">
                 <h1>Cluster: {index + 1}</h1>
                 <Button
@@ -140,31 +142,42 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                     <div className="absolute max-h-55 w-full overflow-y-scroll border bg-white px-5">
                         {isShown &&
                             (facilities.data ?? []).map(
-                                (facility: FacilityType) => (
-                                    <div className="my-1 flex flex-row">
-                                        <input
-                                            value={Number(facility.id)}
-                                            key={facility.id}
-                                            name="facilities"
-                                            checked={item.facilities?.includes(
-                                                Number(facility.id),
-                                            )}
-                                            type="checkbox"
-                                            onChange={(
-                                                e: ChangeEvent<HTMLInputElement>,
-                                            ) =>
-                                                handleCluster(
-                                                    'facilities',
-                                                    Number(e.target.value),
-                                                    index,
-                                                )
-                                            }
-                                        />
-                                        <p className="ml-2">
-                                            {facility.facility_name}
-                                        </p>
-                                    </div>
-                                ),
+                                (facility: FacilityType) => {
+                                    const selectedFacilityIds = (
+                                        item.facilities ?? []
+                                    )
+                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                        .map((f: any) =>
+                                            typeof f === 'number'
+                                                ? f
+                                                : Number(f.id),
+                                        );
+                                    return (
+                                        <div className="my-1 flex flex-row">
+                                            <input
+                                                value={Number(facility.id)}
+                                                key={facility.id}
+                                                name="facilities"
+                                                checked={selectedFacilityIds.includes(
+                                                    Number(facility.id),
+                                                )}
+                                                type="checkbox"
+                                                onChange={(
+                                                    e: ChangeEvent<HTMLInputElement>,
+                                                ) =>
+                                                    handleCluster(
+                                                        'facilities',
+                                                        Number(e.target.value),
+                                                        index,
+                                                    )
+                                                }
+                                            />
+                                            <p className="ml-2">
+                                                {facility.facility_name}
+                                            </p>
+                                        </div>
+                                    );
+                                },
                             )}
                     </div>
                 </div>

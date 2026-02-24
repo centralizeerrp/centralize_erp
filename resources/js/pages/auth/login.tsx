@@ -24,87 +24,108 @@ export default function Login({ status }: Props) {
     const [isDTSShown, toggleDTS] = useState<boolean>(false);
     return (
         <>
-            <div className="gradient-to-br to-purple-8000 relative flex min-h-screen min-w-screen items-center justify-between bg-linear-to-br from-indigo-950 via-purple-900 px-6">
+            <div className="gradient-to-br to-purple-8000 relative flex min-h-screen w-screen items-center justify-center bg-linear-to-br from-indigo-950 via-purple-900 px-6">
                 {/* <div className="absolute bottom-0 left-0 m-0 h-200 w-300 bg-[url('/images/juWAH.png')] bg-cover p-0"></div>
                  */}
-                <div className="z-2 flex-6">
-                    <h1 className="text-8xl font-extrabold text-purple-800 text-shadow-lg/30">
-                        WAHEMS
-                    </h1>
-                    <p className="text-xl text-shadow-lg/30">
-                        An online Event Management system for Wirless Access for
-                        Health Inc.
-                    </p>
-                </div>
-                <Card className="min-h-100 min-w-100">
+
+                <Card className="flex h-150 min-w-210 flex-row p-0">
+                    <div className="flex w-[40%] flex-col items-center justify-center">
+                        <img
+                            src="/images/wahIcon.png"
+                            className="h-auto w-50"
+                        ></img>
+                        <h1 className="text-center text-xl font-extrabold">
+                            Wireless Access for Health
+                        </h1>
+                    </div>
+
                     <Form
                         {...store.form()}
                         resetOnSuccess={['password']}
-                        className="mx-1 flex flex-2 flex-col rounded-md"
+                        className="mx-9 flex w-[50%]"
                     >
                         {({ processing, errors }) => (
-                            <div className="grid-2 grid gap-10">
-                                <div className="mt-5 flex flex-col gap-10">
-                                    <div>
-                                        <Label htmlFor="email">
-                                            Email address
-                                        </Label>
-                                        <Input
-                                            id="email"
-                                            type="email"
-                                            name="email"
-                                            required
-                                            autoFocus
-                                            tabIndex={1}
-                                            autoComplete="email"
-                                            placeholder="email@example.com"
-                                        />
-                                        <InputError message={errors.email} />
-                                    </div>
+                            <div className="flex flex-1 flex-col justify-center">
+                                <h1 className="text-xs">
+                                    <span className="text-2xl font-bold">
+                                        {' '}
+                                        Welcome back
+                                    </span>
+                                    ,<br></br> please login to your account.
+                                </h1>
 
-                                    <div className="">
-                                        <Label htmlFor="email">Password</Label>
-
-                                        <Input
-                                            id="password"
-                                            type="password"
-                                            name="password"
-                                            required
-                                            tabIndex={2}
-                                            autoComplete="current-password"
-                                            placeholder="Password"
-                                        />
-                                        <InputError message={errors.password} />
-                                        <div className="mt-3 flex items-center space-x-3">
-                                            <Checkbox
-                                                id="remember"
-                                                name="remember"
-                                                tabIndex={3}
-                                            />
-                                            <Label htmlFor="remember">
-                                                Remember me
+                                <div className="grid-2 grid gap-10">
+                                    <div className="mt-5 flex flex-col gap-10">
+                                        <div>
+                                            <Label htmlFor="email">
+                                                Email address
                                             </Label>
+                                            <Input
+                                                id="email"
+                                                type="email"
+                                                name="email"
+                                                required
+                                                autoFocus
+                                                tabIndex={1}
+                                                autoComplete="email"
+                                                placeholder="email@example.com"
+                                            />
+                                            <InputError
+                                                message={errors.email}
+                                            />
+                                        </div>
+
+                                        <div className="">
+                                            <Label htmlFor="email">
+                                                Password
+                                            </Label>
+
+                                            <Input
+                                                id="password"
+                                                type="password"
+                                                name="password"
+                                                required
+                                                tabIndex={2}
+                                                autoComplete="current-password"
+                                                placeholder="Password"
+                                            />
+                                            <InputError
+                                                message={errors.password}
+                                            />
+                                            <div className="mt-3 flex items-center space-x-3">
+                                                <Checkbox
+                                                    id="remember"
+                                                    name="remember"
+                                                    tabIndex={3}
+                                                />
+                                                <Label htmlFor="remember">
+                                                    Remember me
+                                                </Label>
+                                            </div>
                                         </div>
                                     </div>
+
+                                    <Button
+                                        type="submit"
+                                        className="mx-auto mt-4 w-[50%]"
+                                        tabIndex={4}
+                                        disabled={processing}
+                                        data-test="login-button"
+                                    >
+                                        {processing && <Spinner />}
+                                        Log in
+                                    </Button>
+
+                                    <a
+                                        className="mx-atuo text-xs"
+                                        type="button"
+                                        onClick={() =>
+                                            toggleDTS((prev) => !prev)
+                                        }
+                                    >
+                                        DTS
+                                    </a>
                                 </div>
-
-                                <Button
-                                    type="submit"
-                                    className="mt-4 w-full"
-                                    tabIndex={4}
-                                    disabled={processing}
-                                    data-test="login-button"
-                                >
-                                    {processing && <Spinner />}
-                                    Log in
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    onClick={() => toggleDTS((prev) => !prev)}
-                                >
-                                    DTS
-                                </Button>
                             </div>
                         )}
                     </Form>

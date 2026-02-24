@@ -99,6 +99,7 @@ const Attendance = ({ event, eventParticipants }: any) => {
                 leader: event.leader || '',
                 position: event.position || '',
             });
+            console.log(event.clusters);
         }
     }, [event]);
     const { regions, provinces, municipalities, barangays, facilities } =

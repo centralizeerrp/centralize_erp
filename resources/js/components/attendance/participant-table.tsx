@@ -25,6 +25,7 @@ export const ParticipantTable = ({
 }: any) => {
     const [attendanceModal, toggleAttendanceModal] = useState<boolean>(false);
     const [participantAttendance, setParticipantAttendance] = useState<any>();
+
     return (
         <>
             <Table>
@@ -114,7 +115,10 @@ export const ParticipantTable = ({
                                                 Edit
                                             </Button>
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem variant="destructive">
+                                        <DropdownMenuItem
+                                            variant="destructive"
+                                            asChild
+                                        >
                                             <Button
                                                 onClick={() => {
                                                     console.log(

@@ -15,6 +15,7 @@ type RenderOptionsType = {
         address: string;
         cluster_name?: string;
         logo?: File | null | string;
+        id?: string;
     };
 
     clusters: ClusterType[] | undefined;
