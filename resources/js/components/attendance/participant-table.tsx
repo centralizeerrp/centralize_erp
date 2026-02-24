@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MoreHorizontalIcon } from 'lucide-react';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -18,10 +18,13 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-import { DeleteParticipantConfirmation } from '../event/delete-participant-confirmation';
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import AttendanceModal from './attendance-modal';
+import toast from 'react-hot-toast';
+import { route } from 'ziggy-js';
+import { router } from '@inertiajs/react';
+import { DeleteConfirmation } from '../reusable/delete-modal';
 
 export const ParticipantTable = ({
     eventParticipants,
@@ -33,11 +36,25 @@ export const ParticipantTable = ({
     const [participantAttendance, setParticipantAttendance] = useState<any>();
 
     const [participantId, setParticipantId] = useState<number>();
-    const [eventId, setEventId] = useState<number>();
+
     const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
 
     console.log(eventParticipants);
     console.log(event_id);
+
+    const handleDelete = useCallback(() => {
+        router.delete(
+            route('event-participant.destroy', {
+                eventParticipantId: Number(participantId),
+            }),
+            {
+                onSuccess: () => {
+                    toast.success('Event Deleted!');
+                    toggleDeleteModal(false);
+                },
+            },
+        );
+    }, [participantId]);
     return (
         <>
             <Table>
@@ -164,7 +181,7 @@ export const ParticipantTable = ({
                                                 variant="ghost"
                                                 onClick={() => {
                                                     setParticipantId(item.id);
-                                                    setEventId(event_id);
+
                                                     toggleDeleteModal(true);
                                                     console.log(
                                                         item.attendances,
@@ -183,12 +200,11 @@ export const ParticipantTable = ({
             </Table>
 
             {participantId && (
-                <DeleteParticipantConfirmation
+                <DeleteConfirmation
                     toggleDeleteModal={toggleDeleteModal}
-                    eventId={eventId}
-                    participantId={participantId}
+                    onAction={() => handleDelete()}
                     isDeleteShown={isDeleteShown}
-                ></DeleteParticipantConfirmation>
+                ></DeleteConfirmation>
             )}
 
             {participantAttendance && (

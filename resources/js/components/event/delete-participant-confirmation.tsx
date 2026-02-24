@@ -33,8 +33,7 @@ export function DeleteParticipantConfirmation({
         console.log(eventId, participantId);
         router.delete(
             route('event-participant.destroy', {
-                eventId: eventId,
-                participantId: participantId,
+                eventParticipantId: Number(participantId),
             }),
             {
                 onSuccess: () => {

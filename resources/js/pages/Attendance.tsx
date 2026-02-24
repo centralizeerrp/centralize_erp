@@ -42,6 +42,7 @@ import { participantHandler } from '@/hooks/participantsHandler';
 
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
+import { DeleteConfirmation } from '@/components/reusable/delete-modal';
 
 const Attendance = ({ event, eventParticipants }: any) => {
     const [isRegistrationModalShown, toggleRegistraionModal] =
@@ -191,7 +192,10 @@ const Attendance = ({ event, eventParticipants }: any) => {
                         <Button
                             variant="destructive"
                             size="lg"
-                            onClick={() => handleDelete(event.id)}
+                            onClick={() => {
+                                toggleDeleteModal(true);
+                                setEventId(event.id);
+                            }}
                         >
                             <Trash />
                             Delete
@@ -500,17 +504,11 @@ const Attendance = ({ event, eventParticipants }: any) => {
                 ></InvolvedFacilitiesModal>
 
                 {isDeleteShown && (
-                    <DeleteEvent
-                        eventId={eventId}
+                    <DeleteConfirmation
+                        onAction={() => handleDelete(Number(eventId))}
                         isDeleteShown={isDeleteShown}
-                        toggleDeleteModal={(open) => {
-                            toggleDeleteModal(open);
-
-                            if (!open) {
-                                setEventId(null);
-                            }
-                        }}
-                    ></DeleteEvent>
+                        toggleDeleteModal={toggleDeleteModal}
+                    ></DeleteConfirmation>
                 )}
                 <TablePagination
                     links={eventParticipants.links}

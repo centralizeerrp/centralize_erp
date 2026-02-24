@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/table';
 import useEventHandler from '@/hooks/eventHandler';
 import { DeleteEvent } from './delete-confirmation';
+import { DeleteConfirmation } from '../reusable/delete-modal';
 
 interface ListTableProps {
     eventsList: EventListType[];
@@ -33,6 +34,7 @@ export function ListTable({ eventsList }: ListTableProps) {
         eventId,
         setEventId,
     } = useEventHandler();
+
     return (
         <>
             <Table>
@@ -113,9 +115,10 @@ export function ListTable({ eventsList }: ListTableProps) {
                                                 <Button
                                                     variant="destructive"
                                                     className="w-full"
-                                                    onClick={() =>
-                                                        handleDelete(item.id)
-                                                    }
+                                                    onClick={() => {
+                                                        toggleDeleteModal(true);
+                                                        setEventId(item.id);
+                                                    }}
                                                 >
                                                     Delete
                                                 </Button>
@@ -130,17 +133,11 @@ export function ListTable({ eventsList }: ListTableProps) {
             </Table>
 
             {isDeleteShown && (
-                <DeleteEvent
-                    eventId={eventId}
+                <DeleteConfirmation
                     isDeleteShown={isDeleteShown}
-                    toggleDeleteModal={(open) => {
-                        toggleDeleteModal(open);
-
-                        if (!open) {
-                            setEventId(null);
-                        }
-                    }}
-                ></DeleteEvent>
+                    toggleDeleteModal={toggleDeleteModal}
+                    onAction={() => handleDelete(Number(eventId))}
+                ></DeleteConfirmation>
             )}
         </>
     );

@@ -115,9 +115,11 @@ class EventParticipantController extends Controller
         return redirect()->back()->with('success', 'Participant successfully registered!');
     }
 
-    public function destroy($participantId, $eventId)
+    public function destroy($eventParticipantId)
     {
-        dd($participantId, $eventId);
-        $eventId = EventParticipant::where('event_id', $eventId)->where('participant_id', $participantId)->first();
+
+        $eventParticipant = EventParticipant::with('participant')->findOrFail($eventParticipantId);
+        $eventParticipant->delete();
+        return redirect()->back();
     }
 }

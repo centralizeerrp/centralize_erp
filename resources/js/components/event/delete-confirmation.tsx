@@ -27,15 +27,6 @@ export function DeleteEvent({
     isDeleteShown,
     toggleDeleteModal,
 }: DeleteEventType) {
-    const handleDelete = () => {
-        router.delete(route('event.destroy', eventId), {
-            onSuccess: () => {
-                toast.success('Event Deleted!');
-                toggleDeleteModal(false);
-            },
-        });
-    };
-
     return (
         <AlertDialog open={isDeleteShown} onOpenChange={toggleDeleteModal}>
             <AlertDialogContent size="sm">
@@ -45,20 +36,16 @@ export function DeleteEvent({
                     </AlertDialogMedia>
                     <AlertDialogTitle>Delete Event?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        This will permanently delete this{' '}
-                        <span className="font-extrabold text-red-500">
-                            event
-                        </span>{' '}
+                        You are about to permanently delete this record Please
+                        note that this action is irreversible and may remove
+                        related data.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel variant="outline">
                         Cancel
                     </AlertDialogCancel>
-                    <AlertDialogAction
-                        variant="destructive"
-                        onClick={() => handleDelete()}
-                    >
+                    <AlertDialogAction variant="destructive">
                         Delete
                     </AlertDialogAction>
                 </AlertDialogFooter>

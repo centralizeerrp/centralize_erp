@@ -14,10 +14,8 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
 Route::get('/', function () {
-    return Inertia::render('welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
-    ]);
-})->name('home');
+    return Inertia::render('Index');
+})->middleware('guest');
 
 
 // Dashboard
@@ -45,7 +43,7 @@ Route::put('update-attendance/{attendance}', [AttendanceController::class, 'upda
 
 
 //EventParticipant
-Route::delete('event/{eventId}/participant/{participantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
+Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
 
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
@@ -60,5 +58,7 @@ Route::get('get-provinces/{psgcCode}', [RegionsController::class, 'getProvinces'
 Route::get('get-municipalities/{psgcCode}', [RegionsController::class, 'getMunicipalities'])->middleware(middleware: 'auth');
 Route::get('get-barangay/{psgcCode}', action: [RegionsController::class, 'getBarangays'])->middleware(middleware: 'auth');
 Route::get('get-facilities/{psgcCode}', action: [RegionsController::class, 'getFacilities'])->middleware(middleware: 'auth');
-
+Route::fallback(function () {
+    return Inertia::render('NotFound');
+});
 require __DIR__ . '/settings.php';

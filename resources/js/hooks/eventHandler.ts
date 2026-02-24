@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import { route } from 'ziggy-js';
@@ -216,11 +216,15 @@ const useEventHandler = () => {
             },
         });
     };
-    const handleDelete = (eventId: number) => {
-        setEventId(eventId);
-        toggleDeleteModal(true);
-    };
 
+    const handleDelete = (eventId: number) => {
+        router.delete(route('event.destroy', { eventId: eventId }), {
+            onSuccess: () => {
+                toast.success('Event Deleted!');
+                toggleDeleteModal(false);
+            },
+        });
+    };
     // Exports ALL;
     return {
         event,
