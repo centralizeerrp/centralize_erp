@@ -1223,7 +1223,7 @@ const AdminDashboard = () => {
                           {/* Visual feedback for completion status */}
                           <div className="flex flex-col items-center">
                             <span
-                              className={`text-sm font-bold ${isFullyEvaluated ? "text-purple-700" : "text-orange-500"}`}
+                              className={`text-sm font-bold ${isFullyEvaluated ? "text-purple-700" : "text-red-500"}`}
                             >
                               {isFullyEvaluated ? finalScore : "Pending"}
                             </span>
