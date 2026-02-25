@@ -14,7 +14,7 @@ class Attendance extends Model
 
     public function eventParticipant()
     {
-        return $this->belongsTo(EventParticipant::class);
+        return $this->belongsTo(EventParticipant::class, 'event_participants_id');
     }
     public function attendances()
     {

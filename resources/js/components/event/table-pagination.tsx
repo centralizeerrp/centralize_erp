@@ -16,7 +16,7 @@ type TablePaginationType = {
 
 export const TablePagination = ({ links }: TablePaginationType) => {
     return (
-        <Pagination>
+        <Pagination className="mt-5">
             <PaginationContent>
                 {links.map(
                     (

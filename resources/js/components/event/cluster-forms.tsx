@@ -6,6 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
 import ClusterRow from './cluster-row';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../ui/select';
+import { Input } from '../ui/input';
+import { Card, CardContent, CardHeader } from '../ui/card';
 
 type ClusterFormType = {
     clusterAddress: {
@@ -57,108 +66,137 @@ export const ClusterForms = ({
             <Button type="button" onClick={() => handleCluster('addNew', null)}>
                 <Plus></Plus>
             </Button>
-            <div>
-                <Label>Event Address</Label>
-                <div className="grid grid-cols-2 gap-1">
-                    <div className="w-full">
-                        <Label htmlFor="region">Region</Label>
-                        <select
-                            name="region"
-                            value={clusterAddress.region}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                onChangeInput('region', e.target.value)
-                            }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                        >
-                            <option value="">Select Region</option>
-                            {regions.map((item: RegionsType) => (
-                                <option
-                                    key={item.psgc_10_digit_code}
-                                    value={item.psgc_10_digit_code}
-                                >
-                                    {item.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="w-full">
-                        <Label htmlFor="province">Province</Label>
-                        <select
-                            name="province"
-                            value={clusterAddress.province}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                onChangeInput('province', e.target.value)
-                            }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                        >
-                            <option>Select Province</option>
-                            {provinces.map((item: ProvinceType) => (
-                                <option
-                                    key={item.id}
-                                    value={item.psgc_10_digit_code}
-                                >
-                                    {item.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="w-full">
-                        <Label htmlFor="municipality">Municipality</Label>
-                        <select
-                            name="municipality"
-                            value={clusterAddress.municipality}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                onChangeInput('municipality', e.target.value)
-                            }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                        >
-                            <option>Select Municipality</option>
-                            {municipalities.map((item: MunicipalityType) => (
-                                <option
-                                    key={item.id}
-                                    value={item.psgc_10_digit_code}
-                                >
-                                    {item.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="w-full">
-                        <Label htmlFor="barangay">Barangay</Label>
-                        <select
-                            name="barangay"
-                            value={clusterAddress.barangay}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                onChangeInput('barangay', e.target.value)
-                            }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                        >
-                            <option>Select Barangay</option>
-                            {barangays.map((item: BarangayType) => (
-                                <option
-                                    value={item.psgc_10_digit_code}
-                                    key={item.id}
-                                >
-                                    {item.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
 
-                    <div className="col-span-2">
-                        <Label htmlFor="address">Address</Label>
-                        <input
-                            name="address"
-                            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                onChangeInput('address', e.target.value)
-                            }
-                            value={clusterAddress.address}
-                            placeholder="Block/Street/Address"
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                        ></input>
+            <Card>
+                <CardHeader>Event Address</CardHeader>
+                <CardContent>
+                    <div>
+                        <div className="grid grid-cols-2 gap-2">
+                            {/* Region */}
+                            <div className="w-full">
+                                <Label htmlFor="region">Region</Label>
+                                <Select
+                                    value={clusterAddress.region}
+                                    onValueChange={(value) =>
+                                        onChangeInput('region', value)
+                                    }
+                                >
+                                    <SelectTrigger className="mt-2 w-full">
+                                        <SelectValue placeholder="Select Region" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {regions.map((item: RegionsType) => (
+                                            <SelectItem
+                                                key={item.psgc_10_digit_code}
+                                                value={item.psgc_10_digit_code}
+                                            >
+                                                {item.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Province */}
+                            <div className="w-full">
+                                <Label htmlFor="province">Province</Label>
+                                <Select
+                                    value={clusterAddress.province}
+                                    onValueChange={(value) =>
+                                        onChangeInput('province', value)
+                                    }
+                                >
+                                    <SelectTrigger className="mt-2 w-full">
+                                        <SelectValue placeholder="Select Province" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {provinces.map((item: ProvinceType) => (
+                                            <SelectItem
+                                                key={item.id}
+                                                value={item.psgc_10_digit_code}
+                                            >
+                                                {item.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Municipality */}
+                            <div className="w-full">
+                                <Label htmlFor="municipality">
+                                    Municipality
+                                </Label>
+                                <Select
+                                    value={clusterAddress.municipality}
+                                    onValueChange={(value) =>
+                                        onChangeInput('municipality', value)
+                                    }
+                                >
+                                    <SelectTrigger className="mt-2 w-full">
+                                        <SelectValue placeholder="Select Municipality" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {municipalities.map(
+                                            (item: MunicipalityType) => (
+                                                <SelectItem
+                                                    key={item.id}
+                                                    value={
+                                                        item.psgc_10_digit_code
+                                                    }
+                                                >
+                                                    {item.name}
+                                                </SelectItem>
+                                            ),
+                                        )}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Barangay */}
+                            <div className="w-full">
+                                <Label htmlFor="barangay">Barangay</Label>
+                                <Select
+                                    value={clusterAddress.barangay}
+                                    onValueChange={(value) =>
+                                        onChangeInput('barangay', value)
+                                    }
+                                >
+                                    <SelectTrigger className="mt-2 w-full">
+                                        <SelectValue placeholder="Select Barangay" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {barangays.map((item: BarangayType) => (
+                                            <SelectItem
+                                                key={item.id}
+                                                value={item.psgc_10_digit_code}
+                                            >
+                                                {item.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Address Input */}
+                            <div className="col-span-2">
+                                <Label htmlFor="address">Address</Label>
+                                <Input
+                                    name="address"
+                                    value={clusterAddress.address}
+                                    onChange={(
+                                        e: ChangeEvent<HTMLInputElement>,
+                                    ) =>
+                                        onChangeInput('address', e.target.value)
+                                    }
+                                    placeholder="Block/Street/Address"
+                                    className="mt-2 w-full"
+                                />
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
         </>
     );
 };

@@ -110,6 +110,29 @@ class EventParticipantController extends Controller
             $date_on->addDay();
         }
 
+
+
         return redirect()->back()->with('success', 'Participant successfully registered!');
+    }
+
+    public function destroy($eventParticipantId)
+    {
+
+        $eventParticipant = EventParticipant::with('participant')->findOrFail($eventParticipantId);
+        $eventParticipant->delete();
+        return redirect()->back();
+    }
+
+    public function search($eventId, Request $request)
+    {
+
+        $fields = $request->validate([
+            'query' => 'required|string'
+        ]);
+
+        $event = EventParticipant::where('event_id', $eventId)->whereHas('participant');
+
+
+        return response()->json(['searchedEvents' => $event]);
     }
 }

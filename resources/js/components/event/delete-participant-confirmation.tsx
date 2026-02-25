@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { Trash2Icon } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
+
 import toast from 'react-hot-toast';
 import { route } from 'ziggy-js';
 import {
@@ -16,24 +17,31 @@ import {
 } from '@/components/ui/alert-dialog';
 
 type DeleteEventType = {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    eventId: any;
+    eventId: number | undefined;
+    participantId: number;
     isDeleteShown: boolean;
     toggleDeleteModal: Dispatch<SetStateAction<boolean>>;
 };
 
-export function DeleteEvent({
+export function DeleteParticipantConfirmation({
     eventId,
+    participantId,
     isDeleteShown,
     toggleDeleteModal,
 }: DeleteEventType) {
     const handleDelete = () => {
-        router.delete(route('event.destroy', eventId), {
-            onSuccess: () => {
-                toast.success('Event Deleted!');
-                toggleDeleteModal(false);
+        console.log(eventId, participantId);
+        router.delete(
+            route('event-participant.destroy', {
+                eventParticipantId: Number(participantId),
+            }),
+            {
+                onSuccess: () => {
+                    toast.success('Event Deleted!');
+                    toggleDeleteModal(false);
+                },
             },
-        });
+        );
     };
 
     return (

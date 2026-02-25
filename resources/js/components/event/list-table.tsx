@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/table';
 import useEventHandler from '@/hooks/eventHandler';
 import { DeleteEvent } from './delete-confirmation';
+import { DeleteConfirmation } from '../reusable/delete-modal';
 
 interface ListTableProps {
     eventsList: EventListType[];
@@ -33,6 +34,7 @@ export function ListTable({ eventsList }: ListTableProps) {
         eventId,
         setEventId,
     } = useEventHandler();
+
     return (
         <>
             <Table>
@@ -61,7 +63,10 @@ export function ListTable({ eventsList }: ListTableProps) {
                                 <TableCell>{item.start_at}</TableCell>
                                 <TableCell>{item.end_at}</TableCell>
                                 <TableCell>{item.type}</TableCell>
-                                <TableCell>
+                                <TableCell
+                                    className="max-w-[200px] truncate"
+                                    title={item.facility}
+                                >
                                     {item.type === 'Cluster' ? (
                                         <>
                                             {item.clusters?.map(
@@ -109,12 +114,14 @@ export function ListTable({ eventsList }: ListTableProps) {
                                                     View
                                                 </Link>
                                             </DropdownMenuItem>
-
-                                            <DropdownMenuItem variant="destructive">
+                                            <DropdownMenuItem asChild>
                                                 <Button
-                                                    onClick={() =>
-                                                        handleDelete(item.id)
-                                                    }
+                                                    variant="destructive"
+                                                    className="w-full"
+                                                    onClick={() => {
+                                                        toggleDeleteModal(true);
+                                                        setEventId(item.id);
+                                                    }}
                                                 >
                                                     Delete
                                                 </Button>
@@ -129,17 +136,11 @@ export function ListTable({ eventsList }: ListTableProps) {
             </Table>
 
             {isDeleteShown && (
-                <DeleteEvent
-                    eventId={eventId}
+                <DeleteConfirmation
                     isDeleteShown={isDeleteShown}
-                    toggleDeleteModal={(open) => {
-                        toggleDeleteModal(open);
-
-                        if (!open) {
-                            setEventId(null);
-                        }
-                    }}
-                ></DeleteEvent>
+                    toggleDeleteModal={toggleDeleteModal}
+                    onAction={() => handleDelete(Number(eventId))}
+                ></DeleteConfirmation>
             )}
         </>
     );

@@ -1,6 +1,15 @@
 import { useState, type ChangeEvent } from 'react';
 import React from 'react';
 import { Label } from '@/components/ui/label';
+import { Card, CardContent } from '../ui/card';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../ui/select';
+import { Input } from '@/components/ui/input';
 
 type TrainingFormsType = {
     event: {
@@ -44,134 +53,170 @@ const TrainingForms = ({
     };
 
     return (
-        <div className="grid grid-cols-2 gap-1">
-            <div className="w-full">
-                <Label htmlFor="region">Region</Label>
-
-                <select
-                    name="region"
-                    value={event.region || ''}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        onChangeInput('region', e.target.value)
-                    }
-                    className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                >
-                    <option value="">Select Region</option>
-                    {regions.map((item: RegionsType) => (
-                        <option
-                            key={item.psgc_10_digit_code}
-                            value={item.psgc_10_digit_code}
+        <Card>
+            <CardContent>
+                <div className="grid grid-cols-2 gap-2">
+                    {/* Region */}
+                    <div className="w-full">
+                        <Label htmlFor="region">Region</Label>
+                        <Select
+                            value={event.region || ''}
+                            onValueChange={(value) =>
+                                onChangeInput('region', value)
+                            }
                         >
-                            {item.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            <div className="w-full">
-                <Label htmlFor="province">Province</Label>
-                <select
-                    name="province"
-                    value={event.province || ''}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        onChangeInput('province', e.target.value)
-                    }
-                    className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                >
-                    <option>Select Province</option>
-                    {provinces.map((item: ProvinceType) => (
-                        <option key={item.id} value={item.psgc_10_digit_code}>
-                            {item.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            <div className="w-full">
-                <Label htmlFor="municipality">Municipality</Label>
-                <select
-                    name="municipality"
-                    value={event.municipality || ''}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        onChangeInput('municipality', e.target.value)
-                    }
-                    className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                >
-                    <option>Select Municipality</option>
-                    {municipalities.map((item: MunicipalityType) => (
-                        <option key={item.id} value={item.psgc_10_digit_code}>
-                            {item.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            <div className="w-full">
-                <Label htmlFor="barangay">Barangay</Label>
-                <select
-                    name="barangay"
-                    value={event.barangay || ''}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        onChangeInput('barangay', e.target.value)
-                    }
-                    className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                >
-                    <option>Select Barangay</option>
-                    {barangays.map((item: BarangayType) => (
-                        <option value={item.psgc_10_digit_code} key={item.id}>
-                            {item.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            <div className="col-span-2">
-                <select
-                    name="facility_code"
-                    value={event.facility_code || ''}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        onChangeInput('facility_code', e.target.value)
-                    }
-                    className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                >
-                    <option>Select Facility</option>
-                    {facilities.map((item: FacilityType) => (
-                        <option value={item.code} key={item.id}>
-                            {item.facility_name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            <div className="col-span-2">
-                <Label htmlFor="address">Address</Label>
-                <input
-                    name="address"
-                    onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                        onChangeInput('address', e.target.value)
-                    }
-                    value={event.address || ''}
-                    placeholder="Block/Street/Address"
-                    className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                ></input>
-            </div>
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Region" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {regions.map((item: RegionsType) => (
+                                    <SelectItem
+                                        key={item.psgc_10_digit_code}
+                                        value={item.psgc_10_digit_code}
+                                    >
+                                        {item.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
 
-            <div className="">
-                <Label htmlFor="logo">Municipality Logo</Label>
-                <input
-                    type="file"
-                    accept="image/*"
-                    id="logo"
-                    name="logo"
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                        if (e.target.files && e.target.files[0])
-                            handlePreviewImage(e);
-                    }}
-                    className="mt-2 w-full rounded border px-2 py-2"
-                    placeholder="Hon. (Name of the Municipal Head)"
-                />
-                <img
-                    src={imagePreview ?? `${event.logo}`}
-                    alt="Logo Preview"
-                    className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
-                />
-            </div>
-        </div>
+                    {/* Province */}
+                    <div className="w-full">
+                        <Label htmlFor="province">Province</Label>
+                        <Select
+                            value={event.province || ''}
+                            onValueChange={(value) =>
+                                onChangeInput('province', value)
+                            }
+                        >
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Province" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {provinces.map((item: ProvinceType) => (
+                                    <SelectItem
+                                        key={item.id}
+                                        value={item.psgc_10_digit_code}
+                                    >
+                                        {item.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* Municipality */}
+                    <div className="w-full">
+                        <Label htmlFor="municipality">Municipality</Label>
+                        <Select
+                            value={event.municipality || ''}
+                            onValueChange={(value) =>
+                                onChangeInput('municipality', value)
+                            }
+                        >
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Municipality" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {municipalities.map(
+                                    (item: MunicipalityType) => (
+                                        <SelectItem
+                                            key={item.id}
+                                            value={item.psgc_10_digit_code}
+                                        >
+                                            {item.name}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* Barangay */}
+                    <div className="w-full">
+                        <Label htmlFor="barangay">Barangay</Label>
+                        <Select
+                            value={event.barangay || ''}
+                            onValueChange={(value) =>
+                                onChangeInput('barangay', value)
+                            }
+                        >
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Barangay" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {barangays.map((item: BarangayType) => (
+                                    <SelectItem
+                                        key={item.id}
+                                        value={item.psgc_10_digit_code}
+                                    >
+                                        {item.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* Facility */}
+                    <div className="col-span-2">
+                        <Select
+                            value={event.facility_code || ''}
+                            onValueChange={(value) =>
+                                onChangeInput('facility_code', value)
+                            }
+                        >
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Facility" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {facilities.map((item: FacilityType) => (
+                                    <SelectItem key={item.id} value={item.code}>
+                                        {item.facility_name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* Address */}
+                    <div className="col-span-2">
+                        <Label htmlFor="address">Address</Label>
+                        <Input
+                            id="address"
+                            name="address"
+                            value={event.address || ''}
+                            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                onChangeInput('address', e.target.value)
+                            }
+                            placeholder="Block/Street/Address"
+                            className="mt-2 w-full"
+                        />
+                    </div>
+
+                    {/* Municipality Logo */}
+                    <div className="col-span-2">
+                        <Label htmlFor="logo">Municipality Logo</Label>
+                        <Input
+                            type="file"
+                            accept="image/*"
+                            id="logo"
+                            name="logo"
+                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                if (e.target.files && e.target.files[0])
+                                    handlePreviewImage(e);
+                            }}
+                            className="mt-2 w-full"
+                        />
+                        <img
+                            src={imagePreview ?? event.logo}
+                            alt="Logo Preview"
+                            className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
+                        />
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
     );
 };
 

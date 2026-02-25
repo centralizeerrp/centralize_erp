@@ -5,6 +5,7 @@ import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import type { BreadcrumbItem } from '@/types';
 import { edit as editAppearance } from '@/routes/appearance';
+import dashboard from '@/routes/dashboard';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -16,10 +17,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function Appearance() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Appearance settings" />
-
-            <h1 className="sr-only">Appearance Settings</h1>
-
             <SettingsLayout>
                 <div className="space-y-6">
                     <Heading

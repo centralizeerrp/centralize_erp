@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
-
+Route::get('/', function () {
+    return Inertia::render('Index');
+})->middleware('guest');
 
 
 // Dashboard
@@ -26,6 +28,8 @@ Route::get('events', [EventController::class, 'index'])->name('event')->middlewa
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
+
+
 
 //Users
 Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
@@ -46,6 +50,9 @@ Route::get('facilities-management', [FacilityController::class, 'index'])->name(
 Route::post('create-facility', [FacilityController::class, 'store'])->middleware('auth');
 Route::delete('delete-facility/{facility}', [FacilityController::class, 'destroy'])->middleware('auth')->name('facilities.destroy');
 Route::patch('/update-facility/{id}', [FacilityController::class, 'update'])->name('facility.update');
+//EventParticipant
+Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
+Route::get('events/{eventId}/search', [EventParticipantController::class, 'search'])->middleware('auth')->name('event.search');
 
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
@@ -62,5 +69,7 @@ Route::get('get-provinces/{psgcCode}', [RegionsController::class, 'getProvinces'
 Route::get('get-municipalities/{psgcCode}', [RegionsController::class, 'getMunicipalities'])->middleware(middleware: 'auth');
 Route::get('get-barangay/{psgcCode}', action: [RegionsController::class, 'getBarangays'])->middleware(middleware: 'auth');
 Route::get('get-facilities/{psgcCode}', action: [RegionsController::class, 'getFacilities'])->middleware(middleware: 'auth');
-
+Route::fallback(function () {
+    return Inertia::render('NotFound');
+});
 require __DIR__ . '/settings.php';
