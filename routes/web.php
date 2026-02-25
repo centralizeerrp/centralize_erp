@@ -28,6 +28,8 @@ Route::post('create-event', [EventController::class, 'store'])->middleware('auth
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
 
+
+
 //Users
 Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
 
@@ -44,6 +46,7 @@ Route::put('update-attendance/{attendance}', [AttendanceController::class, 'upda
 
 //EventParticipant
 Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
+Route::get('events/{eventId}/search', [EventParticipantController::class, 'search'])->middleware('auth')->name('event.search');
 
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');

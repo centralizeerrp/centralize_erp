@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Building,
     CalendarCheck2,
@@ -43,8 +43,10 @@ import { participantHandler } from '@/hooks/participantsHandler';
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
 import { DeleteConfirmation } from '@/components/reusable/delete-modal';
+import { useQuery } from '@tanstack/react-query';
+import { useDebounce } from '@/hooks/useDebounce';
 
-const Attendance = ({ event, eventParticipants }: any) => {
+const Attendance = ({ event, eventParticipants, filters }: any) => {
     const [isRegistrationModalShown, toggleRegistraionModal] =
         useState<boolean>(false);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
@@ -138,6 +140,29 @@ const Attendance = ({ event, eventParticipants }: any) => {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedParticipant]);
+
+    const [search, setSearch] = useState(filters.search || '');
+    useEffect(() => {
+        if ((filters.search ?? '') === search) return;
+        const timer = setTimeout(() => {
+            console.log(search);
+            router.get(
+                route('attendance.show', {
+                    event: event.id,
+                }),
+                {
+                    search,
+                },
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace: true,
+                    only: ['eventParticipants', 'filters'],
+                },
+            );
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [search]);
 
     return (
         <AppLayout>
@@ -246,6 +271,8 @@ const Attendance = ({ event, eventParticipants }: any) => {
                     <div className="flex w-[30%] flex-row items-center gap-1">
                         <Search></Search>
                         <Input
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             placeholder={`Search something!`}
                             className="w-full"
                         ></Input>

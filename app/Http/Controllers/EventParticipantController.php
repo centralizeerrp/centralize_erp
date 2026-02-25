@@ -122,4 +122,17 @@ class EventParticipantController extends Controller
         $eventParticipant->delete();
         return redirect()->back();
     }
+
+    public function search($eventId, Request $request)
+    {
+
+        $fields = $request->validate([
+            'query' => 'required|string'
+        ]);
+
+        $event = EventParticipant::where('event_id', $eventId)->whereHas('participant');
+
+
+        return response()->json(['searchedEvents' => $event]);
+    }
 }

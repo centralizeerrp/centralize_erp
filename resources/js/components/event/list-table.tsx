@@ -63,7 +63,10 @@ export function ListTable({ eventsList }: ListTableProps) {
                                 <TableCell>{item.start_at}</TableCell>
                                 <TableCell>{item.end_at}</TableCell>
                                 <TableCell>{item.type}</TableCell>
-                                <TableCell>
+                                <TableCell
+                                    className="max-w-[200px] truncate"
+                                    title={item.facility}
+                                >
                                     {item.type === 'Cluster' ? (
                                         <>
                                             {item.clusters?.map(
