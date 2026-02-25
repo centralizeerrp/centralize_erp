@@ -9,7 +9,7 @@ export const initialValue: EventType = {
     name: '',
     start_at: '',
     end_at: '',
-    type: 'Training',
+    type: '',
     clusters: [
         {
             region: '',

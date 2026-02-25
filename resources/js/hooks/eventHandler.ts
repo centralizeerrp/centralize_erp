@@ -208,7 +208,6 @@ const useEventHandler = () => {
         event.put(route('event.update', event.data.id), {
             onSuccess: () => {
                 toast.success('Event updated!');
-                event.reset();
             },
             onError: (error) => {
                 console.log(error);

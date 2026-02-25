@@ -18,15 +18,12 @@ import { route } from 'ziggy-js';
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
 import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
 import { ParticipantTable } from '@/components/attendance/participant-table';
-import { DeleteEvent } from '@/components/event/delete-confirmation';
-import { renderOptions } from '@/components/event/render-options';
 import { TablePagination } from '@/components/event/table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
-    DialogClose,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -43,8 +40,11 @@ import { participantHandler } from '@/hooks/participantsHandler';
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
 import { DeleteConfirmation } from '@/components/reusable/delete-modal';
-import { useQuery } from '@tanstack/react-query';
-import { useDebounce } from '@/hooks/useDebounce';
+
+import { Select } from '@/components/ui/select';
+import { SelectContent, SelectTrigger } from '@radix-ui/react-select';
+import { CreateEvents } from '@/components/event/create-events';
+import { Header } from '@/components/attendance/header';
 
 const Attendance = ({ event, eventParticipants, filters }: any) => {
     const [isRegistrationModalShown, toggleRegistraionModal] =
@@ -141,6 +141,7 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedParticipant]);
 
+    // For search efect
     const [search, setSearch] = useState(filters.search || '');
     useEffect(() => {
         if ((filters.search ?? '') === search) return;
@@ -167,82 +168,19 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
     return (
         <AppLayout>
             <Head title="Dashboard" />
-            <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
-                <div className="ml-5 flex flex-1 flex-col items-start justify-center">
-                    <div className="flex flex-row">
-                        <img
-                            src={event.logo}
-                            className="h-25 w-auto rounded-full"
-                        ></img>
-                        <h1 className="scroll-m-20 text-center text-8xl font-extrabold tracking-tight text-balance">
-                            {event.name}
-                        </h1>
-                    </div>
-
-                    <div className="flex flex-row gap-2">
-                        <Badge className="mt-5">{event.type}</Badge>
-                        <Badge variant="destructive" className="mt-5">
-                            {event.status}
-                        </Badge>
-                    </div>
-
-                    <div className="mt-5">
-                        {event.type === 'Training' && (
-                            <div className="mb-5 flex flex-row gap-5">
-                                <Building />
-                                <p>{event.facility}</p>
-                            </div>
-                        )}
-                        <div className="mb-5 flex flex-row gap-5">
-                            <CalendarCheck2 />
-                            <p>Start Date: {event.start_at}</p>
-                        </div>
-                        <div className="mb-2 flex flex-row gap-5">
-                            <CalendarX2 />
-                            <p>End Date: {event.end_at}</p>
-                        </div>
-                    </div>
-
-                    <div className="mt-5 flex flex-row gap-3">
-                        {event.status === 'Upcoming' && (
-                            <Button
-                                variant="default"
-                                size="lg"
-                                onClick={() => toggleEditEvent((prev) => !prev)}
-                            >
-                                <Pencil />
-                                Edit
-                            </Button>
-                        )}
-                        <Button
-                            variant="destructive"
-                            size="lg"
-                            onClick={() => {
-                                toggleDeleteModal(true);
-                                setEventId(event.id);
-                            }}
-                        >
-                            <Trash />
-                            Delete
-                        </Button>
-
-                        {event.type === 'Cluster' && (
-                            <Button
-                                size="lg"
-                                type="button"
-                                onClick={() =>
-                                    toggleFacilitiesIncludedModal(
-                                        (prev) => !prev,
-                                    )
-                                }
-                            >
-                                <Building />
-                                Involved Facilities
-                            </Button>
-                        )}
-                    </div>
-                </div>
-                <div className="transition-scale w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
+            <div className="flex flex-row items-center justify-between">
+                <Header
+                    event={event}
+                    involvedFacilities={() =>
+                        toggleFacilitiesIncludedModal((prev) => !prev)
+                    }
+                    editEvent={() => toggleEditEvent((prev) => !prev)}
+                    deleteEvent={() => {
+                        toggleDeleteModal(true);
+                        setEventId(event.id);
+                    }}
+                ></Header>
+                <div className="transition-scale mr-5 w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
                     <Card className="transition-bg col-span-1">
                         <CardContent>
                             <Link
@@ -257,7 +195,7 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
                                         maxWidth: '100%',
                                         width: '100%',
                                     }}
-                                    value={`${window.location.href}/register/${event.id}`}
+                                    value={`${event.id}`}
                                     viewBox={`0 0 256 256`}
                                 />
                             </Link>
@@ -306,8 +244,7 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
                         eventType={event.type}
                     ></ParticipantTable>
                 </Card>
-
-                {/* CREATE NEW  OR EDIT*/}
+                {/* CREATE NEW  OR EDIT PARTICIPANT*/}
                 <Dialog
                     open={isRegistrationModalShown}
                     onOpenChange={toggleRegistraionModal}
@@ -349,176 +286,22 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
                         </form>
                     </DialogContent>
                 </Dialog>
-
                 {/* EDIT EVENT MDOAL */}
-                <Dialog open={isEditEventShown} onOpenChange={toggleEditEvent}>
-                    <DialogContent className="min-w-[50%]">
-                        <form>
-                            <DialogHeader>
-                                <DialogTitle>Edit Event</DialogTitle>
-                                <DialogDescription>
-                                    Edit the following event
-                                </DialogDescription>
-                            </DialogHeader>
-
-                            <div className="no-scrollbar -mx-4 flex max-h-[50vh] flex-col gap-5 overflow-y-auto px-4">
-                                <div className="flex flex-col">
-                                    <Label htmlFor="ename">Name</Label>
-                                    <input
-                                        value={currentEvent.data.name || ''}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'name',
-                                                e.target.value,
-                                            )
-                                        }
-                                        id="name"
-                                        name="name"
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                    />
-                                </div>
-                                <div className="flex flex-col">
-                                    <Label htmlFor="start_at">Start Date</Label>
-                                    <input
-                                        value={currentEvent.data.start_at || ''}
-                                        type="date"
-                                        id="start_at"
-                                        name="start_at"
-                                        min={currentEvent.data.start_at || ''}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'start_at',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                    />
-                                </div>
-                                <div className="flex flex-col">
-                                    <Label htmlFor="end_date">End Date</Label>
-                                    <input
-                                        value={currentEvent.data.end_at || ''}
-                                        type="date"
-                                        id="end_at"
-                                        name="end_at"
-                                        min={currentEvent.data.start_at || ''}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'end_at',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                    />
-                                </div>
-                                <div className="flex flex-col">
-                                    <Label htmlFor="type">Type</Label>
-                                    <select
-                                        value={currentEvent.data.type || ''}
-                                        required
-                                        name="type"
-                                        onChange={(
-                                            e: ChangeEvent<HTMLSelectElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'type',
-                                                e.target.value,
-                                            )
-                                        }
-                                        disabled={!!currentEvent.data.type}
-                                        className={`mt-2 rounded border px-2 py-2 shadow-2xs ${currentEvent.data.type ? 'cursor-not-allowed' : ''}`}
-                                    >
-                                        {eventType.map((type: string) => (
-                                            <option key={type} value={type}>
-                                                {type}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {/* Conditional Rendering, Training, Cluster Assembly, Workshop, Meeting   */}
-                                {renderOptions({
-                                    toRender: currentEvent.data.type,
-                                    event: currentEvent.data,
-                                    regions: regions.data ?? [],
-                                    provinces: provinces.data ?? [],
-                                    municipalities: municipalities.data ?? [],
-                                    barangays: barangays.data ?? [],
-                                    facilities: facilities.data ?? [],
-                                    clusters: currentEvent.data.clusters,
-                                    handleCluster: handleCluster,
-                                    onChangeInput: onChangeInput,
-                                }) ?? (
-                                    <>
-                                        <p>No event type selected.</p>
-                                    </>
-                                )}
-
-                                <div className="flex flex-col">
-                                    <Label htmlFor="leader">
-                                        Name of Signatory
-                                    </Label>
-                                    <input
-                                        id="leader"
-                                        name="leader"
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'leader',
-                                                e.target.value,
-                                            )
-                                        }
-                                        value={currentEvent.data.leader || ''}
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                        placeholder="Hon. (Name of the Municipal Head)"
-                                    />
-                                </div>
-
-                                <div className="flex flex-col">
-                                    <Label htmlFor="position">
-                                        Position/Designation
-                                    </Label>
-                                    <input
-                                        id="position"
-                                        name="position"
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'position',
-                                                e.target.value,
-                                            )
-                                        }
-                                        value={currentEvent.data.position || ''}
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                        placeholder="ex. Mayor/Kagawad/Kapitan"
-                                    />
-                                </div>
-                            </div>
-                            <DialogFooter>
-                                <DialogClose asChild>
-                                    <Button variant="outline">Cancel</Button>
-                                </DialogClose>
-                                <button onClick={onUpdateEvent} type="submit">
-                                    Update Event
-                                </button>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
-
+                <CreateEvents
+                    eventAction="Updating"
+                    isCreateModalShown={isEditEventShown}
+                    toggleCreateModal={toggleEditEvent}
+                    onSubmit={(e: any) => onUpdateEvent(e)}
+                    event={currentEvent.data}
+                    onChangeInput={onChangeInput}
+                    regions={regions.data}
+                    provinces={provinces.data}
+                    municipalities={municipalities.data}
+                    barangays={barangays.data}
+                    facilities={facilities.data}
+                    handleCluster={handleCluster}
+                    clusters={currentEvent.data.clusters}
+                ></CreateEvents>
                 {/* MODALS */}
                 <InvolvedFacilitiesModal
                     clusters={event.clusters}
@@ -529,7 +312,6 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
                         toggleFacilitiesIncludedModal
                     }
                 ></InvolvedFacilitiesModal>
-
                 {isDeleteShown && (
                     <DeleteConfirmation
                         onAction={() => handleDelete(Number(eventId))}
@@ -546,3 +328,311 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
 };
 
 export default Attendance;
+//    <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
+//                 <div className="ml-5 flex flex-1 flex-col items-start justify-center">
+//                     <div className="flex flex-row">
+//                         <img
+//                             src={event.logo}
+//                             className="h-25 w-auto rounded-full"
+//                         ></img>
+//                         <h1 className="scroll-m-20 text-center text-8xl font-extrabold tracking-tight text-balance">
+//                             {event.name}
+//                         </h1>
+//                     </div>
+
+//                     <div className="flex flex-row gap-2">
+//                         <Badge className="mt-5">{event.type}</Badge>
+//                         <Badge variant="destructive" className="mt-5">
+//                             {event.status}
+//                         </Badge>
+//                     </div>
+
+//                     <div className="mt-5">
+//                         {event.type === 'Training' && (
+//                             <div className="mb-5 flex flex-row gap-5">
+//                                 <Building />
+//                                 <p>{event.facility}</p>
+//                             </div>
+//                         )}
+//                         <div className="mb-5 flex flex-row gap-5">
+//                             <CalendarCheck2 />
+//                             <p>Start Date: {event.start_at}</p>
+//                         </div>
+//                         <div className="mb-2 flex flex-row gap-5">
+//                             <CalendarX2 />
+//                             <p>End Date: {event.end_at}</p>
+//                         </div>
+//                     </div>
+
+//                     <div className="mt-5 flex flex-row gap-3">
+//                         {event.status === 'Upcoming' && (
+//                             <Button
+//                                 variant="default"
+//                                 size="lg"
+//                                 onClick={() => toggleEditEvent((prev) => !prev)}
+//                             >
+//                                 <Pencil />
+//                                 Edit
+//                             </Button>
+//                         )}
+//                         <Button
+//                             variant="destructive"
+//                             size="lg"
+//                             onClick={() => {
+//                                 toggleDeleteModal(true);
+//                                 setEventId(event.id);
+//                             }}
+//                         >
+//                             <Trash />
+//                             Delete
+//                         </Button>
+
+//                         {event.type === 'Cluster' && (
+//                             <Button
+//                                 size="lg"
+//                                 type="button"
+//                                 onClick={() =>
+//                                     toggleFacilitiesIncludedModal(
+//                                         (prev) => !prev,
+//                                     )
+//                                 }
+//                             >
+//                                 <Building />
+//                                 Involved Facilities
+//                             </Button>
+//                         )}
+//                     </div>
+//                 </div>
+//                 <div className="transition-scale w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
+//                     <Card className="transition-bg col-span-1">
+//                         <CardContent>
+//                             <Link
+//                                 href={route('user-register-event.show', {
+//                                     eventId: event.id,
+//                                 })}
+//                             >
+//                                 <QRCode
+//                                     size={500}
+//                                     style={{
+//                                         height: 'auto',
+//                                         maxWidth: '100%',
+//                                         width: '100%',
+//                                     }}
+//                                     value={`${window.location.href}/register/${event.id}`}
+//                                     viewBox={`0 0 256 256`}
+//                                 />
+//                             </Link>
+//                         </CardContent>
+//                     </Card>
+//                 </div>
+//             </div>
+
+//  <Dialog open={isEditEventShown} onOpenChange={toggleEditEvent}>
+//                 <DialogContent className="min-w-[50%]">
+//                     <form>
+//                         <DialogHeader>
+//                             <DialogTitle>Edit Event</DialogTitle>
+//                             <DialogDescription>
+//                                 Edit the following event
+//                             </DialogDescription>
+//                         </DialogHeader>
+
+//                         <div className="no-scrollbar -mx-4 flex max-h-[50vh] flex-col gap-5 overflow-y-auto px-4">
+//                             <Card>
+//                                 <CardContent className="flex flex-col gap-5">
+//                                     <div className="flex flex-col">
+//                                         <Label htmlFor="ename">Name</Label>
+//                                         <Input
+//                                             value={
+//                                                 currentEvent.data.name || ''
+//                                             }
+//                                             onChange={(
+//                                                 e: ChangeEvent<HTMLInputElement>,
+//                                             ) =>
+//                                                 onChangeInput(
+//                                                     'name',
+//                                                     e.target.value,
+//                                                 )
+//                                             }
+//                                             id="name"
+//                                             name="name"
+//                                             required
+//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
+//                                         />
+//                                     </div>
+//                                     <div className="flex flex-col">
+//                                         <Label htmlFor="start_at">
+//                                             Start Date
+//                                         </Label>
+//                                         <Input
+//                                             value={
+//                                                 currentEvent.data
+//                                                     .start_at || ''
+//                                             }
+//                                             type="date"
+//                                             id="start_at"
+//                                             name="start_at"
+//                                             min={
+//                                                 currentEvent.data
+//                                                     .start_at || ''
+//                                             }
+//                                             onChange={(
+//                                                 e: ChangeEvent<HTMLInputElement>,
+//                                             ) =>
+//                                                 onChangeInput(
+//                                                     'start_at',
+//                                                     e.target.value,
+//                                                 )
+//                                             }
+//                                             required
+//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
+//                                         />
+//                                     </div>
+//                                     <div className="flex flex-col">
+//                                         <Label htmlFor="end_date">
+//                                             End Date
+//                                         </Label>
+//                                         <Input
+//                                             value={
+//                                                 currentEvent.data.end_at ||
+//                                                 ''
+//                                             }
+//                                             type="date"
+//                                             id="end_at"
+//                                             name="end_at"
+//                                             min={
+//                                                 currentEvent.data
+//                                                     .start_at || ''
+//                                             }
+//                                             onChange={(
+//                                                 e: ChangeEvent<HTMLInputElement>,
+//                                             ) =>
+//                                                 onChangeInput(
+//                                                     'end_at',
+//                                                     e.target.value,
+//                                                 )
+//                                             }
+//                                             required
+//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
+//                                         />
+//                                     </div>
+//                                     <div className="flex flex-col">
+//                                         <Label htmlFor="type">Type</Label>
+//                                         <Select
+//                                             value={
+//                                                 currentEvent.data.type || ''
+//                                             }
+//                                             required
+//                                             name="type"
+//                                             onValueChange={(event) =>
+//                                                 onChangeInput('type', event)
+//                                             }
+//                                             disabled={
+//                                                 !!currentEvent.data.type
+//                                             }
+//                                         >
+//                                             <SelectTrigger
+//                                                 className={`mt-2 rounded border px-2 py-2 text-left ${currentEvent.data.type ? 'cursor-not-allowed' : ''}`}
+//                                             >
+//                                                 Training
+//                                             </SelectTrigger>
+//                                             <SelectContent>
+//                                                 {eventType.map(
+//                                                     (type: string) => (
+//                                                         <option
+//                                                             key={type}
+//                                                             value={type}
+//                                                         >
+//                                                             {type}
+//                                                         </option>
+//                                                     ),
+//                                                 )}
+//                                             </SelectContent>
+//                                         </Select>
+//                                     </div>
+//                                 </CardContent>
+//                             </Card>
+
+//                             {/* Conditional Rendering, Training, Cluster Assembly, Workshop, Meeting   */}
+
+//                             {renderOptions({
+//                                 toRender: currentEvent.data.type,
+//                                 event: currentEvent.data,
+//                                 regions: regions.data ?? [],
+//                                 provinces: provinces.data ?? [],
+//                                 municipalities: municipalities.data ?? [],
+//                                 barangays: barangays.data ?? [],
+//                                 facilities: facilities.data ?? [],
+//                                 clusters: currentEvent.data.clusters,
+//                                 handleCluster: handleCluster,
+//                                 onChangeInput: onChangeInput,
+//                             }) ?? (
+//                                 <>
+//                                     <p>No event type selected.</p>
+//                                 </>
+//                             )}
+
+//                             <Card>
+//                                 <CardContent className="flex flex-col gap-5">
+//                                     <div className="flex flex-col">
+//                                         <Label htmlFor="leader">
+//                                             Name of Signatory
+//                                         </Label>
+//                                         <Input
+//                                             id="leader"
+//                                             name="leader"
+//                                             onChange={(
+//                                                 e: ChangeEvent<HTMLInputElement>,
+//                                             ) =>
+//                                                 onChangeInput(
+//                                                     'leader',
+//                                                     e.target.value,
+//                                                 )
+//                                             }
+//                                             value={
+//                                                 currentEvent.data.leader ||
+//                                                 ''
+//                                             }
+//                                             required
+//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
+//                                             placeholder="Hon. (Name of the Municipal Head)"
+//                                         />
+//                                     </div>
+//                                     <div className="flex flex-col">
+//                                         <Label htmlFor="position">
+//                                             Position/Designation
+//                                         </Label>
+//                                         <Input
+//                                             id="position"
+//                                             name="position"
+//                                             onChange={(
+//                                                 e: ChangeEvent<HTMLInputElement>,
+//                                             ) =>
+//                                                 onChangeInput(
+//                                                     'position',
+//                                                     e.target.value,
+//                                                 )
+//                                             }
+//                                             value={
+//                                                 currentEvent.data
+//                                                     .position || ''
+//                                             }
+//                                             required
+//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
+//                                             placeholder="ex. Mayor/Kagawad/Kapitan"
+//                                         />
+//                                     </div>
+//                                 </CardContent>
+//                             </Card>
+//                         </div>
+//                         <DialogFooter>
+//                             <DialogClose asChild>
+//                                 <Button variant="outline">Cancel</Button>
+//                             </DialogClose>
+//                             <button onClick={onUpdateEvent} type="submit">
+//                                 Update Event
+//                             </button>
+//                         </DialogFooter>
+//                     </form>
+//                 </DialogContent>
+//             </Dialog>

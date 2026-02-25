@@ -1,0 +1,95 @@
+import {
+    Building,
+    CalendarCheck2,
+    CalendarX2,
+    Pencil,
+    Trash,
+    Link,
+} from 'lucide-react';
+import QRCode from 'react-qr-code';
+import { Card, CardContent } from '../ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { route } from 'ziggy-js';
+
+type HeaderType = {
+    event: any;
+    editEvent: () => void;
+    deleteEvent: () => void;
+    involvedFacilities: () => void;
+};
+
+export const Header = ({
+    event,
+    editEvent,
+    deleteEvent,
+    involvedFacilities,
+}: HeaderType) => {
+    return (
+        <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
+            <div className="ml-5 flex flex-1 flex-col items-start justify-center">
+                <div className="flex flex-row">
+                    <img
+                        src={event.logo}
+                        className="h-25 w-auto rounded-full"
+                    ></img>
+                    <h1 className="scroll-m-20 text-center text-8xl font-extrabold tracking-tight text-balance">
+                        {event.name}
+                    </h1>
+                </div>
+
+                <div className="flex flex-row gap-2">
+                    <Badge className="mt-5">{event.type}</Badge>
+                    <Badge variant="destructive" className="mt-5">
+                        {event.status}
+                    </Badge>
+                </div>
+
+                <div className="mt-5">
+                    {event.type === 'Training' && (
+                        <div className="mb-5 flex flex-row gap-5">
+                            <Building />
+                            <p>{event.facility}</p>
+                        </div>
+                    )}
+                    <div className="mb-5 flex flex-row gap-5">
+                        <CalendarCheck2 />
+                        <p>Start Date: {event.start_at}</p>
+                    </div>
+                    <div className="mb-2 flex flex-row gap-5">
+                        <CalendarX2 />
+                        <p>End Date: {event.end_at}</p>
+                    </div>
+                </div>
+
+                <div className="mt-5 flex flex-row gap-3">
+                    {event.status === 'Upcoming' && (
+                        <Button variant="default" size="lg" onClick={editEvent}>
+                            <Pencil />
+                            Edit
+                        </Button>
+                    )}
+                    <Button
+                        variant="destructive"
+                        size="lg"
+                        onClick={deleteEvent}
+                    >
+                        <Trash />
+                        Delete
+                    </Button>
+
+                    {event.type === 'Cluster' && (
+                        <Button
+                            size="lg"
+                            type="button"
+                            onClick={involvedFacilities}
+                        >
+                            <Building />
+                            Involved Facilities
+                        </Button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};

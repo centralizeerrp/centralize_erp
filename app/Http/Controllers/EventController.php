@@ -115,6 +115,8 @@ class EventController extends Controller
 
     public function update(Request $request, $eventId)
     {
+
+
         $event = Event::with('eventParticipants.attendances')->findOrFail($eventId);
 
         $oldStartDate = $event->start_at;
@@ -179,21 +181,24 @@ class EventController extends Controller
 
         if (($fields['type'] ?? null) === 'Cluster') {
             foreach (($fields['clusters'] ?? []) as $clusterData) {
-                $cluster = Cluster::findOrFail($clusterData['id']);
+                if (!empty($clusterData['id'])) {
 
+                    $cluster = Cluster::findOrFail($clusterData['id']);
+                } else {
+
+                    $cluster = new Cluster();
+                    $cluster->event_id = $event->id;
+                }
 
                 $clusterFields = $clusterData;
                 unset($clusterFields['id'], $clusterFields['facilities']);
 
-
-                if (!is_string($clusterFields['logo'])) {
+                if (isset($clusterFields['logo']) && !is_string($clusterFields['logo'])) {
                     $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo', 'public');
                 }
 
-                $cluster->fill(attributes: $clusterFields);
-                if ($cluster->isDirty()) {
-                    $cluster->save();
-                }
+                $cluster->fill($clusterFields);
+                $cluster->save();
 
 
                 if (isset($clusterData['facilities'])) {
@@ -217,6 +222,7 @@ class EventController extends Controller
         if ($event->isDirty()) {
             $event->save();
         }
+        return redirect()->back()->with('success', 'Event updated successfully.');
     }
 
 
