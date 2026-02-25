@@ -56,7 +56,7 @@ console.log(participantDesignation);
     {/* Right Logo */}
     <img 
         src="/images/tarlacProvLogo.png" 
-        className="h-32 w-32 object-contain" 
+        className="h-55 w-55 object-contain" 
         alt="Province" 
     />
 </div>
