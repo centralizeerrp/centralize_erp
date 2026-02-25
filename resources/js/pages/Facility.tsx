@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Pencil, Trash } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-import { TablePagination } from '@/components/forms/table-pagination';
+import { TablePagination } from '@/components/attendance/forms/table-pagination';
 import {
   Table,
   TableBody,

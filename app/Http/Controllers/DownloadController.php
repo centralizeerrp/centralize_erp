@@ -18,8 +18,10 @@ public function downloadCertificate($participantId)
     $participant = Participant::with('event.facility')->findOrFail($participantId);
 
     // Pass data to a Blade view specifically designed for the PDF
+    $longBond = [0, 0, 612.00, 936.00];
+
     $pdf = Pdf::loadView('pdf.certificate', compact('participant'))
-              ->setPaper('a4', 'portrait');
+              ->setPaper($longBond, 'portrait');
 
     return $pdf->download($participant->name . '-Certificate.pdf');
 }

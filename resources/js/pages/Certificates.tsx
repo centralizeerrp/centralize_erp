@@ -2,7 +2,7 @@ import axios from 'axios';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent } from '@/components/ui/card';
-import { TablePagination } from '@/components/forms/table-pagination';
+import { TablePagination } from '@/components/attendance/forms/table-pagination';
 import {
   Table,
   TableBody,
@@ -11,6 +11,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -22,16 +26,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { useState } from 'react';
+import { use, useEffect, useState } from 'react';
 
 const Certificates = ({ events }: any) => {
-    const [eventInfo, setEventInfo] = useState({ id:"",name: "", participants: [] });
+    const [eventInfo, setEventInfo] = useState({ id:"",name: "", participants: [] as any[] });
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [isCPD, setIsCPD] = useState(false);
+    const [cpdCode, setCpdCode] = useState('');
+
+    useEffect(() => {console.log(isCPD, cpdCode)}, [cpdCode,isCPD]);
 
     const handleRowClick = async (event:any) => {
     setOpen(true);
-
     setLoading(true);
 
     try {
@@ -47,11 +54,12 @@ const Certificates = ({ events }: any) => {
             throw new Error(`Server error: ${response.status}`);
         }
 
-        const data = await response.json(); // Fetch requires this manual step
+        const data = await response.json(); 
+        console.log("API Response Data:", data); // Fetch requires this manual step
         setEventInfo({
             id: event.id,
             name: event.name,
-            participants: data
+            participants: Array.isArray(data) ? data : [], // Adjust based on your API response structure
         });
     } catch (error) {
         console.error("Fetch failed:", error);
@@ -71,6 +79,17 @@ const Certificates = ({ events }: any) => {
                         <DialogDescription>
                             Select Participant to Manage Certificates
                         </DialogDescription>
+                        
+                        <div className="flex items-center space-x-2">
+                            <Switch id="cpd-type" checked={isCPD} onCheckedChange={setIsCPD} />
+                            <Label htmlFor="cpd-type">CPD Type</Label>
+                            </div>
+                    
+                            <Field className={!isCPD ? "hidden " : ""}  >
+                            <FieldLabel htmlFor="CPD-input">CPD Units</FieldLabel>
+                            <Input disabled={!isCPD} id="CPD-input" type="number" placeholder="sk-..." onChange={(e)=>{setCpdCode(e.target.value)}} />
+                          
+                            </Field>
                     </DialogHeader>
                     
                     <div className=" overflow-y-auto">
@@ -89,14 +108,16 @@ const Certificates = ({ events }: any) => {
                                     </TableRow>
                                 ) : eventInfo.participants?.length > 0 ? (
                                     eventInfo.participants.map((participant: any) => (
+                                        //TODO
                                         <tr key={participant.id} className="border-b hover:bg-slate-50 text-sm">
                                             <td className="p-2">{participant.id}</td>
+                                          
                                             <td className="p-2 font-medium">
                                                 {participant.first_name} {participant.last_name}
                                             </td>
                                             <td className="p-2 text-right">
-                                                <Button size="sm" variant="outline" onClick={() => window.open(`/certificates/${participant.id}/${eventInfo.id}`, '_blank')}>
-                                                    Generate  {participant.id}
+                                                <Button size="sm" variant="outline" onClick={() => window.open(`/certificates/${participant.id}/${eventInfo.id}?cpd=${isCPD}&cpd_code=${cpdCode}`, '_blank')}>
+                                                    Generate Certificate
                                                 </Button>
                                             </td>
                                         </tr>

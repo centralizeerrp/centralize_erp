@@ -63,6 +63,18 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@media print {
+  @page {
+    size: 8.5in 13in;
+    margin: 0; /* Removes default browser headers/footers */
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+  }
+}
+
 :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);

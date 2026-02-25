@@ -115,6 +115,9 @@ class EventController extends Controller
 
     public function update(Request $request, $eventId)
     {
+
+       
+
         $event = Event::with('eventParticipants.attendances')->findOrFail($eventId);
 
         $oldStartDate = $event->start_at;
@@ -129,7 +132,7 @@ class EventController extends Controller
             'type' => 'required|string',
             'leader' => 'required|string',
             'position' => 'required|string',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'logo' => 'nullable',
             'region' => 'string|required',
             'province' => 'string|required',
             'municipality' => 'string|required',

@@ -18,7 +18,7 @@ use Laravel\Fortify\Features;
 
 
 // Dashboard
-Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
+Route::get('/', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
 
 
 // Event
@@ -46,6 +46,7 @@ Route::get('facilities-management', [FacilityController::class, 'index'])->name(
 Route::post('create-facility', [FacilityController::class, 'store'])->middleware('auth');
 Route::delete('delete-facility/{facility}', [FacilityController::class, 'destroy'])->middleware('auth')->name('facilities.destroy');
 Route::patch('/update-facility/{id}', [FacilityController::class, 'update'])->name('facility.update');
+
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 Route::get('/certificates/get-participants/{eventId}', [CertificatesController::class, 'getParticipants']);
