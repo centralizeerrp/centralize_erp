@@ -1,22 +1,23 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
 
-const medTechCert = ({data,eventData,region,province,municipality,barangay,isCPD,cpdCode}:any) => {
+const medTechCert = ({data,eventData,region,province,municipality,barangay,isCPD,cpdCode,totalHours,fac_id}:any) => {
 
     const startDate = new Date(eventData.start_at);
 const endDate = new Date(eventData.end_at);
 
-const [isDesignated, setIsDesignated] = useState(false);
+
 
 // Check if month and year are identical
 const isSameMonth = startDate.getMonth() === endDate.getMonth() && 
                     startDate.getFullYear() === endDate.getFullYear();
 const participantDesignation = data.designation;
 
-    if(participantDesignation === 'Midwife' || participantDesignation === 'Nurse' || participantDesignation === 'Medical Technologist'){ 
-        setIsDesignated(true);
-    }
-console.log(participantDesignation);
+  const isDesignated = [
+  'Midwife', 
+  'Nurse', 
+  'Medical Technologist'
+].includes(participantDesignation);
 
 
 
@@ -70,7 +71,7 @@ console.log(participantDesignation);
                     <h1 className=" font-certificate text-[#2e2a5e] text-3xl font-serif font-black mt-2 leading-tight">
                         CERTIFICATE OF COMPLETION
                     </h1>
-                    <p className="italic text-[#2e2a5e] text-sm">(Certificate #26-XXX-XXX)</p>
+                    <p className="italic text-[#2e2a5e] text-sm">(Certificate #26-{fac_id}-{data.id})</p>
 
                     <p className="text-[#2e2a5e] mt-4 font-bold uppercase tracking-widest text-lg">To</p>
                     
@@ -147,11 +148,11 @@ console.log(participantDesignation);
                     {/* Signature Area */}
                     <div className=" flex flex-col items-center">
                                 <p className="text-[11px] font-bold px-10 leading-snug">
-                        This further certifies that the awardee successfully completed the required ({data.hours} hours) seminar and hands-on training.
+                        This further certifies that the awardee successfully completed the required ({totalHours} hours) seminar and hands-on training.
                     </p>
                     
                     <p className="mt-4 mb-5 text-[11px] font-bold italic">
-                        This certificate is awarded this {eventData.start_at} at {data.location_issued}.
+                        This certificate is awarded this  {endDate.toLocaleDateString('en-US', {  day: 'numeric' })}th day of  {endDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} at {municipality}, {province}.
                     </p>
 
                     <br className='' />

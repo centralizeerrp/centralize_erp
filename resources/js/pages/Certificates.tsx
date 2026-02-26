@@ -73,7 +73,7 @@ const Certificates = ({ events }: any) => {
             <Head title="Certificates" />
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="min-w-[70%]">
                     <DialogHeader>
                         <DialogTitle>{eventInfo.name}</DialogTitle>
                         <DialogDescription>
@@ -87,7 +87,7 @@ const Certificates = ({ events }: any) => {
                     
                             <Field className={!isCPD ? "hidden " : ""}  >
                             <FieldLabel htmlFor="CPD-input">CPD Units</FieldLabel>
-                            <Input disabled={!isCPD} id="CPD-input" type="number" placeholder="sk-..." onChange={(e)=>{setCpdCode(e.target.value)}} />
+                            <Input disabled={!isCPD} id="CPD-input" type="number" placeholder="CPD" onChange={(e)=>{setCpdCode(e.target.value)}} />
                           
                             </Field>
                     </DialogHeader>

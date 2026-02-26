@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EventParticipant;
+use App\Models\Facility;
 use App\Models\Municipality;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,7 +21,7 @@ class CertificatesController extends Controller
        $today = now();
 
     $events = Event::with('eventParticipants')
-        ->where('end_at', '>', $today)// Eager load your relationships
+        ->where('end_at', '<', $today)// Eager load your relationships
         ->orderBy('end_at', 'desc')         // Show most recently finished first
         ->paginate(10);       
                     // Paginate results, adjust as needed
@@ -49,9 +51,13 @@ class CertificatesController extends Controller
 
 public function showMedTechCertificate($participantId,$event_id,Request $request)
 {
+    $event= Event::findOrFail($event_id);
+    $fac_id=Facility::where('code',$event->facility_code)->first()->id ?? null;
 
 $isCPD = $request->query('cpd') === 'true';
-$cpdCode = $request->query('cpd_code', ''); // Get CPD code from query parameters, default to empty string if not provided
+$cpdCode = $request->query('cpd_code', '');
+
+$totalHours= EventParticipant::where('participant_id', $participantId)->where('event_id', operator: $event_id)->first()->total_hours_attended ?? 0;
   $participant = Participant::with(['events' => function ($query) use ($event_id) {
         $query->where('events.id', $event_id); // Only get the specific event
     }, 'events.facilityCode'])
@@ -84,6 +90,8 @@ $cpdCode = $request->query('cpd_code', ''); // Get CPD code from query parameter
         'barangay' => $barangay,
         'isCPD' => $isCPD,
         'cpdCode' => $cpdCode,
+        'totalHours' => $totalHours,
+        'fac_id' => $fac_id,
     ]);
 }
 }
