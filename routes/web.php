@@ -21,7 +21,7 @@ Route::get('/', function () {
 
 
 // Dashboard
-Route::get('/', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
 
 
 // Event

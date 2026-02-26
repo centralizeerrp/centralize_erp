@@ -34,25 +34,37 @@ class CertificatesController extends Controller
     ); 
     }
 
-    public function getParticipants($eventId)
+  public function getParticipants($eventId)
 {
     try {
-     // Assuming $event is the ID passed from the route
-        // 1. Make sure 'participants' matches the function name in Event.php
-        $event = Event::with('participants')->findOrFail($eventId);
+        // 1. Fetch the event record once
+        $event = Event::findOrFail($eventId);
         
-        // 2. Return the collection directly
+        // 2. Conditionally load the relationships on the ALREADY fetched object
+        if ($event->type === "Cluster") {
+            // load() is for objects you already have in memory
+            $event->load(['participants', 'clusters']);
+        } else {
+            $event->load('participants');
+        }
+
+        // 3. Return the data
         return response()->json($event->participants);
+
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        return response()->json(['error' => 'Event not found'], 404);
     } catch (\Exception $e) {
-        // This will help you see the real error in your logs
         return response()->json(['error' => $e->getMessage()], 500);
-    }
+    }   
 }
 
 public function showMedTechCertificate($participantId,$event_id,Request $request)
 {
     $event= Event::findOrFail($event_id);
+    $accreditationCode = $request->query('accred_code', '');
     $fac_id=Facility::where('code',$event->facility_code)->first()->id ?? null;
+    $topicsJson = $request->query('topics');
+    $selectedTopics = $topicsJson ? json_decode(urldecode($topicsJson), true) : [];
 
 $isCPD = $request->query('cpd') === 'true';
 $cpdCode = $request->query('cpd_code', '');
@@ -92,6 +104,8 @@ $totalHours= EventParticipant::where('participant_id', $participantId)->where('e
         'cpdCode' => $cpdCode,
         'totalHours' => $totalHours,
         'fac_id' => $fac_id,
+        'selectedTopics' => $selectedTopics,
+        'accreditationCode' => $accreditationCode,
     ]);
 }
 }

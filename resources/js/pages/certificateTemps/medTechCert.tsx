@@ -1,7 +1,7 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
 
-const medTechCert = ({data,eventData,region,province,municipality,barangay,isCPD,cpdCode,totalHours,fac_id}:any) => {
+const medTechCert = ({data,eventData,region,province,municipality,barangay,isCPD,cpdCode,totalHours,fac_id,selectedTopics,accreditationCode}:any) => {
 
     const startDate = new Date(eventData.start_at);
 const endDate = new Date(eventData.end_at);
@@ -13,11 +13,7 @@ const isSameMonth = startDate.getMonth() === endDate.getMonth() &&
                     startDate.getFullYear() === endDate.getFullYear();
 const participantDesignation = data.designation;
 
-  const isDesignated = [
-  'Midwife', 
-  'Nurse', 
-  'Medical Technologist'
-].includes(participantDesignation);
+  
 
 
 
@@ -64,7 +60,7 @@ const participantDesignation = data.designation;
 
                 {/* Body Content */}
                 <div className="text-center relative z-10 px-12">
-                    {isDesignated && ( <p className="text-[#2e2a5e] font-bold text-lg mb-0">'MDW-2025-XXX-XXXX'</p>)}
+                    <p className="text-[#2e2a5e] font-bold text-lg mb-0">{accreditationCode??''}</p>
                    
                     <p className="text-[#2e2a5e] uppercase text-sm tracking-widest font-bold">Award This</p>
                     
@@ -121,24 +117,11 @@ const participantDesignation = data.designation;
             
 
                     <ol className='text-[12px] text-left place-self-center list-decimal text-[#44007B] font-black'>
-  <li>User Accounts Management</li>
-  <li>Patient Information Recording and Management</li>
-  <li>Medical Consultation Recording and Management</li>
-  <li>Laboratory and Diagnostics Services Management</li>
-  <li>Philippine PEN Risk Assessment Management</li>
-  <li>DOH's Maternal Care Program</li>
-  <li>DOH's Child Care Program</li>
-  <li>DOH's Family Planning Program</li>
-  <li>DOH's TB DOTS Program</li>
-  <li>DOH's Animal Bite Program</li>
-  <li>DOH's Dental Care Program</li>
-  <li>DOH's Environmental and Sanitation Program</li>
-  <li>Adolescent Sexual and Reproductive Health Module</li>
-  <li>Mental Health Module</li>
-  <li>Electronic Inter-facility Referral Module</li>
-  <li>Death Record Module</li>
-  <li>PhilHealth e-Claims and Konsulta Orientation</li>
-  <li>Health Reports Generation and Data Analytics</li>
+                        {selectedTopics.map((topic: string, index: number) => (
+                            <li key={index} className="">
+                                {topic}
+                            </li>
+                        ))}
 </ol>
                         {isCPD && (
                                                 <p className="text-left bottom-10 p-2 border-2 border-black font-black text-[#2e2a5e] absolute">CPD UNITS: {cpdCode}</p>
