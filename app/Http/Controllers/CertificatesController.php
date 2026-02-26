@@ -21,7 +21,7 @@ class CertificatesController extends Controller
        $today = now();
 
     $events = Event::with('eventParticipants')
-        ->where('end_at', '<', $today)// Eager load your relationships
+        ->where('end_at', '>', $today)// Eager load your relationships
         ->orderBy('end_at', 'desc')         // Show most recently finished first
         ->paginate(10);       
                     // Paginate results, adjust as needed
@@ -41,7 +41,7 @@ class CertificatesController extends Controller
         $event = Event::findOrFail($eventId);
         
         // 2. Conditionally load the relationships on the ALREADY fetched object
-        if ($event->type === "Cluster") {
+        if ($event->type == "Cluster") {
             // load() is for objects you already have in memory
             $event->load(['participants', 'clusters']);
         } else {
@@ -49,7 +49,7 @@ class CertificatesController extends Controller
         }
 
         // 3. Return the data
-        return response()->json($event->participants);
+        return response()->json($event);
 
     } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
         return response()->json(['error' => 'Event not found'], 404);

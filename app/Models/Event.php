@@ -92,10 +92,11 @@ class Event extends Model
         return $this->hasMany(EventParticipant::class, 'event_id');
     }
 
-   public function participants()
+ public function participants()
 {
-    // This tells Laravel: "Get Participants by looking at the event_participant table"
-    return $this->belongsToMany(Participant::class, 'event_participants');
+    return $this->belongsToMany(Participant::class, 'event_participants')
+                ->withPivot('cluster_id') // Safe to add
+                ->withTimestamps();       // Also safe, adds created_at/updated_at
 }
     public function logo(): string | null
     {
