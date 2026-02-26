@@ -42,8 +42,8 @@ export default function Login({ status }: Props) {
 
     return (
         <>
-            <div className="relative flex min-h-screen w-screen bg-linear-to-br px-3">
-                <div className="flex flex-1 flex-col">
+            <div className="relative flex max-h-screen min-h-screen w-screen overflow-hidden bg-linear-to-br px-3">
+                <div className="flex flex-3 flex-col">
                     <div className="start flex flex-1 justify-end space-x-2 pt-5 pr-5">
                         <Switch
                             id="toggle-appearance "
@@ -54,14 +54,14 @@ export default function Login({ status }: Props) {
                         />
                         <Label>{isDark ? <Sun></Sun> : <Moon></Moon>}</Label>
                     </div>
-                    <div className="my-auto flex-2">
+                    <div className="my-auto flex flex-3 justify-center">
                         {isLogIn ? (
                             <motion.div
-                                className="px-10"
+                                className="w-[50%]"
                                 key="register"
-                                initial={{ opacity: 0, translateY: 50 }}
-                                animate={{ opacity: 1, translateY: 0 }}
-                                exit={{ opacity: 0, translateY: -50 }}
+                                initial={{ opacity: 0, x: 50 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -50 }}
                                 transition={{
                                     type: 'spring',
                                     stiffness: 120,
@@ -208,8 +208,9 @@ export default function Login({ status }: Props) {
                         ) : (
                             <motion.div
                                 key={'login'}
-                                initial={{ translateY: -50, opacity: 0 }}
-                                animate={{ translateY: 0, opacity: 1 }}
+                                className="w-[50%]"
+                                initial={{ x: -50, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
                                 exit={{ opacity: 0 }}
                                 transition={{
                                     type: 'spring',
@@ -320,19 +321,33 @@ export default function Login({ status }: Props) {
                         )}
                     </div>
                 </div>
-                <Card className="gradient-to-br to-purple-8000 relative my-2 hidden flex-2 flex-col justify-between bg-linear-to-br from-black via-indigo-950 to-purple-950 md:flex">
-                    <div className="flex flex-row items-center justify-end font-bold">
-                        <p className="e text-3xl text-white opacity-75">
-                            Wireless Access for Health
-                        </p>
+                <Card className="relative my-2 hidden flex-2 flex-col justify-between overflow-hidden bg-linear-to-br from-black via-indigo-950 to-purple-950 md:flex">
+                    {' '}
+                    <motion.img
+                        animate={{ y: [10, -10, 10] }}
+                        transition={{
+                            duration: 5,
+                            repeat: Infinity,
+                            repeatType: 'reverse',
+                            ease: 'easeIn',
+                        }}
+                        src="/images/juWAHcombine.png "
+                        className="absolute -bottom-110 h-[130%]"
+                    ></motion.img>
+                    <div className="flex flex-col items-center justify-center pl-5 text-xs text-white">
                         <img
-                            src="/images/wahIcon.png"
-                            className="h-30 w-auto opacity-75"
+                            src="/images/wahIconOriginal.png"
+                            className="h-auto w-50"
                         ></img>
-                    </div>
-                    <div className="flex flex-row items-end justify-between pl-5 text-xs opacity-75">
-                        An Event Management system for Wireless Access for
-                        Health
+                        <div>
+                            <h1 className="flex items-center justify-center text-3xl font-extrabold">
+                                WAHEMS
+                            </h1>
+                            <p>
+                                Event management system for Wirless Access for
+                                Health
+                            </p>
+                        </div>
                     </div>
                 </Card>
 
@@ -345,3 +360,12 @@ export default function Login({ status }: Props) {
         </>
     );
 }
+// <div className="flex flex-row items-center justify-end font-bold">
+//     <p className="e text-3xl text-white opacity-75">
+//         Wireless Access for Health
+//     </p>
+//     <img
+//         src="/images/wahIcon.png"
+//         className="h-30 w-auto opacity-75"
+//     ></img>
+// </div>

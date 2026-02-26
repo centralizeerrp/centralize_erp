@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\EventExport;
 use App\Models\Attendance;
 use App\Models\Cluster;
 use App\Models\Event;
@@ -12,6 +13,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
+
 use Pest\Support\Str;
 
 class EventController extends Controller
@@ -308,5 +311,13 @@ class EventController extends Controller
             // Add one day to the newStartDate variable
             $newStartDate->addDay();
         }
+    }
+
+
+    public function export($eventId)
+    {
+
+        $event = Event::select('name')->findOrFail($eventId);
+        return Excel::download(new EventExport((int) $eventId), $event->name . '.xlsx');
     }
 }

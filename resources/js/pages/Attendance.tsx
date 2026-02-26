@@ -91,6 +91,7 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
         toggleDeleteModal,
         eventId,
         setEventId,
+        exportXLXS,
     } = useEventHandler();
 
     useEffect(() => {
@@ -221,10 +222,7 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
                         </InputGroupAddon>
                     </InputGroup>
                     <div className="mb-2 flex flex-row gap-5">
-                        <Button
-                            size="lg"
-                            onClick={() => console.log(currentEvent.data.id)}
-                        >
+                        <Button size="lg" onClick={() => exportXLXS(event.id)}>
                             <Download></Download>
                             Download as XLSX
                         </Button>

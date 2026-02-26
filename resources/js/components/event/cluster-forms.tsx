@@ -51,7 +51,8 @@ export const ClusterForms = ({
     onChangeInput,
 }: ClusterFormType) => {
     return (
-        <>
+        <div className="max-h-[65vh] overflow-y-auto pr-2">
+            {' '}
             {clusters?.map((item, index: number) => {
                 return (
                     <ClusterRow
@@ -65,7 +66,6 @@ export const ClusterForms = ({
             <Button type="button" onClick={() => handleCluster('addNew', null)}>
                 <Plus></Plus>
             </Button>
-
             <Card>
                 <CardHeader>Event Address</CardHeader>
                 <CardContent>
@@ -196,6 +196,6 @@ export const ClusterForms = ({
                     </div>
                 </CardContent>
             </Card>
-        </>
+        </div>
     );
 };
