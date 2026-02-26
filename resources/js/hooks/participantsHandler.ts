@@ -40,7 +40,7 @@ export const participantHandler = ({
             return dataset;
         });
         participantForm.post(
-            route('register-event.store', { event: event.id }),
+            route('create-participant-form.post', { event: event.id }),
             {
                 onSuccess: () => {
                     toast.success('User Registered!');
@@ -48,7 +48,6 @@ export const participantHandler = ({
                     return;
                 },
                 onError: (error) => {
-                    console.log(participantForm.data);
                     console.log(error);
 
                     toast.error('Failed to Register!');
@@ -94,6 +93,7 @@ export const participantHandler = ({
             },
         );
     };
+
     return {
         onChangeVal,
         onCreateNewParticipant,

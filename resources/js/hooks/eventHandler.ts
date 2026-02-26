@@ -51,6 +51,7 @@ const useEventHandler = () => {
             }
             // Add the input to respective field
             console.log(fieldName, value);
+
             event.setData(fieldName, value);
         },
         [event],
@@ -60,11 +61,9 @@ const useEventHandler = () => {
     const handleCluster = useCallback(
         (
             fieldName: keyof ClusterType | 'addNew' | 'delete',
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             value?: any,
             index?: number,
         ) => {
-            // adds new block but empty
             if (fieldName === 'addNew') {
                 event.setData('clusters', [
                     ...(event.data.clusters ?? []),
@@ -83,36 +82,61 @@ const useEventHandler = () => {
                 return;
             }
 
-            // Delete cluster block
             if (fieldName === 'delete') {
-                // Cant delete first
                 if (index === 0) {
                     toast.error('Cannot delete first Cluster!');
                     return;
                 }
-                // Filter the delete target
+
                 const newCluster = (event.data.clusters ?? []).filter(
                     (_, i) => i !== index,
                 );
-
                 event.setData('clusters', newCluster);
                 return;
             }
 
-            if (index === undefined || fieldName === undefined) return;
-            const newCluster = event.data.clusters?.map((cluster, i) => {
-                // If doesnt exist, return
+            if (index === undefined) return;
+
+            const newCluster = (event.data.clusters ?? []).map((cluster, i) => {
                 if (i !== index) return cluster;
 
-                // Updates the facilities per cluster
+                if (fieldName === 'region') {
+                    return {
+                        ...cluster,
+                        region: value,
+                        province: '',
+                        municipality: '',
+                        barangay: '',
+                        facilities: [],
+                    };
+                }
+
+                if (fieldName === 'province') {
+                    return {
+                        ...cluster,
+                        province: value,
+                        municipality: '',
+                        barangay: '',
+                        facilities: [],
+                    };
+                }
+
+                if (fieldName === 'municipality') {
+                    return {
+                        ...cluster,
+                        municipality: value,
+                        barangay: '',
+                        facilities: [],
+                    };
+                }
+
                 if (fieldName === 'facilities') {
                     const currentCluster = (cluster.facilities ?? []).map(
                         (f: any) => (typeof f === 'number' ? f : Number(f.id)),
                     );
                     const numericValue = Number(value);
-                    // Check if the selected facility is already included
-                    if (currentCluster.includes(value)) {
-                        // If true, remove that facility (uncheck)
+
+                    if (currentCluster.includes(numericValue)) {
                         return {
                             ...cluster,
                             facilities: currentCluster.filter(
@@ -121,23 +145,19 @@ const useEventHandler = () => {
                         };
                     }
 
-                    // Else, add that facility
                     return {
                         ...cluster,
-                        facilities: [...currentCluster, value],
+                        facilities: [...currentCluster, numericValue],
                     };
                 }
 
-                // Update al lthe fields normally
                 return { ...cluster, [fieldName]: value };
             });
 
             event.setData('clusters', newCluster);
         },
-
         [event],
     );
-
     // Handle submit form
     const onSubmit = (e: any) => {
         e.preventDefault();

@@ -1,10 +1,21 @@
-import { Trash } from 'lucide-react';
+import { Info, Trash } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Label } from '@/components/ui/label';
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
-
+import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../ui/select';
+import { Input } from '../ui/input';
+import { AnimatePresence, motion } from 'motion/react';
+import { Checkbox } from '../ui/checkbox';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 type ClusterRowType = {
     item: ClusterType;
     handleCluster: (
@@ -41,12 +52,12 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
         handleCluster('logo', tmp, index);
     };
 
-    useEffect(() => {
-        if (!item.facilities) return;
-
-        console.log(item.facilities);
-    }, []);
-
+    const facilitiesInUsed = useFacilitiesStore(
+        (state) => state.facilitiesInUsed,
+    );
+    const selectedFacilityIds = (item.facilities ?? []).map((f: any) =>
+        typeof f === 'number' ? f : Number(f.id),
+    );
     return (
         <Card>
             <CardContent>
@@ -63,159 +74,207 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                 <div className="grid grid-cols-2 gap-1">
                     <div className="w-full">
                         <Label htmlFor="region">Region</Label>
-                        <select
+
+                        <Select
                             name="region"
-                            value={item.region}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                handleCluster('region', e.target.value, index)
+                            value={item.region || ''}
+                            onValueChange={(value) =>
+                                handleCluster('region', value, index)
                             }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                         >
-                            <option value="">Select Region</option>
-                            {(regions.data ?? []).map((region: RegionsType) => (
-                                <option
-                                    key={region.psgc_10_digit_code}
-                                    value={region.psgc_10_digit_code}
-                                >
-                                    {region.name}
-                                </option>
-                            ))}
-                        </select>
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Region" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {(regions.data ?? []).map(
+                                    (region: RegionsType) => (
+                                        <SelectItem
+                                            key={region.psgc_10_digit_code}
+                                            value={region.psgc_10_digit_code}
+                                        >
+                                            {region.name}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="w-full">
                         <Label htmlFor="province">Province</Label>
-                        <select
+                        <Select
                             name="province"
-                            value={item.province}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                handleCluster('province', e.target.value, index)
+                            value={item.province || ''}
+                            onValueChange={(value) =>
+                                handleCluster('province', value, index)
                             }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                         >
-                            <option>Select Province</option>
-                            {(provinces.data ?? []).map(
-                                (province: ProvinceType) => (
-                                    <option
-                                        key={province.id}
-                                        value={province.psgc_10_digit_code}
-                                    >
-                                        {province.name}
-                                    </option>
-                                ),
-                            )}
-                        </select>
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Province" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {(provinces.data ?? []).map(
+                                    (province: ProvinceType) => (
+                                        <SelectItem
+                                            key={province.psgc_10_digit_code}
+                                            value={province.psgc_10_digit_code}
+                                        >
+                                            {province.name}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="w-full">
                         <Label htmlFor="municipality">Municipality</Label>
-                        <select
+
+                        <Select
                             name="municipality"
-                            value={item.municipality}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                handleCluster(
-                                    'municipality',
-                                    e.target.value,
-                                    index,
-                                )
+                            value={item.municipality || ''}
+                            onValueChange={(value) =>
+                                handleCluster('municipality', value, index)
                             }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                         >
-                            <option>Select Municipality</option>
-                            {(municipalities.data ?? []).map(
-                                (municipality: MunicipalityType) => (
-                                    <option
-                                        key={municipality.id}
-                                        value={municipality.psgc_10_digit_code}
-                                    >
-                                        {municipality.name}
-                                    </option>
-                                ),
-                            )}
-                        </select>
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Province" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {(municipalities.data ?? []).map(
+                                    (municipality: MunicipalityType) => (
+                                        <SelectItem
+                                            key={
+                                                municipality.psgc_10_digit_code
+                                            }
+                                            value={
+                                                municipality.psgc_10_digit_code
+                                            }
+                                        >
+                                            {municipality.name}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="w-full">
                         <Label htmlFor="barangay">Barangay</Label>
-                        <select
+
+                        <Select
                             name="barangay"
-                            value={item.barangay}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                                handleCluster('barangay', e.target.value, index)
+                            value={item.barangay || ''}
+                            onValueChange={(value) =>
+                                handleCluster('barangay', value, index)
                             }
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                         >
-                            <option>Select Barangay</option>
-                            {(barangays.data ?? []).map(
-                                (item: BarangayType) => (
-                                    <option
-                                        value={item.psgc_10_digit_code}
-                                        key={item.id}
-                                    >
-                                        {item.name}
-                                    </option>
-                                ),
-                            )}
-                        </select>
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Barangay" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {(barangays.data ?? []).map(
+                                    (barangay: MunicipalityType) => (
+                                        <SelectItem
+                                            key={barangay.psgc_10_digit_code}
+                                            value={barangay.psgc_10_digit_code}
+                                        >
+                                            {barangay.name}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="relative col-span-2">
-                        <Label htmlFor="barangay">
-                            Facilities {'Multiple'}
-                        </Label>
+                        <div className="my-2 flex flex-row items-center justify-between">
+                            <Label htmlFor="barangay">
+                                Facilities {'Multiple'}
+                            </Label>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <Info size="20"></Info>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="text-center">
+                                        Facilities with registered partitipants
+                                        will be automatically disabled
+                                    </p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
 
-                        <button
+                        <Button
                             type="button"
-                            className="mt-1 w-full border px-3 py-2 text-left"
+                            variant={'ghost'}
+                            className="w-full border px-3 py-2 text-left"
                             onClick={() => setShown((prev) => !prev)}
                         >
                             {item.facilities?.length
                                 ? `${item.facilities.length} Selected`
                                 : 'Select Facility'}
-                        </button>
-                        <div className="absolute max-h-55 w-full overflow-y-scroll border bg-white px-5">
-                            {isShown &&
-                                (facilities.data ?? []).map(
-                                    (facility: FacilityType) => {
-                                        const selectedFacilityIds = (
-                                            item.facilities ?? []
-                                        )
-                                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                            .map((f: any) =>
-                                                typeof f === 'number'
-                                                    ? f
-                                                    : Number(f.id),
-                                            );
-                                        return (
-                                            <div className="my-1 flex flex-row">
-                                                <input
-                                                    value={Number(facility.id)}
-                                                    key={facility.id}
-                                                    name="facilities"
-                                                    checked={selectedFacilityIds.includes(
-                                                        Number(facility.id),
-                                                    )}
-                                                    type="checkbox"
-                                                    onChange={(
-                                                        e: ChangeEvent<HTMLInputElement>,
-                                                    ) =>
-                                                        handleCluster(
-                                                            'facilities',
-                                                            Number(
-                                                                e.target.value,
-                                                            ),
-                                                            index,
-                                                        )
-                                                    }
-                                                />
-                                                <p className="ml-2">
-                                                    {facility.facility_name}
-                                                </p>
-                                            </div>
-                                        );
-                                    },
-                                )}
-                        </div>
+                        </Button>
+
+                        <AnimatePresence mode="wait">
+                            {isShown && (
+                                <motion.div
+                                    key={'facilities-dropdown'}
+                                    initial={{
+                                        y: -7,
+                                        opacity: 0.98,
+                                    }}
+                                    animate={{
+                                        y: 0,
+                                        opacity: 1,
+                                    }}
+                                    exit={{
+                                        y: -7,
+                                        opacity: 0,
+                                    }}
+                                >
+                                    <Card className="absolute z-50 w-full">
+                                        <CardContent>
+                                            {(facilities.data ?? []).map(
+                                                (facility: FacilityType) => {
+                                                    return (
+                                                        <div
+                                                            className="my-1 flex flex-row"
+                                                            key={facility.id}
+                                                        >
+                                                            <Checkbox
+                                                                checked={selectedFacilityIds.includes(
+                                                                    Number(
+                                                                        facility.id,
+                                                                    ),
+                                                                )}
+                                                                disabled={facilitiesInUsed.includes(
+                                                                    facility.facility_name,
+                                                                )}
+                                                                onCheckedChange={() =>
+                                                                    handleCluster(
+                                                                        'facilities',
+                                                                        Number(
+                                                                            facility.id,
+                                                                        ),
+                                                                        index,
+                                                                    )
+                                                                }
+                                                            />
+                                                            <p className="ml-2">
+                                                                {
+                                                                    facility.facility_name
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                    );
+                                                },
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
                     <div className="col-span-2">
                         <Label htmlFor="address">Cluster Name</Label>
-                        <input
+                        <Input
                             name="cluster_name"
                             onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 handleCluster(
@@ -226,35 +285,36 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                             }
                             value={item.cluster_name}
                             placeholder="Ex. Region I Cluster"
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                        ></input>
+                        ></Input>
                     </div>
                     <div className="col-span-2">
                         <Label htmlFor="address">Address</Label>
-                        <input
+                        <Input
                             name="address"
                             onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 handleCluster('address', e.target.value, index)
                             }
                             value={item.address}
                             placeholder="Block/Street/Address"
-                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
-                        ></input>
+                        ></Input>
                     </div>
-                    <div className="flex flex-col">
-                        <Label htmlFor="logo">Municipality Logo</Label>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            id="logo"
-                            name="logo"
-                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                                if (e.target.files && e.target.files[0])
-                                    handlePreviewImage(e, index);
-                            }}
-                            className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                            placeholder="Hon. (Name of the Municipal Head)"
-                        />
+                    <div className="row mt-1 flex w-full gap-10">
+                        <div className="flex flex-col">
+                            <Label htmlFor="logo">Municipality Logo</Label>
+                            <Input
+                                type="file"
+                                accept="image/*"
+                                id="logo"
+                                name="logo"
+                                onChange={(
+                                    e: ChangeEvent<HTMLInputElement>,
+                                ) => {
+                                    if (e.target.files && e.target.files[0])
+                                        handlePreviewImage(e, index);
+                                }}
+                                placeholder="Hon. (Name of the Municipal Head)"
+                            />
+                        </div>
 
                         <img
                             src={imagePreview ?? `/storage/${item.logo}`}

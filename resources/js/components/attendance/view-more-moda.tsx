@@ -22,7 +22,6 @@ export function ViewMoreModal({
     viewMoreModal,
     toggleViewMoreModal,
 }: ViewMoreModalType) {
-    console.log(participantInfo);
     return (
         <Dialog open={viewMoreModal} onOpenChange={toggleViewMoreModal}>
             <DialogContent className="w-full">

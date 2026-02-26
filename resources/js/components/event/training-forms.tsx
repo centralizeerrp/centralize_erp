@@ -195,9 +195,9 @@ const TrainingForms = ({
                     </div>
 
                     {/* Municipality Logo */}
-                    <div className="col-span-2">
+                    <div className="flex flex-col">
                         <Label htmlFor="logo">Municipality Logo</Label>
-                        <Input
+                        <input
                             type="file"
                             accept="image/*"
                             id="logo"
@@ -206,10 +206,12 @@ const TrainingForms = ({
                                 if (e.target.files && e.target.files[0])
                                     handlePreviewImage(e);
                             }}
-                            className="mt-2 w-full"
+                            className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                            placeholder="Hon. (Name of the Municipal Head)"
                         />
+
                         <img
-                            src={imagePreview ?? event.logo}
+                            src={imagePreview ?? `${event.logo}`}
                             alt="Logo Preview"
                             className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
                         />

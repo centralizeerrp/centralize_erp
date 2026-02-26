@@ -320,7 +320,7 @@ export default function Login({ status }: Props) {
                         )}
                     </div>
                 </div>
-                <Card className="gradient-to-br to-purple-8000 relative my-2 hidden flex-2 flex-col justify-between bg-linear-to-br from-indigo-950 via-purple-900 md:flex">
+                <Card className="gradient-to-br to-purple-8000 relative my-2 hidden flex-2 flex-col justify-between bg-linear-to-br from-black via-indigo-950 to-purple-950 md:flex">
                     <div className="flex flex-row items-center justify-end font-bold">
                         <p className="e text-3xl text-white opacity-75">
                             Wireless Access for Health

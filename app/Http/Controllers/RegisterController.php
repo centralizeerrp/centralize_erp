@@ -52,7 +52,7 @@ class RegisterController extends Controller
             $eventParticipant = EventParticipant::where('event_id', $event->id)->where('participant_id', $existingParticipant->id)->first();
             if ($eventParticipant) {
                 // If yes, return back with error message
-                return redirect()->back()->with('error', 'cannot');
+                return null;
             }
             $participantId = $existingParticipant->id;
         } else {
@@ -111,7 +111,40 @@ class RegisterController extends Controller
             $date_on->addDay();
         }
 
-        return redirect()->back()->with('success', 'Participant successfully registered!');
+        return  $eventParticipant;
+    }
+
+
+
+    // Function used for participant registration
+    public function userRegister(Request $request, Event $event)
+    {
+        $registrationResult = $this->store($request, $event);
+
+        if (!$registrationResult) {
+
+            return Inertia::render('AlreadyRegistered');
+        }
+
+        return redirect()->route('registered.show', [
+            'attendance_code' => $registrationResult->attendance_code
+        ]);
+    }
+
+
+
+
+    // Function used for facilitator 
+    public function userCreate(Request $request, Event $event)
+    {
+        $registrationResult = $this->store($request, $event);
+
+        if ($registrationResult) {
+            return redirect()->back()->with('Success', "Participant registered!");
+        }
+
+
+        return redirect()->back()->with('Error', "Participant registered!");
     }
 
     public function update(Request $request, $participantId)
@@ -128,10 +161,12 @@ class RegisterController extends Controller
             'gender' => 'required|string',
             'mobile_number' => 'required|string',
         ]);
-        $participant = Participant::find($participantId);
+        $participant = Participant::findOrFail($participantId);
         // Diko alam bat nag eerror pero gumagana
         $participant->update($fields);
 
         return redirect()->back()->with('success', 'Participant updated successfully!');
     }
+
+    public function alreadyRegistered() {}
 }

@@ -12,6 +12,7 @@ use App\Http\Controllers\UsersController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
+use PragmaRX\Google2FA\Support\QRCode;
 
 Route::get('/', function () {
     return Inertia::render('Index');
@@ -36,8 +37,11 @@ Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name
 
 // Register
 Route::post('register/{event}', [RegisterController::class, 'store'])->name('register-event.store');
-Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
 Route::put('user-update/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
+
+Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
+Route::post('event-register/{event}', [RegisterController::class, 'userRegister'])->name('user-registration-form.post');
+Route::post('create-participant/{event}', [RegisterController::class, 'userCreate'])->name('create-participant-form.post');
 
 //Attendance
 Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
@@ -52,8 +56,9 @@ Route::get('events/{eventId}/search', [EventParticipantController::class, 'searc
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 
 
-//QRScanner
+//QRScanner 
 Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');
+Route::get('registered-qr/{attendance_code}', [QrScannerController::class, 'show'])->name('registered.show')->middleware('auth');
 
 // Handle retrieving of option fields
 Route::get('get-regions', [RegionsController::class, 'getRegions'])->middleware('auth');

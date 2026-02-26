@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MoreHorizontalIcon } from 'lucide-react';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -29,12 +29,12 @@ import { Empty, EmptyDescription, EmptyHeader } from '../ui/empty';
 import Lottie from 'lottie-react';
 import errorAnimation from '../../../lottie/NoResult.json';
 import event from '@/routes/event';
+import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
 
 export const ParticipantTable = ({
     eventParticipants,
     handleEditClick,
     eventType,
-    event_id,
 }: any) => {
     const [attendanceModal, toggleAttendanceModal] = useState<boolean>(false);
     const [participantAttendance, setParticipantAttendance] = useState<any>();
@@ -56,6 +56,29 @@ export const ParticipantTable = ({
             },
         );
     }, [participantId]);
+
+    const setFacilitiesInUsed = useFacilitiesStore(
+        (state) => state.setFacilitiesInUsed,
+    );
+    const facilitiesInUsed = useFacilitiesStore(
+        (state) => state.facilitiesInUsed,
+    );
+
+    useEffect(() => {
+        // If there are no participants and or facilities inused are already defined. skip
+        if (eventParticipants.length === 0 || facilitiesInUsed.length > 0)
+            return;
+
+        // Retrieves all the participant's facilities
+        const inUsed = eventParticipants.map(
+            (participant: EventParticipantType) => participant.facility_name,
+        );
+        // Removes duplicate
+        const filter: Set<string> = new Set(inUsed);
+
+        // Place it in a global variable for checking on cluster-row
+        setFacilitiesInUsed(Array.from(filter));
+    }, [eventParticipants, facilitiesInUsed]);
 
     return (
         <>
@@ -190,9 +213,6 @@ export const ParticipantTable = ({
                                                         );
 
                                                         toggleDeleteModal(true);
-                                                        console.log(
-                                                            item.attendances,
-                                                        );
                                                     }}
                                                 >
                                                     Delete
