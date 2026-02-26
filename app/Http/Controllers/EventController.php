@@ -176,10 +176,28 @@ class EventController extends Controller
 
         if ($request->hasFile('logo')) {
             $fields['logo'] = $request->file('logo')->store('events-logo', 'public');
+        } else {
+            unset($fields['logo']);
         }
 
 
         if (($fields['type'] ?? null) === 'Cluster') {
+
+            // Retrieve current cluster ids
+            $existingClustersIds = $event->clusters()->pluck('id')->toArray();
+            // Retrieves submitted cluterids
+            $submittedClusterIds = collect($fields['clusters'] ?? [])
+                ->filter(fn($c) => isset($c['id']))
+                ->map(fn($c) => $c['id'])
+                ->all();
+            // Differentiate between the two
+            $toBeDeleted = array_diff($existingClustersIds, $submittedClusterIds);
+
+            Cluster::wherein('id', $toBeDeleted)->each(function ($cluster) {
+                $cluster->facilities()->detach();
+                $cluster->delete();
+            });
+
             foreach (($fields['clusters'] ?? []) as $clusterData) {
                 if (!empty($clusterData['id'])) {
 

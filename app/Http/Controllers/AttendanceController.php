@@ -22,6 +22,8 @@ class AttendanceController extends Controller
             'clusters.facilities',
         ])->find($eventId);
 
+
+
         $eventParticipants = $event->eventParticipants()
             ->with(['participant', 'attendances'])
             ->when($search, function ($q) use ($search) {

@@ -5,6 +5,7 @@ import {
     CalendarCheck2,
     CalendarX2,
     Download,
+    Mail,
     Pencil,
     Plus,
     Search,
@@ -45,6 +46,11 @@ import { Select } from '@/components/ui/select';
 import { SelectContent, SelectTrigger } from '@radix-ui/react-select';
 import { CreateEvents } from '@/components/event/create-events';
 import { Header } from '@/components/attendance/header';
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupInput,
+} from '@/components/ui/input-group';
 
 const Attendance = ({ event, eventParticipants, filters }: any) => {
     const [isRegistrationModalShown, toggleRegistraionModal] =
@@ -106,7 +112,6 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
                 leader: event.leader || '',
                 position: event.position || '',
             });
-            console.log(event.clusters);
         }
     }, [event]);
     const { regions, provinces, municipalities, barangays, facilities } =
@@ -134,7 +139,6 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
 
                 cluster_id: selectedParticipant?.cluster_id || '',
             });
-            console.log(participantForm.data);
         } else {
             participantForm.reset();
         }
@@ -146,7 +150,6 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
     useEffect(() => {
         if ((filters.search ?? '') === search) return;
         const timer = setTimeout(() => {
-            console.log(search);
             router.get(
                 route('attendance.show', {
                     event: event.id,
@@ -206,16 +209,17 @@ const Attendance = ({ event, eventParticipants, filters }: any) => {
 
             <div className="mx-3 mt-10">
                 <div className="flex flex-row justify-between">
-                    <div className="flex w-[30%] flex-row items-center gap-1">
-                        <Search></Search>
-                        <Input
+                    <InputGroup className="w-[30%]">
+                        <InputGroupInput
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder={`Search something!`}
                             className="w-full"
-                        ></Input>
-                    </div>
-
+                        />
+                        <InputGroupAddon>
+                            <Search></Search>
+                        </InputGroupAddon>
+                    </InputGroup>
                     <div className="mb-2 flex flex-row gap-5">
                         <Button
                             size="lg"

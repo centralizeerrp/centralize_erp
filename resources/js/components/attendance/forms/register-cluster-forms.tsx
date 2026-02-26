@@ -46,9 +46,9 @@ const RegisterClusterForms = ({
                         placeholder="Juan"
                         id="first_name"
                         value={participantForm.data.first_name || ''}
-                        onChange={(e) =>
-                            onChangeVal('first_name', e.target.value)
-                        }
+                        onChange={(e) => {
+                            onChangeVal('first_name', e.target.value);
+                        }}
                         name="first_name"
                         required
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
@@ -258,6 +258,7 @@ const RegisterClusterForms = ({
                         value={participantForm.data.mobile_number || ''}
                         name="mobile_number"
                         inputMode="numeric"
+                        type="number"
                         required
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     />

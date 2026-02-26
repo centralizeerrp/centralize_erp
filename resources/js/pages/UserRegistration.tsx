@@ -16,7 +16,7 @@ const UserRegistration = ({ event }: any) => {
         participantForm.setData(fieldName, value);
     };
 
-    const onCreateNewParticipant = (e: any) => {
+    const onRegisterParticipant = (e: any) => {
         e.preventDefault();
         participantForm.transform((dataset) => {
             if (event.type === 'Training') {
@@ -25,11 +25,9 @@ const UserRegistration = ({ event }: any) => {
             return dataset;
         });
         participantForm.post(
-            route('register-event.store', { event: event.id }),
+            route('user-registration-form.post', { event: event.id }),
             {
                 onSuccess: () => {
-                    toast.success('User Registered!');
-
                     return;
                 },
                 onError: (error) => {
@@ -61,7 +59,7 @@ const UserRegistration = ({ event }: any) => {
                         <CardContent>
                             <form
                                 method="post"
-                                onSubmit={onCreateNewParticipant}
+                                onSubmit={onRegisterParticipant}
                             >
                                 {RenderRegisterForms({
                                     event_type: event.type,

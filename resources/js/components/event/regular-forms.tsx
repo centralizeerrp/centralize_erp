@@ -1,4 +1,4 @@
-import { type ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import React from 'react';
 import { Label } from '@/components/ui/label';
 type TrainingFormsType = {
@@ -8,6 +8,7 @@ type TrainingFormsType = {
         municipality?: string;
         barangay?: string;
         address: string;
+        logo?: File | string | undefined;
     };
     regions: RegionsType[];
     provinces: ProvinceType[];
@@ -27,6 +28,16 @@ const regularForms = ({
 
     onChangeInput,
 }: TrainingFormsType) => {
+    const [imagePreview, setImagePreview] = useState<any>();
+
+    const handlePreviewImage = (e: ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
+        const tmp = e.target.files[0];
+        const preview = URL.createObjectURL(tmp);
+        setImagePreview(preview);
+
+        onChangeInput('logo', tmp);
+    };
     return (
         <div className="grid grid-cols-2 gap-1">
             <div className="w-full">
@@ -127,11 +138,16 @@ const regularForms = ({
                     name="logo"
                     onChange={(e: ChangeEvent<HTMLInputElement>) => {
                         if (e.target.files && e.target.files[0])
-                            onChangeInput('logo', e.target.files[0]);
+                            handlePreviewImage(e);
                     }}
-                    required
                     className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     placeholder="Hon. (Name of the Municipal Head)"
+                />
+
+                <img
+                    src={imagePreview ?? `/storage/${event.logo}`}
+                    alt="Logo Preview"
+                    className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
                 />
             </div>
         </div>

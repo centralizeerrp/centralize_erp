@@ -27,7 +27,6 @@ const AttendanceModal = ({
     attendanceModal,
     toggleAttendanceModal,
 }: AttendanceModal) => {
-    console.log(participantAttendance);
     const updateAttendance = useForm({
         hasAttended: false,
         hours_attended: 0,
