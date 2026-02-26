@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/purity */
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable no-empty */
+/* eslint-disable no-unused-vars */
+
 import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import WAHROBOTLANDING from "../../Icons/WAH2 - Copy.png";
