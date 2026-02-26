@@ -9,6 +9,7 @@ use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\UsersController;
+use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
@@ -55,6 +56,9 @@ Route::get('events/{eventId}/search', [EventParticipantController::class, 'searc
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 
+
+// ECXEL
+Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');
 
 //QRScanner 
 Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');

@@ -244,8 +244,19 @@ const useEventHandler = () => {
             },
         });
     };
+
+    const exportXLXS = (eventId: number) => {
+        // console.log(eventId);
+        if (!eventId) {
+            toast.error('No eventid');
+            return;
+        }
+        window.location.href = `/event/export/${eventId}`;
+    };
+
     // Exports ALL;
     return {
+        exportXLXS,
         event,
         onChangeInput,
         handleCluster,
