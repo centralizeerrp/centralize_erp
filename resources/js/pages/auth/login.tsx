@@ -28,8 +28,8 @@ export default function Login({ status }: Props) {
                 {/* <div className="absolute bottom-0 left-0 m-0 h-200 w-300 bg-[url('/images/juWAH.png')] bg-cover p-0"></div>
                  */}
 
-                <Card className="flex h-150 min-w-210 flex-row p-0">
-                    <div className="flex w-[40%] flex-col items-center justify-center">
+                <Card className="flex h-150 flex-row p-0">
+                    <div className="flex flex-col items-center justify-center">
                         <img
                             src="/images/wahIcon.png"
                             className="h-auto w-50"

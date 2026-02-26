@@ -19,11 +19,19 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@radix-ui/react-label';
-import { ChangeEvent, Dispatch, SetStateAction } from 'react';
-import { Card, CardContent } from '../ui/card';
+import {
+    ChangeEvent,
+    Dispatch,
+    SetStateAction,
+    useMemo,
+    useState,
+} from 'react';
+import { Card, CardContent, CardDescription } from '../ui/card';
 
 import { renderOptions } from './render-options';
 import { eventType } from '@/constants/constant';
+import { AnimatePresence, motion, scale } from 'motion/react';
+import { LucideAlignRight } from 'lucide-react';
 
 type CreateEventsType = {
     isCreateModalShown: boolean;
@@ -60,192 +68,220 @@ export const CreateEvents = ({
     clusters,
     eventAction,
 }: CreateEventsType) => {
+    const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
+
+    const steps = [
+        // STEP 1
+        <Card className="h-full">
+            <CardContent className="flex h-full flex-col gap-5">
+                <div className="flex flex-col">
+                    <Label htmlFor="name">Name</Label>
+                    <Input
+                        value={event.name}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                            onChangeInput('name', e.target.value);
+                        }}
+                        id="name"
+                        name="name"
+                        required
+                        placeholder="Event Name"
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                    />
+                </div>
+                <div className="flex flex-col">
+                    <Label htmlFor="start_at">Start Date</Label>
+                    <Input
+                        value={event.start_at}
+                        type="date"
+                        id="start_at"
+                        name="start_at"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onChangeInput('start_at', e.target.value)
+                        }
+                        required
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        min={new Date().toISOString().split('T')[0]}
+                    />
+                </div>
+                <div className="flex flex-col">
+                    <Label htmlFor="end_date">End Date</Label>
+                    <Input
+                        value={event.end_at}
+                        type="date"
+                        id="end_at"
+                        name="end_at"
+                        disabled={!event.start_at}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onChangeInput('end_at', e.target.value)
+                        }
+                        required
+                        min={event.start_at || ''}
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                    />
+                </div>
+                <div className="flex flex-col">
+                    <Label htmlFor="type">Type</Label>
+                    <Select
+                        value={event.type}
+                        onValueChange={(value) => onChangeInput('type', value)}
+                        required
+                        disabled={eventAction === 'Updating'}
+                    >
+                        <SelectTrigger
+                            className={`mt-2 rounded border px-2 py-2 text-left ${eventAction === 'Updating' ? 'cursor-not-allowed' : ''}`}
+                        >
+                            <SelectValue placeholder="Select Type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {eventType.map((type: string) => (
+                                <SelectItem key={type} value={type}>
+                                    {type}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            </CardContent>
+        </Card>,
+        // STEP 2
+
+        <>
+            {renderOptions({
+                toRender: event.type,
+                event: event,
+                regions: regions ?? [],
+                provinces: provinces ?? [],
+                municipalities: municipalities ?? [],
+                barangays: barangays ?? [],
+                facilities: facilities ?? [],
+                clusters: clusters,
+                handleCluster: handleCluster,
+                onChangeInput: onChangeInput,
+            }) ?? (
+                <Card>
+                    <CardContent>
+                        <p>No event type selected.</p>
+                    </CardContent>
+                </Card>
+            )}
+        </>,
+        // STEP 3
+        <Card>
+            <CardContent className="flex flex-col gap-5">
+                <div className="flex flex-col">
+                    <Label htmlFor="leader">Name of Signatory</Label>
+                    <Input
+                        id="leader"
+                        name="leader"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onChangeInput('leader', e.target.value)
+                        }
+                        value={event.leader}
+                        required
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        placeholder="Hon. (Name of the Municipal Head)"
+                    />
+                </div>
+
+                <div className="flex flex-col">
+                    <Label htmlFor="position">Position/Designation</Label>
+                    <Input
+                        id="position"
+                        name="position"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onChangeInput('position', e.target.value)
+                        }
+                        value={event.position}
+                        required
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        placeholder="ex. Mayor/Kagawad/Kapitan"
+                    />
+                </div>
+            </CardContent>
+        </Card>,
+    ];
+
+    const totalSteps = 3;
+
+    const go = (direction: number) => {
+        setStep(([prev]) => {
+            // Adds the prev state to the direction the user is going
+            const tmp = prev + direction;
+            if (tmp < 0 || tmp >= totalSteps) return [prev, 0]; // Makes sures steps (3) does not exceed by just returning the prev value
+            return [tmp, direction];
+        });
+    };
+
+    const stepsVariant = {
+        enter: (direction: number) => ({
+            x: direction > 0 ? 300 : -300,
+            opacity: 0,
+            scale: 1.1,
+        }),
+        center: { x: 0, opacity: 1, scale: 1 },
+        exit: (direction: number) => ({
+            x: direction > 0 ? -300 : 300,
+            opacity: 0,
+            scale: 0.9,
+        }),
+    };
     return (
         <Dialog open={isCreateModalShown} onOpenChange={toggleCreateModal}>
-            <DialogContent className="min-w-[50%]">
-                <form onSubmit={onSubmit}>
+            <DialogContent className="flex h-[85vh] min-w-[50%] flex-col">
+                <form onSubmit={onSubmit} className="flex flex-1 flex-col">
                     <DialogHeader>
                         <DialogTitle>Create Event</DialogTitle>
-                        <DialogDescription>
-                            Fill the following fields to create a new Event
-                        </DialogDescription>
+                        <CardDescription>
+                            Fill in the following to create an Event
+                        </CardDescription>
                     </DialogHeader>
 
-                    <div className="no-scrollbar -mx-4 flex max-h-[50vh] flex-col gap-5 overflow-y-auto px-4">
-                        <Card className="mt-5">
-                            <CardContent className="flex flex-col gap-5">
-                                <div className="flex flex-col">
-                                    <Label htmlFor="name">Name</Label>
-                                    <Input
-                                        value={event.name}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) => {
-                                            onChangeInput(
-                                                'name',
-                                                e.target.value,
-                                            );
-                                        }}
-                                        id="name"
-                                        name="name"
-                                        required
-                                        placeholder="Event Name"
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                    />
-                                </div>
-                                <div className="flex flex-col">
-                                    <Label htmlFor="start_at">Start Date</Label>
-                                    <Input
-                                        value={event.start_at}
-                                        type="date"
-                                        id="start_at"
-                                        name="start_at"
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'start_at',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                        min={
-                                            new Date()
-                                                .toISOString()
-                                                .split('T')[0]
-                                        }
-                                    />
-                                </div>
-                                <div className="flex flex-col">
-                                    <Label htmlFor="end_date">End Date</Label>
-                                    <Input
-                                        value={event.end_at}
-                                        type="date"
-                                        id="end_at"
-                                        name="end_at"
-                                        disabled={!event.start_at}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'end_at',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                        min={event.start_at || ''}
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                    />
-                                </div>
-                                <div className="flex flex-col">
-                                    <Label htmlFor="type">Type</Label>
-                                    <Select
-                                        value={event.type}
-                                        onValueChange={(value) =>
-                                            onChangeInput('type', value)
-                                        }
-                                        required
-                                        disabled={eventAction === 'Updating'}
-                                    >
-                                        <SelectTrigger
-                                            className={`mt-2 rounded border px-2 py-2 text-left ${eventAction === 'Updating' ? 'cursor-not-allowed' : ''}`}
-                                        >
-                                            <SelectValue placeholder="Select Type" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {eventType.map((type: string) => (
-                                                <SelectItem
-                                                    key={type}
-                                                    value={type}
-                                                >
-                                                    {type}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Conditional Rendering, Training, Cluster Assembly, Workshop, Meeting   */}
-                        {renderOptions({
-                            toRender: event.type,
-                            event: event,
-                            regions: regions ?? [],
-                            provinces: provinces ?? [],
-                            municipalities: municipalities ?? [],
-                            barangays: barangays ?? [],
-                            facilities: facilities ?? [],
-                            clusters: clusters,
-                            handleCluster: handleCluster,
-                            onChangeInput: onChangeInput,
-                        }) ?? (
-                            <Card>
-                                <CardContent>
-                                    <p>No event type selected.</p>
-                                </CardContent>
-                            </Card>
-                        )}
-
-                        <Card>
-                            <CardContent className="flex flex-col gap-5">
-                                <div className="flex flex-col">
-                                    <Label htmlFor="leader">
-                                        Name of Signatory
-                                    </Label>
-                                    <Input
-                                        id="leader"
-                                        name="leader"
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'leader',
-                                                e.target.value,
-                                            )
-                                        }
-                                        value={event.leader}
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                        placeholder="Hon. (Name of the Municipal Head)"
-                                    />
-                                </div>
-
-                                <div className="flex flex-col">
-                                    <Label htmlFor="position">
-                                        Position/Designation
-                                    </Label>
-                                    <Input
-                                        id="position"
-                                        name="position"
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
-                                            onChangeInput(
-                                                'position',
-                                                e.target.value,
-                                            )
-                                        }
-                                        value={event.position}
-                                        required
-                                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                        placeholder="ex. Mayor/Kagawad/Kapitan"
-                                    />
-                                </div>
-                            </CardContent>
-                        </Card>
+                    <div className="flex-1 overflow-hidden overflow-y-auto px-4 py-2">
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={step}
+                                custom={direction}
+                                variants={stepsVariant}
+                                initial="enter"
+                                animate="center"
+                                exit="exit"
+                                transition={{ duration: 0.2, ease: 'easeIn' }}
+                            >
+                                {steps[step]}
+                            </motion.div>
+                        </AnimatePresence>
                     </div>
-                    <DialogFooter className="mt-5">
+                    <div className="flex flex-row justify-between px-3">
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        <Button type="submit">
+                        <div className="flex flex-row gap-5">
+                            <Button
+                                type="button"
+                                onClick={() => go(-1)}
+                                disabled={!(step !== 0)}
+                            >
+                                Prev
+                            </Button>
+
+                            <Button
+                                type="button"
+                                onClick={() => go(1)}
+                                disabled={!(step < totalSteps - 1)}
+                            >
+                                Next
+                            </Button>
+                        </div>
+
+                        <Button
+                            type="submit"
+                            disabled={step !== totalSteps - 1}
+                        >
                             {eventAction === 'Updating'
                                 ? 'Update Event'
                                 : 'Create Event'}
                         </Button>
-                    </DialogFooter>
+                    </div>
                 </form>
             </DialogContent>
         </Dialog>

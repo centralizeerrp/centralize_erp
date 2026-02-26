@@ -42,8 +42,8 @@ const UserRegistration = ({ event }: any) => {
     };
 
     return (
-        <div className="gradient-to-br to-purple-8000 relative flex min-h-screen min-w-screen items-center justify-center bg-linear-to-br from-indigo-950 via-purple-900 px-6 md:justify-end">
-            <Card className="px-5-md max-h-[30%] w-full overflow-y-auto rounded-md md:w-[32%]">
+        <div className="gradient-to-br to-purple-8000 relative flex min-h-screen min-w-screen items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950 px-6 md:justify-end">
+            <Card className="px-5-md min-h-[20%] w-full overflow-y-auto rounded-md md:w-[32%]">
                 <CardHeader>
                     <h1 className="text-center text-xl font-extrabold">
                         Event Registration for {event.name}
