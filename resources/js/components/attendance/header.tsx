@@ -27,13 +27,13 @@ export const Header = ({
 }: HeaderType) => {
     return (
         <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
-            <div className="ml-5 flex flex-1 flex-col items-start justify-center">
-                <div className="flex flex-row">
+            <div className="ml-5 flex flex-col items-start justify-center">
+                <div className="flex flex-row items-center justify-center">
                     <img
                         src={event.logo}
                         className="h-25 w-auto rounded-full"
                     ></img>
-                    <h1 className="scroll-m-20 text-center text-8xl font-extrabold tracking-tight text-balance">
+                    <h1 className="scroll-m-20 text-3xl font-extrabold tracking-tight text-balance">
                         {event.name}
                     </h1>
                 </div>

@@ -19,7 +19,6 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import useEventHandler from '@/hooks/eventHandler';
-import { DeleteEvent } from './delete-confirmation';
 import { DeleteConfirmation } from '../reusable/delete-modal';
 
 interface ListTableProps {
@@ -59,12 +58,17 @@ export function ListTable({ eventsList }: ListTableProps) {
                                 <TableCell className="px-4 py-6 font-medium">
                                     {item.id}
                                 </TableCell>
-                                <TableCell>{item.name}</TableCell>
+                                <TableCell
+                                    className="max-w-50 truncate"
+                                    title={item.name}
+                                >
+                                    {item.name}
+                                </TableCell>
                                 <TableCell>{item.start_at}</TableCell>
                                 <TableCell>{item.end_at}</TableCell>
                                 <TableCell>{item.type}</TableCell>
                                 <TableCell
-                                    className="max-w-[200px] truncate"
+                                    className="max-w-50 truncate"
                                     title={item.facility}
                                 >
                                     {item.type === 'Cluster' ? (

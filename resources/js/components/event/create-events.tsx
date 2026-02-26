@@ -75,17 +75,17 @@ export const CreateEvents = ({
                         <Card className="mt-5">
                             <CardContent className="flex flex-col gap-5">
                                 <div className="flex flex-col">
-                                    <Label htmlFor="ename">Name</Label>
+                                    <Label htmlFor="name">Name</Label>
                                     <Input
                                         value={event.name}
                                         onChange={(
                                             e: ChangeEvent<HTMLInputElement>,
-                                        ) =>
+                                        ) => {
                                             onChangeInput(
                                                 'name',
                                                 e.target.value,
-                                            )
-                                        }
+                                            );
+                                        }}
                                         id="name"
                                         name="name"
                                         required
@@ -181,9 +181,11 @@ export const CreateEvents = ({
                             handleCluster: handleCluster,
                             onChangeInput: onChangeInput,
                         }) ?? (
-                            <>
-                                <p>No event type selected.</p>
-                            </>
+                            <Card>
+                                <CardContent>
+                                    <p>No event type selected.</p>
+                                </CardContent>
+                            </Card>
                         )}
 
                         <Card>

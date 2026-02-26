@@ -1,18 +1,11 @@
 import { create } from 'zustand';
 
-type FacilityPaylod = {
-    id: number;
-    facility_name: string;
-};
-
 type FacilityStoreType = {
-    oldFacility: number[];
-    newFacility: FacilityPaylod[];
-    setNewFacilityPayload: (payload: any) => void;
+    facilitiesInUsed: string[];
+    setFacilitiesInUsed: (payload: string[]) => void;
 };
 
 export const useFacilitiesStore = create<FacilityStoreType>()((set) => ({
-    oldFacility: [],
-    newFacility: [],
-    setNewFacilityPayload: (payload) => set({ newFacility: payload }),
+    facilitiesInUsed: [],
+    setFacilitiesInUsed: (payload) => set({ facilitiesInUsed: payload }),
 }));

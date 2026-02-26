@@ -48,7 +48,6 @@ export const suffix = [
 export const gender = ['male', 'female', 'others'] as const;
 
 export const designations = [
-    'Not Applicable',
     'Barangay Health Worker',
     'Clerk',
     'Dental Aide',

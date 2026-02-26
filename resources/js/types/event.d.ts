@@ -9,7 +9,7 @@ type ClusterType = {
     municipality: string;
     barangay: string;
     cluster_name: string;
-    facilities?: number[];
+    facilities?: any[];
     logo: File | null;
     address: string;
 };

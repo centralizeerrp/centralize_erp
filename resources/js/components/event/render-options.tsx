@@ -60,7 +60,7 @@ export const renderOptions = ({
         ),
         Meeting: (
             <RegularForms
-                event={event}
+                event={{ ...event, logo: event.logo ?? undefined }}
                 regions={regions}
                 provinces={provinces}
                 municipalities={municipalities}
@@ -70,7 +70,7 @@ export const renderOptions = ({
         ),
         Workshop: (
             <RegularForms
-                event={event}
+                event={{ ...event, logo: event.logo ?? undefined }}
                 regions={regions}
                 provinces={provinces}
                 municipalities={municipalities}
