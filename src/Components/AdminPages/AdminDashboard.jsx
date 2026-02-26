@@ -1674,8 +1674,17 @@ const AdminDashboard = () => {
                       Executive Director
                     </option>
 
-                    <option value="Team Supervisor (HPP, TECH, DEV, OPS)">
-                      Team Supervisor (HPP, TECH, DEV, OPS)
+                    <option value="Team Supervisor (HPP)">
+                      Team Supervisor (HPP)
+                    </option>
+                    <option value="Team Supervisor (TECH)">
+                      Team Supervisor (TECH)
+                    </option>
+                    <option value="Team Supervisor (DEV)">
+                      Team Supervisor (DEV)
+                    </option>
+                    <option value="Team Supervisor (OPS)">
+                      Team Supervisor (OPS)
                     </option>
 
                     <option value="Finance and Operations Partner">

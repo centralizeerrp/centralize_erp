@@ -85,8 +85,14 @@ function EvaluationForm() {
     let matchedRole = "";
     if (emp.position === "Executive Director") {
       matchedRole = "Executive Director";
-    } else if (emp.position?.includes("Team Supervisor")) {
-      matchedRole = "Team Supervisor (DEV, OPS, HPP)";
+    } else if (emp.position?.includes("Team Supervisor (DEV)")) {
+      matchedRole = "Team Supervisor (DEV)";
+    } else if (emp.position?.includes("Team Supervisor (OPS)")) {
+      matchedRole = "Team Supervisor (OPS)";
+    } else if (emp.position?.includes("Team Supervisor (HPP)")) {
+      matchedRole = "Team Supervisor (HPP)";
+    } else if (emp.position?.includes("Team Supervisor (Tech)")) {
+      matchedRole = "Team Supervisor (Tech)";
     }
 
     // Update the single source of truth
@@ -291,36 +297,40 @@ function EvaluationForm() {
                 Designation <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {["Executive Director", "Team Supervisor (DEV, OPS, HPP)"].map(
-                  (role) => (
-                    <label
-                      key={role}
-                      className={`flex items-center p-5 rounded-2xl border cursor-pointer transition-all ${
-                        formData.designation === role
-                          ? "border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]/10 bg-[var(--color-primary)]/[0.03]"
-                          : "border-gray-100 hover:bg-gray-50"
-                      } ${errors && !formData.designation ? "border-red-500 bg-red-50/20" : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name="designation"
-                        disabled="true"
-                        value={role}
-                        checked={formData.designation === role}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            designation: e.target.value,
-                          })
-                        }
-                        className="w-5 h-5 accent-[var(--color-primary)] disabled:accent-gray-400"
-                      />
-                      <span className="ml-4 font-semibold text-gray-700">
-                        {role}
-                      </span>
-                    </label>
-                  ),
-                )}
+                {[
+                  "Executive Director",
+                  "Team Supervisor (DEV)",
+                  "Team Supervisor (OPS)",
+                  "Team Supervisor (HPP)",
+                  "Team Supervisor (Tech)",
+                ].map((role) => (
+                  <label
+                    key={role}
+                    className={`flex items-center p-5 rounded-2xl border cursor-pointer transition-all ${
+                      formData.designation === role
+                        ? "border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]/10 bg-[var(--color-primary)]/[0.03]"
+                        : "border-gray-100 hover:bg-gray-50"
+                    } ${errors && !formData.designation ? "border-red-500 bg-red-50/20" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="designation"
+                      disabled="true"
+                      value={role}
+                      checked={formData.designation === role}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          designation: e.target.value,
+                        })
+                      }
+                      className="w-5 h-5 accent-[var(--color-primary)] disabled:accent-gray-400"
+                    />
+                    <span className="ml-4 font-semibold text-gray-700">
+                      {role}
+                    </span>
+                  </label>
+                ))}
               </div>
             </div>
           </div>

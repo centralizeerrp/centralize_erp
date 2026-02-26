@@ -295,9 +295,6 @@ function EvaluationEmployee() {
                   <option value="Technology and Innovation Partner">
                     Technology and Innovation Partner
                   </option>
-                  <option value="Team Supervisor (HPP, TECH, DEV, OPS)">
-                    Team Supervisor (HPP, TECH, DEV, OPS)
-                  </option>
                   <option value="Quality and Business Analyst Partner">
                     Quality and Business Analyst Partner
                   </option>
