@@ -75,11 +75,12 @@ function EvaluationEmployee() {
       const filtered = employees.filter(
         (emp) =>
           emp.name?.toLowerCase().includes(value.toLowerCase()) &&
-          emp.role === "Employee", // ONLY show Rank & File employees
+          emp.role === "Employee",
       );
       setFilteredEmployees(filtered);
       setShowDropdown(true);
     } else {
+      setDesignation("");
       setFilteredEmployees([]);
       setShowDropdown(false);
     }
@@ -299,21 +300,6 @@ function EvaluationEmployee() {
                     Quality and Business Analyst Partner
                   </option>
                 </select>
-                <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                  <svg
-                    className="w-6 h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </div>
               </div>
             </div>
           </div>

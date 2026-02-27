@@ -66,13 +66,17 @@ function EvaluationForm() {
 
   const handleInputChange = (e) => {
     const value = e.target.value;
-    setFormData((prev) => ({ ...prev, examineeName: value }));
+    setFormData((prev) => ({
+      ...prev,
+      examineeName: value,
+      ...(value.trim() === "" && { designation: "" }),
+    }));
 
     if (value.trim().length > 0) {
       const filtered = employees.filter(
         (emp) =>
           emp.name?.toLowerCase().includes(value.toLowerCase()) &&
-          emp.role === "Supervisor", // ONLY show Supervisor roles
+          emp.role === "Supervisor",
       );
       setFilteredEmployees(filtered);
       setShowDropdown(true);
@@ -312,20 +316,6 @@ function EvaluationForm() {
                         : "border-gray-100 hover:bg-gray-50"
                     } ${errors && !formData.designation ? "border-red-500 bg-red-50/20" : ""}`}
                   >
-                    <input
-                      type="radio"
-                      name="designation"
-                      disabled="true"
-                      value={role}
-                      checked={formData.designation === role}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          designation: e.target.value,
-                        })
-                      }
-                      className="w-5 h-5 accent-[var(--color-primary)] disabled:accent-gray-400"
-                    />
                     <span className="ml-4 font-semibold text-gray-700">
                       {role}
                     </span>

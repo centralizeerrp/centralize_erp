@@ -153,7 +153,6 @@ const Login = () => {
               <label className="text-xs font-black uppercase tracking-[0.15em] text-black opacity-70">
                 Password
               </label>
-              {/* NEW: Relative container for the eye icon */}
               <div className="relative group">
                 <input
                   type={showPassword ? "text" : "password"}

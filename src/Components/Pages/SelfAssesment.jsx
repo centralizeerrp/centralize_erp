@@ -43,6 +43,7 @@ export default function SelfAssessmentPage() {
   const [loading, setLoading] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
 
   const addToast = (message, type = "success") => {
     const id = Date.now();
@@ -58,9 +59,8 @@ export default function SelfAssessmentPage() {
     // Changed to async
     e.preventDefault();
     let validationErrors = {};
-    const userName = localStorage.getItem("userName"); // Get current user name
+    const userName = localStorage.getItem("userName");
 
-    // --- NEW: DATABASE CHECK FOR SINGLE SUBMISSION ---
     try {
       setLoading(true); // Show loading state while checking
       const q = query(
@@ -121,7 +121,7 @@ export default function SelfAssessmentPage() {
     }
 
     setErrors({});
-    setIsSubmitSelfAss(true);
+    setShowPreview(true);
   };
 
   const confirmSubmit = async () => {
@@ -325,6 +325,110 @@ export default function SelfAssessmentPage() {
           </div>
         ))}
       </div>
+
+      {showPreview && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6">
+          <div
+            className="absolute inset-0 bg-gray-900/60 backdrop-blur-md"
+            onClick={() => setShowPreview(false)}
+          />
+
+          <div className="relative bg-white w-full max-w-2xl h-full max-h-[85vh] flex flex-col rounded-[2rem] shadow-2xl animate-modalSlideUp overflow-hidden">
+            <div className="flex-none bg-white border-b px-8 py-5 flex justify-between items-center">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Self-Assessment Summary
+                </h2>
+                <p className="text-xs text-gray-500 font-medium">
+                  Please review your responses before final submission
+                </p>
+              </div>
+              <button
+                onClick={() => setShowPreview(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-8 space-y-8 scrollbar-hide">
+              <div className="grid grid-cols-2 gap-4 text-sm bg-gray-50 p-5 rounded-2xl border border-gray-100">
+                <div>
+                  <p className="text-gray-400 uppercase text-[10px] font-bold tracking-wider">
+                    Employee Name
+                  </p>
+                  <p className="font-semibold text-gray-800">
+                    {localStorage.getItem("userName")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-400 uppercase text-[10px] font-bold tracking-wider">
+                    Evaluation Period
+                  </p>
+                  <p className="font-semibold text-gray-800">
+                    {startDate || "---"} to {endDate || "---"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-8">
+                {[
+                  {
+                    label: "Noteworthy Accomplishments",
+                    value: accomplishments,
+                  },
+                  {
+                    label: "Areas to Improve",
+                    value: improvements,
+                  },
+                  {
+                    label: "Professional Development Goals",
+                    value: goals,
+                  },
+                  {
+                    label: "Advice or Suggestions for Management",
+                    value: advice,
+                  },
+                ].map((item, index) => (
+                  <div key={index} className="group">
+                    <h4 className="text-[10px] font-bold uppercase text-purple-600 mb-2 ml-1 tracking-widest">
+                      {item.label}
+                    </h4>
+                    <div className="bg-white p-5 rounded-2xl text-gray-700 border border-gray-100 group-hover:border-purple-200 group-hover:bg-purple-50/10 transition-all leading-relaxed text-sm shadow-sm whitespace-pre-wrap">
+                      {item.value ? (
+                        `"${item.value}"`
+                      ) : (
+                        <span className="text-gray-300 italic">
+                          No response provided
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-none p-8 bg-white border-t border-gray-50 flex flex-col gap-3">
+              <button
+                onClick={() => {
+                  setShowPreview(false);
+                  setIsSubmitSelfAss(true); // Triggers your confirmation modal
+                }}
+                className="w-full py-4 text-white font-black rounded-2xl shadow-lg transition-all active:scale-[0.98] hover:brightness-110 shadow-purple-200"
+                style={{ backgroundColor: PURPLE }}
+              >
+                Proceed to Submit
+              </button>
+              <button
+                onClick={() => setShowPreview(false)}
+                className="w-full py-2 text-gray-400 font-bold hover:text-gray-600 transition-colors text-sm"
+              >
+                Go Back and Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

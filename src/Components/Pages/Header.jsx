@@ -1,8 +1,15 @@
 import wah from "../../Icons/WAHICON.png";
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, Link, useNavigate } from "react-router-dom";
+import { FileClock } from "lucide-react";
+import { useState } from "react";
 
 function Header() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [pendingPath, setPendingPath] = useState(null);
+
+  const PURPLE = "#4B1B78";
 
   const excludedPaths = [
     "/",
@@ -10,15 +17,29 @@ function Header() {
     "/account-management",
     "/file-management",
   ];
-  if (excludedPaths.includes(location.pathname)) {
-    return null;
-  }
+
+  const evaluationPaths = [
+    "/self-evaluation",
+    "/supervisor-page",
+    "/evaluation-pages",
+  ];
+
+  if (excludedPaths.includes(location.pathname)) return null;
+
+  const handleNavigation = (e, path) => {
+    if (evaluationPaths.includes(location.pathname)) {
+      e.preventDefault();
+      setPendingPath(path);
+      setShowLeaveModal(true);
+    }
+  };
 
   return (
     <nav className="bg-[var(--color-primary)] h-20 md:h-28 flex items-center shadow-md z-50">
       <div className="container mx-auto px-4 md:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 md:gap-5 overflow-hidden">
           <Link
+            onClick={(e) => handleNavigation(e, "/home")}
             to="/home"
             className="flex-shrink-0 transition-transform hover:scale-105"
           >
@@ -41,6 +62,7 @@ function Header() {
 
         <div className="flex items-center gap-4 md:gap-8">
           <Link
+            onClick={(e) => handleNavigation(e, "/home")}
             to="/home"
             className="flex items-center gap-2 md:gap-3 cursor-pointer group flex-shrink-0"
           >
@@ -65,6 +87,20 @@ function Header() {
           </Link>
 
           <Link
+            onClick={(e) => handleNavigation(e, "/history")}
+            to="/history"
+            className="flex items-center gap-2 md:gap-3 cursor-pointer group flex-shrink-0"
+          >
+            <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 group-hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-all duration-300">
+              <FileClock />
+            </div>
+            <span className="hidden sm:block font-semibold text-white/90 group-hover:text-white transition-colors">
+              History
+            </span>
+          </Link>
+
+          <Link
+            onClick={(e) => handleNavigation(e, "/account")}
             to="/account"
             className="flex items-center gap-2 md:gap-3 cursor-pointer group flex-shrink-0"
           >
@@ -89,6 +125,41 @@ function Header() {
           </Link>
         </div>
       </div>
+
+      {showLeaveModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white w-full max-w-sm rounded-[2.5rem] p-10 shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div className="text-center">
+              <h2 className="text-2xl font-black text-gray-900 leading-tight">
+                Unsaved Progress
+              </h2>
+              <p className="text-gray-500 mt-4 font-medium text-sm">
+                You are currently in the middle of an evaluation. If you leave
+                now, your work will be discarded.
+              </p>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-3">
+              <button
+                onClick={() => {
+                  setShowLeaveModal(false);
+                  navigate(pendingPath); // Navigates to the captured path
+                }}
+                className="w-full py-4 bg-red-500 text-white font-black rounded-2xl shadow-lg hover:bg-red-600 active:scale-[0.98] transition-all"
+              >
+                Discard & Leave
+              </button>
+              <button
+                onClick={() => setShowLeaveModal(false)}
+                className="w-full py-4 font-bold rounded-2xl transition-all"
+                style={{ color: PURPLE }}
+              >
+                Stay and Finish
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

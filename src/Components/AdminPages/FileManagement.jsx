@@ -420,7 +420,6 @@ const FileManagement = () => {
       currentY += splitContent.length * 5 + 5;
     });
 
-    // HR Notes for Self-Assessment
     if (data.hrNotes && data.hrNotes.trim() !== "") {
       if (currentY > 240) {
         doc.addPage();

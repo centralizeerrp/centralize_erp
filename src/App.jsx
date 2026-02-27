@@ -14,6 +14,7 @@ import AccountManagement from "./Components/AdminPages/AccountManagement";
 import FileManagement from "./Components/AdminPages/FileManagement";
 import Login from "./Components/Pages/Login";
 import PublicRoute from "./Components/Helper/PublicRoute";
+import EvalHistory from "./Components/Pages/EvalHistory";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
             path="/evaluation-pages"
             element={<EvaluationEmployeePages />}
           />
+          <Route path="/history" element={<EvalHistory />} />
         </Route>
 
         {/* --- Protected Routes for Admins --- */}

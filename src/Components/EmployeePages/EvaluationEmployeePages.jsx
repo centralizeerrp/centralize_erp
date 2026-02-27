@@ -48,6 +48,18 @@ export default function EvaluationEmployeePages() {
   const employeeName = localStorage.getItem("employeeNameBeingExamined");
   const rawEvalDate = localStorage.getItem("evalDate");
   const designation = localStorage.getItem("designation");
+  const [showPreview, setShowPreview] = useState(false);
+  useEffect(() => {
+    if (showPreview) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [showPreview]);
 
   const addToast = (message, type = "success") => {
     const id = Date.now();
@@ -105,7 +117,7 @@ export default function EvaluationEmployeePages() {
       return;
     }
 
-    setIsSubmiteEval(true);
+    setShowPreview(true);
   };
 
   const confirmSubmit = async () => {
@@ -743,6 +755,158 @@ export default function EvaluationEmployeePages() {
           </div>
         ))}
       </div>
+      {showPreview && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-gray-900/60 backdrop-blur-md"
+            onClick={() => setShowPreview(false)}
+          />
+
+          {/* Modal Container */}
+          <div className="relative bg-white w-full max-w-2xl h-full max-h-[90vh] flex flex-col rounded-[2rem] shadow-2xl animate-modalSlideUp overflow-hidden">
+            {/* FIXED HEADER */}
+            <div className="flex-none bg-white border-b px-8 py-5 flex justify-between items-center">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Evaluation Summary
+                </h2>
+                <p className="text-xs text-gray-500 font-medium">
+                  Please review before final submission
+                </p>
+              </div>
+              <button
+                onClick={() => setShowPreview(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* SCROLLABLE CONTENT */}
+            <div className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-hide">
+              {/* Info Cards */}
+              <div className="grid grid-cols-2 gap-4 text-sm bg-gray-50 p-4 rounded-2xl">
+                <div>
+                  <p className="text-gray-500 uppercase text-[10px] font-bold tracking-wider">
+                    Examinee
+                  </p>
+                  <p className="font-semibold text-gray-800">{employeeName}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500 uppercase text-[10px] font-bold tracking-wider">
+                    Designation
+                  </p>
+                  <p className="font-semibold text-gray-800">{designation}</p>
+                </div>
+              </div>
+
+              {/* Ratings Table */}
+              <div className="border border-gray-100 rounded-xl overflow-hidden">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                      <th className="px-4 py-3 font-bold text-gray-600">
+                        Criteria
+                      </th>
+                      <th className="px-4 py-3 text-center font-bold text-gray-600">
+                        Score
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {criteria.map((c) => (
+                      <tr
+                        key={c.key}
+                        className="hover:bg-gray-50/50 transition-colors"
+                      >
+                        <td className="px-4 py-3 text-gray-700">{c.name}</td>
+                        <td className="px-4 py-3 text-center">
+                          <span className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-purple-600 text-white font-bold text-xs">
+                            {ratings[c.key]}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="space-y-6">
+                <div className="group">
+                  <h4 className="text-[10px] font-bold uppercase text-purple-600 mb-2 ml-1">
+                    What are the employee’s noteworthy accomplishments during
+                    this period?
+                  </h4>
+                  <div className="bg-gray-50 p-4 rounded-xl text-gray-700 border border-transparent group-hover:border-purple-100 transition-all leading-relaxed text-sm whitespace-pre-wrap">
+                    {accomplishments}
+                  </div>
+                </div>
+
+                <div className="group">
+                  <h4 className="text-[10px] font-bold uppercase text-purple-600 mb-2 ml-1">
+                    What are the areas the employee needs to improve on?
+                  </h4>
+                  <div className="bg-gray-50 p-4 rounded-xl text-gray-700 border border-transparent group-hover:border-purple-100 transition-all leading-relaxed text-sm whitespace-pre-wrap">
+                    {improve}
+                  </div>
+                </div>
+
+                <div className="group">
+                  <h4 className="text-[10px] font-bold uppercase text-purple-600 mb-2 ml-1">
+                    From your point of view are there any improvements in the
+                    employee’s Knowledge, Skills, Abilities, and Others related
+                    to his/her designated role? If (yes) please explain briefly
+                  </h4>
+                  <div className="bg-gray-50 p-4 rounded-xl text-gray-700 border border-transparent group-hover:border-purple-100 transition-all leading-relaxed text-sm whitespace-pre-wrap">
+                    {ksa}
+                  </div>
+                </div>
+
+                <div className="group">
+                  <h4 className="text-[10px] font-bold uppercase text-purple-600 mb-2 ml-1">
+                    From your point of view and assessment for the past year,
+                    were there any marked improvements in the employee’s
+                    attitude, behavior, and performance?
+                  </h4>
+                  <div className="bg-gray-50 p-4 rounded-xl text-gray-700 border border-transparent group-hover:border-purple-100 transition-all leading-relaxed text-sm whitespace-pre-wrap">
+                    {attitude}
+                  </div>
+                </div>
+
+                <div className="group border-t pt-4">
+                  <h4 className="text-[10px] font-bold uppercase text-purple-600 mb-2 ml-1">
+                    Please provide any additional comments relevant to this
+                    evaluation. Do not enter “NONE”
+                  </h4>
+                  <div className="bg-purple-50/50 p-4 rounded-xl text-gray-700 italic border border-purple-100 leading-relaxed text-sm whitespace-pre-wrap">
+                    "{comments}"
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-none p-8 bg-white border-t border-gray-50 flex flex-col gap-3">
+              <button
+                onClick={() => {
+                  setShowPreview(false);
+                  setIsSubmiteEval(true);
+                }}
+                className="w-full py-4 text-white font-black rounded-2xl shadow-lg transition-all active:scale-[0.98] hover:brightness-110 shadow-purple-200"
+                style={{ backgroundColor: PURPLE }}
+              >
+                Proceed to Submit
+              </button>
+              <button
+                onClick={() => setShowPreview(false)}
+                className="w-full py-2 text-gray-400 font-bold hover:text-gray-600 transition-colors text-sm"
+              >
+                Go Back and Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
