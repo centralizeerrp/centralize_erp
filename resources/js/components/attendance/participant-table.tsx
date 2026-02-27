@@ -28,7 +28,7 @@ import { DeleteConfirmation } from '../reusable/delete-modal';
 import { Empty, EmptyDescription, EmptyHeader } from '../ui/empty';
 import Lottie from 'lottie-react';
 import errorAnimation from '../../../lottie/NoResult.json';
-import event from '@/routes/event';
+
 import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
 
 export const ParticipantTable = ({
@@ -127,7 +127,12 @@ export const ParticipantTable = ({
                                 </TableCell>
 
                                 {eventType === 'Cluster' && (
-                                    <TableCell>{item.facility_name}</TableCell>
+                                    <TableCell
+                                        className="max-w-50 truncate"
+                                        title={item.facility_name}
+                                    >
+                                        {item.facility_name}
+                                    </TableCell>
                                 )}
                                 <TableCell className="flex flex-wrap gap-5">
                                     {item.total_hours_attended}

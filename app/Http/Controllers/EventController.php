@@ -27,8 +27,11 @@ class EventController extends Controller
 
 
         $search = $request->get("search");
+        $filterBy = $request->get("filterBy");
 
-        $events = Event::with('clusters:id,event_id,cluster_name')->when($search, function ($q) use ($search) {
+        $events = Event::with('clusters:id,event_id,cluster_name')->when($filterBy !== "All", function ($qq) use ($filterBy) {
+            $qq->where("type", $filterBy);
+        })->when($search, function ($q) use ($search) {
             $q->where('name', 'like', "%{$search}%");
         })->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
 
@@ -39,6 +42,7 @@ class EventController extends Controller
 
             "filters" => [
                 "search" => $search,
+                "filterBy" => $filterBy
             ]
 
         ]);

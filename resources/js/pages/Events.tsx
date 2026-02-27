@@ -15,7 +15,21 @@ import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
 import { CreateEvents } from '@/components/event/create-events';
 import { route } from 'ziggy-js';
-
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupInput,
+} from '@/components/ui/input-group';
+import { Search } from 'lucide-react';
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function Events({ eventsList, filters }: any) {
     // Retrieves data
@@ -28,15 +42,21 @@ export default function Events({ eventsList, filters }: any) {
             barangay: event.data.barangay,
         });
     const [search, setSearch] = useState<string>(filters.search || '');
+    const [filterBy, setFilterBy] = useState<string>(filters.filterBy || '');
 
     useEffect(() => {
-        if ((filters.search ?? '') === search) return;
+        if (
+            (filters.search ?? '') === search &&
+            (filters.filterBy ?? '') === filterBy
+        )
+            return;
 
         const timer = setTimeout(() => {
             router.get(
                 route('event.index'),
                 {
                     search,
+                    filterBy,
                 },
                 {
                     preserveState: true,
@@ -47,20 +67,40 @@ export default function Events({ eventsList, filters }: any) {
         }, 500);
 
         return () => clearTimeout(timer);
-    }, [search]);
+    }, [search, filterBy]);
 
     const [isCreateModalShown, toggleCreateModal] = useState<boolean>(false);
     return (
         <AppLayout>
             <Head title="Events" />
             <div className="my-5 flex flex-row gap-5 px-5">
-                <Input
-                    name="search_event"
-                    className="px-3 py-2"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search something"
-                ></Input>
+                <InputGroup className="">
+                    <InputGroupInput
+                        name="search_event"
+                        className="px-3 py-2"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search something"
+                    />
+                    <InputGroupAddon>
+                        <Search />
+                    </InputGroupAddon>
+                </InputGroup>
+
+                <Select value={filterBy} onValueChange={(e) => setFilterBy(e)}>
+                    <SelectTrigger className="w-full max-w-48">
+                        <SelectValue placeholder="Filter by.." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectGroup>
+                            <SelectItem value="All">All</SelectItem>
+                            <SelectItem value="Training">Training</SelectItem>
+                            <SelectItem value="Workshop">Workshop</SelectItem>
+                            <SelectItem value="Meeting">Meeting</SelectItem>
+                            <SelectItem value="Cluster">Cluster</SelectItem>
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
                 <Button
                     variant="outline"
                     size="default"
