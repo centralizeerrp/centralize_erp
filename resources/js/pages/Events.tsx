@@ -42,7 +42,7 @@ export default function Events({ eventsList, filters }: any) {
             barangay: event.data.barangay,
         });
     const [search, setSearch] = useState<string>(filters.search || '');
-    const [filterBy, setFilterBy] = useState<string>(filters.filterBy || '');
+    const [filterBy, setFilterBy] = useState<string>(filters.filterBy || 'All');
 
     useEffect(() => {
         if (

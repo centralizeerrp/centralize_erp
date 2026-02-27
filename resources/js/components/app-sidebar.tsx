@@ -14,8 +14,17 @@ import {
 
 import { NavFooter } from '@/components/nav-footer';
 import { NavUser } from '@/components/nav-user';
-import { Sidebar, SidebarFooter } from '@/components/ui/sidebar';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
 import type { NavItem } from '@/types';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 
 const footerNavItems: NavItem[] = [
     {
@@ -33,41 +42,42 @@ const footerNavItems: NavItem[] = [
 const navigationItem: {
     name: string;
     icon: LucideIcon;
-    url?: string | UrlMethodPair | undefined;
+    href?: string | UrlMethodPair | undefined;
 }[] = [
     {
         name: 'Dashboard',
         icon: LayoutDashboard,
-        url: '/dashboard',
+        href: '/dashboard',
     },
     {
         name: 'Users',
         icon: Users,
-        url: '/users',
+        href: '/users',
     },
     {
         name: 'Attendance',
         icon: ListCheck,
-        url: '/attendance',
+        href: '/attendance',
     },
     {
         name: 'Events',
         icon: Calendar,
-        url: '/events',
+        href: '/events',
     },
     {
         name: 'Certificates',
         icon: ShieldCheck,
-        url: '/certificates',
+        href: '/certificates',
     },
     {
         name: 'QR Scanner',
         icon: QrCode,
-        url: '/qr-scanner',
+        href: '/qr-scanner',
     },
 ];
 
 export function AppSidebar() {
+    const { isCurrentUrl } = useCurrentUrl();
     return (
         <Sidebar variant="inset">
             <div className="flex h-[10%] items-center justify-center">
@@ -77,24 +87,28 @@ export function AppSidebar() {
                 </h1>
             </div>
 
-            <div className="h-[90%]">
-                {navigationItem.map((item) => (
-                    <Link
-                        href={item.url}
-                        method="get"
-                        as="button"
-                        className="transition-bg my-3 flex w-full cursor-pointer flex-row gap-12 rounded px-7 py-2 duration-200 hover:bg-[#edecec]"
-                    >
-                        {item.icon && (
-                            <item.icon className="my-auto h-5 w-5"></item.icon>
-                        )}
-                        {item.name}
-                    </Link>
-                ))}
-            </div>
+            <SidebarContent>
+                <SidebarGroup>
+                    <SidebarMenu className="flex flex-col">
+                        {navigationItem.map((item) => (
+                            <SidebarMenuItem key={item.name}>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={isCurrentUrl(item.href!)}
+                                    tooltip={{ children: item.name }}
+                                >
+                                    <Link href={item.href} prefetch>
+                                        {item.icon && <item.icon />}
+                                        <span>{item.name}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ))}
+                    </SidebarMenu>
+                </SidebarGroup>
+            </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
