@@ -214,17 +214,17 @@ export const CreateEvents = ({
 
     const stepsVariant = {
         enter: (direction: number) => ({
-            x: direction > 0 ? 300 : -300,
+            x: direction > 0 ? 100 : -100,
             opacity: 0,
-            scale: 1.1,
         }),
-        center: { x: 0, opacity: 1, scale: 1 },
+        center: { x: 0, opacity: 1 },
         exit: (direction: number) => ({
-            x: direction > 0 ? -300 : 300,
+            x: direction > 0 ? -100 : 100,
             opacity: 0,
-            scale: 0.9,
         }),
     };
+
+    const progress = ((step + 1) / totalSteps) * 100;
     return (
         <Dialog open={isCreateModalShown} onOpenChange={toggleCreateModal}>
             <DialogContent className="flex h-[85vh] min-w-[50%] flex-col">
@@ -234,9 +234,22 @@ export const CreateEvents = ({
                         <CardDescription>
                             Fill in the following to create an Event
                         </CardDescription>
+                        {eventAction === 'Creating' && (
+                            <div className="mx-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+                                <motion.div
+                                    initial={false}
+                                    className="h-full bg-green-300"
+                                    animate={{ width: `${progress}%` }}
+                                    transition={{
+                                        duration: 0.35,
+                                        ease: 'easeInOut',
+                                    }}
+                                ></motion.div>
+                            </div>
+                        )}
                     </DialogHeader>
 
-                    <div className="flex-1 overflow-hidden overflow-y-auto px-4 py-2">
+                    <div className="flex-1 overflow-hidden px-4 py-2">
                         <AnimatePresence mode="wait">
                             <motion.div
                                 key={step}
@@ -245,7 +258,7 @@ export const CreateEvents = ({
                                 initial="enter"
                                 animate="center"
                                 exit="exit"
-                                transition={{ duration: 0.2, ease: 'easeIn' }}
+                                transition={{ duration: 0.1, ease: 'linear' }}
                             >
                                 {steps[step]}
                             </motion.div>

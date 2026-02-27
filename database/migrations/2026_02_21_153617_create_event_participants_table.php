@@ -21,6 +21,7 @@ return new class extends Migration
             $table->foreignId('participant_id')->constrained()->cascadeOnDelete();
             $table->foreignId('cluster_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('facility_name')->nullable();
+            $table->foreignId("facility_id")->nullable()->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
     }

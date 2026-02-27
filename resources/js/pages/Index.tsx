@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -42,8 +42,9 @@ export default function Login({ status }: Props) {
 
     return (
         <>
+            <Head title="Login"></Head>
             <div className="relative flex max-h-screen min-h-screen w-screen overflow-hidden bg-linear-to-br px-3">
-                <div className="flex flex-3 flex-col">
+                <div className="flex flex-1 flex-col">
                     <div className="start flex flex-1 justify-end space-x-2 pt-5 pr-5">
                         <Switch
                             id="toggle-appearance "
@@ -54,10 +55,10 @@ export default function Login({ status }: Props) {
                         />
                         <Label>{isDark ? <Sun></Sun> : <Moon></Moon>}</Label>
                     </div>
-                    <div className="my-auto flex flex-3 justify-center">
+                    <div className="my-auto flex-3">
                         {isLogIn ? (
                             <motion.div
-                                className="w-[50%]"
+                                className="px-10"
                                 key="register"
                                 initial={{ opacity: 0, x: 50 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -208,7 +209,6 @@ export default function Login({ status }: Props) {
                         ) : (
                             <motion.div
                                 key={'login'}
-                                className="w-[50%]"
                                 initial={{ x: -50, opacity: 0 }}
                                 animate={{ x: 0, opacity: 1 }}
                                 exit={{ opacity: 0 }}
@@ -324,6 +324,7 @@ export default function Login({ status }: Props) {
                 <Card className="relative my-2 hidden flex-2 flex-col justify-between overflow-hidden bg-linear-to-br from-black via-indigo-950 to-purple-950 md:flex">
                     {' '}
                     <motion.img
+                        c
                         animate={{ y: [10, -10, 10] }}
                         transition={{
                             duration: 5,
@@ -332,12 +333,12 @@ export default function Login({ status }: Props) {
                             ease: 'easeIn',
                         }}
                         src="/images/juWAHcombine.png "
-                        className="absolute -bottom-110 h-[130%]"
+                        className="absolute -bottom-110 left-1/2 z-50 h-[130%] -translate-x-1/2"
                     ></motion.img>
-                    <div className="flex flex-col items-center justify-center pl-5 text-xs text-white">
+                    <div className="z-50 flex flex-col items-center justify-center pl-5 text-xs text-white">
                         <img
                             src="/images/wahIconOriginal.png"
-                            className="h-auto w-50"
+                            className="h-auto w-20"
                         ></img>
                         <div>
                             <h1 className="flex items-center justify-center text-3xl font-extrabold">
@@ -349,6 +350,10 @@ export default function Login({ status }: Props) {
                             </p>
                         </div>
                     </div>
+                    {/* <img
+                        src="/images/bg.png"
+                        className="absolute inset-0 h-full w-full object-cover opacity-30"
+                    ></img> */}
                 </Card>
 
                 {status && (

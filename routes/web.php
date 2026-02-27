@@ -25,7 +25,7 @@ Route::get('dashboard', [DashboardController::class, 'index'])->name('')->middle
 
 
 // Event
-Route::get('events', [EventController::class, 'index'])->name('event')->middleware('auth')->name('event.index');
+Route::get('events', [EventController::class, 'index'])->middleware('auth')->name('event.index');
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');

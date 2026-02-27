@@ -1,6 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ListTable } from '@/components/event/list-table';
 
 import { TablePagination } from '@/components/event/table-pagination';
@@ -14,9 +14,10 @@ import useEventHandler from '@/hooks/eventHandler';
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
 import { CreateEvents } from '@/components/event/create-events';
+import { route } from 'ziggy-js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function Events({ eventsList }: any) {
+export default function Events({ eventsList, filters }: any) {
     // Retrieves data
     const { event, onChangeInput, handleCluster, onSubmit } = useEventHandler();
     const { regions, provinces, municipalities, barangays, facilities } =
@@ -26,15 +27,38 @@ export default function Events({ eventsList }: any) {
             municipality: event.data.municipality,
             barangay: event.data.barangay,
         });
+    const [search, setSearch] = useState<string>(filters.search || '');
+
+    useEffect(() => {
+        if ((filters.search ?? '') === search) return;
+
+        const timer = setTimeout(() => {
+            router.get(
+                route('event.index'),
+                {
+                    search,
+                },
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace: true,
+                },
+            );
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [search]);
 
     const [isCreateModalShown, toggleCreateModal] = useState<boolean>(false);
     return (
         <AppLayout>
-            <Head title="Events!" />
+            <Head title="Events" />
             <div className="my-5 flex flex-row gap-5 px-5">
                 <Input
                     name="search_event"
                     className="px-3 py-2"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search something"
                 ></Input>
                 <Button

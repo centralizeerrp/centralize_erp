@@ -22,18 +22,25 @@ class EventController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
 
 
-        $events = Event::with(['clusters' => function ($query) {
-            $query->select('id', 'event_id', 'cluster_name');
-        }])->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10);
+        $search = $request->get("search");
+
+        $events = Event::with('clusters:id,event_id,cluster_name')->when($search, function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%");
+        })->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
 
 
 
         return Inertia::render('Events', [
-            'eventsList' => $events
+            'eventsList' => $events,
+
+            "filters" => [
+                "search" => $search,
+            ]
+
         ]);
     }
     /**
