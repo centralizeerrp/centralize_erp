@@ -165,6 +165,7 @@ const RegisterRegularForms = ({
                 </div>
             </div>
 
+            {/* Facility only exist on training. Will skip this if event type is meeting or worskshop */}
             {event_type === 'Training' ? (
                 <div className="flex flex-col">
                     <Label htmlFor="gender">

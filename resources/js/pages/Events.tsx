@@ -43,11 +43,12 @@ export default function Events({ eventsList, filters }: any) {
         });
     const [search, setSearch] = useState<string>(filters.search || '');
     const [filterBy, setFilterBy] = useState<string>(filters.filterBy || 'All');
-
+    const [statusBy, setStatusBy] = useState<string>(filters.statusBy || 'All');
     useEffect(() => {
         if (
             (filters.search ?? '') === search &&
-            (filters.filterBy ?? '') === filterBy
+            (filters.filterBy ?? 'All') === filterBy &&
+            (filters.statusBy ?? 'All') === statusBy
         )
             return;
 
@@ -57,6 +58,7 @@ export default function Events({ eventsList, filters }: any) {
                 {
                     search,
                     filterBy,
+                    statusBy,
                 },
                 {
                     preserveState: true,
@@ -67,7 +69,7 @@ export default function Events({ eventsList, filters }: any) {
         }, 500);
 
         return () => clearTimeout(timer);
-    }, [search, filterBy]);
+    }, [search, filterBy, statusBy]);
 
     const [isCreateModalShown, toggleCreateModal] = useState<boolean>(false);
     return (
@@ -93,7 +95,6 @@ export default function Events({ eventsList, filters }: any) {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem value="All">All</SelectItem>
                             <SelectItem value="Training">Training</SelectItem>
                             <SelectItem value="Workshop">Workshop</SelectItem>
                             <SelectItem value="Meeting">Meeting</SelectItem>
@@ -101,6 +102,20 @@ export default function Events({ eventsList, filters }: any) {
                         </SelectGroup>
                     </SelectContent>
                 </Select>
+
+                <Select value={statusBy} onValueChange={(e) => setStatusBy(e)}>
+                    <SelectTrigger className="w-full max-w-48">
+                        <SelectValue placeholder="Filter by.." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectGroup>
+                            <SelectItem value="Upcoming">Upcoming</SelectItem>
+                            <SelectItem value="Finished">Finished</SelectItem>
+                            <SelectItem value="Ongoing">Ongoing</SelectItem>
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
+
                 <Button
                     variant="outline"
                     size="default"

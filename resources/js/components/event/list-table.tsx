@@ -120,7 +120,7 @@ export function ListTable({ eventsList }: ListTableProps) {
                                                     <DropdownMenuItem asChild>
                                                         <Link
                                                             href={
-                                                                'attendance/' +
+                                                                'event/' +
                                                                 item.id
                                                             }
                                                         >

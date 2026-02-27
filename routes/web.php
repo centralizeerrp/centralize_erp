@@ -29,6 +29,7 @@ Route::get('events', [EventController::class, 'index'])->middleware('auth')->nam
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
+Route::get('event/{event}', [EventController::class, 'show'])->name('attendance.show')->middleware('auth')->name('event.show');
 
 
 
@@ -45,7 +46,7 @@ Route::post('event-register/{event}', [RegisterController::class, 'userRegister'
 Route::post('create-participant/{event}', [RegisterController::class, 'userCreate'])->name('create-participant-form.post');
 
 //Attendance
-Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
+Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index')->middleware('auth');
 Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
 
 

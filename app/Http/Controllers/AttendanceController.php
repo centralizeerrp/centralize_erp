@@ -13,47 +13,9 @@ class AttendanceController extends Controller
 
 
 
-    public function show(Request $request, $eventId)
+    public function index()
     {
-        // Retrives all clusters with coresponding eventId and all the facilities under those cluster.
-        $search = $request->get('search');
-
-        $event = Event::with([
-            'clusters.facilities',
-        ])->find($eventId);
-
-
-
-        $eventParticipants = $event->eventParticipants()
-            ->with(['participant', 'attendances'])
-            ->when($search, function ($q) use ($search) {
-                $q->whereHas('participant', function ($query) use ($search) {
-                    $query->where(function ($q2) use ($search) {
-                        $q2->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('last_name', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%");
-                    });
-                });
-            })
-            ->orderByDesc('created_at')
-            ->paginate(5)
-            ->withQueryString();
-        return Inertia::render(
-            // Diko alam bat ganto
-            "Attendance",
-            [
-                "event" => [
-                    ...$event->toArray(),
-                    "logo" => $event->logo(),
-
-                ],
-                "filters" => [
-                    "search" => $search,
-                ],
-
-                "eventParticipants" => $eventParticipants
-            ]
-        );
+        return Inertia::render("Attendance");
     }
 
 
