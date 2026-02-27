@@ -91,7 +91,7 @@ function EvaluationForm() {
       matchedRole = "Team Supervisor (OPS)";
     } else if (emp.position?.includes("Team Supervisor (HPP)")) {
       matchedRole = "Team Supervisor (HPP)";
-    } else if (emp.position?.includes("Team Supervisor (Tech)")) {
+    } else if (emp.position?.includes("Team Supervisor (TECH)")) {
       matchedRole = "Team Supervisor (Tech)";
     }
 
