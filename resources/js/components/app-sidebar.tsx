@@ -10,6 +10,7 @@ import {
     ShieldCheck,
     QrCode,
     type LucideIcon,
+    Paperclip,
 } from 'lucide-react';
 
 import { NavFooter } from '@/components/nav-footer';
@@ -73,6 +74,11 @@ const navigationItem: {
         name: 'QR Scanner',
         icon: QrCode,
         href: '/qr-scanner',
+    },
+    {
+        name: 'Survey',
+        icon: Paperclip,
+        href: '/survey',
     },
 ];
 

@@ -10,6 +10,7 @@ use App\Models\EventParticipant;
 use App\Models\Facility;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -343,7 +344,6 @@ class EventController extends Controller
         $event = Event::with([
             'clusters.facilities',
         ])->find($eventId);
-
 
 
         $eventParticipants = $event->eventParticipants()

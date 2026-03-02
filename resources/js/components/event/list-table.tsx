@@ -25,9 +25,11 @@ import Lottie from 'lottie-react';
 import errorAnimation from '../../../lottie/NoResult.json';
 interface ListTableProps {
     eventsList: EventListType[];
+    // Will be used for conditional rendering because this component will be used for both Events and Attendance route.
+    actionType: 'Attendance' | 'Events';
 }
 
-export function ListTable({ eventsList }: ListTableProps) {
+export function ListTable({ eventsList, actionType }: ListTableProps) {
     const {
         handleDelete,
         isDeleteShown,
@@ -120,29 +122,39 @@ export function ListTable({ eventsList }: ListTableProps) {
                                                     <DropdownMenuItem asChild>
                                                         <Link
                                                             href={
-                                                                'event/' +
-                                                                item.id
+                                                                actionType ===
+                                                                'Events'
+                                                                    ? 'event/' +
+                                                                      item.id
+                                                                    : 'attendance/' +
+                                                                      item.id
                                                             }
                                                         >
                                                             View
                                                         </Link>
                                                     </DropdownMenuItem>
-                                                    <DropdownMenuItem asChild>
-                                                        <Button
-                                                            variant="destructive"
-                                                            className="w-full"
-                                                            onClick={() => {
-                                                                toggleDeleteModal(
-                                                                    true,
-                                                                );
-                                                                setEventId(
-                                                                    item.id,
-                                                                );
-                                                            }}
+                                                    {/* Will only render if actionType is event, events cant be deleted on Attendance route */}
+                                                    {actionType ===
+                                                        'Events' && (
+                                                        <DropdownMenuItem
+                                                            asChild
                                                         >
-                                                            Delete
-                                                        </Button>
-                                                    </DropdownMenuItem>
+                                                            <Button
+                                                                variant="destructive"
+                                                                className="w-full"
+                                                                onClick={() => {
+                                                                    toggleDeleteModal(
+                                                                        true,
+                                                                    );
+                                                                    setEventId(
+                                                                        item.id,
+                                                                    );
+                                                                }}
+                                                            >
+                                                                Delete
+                                                            </Button>
+                                                        </DropdownMenuItem>
+                                                    )}
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
                                         </TableCell>

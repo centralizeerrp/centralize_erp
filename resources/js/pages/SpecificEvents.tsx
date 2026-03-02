@@ -20,7 +20,7 @@ import RenderRegisterForms from '@/components/attendance/forms/render-register-f
 import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
 import { ParticipantTable } from '@/components/attendance/participant-table';
 import { TablePagination } from '@/components/event/table-pagination';
-import { Badge } from '@/components/ui/badge';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -31,10 +31,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 
-import { Label } from '@/components/ui/label';
-import { eventType } from '@/constants/constant';
 import useEventHandler from '@/hooks/eventHandler';
 import { participantHandler } from '@/hooks/participantsHandler';
 
@@ -42,8 +39,6 @@ import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
 import { DeleteConfirmation } from '@/components/reusable/delete-modal';
 
-import { Select } from '@/components/ui/select';
-import { SelectContent, SelectTrigger } from '@radix-ui/react-select';
 import { CreateEvents } from '@/components/event/create-events';
 import { Header } from '@/components/attendance/header';
 import {

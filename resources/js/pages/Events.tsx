@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { Card, CardContent } from '@/components/ui/card';
 
-import { Input } from '@/components/ui/input';
-
 import useEventHandler from '@/hooks/eventHandler';
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import AppLayout from '@/layouts/app-layout';
@@ -95,6 +93,7 @@ export default function Events({ eventsList, filters }: any) {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
+                            <SelectItem value="All">All</SelectItem>
                             <SelectItem value="Training">Training</SelectItem>
                             <SelectItem value="Workshop">Workshop</SelectItem>
                             <SelectItem value="Meeting">Meeting</SelectItem>
@@ -109,6 +108,7 @@ export default function Events({ eventsList, filters }: any) {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
+                            <SelectItem value="All">All</SelectItem>
                             <SelectItem value="Upcoming">Upcoming</SelectItem>
                             <SelectItem value="Finished">Finished</SelectItem>
                             <SelectItem value="Ongoing">Ongoing</SelectItem>
@@ -146,6 +146,7 @@ export default function Events({ eventsList, filters }: any) {
                     <CardContent>
                         <Card className="px-2">
                             <ListTable
+                                actionType="Events"
                                 eventsList={eventsList.data ?? []}
                             ></ListTable>
                         </Card>

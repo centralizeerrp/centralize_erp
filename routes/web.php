@@ -8,6 +8,7 @@ use App\Http\Controllers\EventParticipantController;
 use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\UsersController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
@@ -47,8 +48,12 @@ Route::post('create-participant/{event}', [RegisterController::class, 'userCreat
 
 //Attendance
 Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index')->middleware('auth');
+Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
 Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
 
+// Survey
+Route::get('survey', [SurveyController::class, 'index'])->name('survey.index')->middleware('auth');
+Route::get('survey/create', [SurveyController::class, "show"])->name('survey.show')->middleware('auth');
 
 //EventParticipant
 Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
