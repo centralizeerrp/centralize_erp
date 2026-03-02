@@ -10,6 +10,7 @@ class ClustersFacility extends Model
         'cluster_id',
         'facility_code'
     ];
+    protected $table = 'cluster_facility';
 
     
 }

@@ -63,6 +63,7 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+
 @media print {
   @page {
     size: 8.5in 13in;

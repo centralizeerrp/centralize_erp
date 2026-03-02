@@ -24,7 +24,7 @@ const RenderRegisterForms = ({
 }: RenderRegisterForms) => {
     const tmp: { [key: string]: string } = {
         Cluster: 'Cluster',
-        Regular: 'Regular',
+        Meeting: 'Regular',
         Workshop: 'Regular',
         Training: 'Regular',
     } as const;
