@@ -31,69 +31,112 @@ const EvalHistory = () => {
   useEffect(() => {
     if (!loggedInUserName) return;
 
+    // CONFIG: Mapping different field names for Active vs Archived collections
     const collectionConfigs = [
-      { name: "evaluations", type: "Supervisory", field: "evaluatorName" },
+      {
+        name: "evaluations",
+        type: "supervisory",
+        label: "Supervisory",
+        activeField: "evaluatorName",
+        archiveField: "evaluator",
+      },
+      {
+        name: "archivedEvaluations",
+        type: "supervisory",
+        label: "Supervisory",
+        activeField: "evaluatorName",
+        archiveField: "evaluator",
+      },
       {
         name: "evaluationsEmployee",
-        type: "Rank & File",
-        field: "evaluatorName",
+        type: "rankAndFile",
+        label: "Rank & File",
+        activeField: "evaluatorName",
+        archiveField: "evaluator",
+      },
+      {
+        name: "archivedEvaluationsEmployee",
+        type: "rankAndFile",
+        label: "Rank & File",
+        activeField: "evaluatorName",
+        archiveField: "evaluator",
       },
       {
         name: "self_assessments",
-        type: "Self Evaluation",
-        field: "employeeName",
+        type: "selfEvaluation",
+        label: "Self Evaluation",
+        activeField: "employeeName",
+        archiveField: "evaluated",
+      },
+      {
+        name: "archivedSelf_Assessments",
+        type: "selfEvaluation",
+        label: "Self Evaluation",
+        activeField: "employeeName",
+        archiveField: "evaluated",
       },
     ];
 
     const unsubscribers = collectionConfigs.map((config) => {
+      const isArchive = config.name.toLowerCase().includes("archive");
+      const searchField = isArchive ? config.archiveField : config.activeField;
+
       const q = query(
         collection(db, config.name),
-        where(config.field, "==", loggedInUserName),
+        where(searchField, "==", loggedInUserName?.trim()),
       );
 
-      return onSnapshot(q, (snapshot) => {
-        const branchData = snapshot.docs.map((doc) => {
-          const data = doc.data();
+      return onSnapshot(
+        q,
+        (snapshot) => {
+          const branchData = snapshot.docs.map((doc) => {
+            const data = doc.data();
+            const ratingsArray = data.ratings
+              ? Object.values(data.ratings)
+              : [];
+            const avgScore =
+              ratingsArray.length > 0
+                ? (
+                    ratingsArray.reduce((a, b) => a + Number(b), 0) /
+                    ratingsArray.length
+                  ).toFixed(2)
+                : "0.00";
 
-          // Calculate Average Score from ratings object
-          const ratingsArray = data.ratings ? Object.values(data.ratings) : [];
-          const avgScore =
-            ratingsArray.length > 0
-              ? (
-                  ratingsArray.reduce((a, b) => a + Number(b), 0) /
-                  ratingsArray.length
-                ).toFixed(2)
-              : "0.00";
-
-          // Normalize Timestamp for sorting and filtering
-          const numericTimestamp =
-            data.submittedAt?.toMillis() ||
-            (data.evalDate ? new Date(data.evalDate).getTime() : 0);
-
-          return {
-            id: doc.id,
-            ...data,
-            category: config.type,
-            subjectName: data.employeeName || "N/A",
-            date:
+            const rawDate =
+              data.date ||
               data.evalDate ||
               data.submittedAt?.toDate()?.toLocaleDateString() ||
-              "N/A",
-            score: avgScore,
-            timestamp: numericTimestamp,
-          };
-        });
+              "N/A";
 
-        setHistory((prev) => {
-          const otherBranches = prev.filter(
-            (item) => item.category !== config.type,
-          );
-          return [...otherBranches, ...branchData].sort(
-            (a, b) => b.timestamp - a.timestamp,
-          );
-        });
-        setLoading(false);
-      });
+            const numericTimestamp =
+              data.submittedAt?.toMillis() ||
+              (rawDate !== "N/A" ? new Date(rawDate).getTime() : 0);
+
+            return {
+              id: doc.id,
+              ...data,
+              fromCollection: config.name,
+              category: config.label,
+              type: config.type,
+              subjectName: data.evaluated || data.employeeName || "N/A",
+              date: rawDate,
+              score: avgScore,
+              timestamp: numericTimestamp,
+            };
+          });
+
+          setHistory((prev) => {
+            const otherCollections = prev.filter(
+              (item) => item.fromCollection !== config.name,
+            );
+            const combined = [...otherCollections, ...branchData];
+            return combined.sort((a, b) => b.timestamp - a.timestamp);
+          });
+
+          setLoading(false);
+        },
+        (error) => console.error(`Error in ${config.name}:`, error),
+      );
     });
 
     return () => unsubscribers.forEach((unsub) => unsub());
@@ -138,7 +181,6 @@ const EvalHistory = () => {
     );
   };
 
-  /* --- Detailed View Modal --- */
   const ViewResponseModal = ({ item, onClose }) => {
     if (!item) return null;
     const style = getCategoryStyles(item.category);
@@ -146,7 +188,6 @@ const EvalHistory = () => {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
         <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-          {/* Modal Header */}
           <div className="p-6 border-b flex items-center justify-between bg-gray-50/50">
             <div className="space-y-1">
               <span
@@ -172,9 +213,7 @@ const EvalHistory = () => {
             </button>
           </div>
 
-          {/* Modal Content */}
           <div className="p-6 overflow-y-auto space-y-8">
-            {/* Score & Date Summary */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div className="bg-purple-50 p-4 rounded-2xl border border-purple-100 text-center sm:text-left">
                 <p className="text-[10px] font-bold text-purple-400 uppercase tracking-widest mb-1">
@@ -202,7 +241,6 @@ const EvalHistory = () => {
               )}
             </div>
 
-            {/* Ratings Grid */}
             {item.ratings && (
               <div>
                 <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
@@ -233,12 +271,10 @@ const EvalHistory = () => {
                 Responses
               </h4>
 
-              {/* 1. SUPERVISORY FIELDS */}
               {item.type === "supervisory" && (
                 <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
                   <p className="text-[10px] font-bold text-black-600 uppercase mb-2">
-                    Please briefly describe the employee's key strengths and
-                    areas for improvement observed during the review period.
+                    Key strengths and areas for improvement:
                   </p>
                   <p className="text-sm text-purple-600 leading-relaxed whitespace-pre-wrap">
                     {item.keyStrength || "No remarks provided."}
@@ -246,13 +282,11 @@ const EvalHistory = () => {
                 </div>
               )}
 
-              {/* 2. RANK & FILE FIELDS */}
               {item.type === "rankAndFile" && (
                 <div className="grid gap-4">
                   <div className="bg-blue-50/50 p-4 rounded-2xl border border-green-100">
-                    <p className="text-[10px] font-bold text-blacl-600 uppercase mb-1">
-                      What are the employee’s noteworthy accomplishments during
-                      this period?
+                    <p className="text-[10px] font-bold text-black-600 uppercase mb-1">
+                      Noteworthy accomplishments:
                     </p>
                     <p className="text-sm text-purple-600 leading-relaxed">
                       {item.accomplishments || "N/A"}
@@ -260,44 +294,20 @@ const EvalHistory = () => {
                   </div>
                   <div className="bg-blue-50/50 p-4 rounded-2xl border border-orange-100">
                     <p className="text-[10px] font-bold text-black-600 uppercase mb-1">
-                      What are the areas the employee needs to improve on?
+                      Areas to improve on:
                     </p>
                     <p className="text-sm text-purple-600 leading-relaxed">
                       {item.areasToImprove || "N/A"}
                     </p>
                   </div>
-                  <div className="bg-blue-50/50 p-4 rounded-2xl border border-indigo-100">
-                    <p className="text-[10px] font-bold text-black-600 uppercase mb-2">
-                      From your point of view are there any improvements in the
-                      employee’s Knowledge, Skills, Abilities, and Others
-                      related to his/her designated role? If (yes) please
-                      explain briefly
-                    </p>
-                    <div className="space-y-2">
-                      <p className="text-xs text-purple-600">
-                        {item.ksaImprovements || "N/A"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="bg-blue-50/50 p-4 rounded-2xl border border-orange-100">
-                    <p className="text-[10px] font-bold text-black-600 uppercase mb-1">
-                      From your point of view and assessment for the past year,
-                      were there any marked improvements in the employee’s
-                      attitude, behavior, and performance?
-                    </p>
-                    <p className="text-sm text-purple-600 leading-relaxed">
-                      {item.attitudeBehavior || "N/A"}
-                    </p>
-                  </div>
                 </div>
               )}
 
-              {/* 3. SELF EVALUATION FIELDS */}
               {item.type === "selfEvaluation" && (
                 <div className="grid gap-4">
                   <div className="bg-blue-50/50 p-4 rounded-2xl border border-purple-100">
                     <p className="text-[10px] font-bold text-black-600 uppercase mb-1">
-                      My noteworthy accomplishments for this period.
+                      My noteworthy accomplishments:
                     </p>
                     <p className="text-sm text-purple-600 leading-relaxed">
                       {item.accomplishments || "N/A"}
@@ -305,36 +315,19 @@ const EvalHistory = () => {
                   </div>
                   <div className="bg-blue-50/50 p-4 rounded-2xl border border-amber-100">
                     <p className="text-[10px] font-bold text-black-600 uppercase mb-1">
-                      My areas to improve on?
+                      My areas to improve on:
                     </p>
                     <p className="text-sm text-purple-600 leading-relaxed">
                       {item.improvements || "N/A"}
-                    </p>
-                  </div>
-                  <div className="bg-blue-50/50 p-4 rounded-2xl border border-teal-100">
-                    <p className="text-[10px] font-bold text-black-600 uppercase mb-1">
-                      My professional development goals for this year?
-                    </p>
-                    <p className="text-sm text-purple-600 leading-relaxed">
-                      {item.goals || "N/A"}
-                    </p>
-                  </div>
-                  <div className="bg-blue-50/50 p-4 rounded-2xl border border-dashed border-gray-300">
-                    <p className="text-[10px] font-bold text-black-500 uppercase mb-1">
-                      My additional advice or suggestion for the management.
-                    </p>
-                    <p className="text-sm text-purple-600 italic">
-                      "{item.advice || "N/A"}"
                     </p>
                   </div>
                 </div>
               )}
 
               {item.comments && (
-                <div className="p-5  rounded-2xl shadow-lg">
+                <div className="p-5 bg-gray-50/50 rounded-2xl border border-gray-100">
                   <p className="text-[10px] text-black-600 font-bold uppercase tracking-widest mb-1">
-                    Please provide any additional comments relevant to this
-                    evaluation. Do not enter “NONE”.
+                    Additional Comments:
                   </p>
                   <p className="text-sm italic text-purple-600 font-medium leading-relaxed">
                     "{item.comments}"
@@ -350,7 +343,6 @@ const EvalHistory = () => {
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6 min-h-screen">
-      {/* Header & Filters */}
       <div className="bg-white p-6 rounded-3xl shadow-sm space-y-6 border border-gray-100">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <h2 className="text-2xl font-extrabold text-gray-900 flex items-center gap-3">
@@ -367,7 +359,7 @@ const EvalHistory = () => {
               onChange={(e) => setStartDate(e.target.value)}
               className="bg-white px-3 py-2 rounded-xl text-sm font-bold shadow-sm outline-none cursor-pointer"
             />
-            <span className="text-gray-400 font-bold text-xs uppercase tracking-tighter">
+            <span className="text-gray-400 font-bold text-xs uppercase">
               to
             </span>
             <input
@@ -399,7 +391,6 @@ const EvalHistory = () => {
         </div>
       </div>
 
-      {/* Evaluation List Table */}
       <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
         {loading ? (
           <div className="p-24 flex flex-col items-center justify-center">
@@ -448,7 +439,7 @@ const EvalHistory = () => {
                         {getCategoryStyles(item.category).icon} {item.category}
                       </span>
                     </td>
-                    <td className="p-6 text-center font-black text-lg text-gray-900 group-hover:text-purple-600 transition-colors">
+                    <td className="p-6 text-center font-black text-lg text-gray-900 group-hover:text-purple-600">
                       {item.score}
                     </td>
                     <td className="p-6 text-right">
@@ -463,9 +454,7 @@ const EvalHistory = () => {
           </div>
         ) : (
           <div className="p-20 text-center flex flex-col items-center gap-4">
-            <div className="p-4 bg-gray-50 rounded-full">
-              <AlertCircle size={40} className="text-gray-300" />
-            </div>
+            <AlertCircle size={40} className="text-gray-300" />
             <p className="text-gray-500 font-bold">
               No records found for the selected filters.
             </p>
@@ -473,7 +462,6 @@ const EvalHistory = () => {
         )}
       </div>
 
-      {/* Modal Popup */}
       {selectedEval && (
         <ViewResponseModal
           item={selectedEval}
