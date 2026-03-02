@@ -27,6 +27,19 @@ const EvalHistory = () => {
   const today = new Date().toISOString().split("T")[0];
   const loggedInUserName = localStorage.getItem("userName");
   const categories = ["All", "Supervisory", "Rank & File", "Self Evaluation"];
+  const formatDateToWord = (dateString) => {
+    if (!dateString || dateString === "N/A") return "N/A";
+
+    const d = new Date(dateString);
+
+    if (isNaN(d.getTime())) return dateString;
+
+    return d.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
 
   useEffect(() => {
     if (!loggedInUserName) return;
@@ -101,15 +114,18 @@ const EvalHistory = () => {
                   ).toFixed(2)
                 : "0.00";
 
-            const rawDate =
+            const rawDateInput =
               data.date ||
               data.evalDate ||
               data.submittedAt?.toDate()?.toLocaleDateString() ||
               "N/A";
 
+            const displayDate = formatDateToWord(rawDateInput);
+
+            // 3. Keep a numeric timestamp for accurate sorting and filtering
             const numericTimestamp =
               data.submittedAt?.toMillis() ||
-              (rawDate !== "N/A" ? new Date(rawDate).getTime() : 0);
+              (rawDateInput !== "N/A" ? new Date(rawDateInput).getTime() : 0);
 
             return {
               id: doc.id,
@@ -118,7 +134,7 @@ const EvalHistory = () => {
               category: config.label,
               type: config.type,
               subjectName: data.evaluated || data.employeeName || "N/A",
-              date: rawDate,
+              date: displayDate, // Now standardized to "March 2, 2026"
               score: avgScore,
               timestamp: numericTimestamp,
             };
