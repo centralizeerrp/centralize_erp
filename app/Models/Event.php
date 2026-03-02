@@ -105,4 +105,9 @@ class Event extends Model
         }
         return null;
     }
+
+    public function survey()
+    {
+        return $this->hasOne(Survey::class);
+    }
 }

@@ -15,6 +15,7 @@ export type RenderRegisterForms = {
     participantForm: InertiaFormProps<ParticipantType>;
 };
 
+// Determines what forms will be rendered
 const RenderRegisterForms = ({
     event_type,
     clusters,
@@ -22,6 +23,7 @@ const RenderRegisterForms = ({
     onChangeVal,
     participantForm,
 }: RenderRegisterForms) => {
+    // Cluster is only different since it requires different listing method
     const tmp: { [key: string]: string } = {
         Cluster: 'Cluster',
         Meeting: 'Regular',
@@ -30,9 +32,10 @@ const RenderRegisterForms = ({
     } as const;
 
     const newEventType = tmp[event_type];
-
+    console.log(newEventType);
     // Render
     const registerForms: { [key: keyof typeof tmp]: JSX.Element } = {
+        // Special function for rendering cluster forms
         Cluster: (
             <RegisterClusterForms
                 clusters={clusters}
@@ -40,6 +43,7 @@ const RenderRegisterForms = ({
                 onChangeVal={onChangeVal}
             ></RegisterClusterForms>
         ),
+        // Regular forms
         Regular: (
             <RegisterRegularForms
                 event_type={event_type}

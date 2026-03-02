@@ -63,7 +63,11 @@ export const ClusterForms = ({
                     ></ClusterRow>
                 );
             })}
-            <Button type="button" onClick={() => handleCluster('addNew', null)}>
+            <Button
+                type="button"
+                className="my-2 w-full"
+                onClick={() => handleCluster('addNew', null)}
+            >
                 <Plus></Plus>
             </Button>
             <Card>

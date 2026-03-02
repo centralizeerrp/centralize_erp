@@ -9,6 +9,7 @@ use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\UsersController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
@@ -26,10 +27,11 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('')->middl
 
 
 // Event
-Route::get('events', [EventController::class, 'index'])->name('event')->middleware('auth')->name('event.index');
+Route::get('events', [EventController::class, 'index'])->middleware('auth')->name('event.index');
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
+Route::get('event/{event}', [EventController::class, 'show'])->name('attendance.show')->middleware('auth')->name('event.show');
 
 
 
@@ -46,9 +48,13 @@ Route::post('event-register/{event}', [RegisterController::class, 'userRegister'
 Route::post('create-participant/{event}', [RegisterController::class, 'userCreate'])->name('create-participant-form.post');
 
 //Attendance
+Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index')->middleware('auth');
 Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
 Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
 
+// Survey
+Route::get('survey', [SurveyController::class, 'index'])->name('survey.index')->middleware('auth');
+Route::get('survey/create', [SurveyController::class, "show"])->name('survey.show')->middleware('auth');
 
 //Facility Management
 Route::get('facilities-management', [FacilityController::class, 'index'])->name('facilities.index')->middleware('auth');

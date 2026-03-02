@@ -94,7 +94,7 @@ type EagerLoadedParticipantType = {
 
 type EventParticipantType = {
     attendace_code: string;
-    attendances: AttendancType[];
+    attendances: AttendanceType[];
     cluster_id: number | null;
     event_id: number;
     facility_name: string | null;

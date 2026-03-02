@@ -70,3 +70,5 @@ export const designations = [
     'Sanitation Inspector',
     "Women and Children's Protection Desk Officer",
 ] as const;
+
+export const choices = ['text', 'radio', 'multiple', 'rating'] as const;

@@ -10,6 +10,7 @@ use App\Models\EventParticipant;
 use App\Models\Facility;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -19,21 +20,35 @@ use Pest\Support\Str;
 
 class EventController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+
+    public function index(Request $request)
     {
+        $search = $request->get("search");
+        $filterBy = $request->get("filterBy", "All");
+        $statusBy = $request->get("statusBy", "All");
 
-
-        $events = Event::with(['clusters' => function ($query) {
-            $query->select('id', 'event_id', 'cluster_name');
-        }])->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10);
-
-
+        $events = Event::with('clusters:id,event_id,cluster_name')->when($filterBy !== "All", function ($qq) use ($filterBy) {
+            $qq->where("type", $filterBy);
+        })->when($search, function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%");
+        })->when($statusBy !== "All", function ($qqq) use ($statusBy) {
+            if ($statusBy === "Upcoming") {
+                $qqq->where("start_at", ">", now());
+            } elseif ($statusBy === "Finished") {
+                $qqq->where("end_at", "<", now());
+            } elseif ($statusBy === "Ongoing") {
+                $qqq->where("start_at", "<=", now())
+                    ->where("end_at", ">=", now());
+            }
+        })->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
 
         return Inertia::render('Events', [
-            'eventsList' => $events
+            'eventsList' => $events,
+            "filters" => [
+                "search" => $search,
+                "filterBy" => $filterBy,
+                "statusBy" => $statusBy
+            ]
         ]);
     }
     /**
@@ -319,5 +334,47 @@ class EventController extends Controller
 
         $event = Event::select('name')->findOrFail($eventId);
         return Excel::download(new EventExport((int) $eventId), $event->name . '.xlsx');
+    }
+
+    public function show(Request $request, $eventId)
+    {
+        // Retrives all clusters with coresponding eventId and all the facilities under those cluster.
+        $search = $request->get('search');
+
+        $event = Event::with([
+            'clusters.facilities',
+        ])->find($eventId);
+
+
+        $eventParticipants = $event->eventParticipants()
+            ->with(['participant', 'attendances'])
+            ->when($search, function ($q) use ($search) {
+                $q->whereHas('participant', function ($query) use ($search) {
+                    $query->where(function ($q2) use ($search) {
+                        $q2->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(5)
+            ->withQueryString();
+        return Inertia::render(
+            // Diko alam bat ganto
+            "SpecificEvents",
+            [
+                "event" => [
+                    ...$event->toArray(),
+                    "logo" => $event->logo(),
+
+                ],
+                "filters" => [
+                    "search" => $search,
+                ],
+
+                "eventParticipants" => $eventParticipants
+            ]
+        );
     }
 }
