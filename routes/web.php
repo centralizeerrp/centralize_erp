@@ -69,7 +69,9 @@ Route::get('events/{eventId}/search', [EventParticipantController::class, 'searc
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 Route::get('/certificates/get-participants/{eventId}', [CertificatesController::class, 'getParticipants']);
 Route::get('/certificates/{participantId}/{eventId}', [CertificatesController::class, 'showMedTechCertificate'])->name('certificates.medtech.show')->middleware('auth');
-
+Route::post('/certificates/email-upload', [CertificatesController::class, 'emailMedTechCertificateUpload'])
+    ->middleware('auth')
+    ->name('certificates.email-upload');
 
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');

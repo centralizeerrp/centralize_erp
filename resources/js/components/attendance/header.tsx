@@ -53,13 +53,26 @@ export const Header = ({
                         </div>
                     )}
                     <div className="mb-5 flex flex-row gap-5">
-                        <CalendarCheck2 />
-                        <p>Start Date: {event.start_at}</p>
-                    </div>
-                    <div className="mb-2 flex flex-row gap-5">
-                        <CalendarX2 />
-                        <p>End Date: {event.end_at}</p>
-                    </div>
+    <CalendarCheck2 />
+    <p>
+        Start Date: {new Date(event.start_at).toLocaleDateString('en-US', {
+            month: '2-digit',
+            day: '2-digit',
+            year: 'numeric',
+        })}
+    </p>
+</div>
+
+<div className="mb-2 flex flex-row gap-5">
+    <CalendarX2 />
+    <p>
+        End Date: {new Date(event.end_at).toLocaleDateString('en-US', {
+            month: '2-digit',
+            day: '2-digit',
+            year: 'numeric',
+        })}
+    </p>
+</div>
                 </div>
 
                 <div className="mt-5 flex flex-row gap-3">

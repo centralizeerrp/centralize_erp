@@ -63,6 +63,8 @@
         "lottie-react": "^2.4.1",
         "lucide-react": "^0.475.0",
         "motion": "^12.34.3",
+        "puppeteer": "^24.37.5",
+        "puppeteer-core": "^24.37.5",
         "radix-ui": "^1.4.3",
         "react": "^19.2.0",
         "react-day-picker": "^9.14.0",
@@ -85,5 +87,23 @@
         "@tailwindcss/oxide-win32-x64-msvc": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1",
         "lightningcss-win32-x64-msvc": "^1.29.1"
-    }
+    },
+    "name": "wahemsreact",
+    "version": "1.0.0",
+    "description": "",
+    "main": "eslint.config.js",
+    "directories": {
+        "test": "tests"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/kristanica/wahemsReact.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "bugs": {
+        "url": "https://github.com/kristanica/wahemsReact/issues"
+    },
+    "homepage": "https://github.com/kristanica/wahemsReact#readme"
 }

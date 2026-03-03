@@ -18,11 +18,14 @@ type Props = {
   accreditationCode?: string;
   includeWAHSignatories: boolean;
 
+  // NEW: logo passed from controller (e.g. Event.logo or Cluster.cluster_logo)
+  logo?: string | null;
+
   assetBaseUrl?: string;
 };
 
 const PAGE_W = 8.5 * 72; // 612
-const PAGE_H = 13 * 72;  // 936 (Legal)
+const PAGE_H = 13 * 72; // 936 (Legal)
 const PADDING = 40;
 
 const styles = StyleSheet.create({
@@ -60,13 +63,13 @@ const styles = StyleSheet.create({
 
   logoLeft: { width: 90, height: 90, objectFit: "contain" },
   logoCenter: {
-    width: 110,
-    height: 110,
+    width: 80,
+    height: 80,
     objectFit: "contain",
     marginLeft: 16,
     marginRight: 16,
   },
-  logoRight: { width: 120, height: 120, objectFit: "contain" },
+  logoRight: { width: 80, height: 80, objectFit: "contain" },
 
   body: {
     marginTop: 10,
@@ -122,10 +125,20 @@ const styles = StyleSheet.create({
   },
 
   topicItemRow: { flexDirection: "row", marginBottom: 4 },
-  topicIndex: { width: 16, fontSize: 11, fontWeight: 900, color: "#44007B", textAlign: "left", paddingRight: 6 },
+
+  topicsTwoColWrap: {
+    marginTop: 12,
+    paddingLeft: 55,
+    paddingRight: 55,
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 18,
+  },
+  topicsCol: { flex: 1 },
+
   topicText: { flex: 1, fontSize: 11, textAlign: "left", fontWeight: 900, color: "#44007B" },
 
-  // Matches your latest MedTechCert.tsx placement (bottom-60)
   cpdBox: {
     position: "absolute",
     left: 20,
@@ -140,14 +153,13 @@ const styles = StyleSheet.create({
   hoursLine: { fontSize: 10, fontWeight: 700, paddingLeft: 30, paddingRight: 30, lineHeight: 1.25, textAlign: "center" },
   awardedLine: { marginTop: 10, marginBottom: 14, fontSize: 10, fontWeight: 700, fontStyle: "italic", textAlign: "center" },
 
-  // ----- SIGNATORIES: force both boxes to align perfectly -----
   signatoriesRow: {
     marginTop: 10,
     flexDirection: "row",
     width: "100%",
     paddingLeft: 50,
     paddingRight: 50,
-    alignItems: "flex-start", // ensures both start at same top line
+    alignItems: "flex-start",
   },
   signatoriesBetween: { justifyContent: "space-between" },
   signatoriesCenter: { justifyContent: "center" },
@@ -156,21 +168,21 @@ const styles = StyleSheet.create({
     width: 250,
     alignItems: "center",
     position: "relative",
-    minHeight: 95, // IMPORTANT: reserve equal height so they line up nicely
-    paddingTop: 18, // reserve space for signature image
+    minHeight: 95,
+    paddingTop: 18,
     marginHorizontal: 10,
   },
 
   sigImagePrimary: {
     position: "absolute",
-    top: -10, // similar to "-top-12" effect in HTML
+    top: -10,
     height: 42,
     width: 160,
     objectFit: "contain",
   },
   sigImageSecondary: {
     position: "absolute",
-    top: -10, // similar to "-top-12" effect in HTML
+    top: -10,
     height: 60,
     width: 200,
     objectFit: "contain",
@@ -189,18 +201,35 @@ const styles = StyleSheet.create({
   },
 
   sigTitle: { marginTop: 4, fontSize: 9, fontWeight: 700, textAlign: "center", textTransform: "uppercase" },
-
   sigOrg: { marginTop: 2, fontSize: 9, fontWeight: 700, textAlign: "center" },
 });
 
-
 function withBase(base: string | undefined, path: string) {
   if (!path) return path;
+
+  // already a URL or data URI
   if (/^https?:\/\//i.test(path) || path.startsWith("data:")) return path;
+
   if (!base) return path;
+
   const trimmedBase = base.replace(/\/+$/, "");
   const trimmedPath = path.replace(/^\/+/, "");
   return `${trimmedBase}/${trimmedPath}`;
+}
+
+// If your logo is a storage filename/path, convert to /storage/... URL
+function toStorageUrl(base: string | undefined, storagePathOrUrl?: string | null) {
+  if (!storagePathOrUrl) return "";
+  // if it's already absolute or data URI, keep it
+  if (/^https?:\/\//i.test(storagePathOrUrl) || storagePathOrUrl.startsWith("data:")) {
+    return storagePathOrUrl;
+  }
+  // if caller already passed something like "storage/xxx.png"
+  if (storagePathOrUrl.startsWith("storage/")) {
+    return withBase(base, `/${storagePathOrUrl}`);
+  }
+  // default: treat it as file under /storage
+  return withBase(base, `/storage/${storagePathOrUrl}`);
 }
 
 function ordinalSuffix(day: number) {
@@ -240,9 +269,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
   accreditationCode,
   includeWAHSignatories,
   assetBaseUrl,
+  logo,
 }) => {
-
-    
   const startDate = new Date(eventData.start_at);
   const endDate = new Date(eventData.end_at);
 
@@ -265,22 +293,31 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
   const wahIcon = withBase(assetBaseUrl, "/images/wahIcon.png");
   const provLogo = withBase(assetBaseUrl, "/images/tarlacProvLogo.png");
   const esig = withBase(assetBaseUrl, "/images/EsigV2.png");
-  const centerLogo = eventData.logo ? withBase(assetBaseUrl, `/storage/${eventData.logo}`) : "";
+
+  // Use controller-provided logo (Event or Cluster logo)
+  const centerLogo = toStorageUrl(assetBaseUrl, logo);
+
+  const topics = selectedTopics ?? [];
+  const useTwoColumns = topics.length > 18;
+
+  const leftTopics = useTwoColumns ? topics.slice(0, Math.ceil(topics.length / 2)) : topics;
+  const rightTopics = useTwoColumns ? topics.slice(Math.ceil(topics.length / 2)) : [];
 
   return (
     <Document>
       <Page size={[PAGE_W, PAGE_H]} style={styles.page}>
         <Image fixed style={styles.bgBorder} src={borderImg} />
 
-        {/* keep single-page certificate */}
         <View style={styles.cert} wrap={false}>
           <View style={styles.headerLogosRow}>
             <Image style={styles.logoLeft} src={wahIcon} />
-            {eventData.logo ? (
+
+            {centerLogo ? (
               <Image style={styles.logoCenter} src={centerLogo} />
             ) : (
               <View style={{ width: 110, height: 110, marginLeft: 16, marginRight: 16 }} />
             )}
+
             <Image style={styles.logoRight} src={provLogo} />
           </View>
 
@@ -311,16 +348,38 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
               </Text>
             </View>
 
-            <View style={styles.topicsList}>
-              {selectedTopics?.map((topic, index) => (
-                <View key={`${topic}-${index}`} style={styles.topicItemRow}>
-       
-                  <Text style={styles.topicText}>{index + 1}.{topic}</Text>
+            {/* TOPICS: 1 column up to 18; 2 columns when > 18 */}
+            {!useTwoColumns ? (
+              <View style={styles.topicsList}>
+                {topics.map((topic, index) => (
+                  <View key={`${topic}-${index}`} style={styles.topicItemRow}>
+                    <Text style={styles.topicText}>{index + 1}. {topic}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.topicsTwoColWrap}>
+                <View style={styles.topicsCol}>
+                  {leftTopics.map((topic, idx) => (
+                    <View key={`L-${topic}-${idx}`} style={styles.topicItemRow}>
+                      <Text style={styles.topicText}>{idx + 1}. {topic}</Text>
+                    </View>
+                  ))}
                 </View>
-              ))}
-            </View>
 
-        
+                <View style={styles.topicsCol}>
+                  {rightTopics.map((topic, idx) => {
+                    const num = leftTopics.length + idx + 1;
+                    return (
+                      <View key={`R-${topic}-${idx}`} style={styles.topicItemRow}>
+                        <Text style={styles.topicText}>{num}. {topic}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
             <View style={styles.footerBlock}>
               <Text style={styles.hoursLine}>
                 This further certifies that the awardee successfully completed the required ({totalHours} hours) seminar
@@ -333,24 +392,19 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                 {endDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })} at {municipality}, {province}.
               </Text>
 
-              {/* SIGNATORIES */}
               <View
                 style={[
                   styles.signatoriesRow,
                   includeWAHSignatories ? styles.signatoriesBetween : styles.signatoriesCenter,
                 ]}
               >
-                {/* Primary */}
                 <View style={styles.signatoryBox}>
                   {!eventData.leader && <Image style={styles.sigImagePrimary} src={esig} />}
-
                   <Text style={styles.sigName}>{eventData.leader ?? "Oscar F. Picaso"}</Text>
                   <Text style={styles.sigTitle}>{eventData.position ?? "President"}</Text>
-
                   {!eventData.position && <Text style={styles.sigOrg}>Wireless Access for Health</Text>}
                 </View>
 
-                {/* Secondary (when includeWAHSignatories = true) */}
                 {includeWAHSignatories && (
                   <View style={styles.signatoryBox}>
                     <Image style={styles.sigImageSecondary} src={esig} />
@@ -361,16 +415,14 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                 )}
               </View>
             </View>
-             
           </View>
-           {isCPD && (
-              <View style={styles.cpdBox}>
-                <Text style={styles.cpdText}>CPD UNITS: {cpdCode}</Text>
-              </View>
-            )}
-        </View>
-          
 
+          {isCPD && (
+            <View style={styles.cpdBox}>
+              <Text style={styles.cpdText}>CPD UNITS: {cpdCode}</Text>
+            </View>
+          )}
+        </View>
       </Page>
     </Document>
   );

@@ -16,7 +16,7 @@ const Dashboard = ({eventCount, participantCount,facilityCount}:any) => {
         <AppLayout>
             <Head title="Dashboard" />
 
-            <h1>Dashboard</h1>
+         
                <div className="min-h-screen bg-gray-100 p-8">
       <div className="max-w-4xl mx-auto flex flex-col gap-6">
 
