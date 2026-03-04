@@ -30,6 +30,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
+    DialogTrigger
 } from '@/components/ui/dialog';
 
 import useEventHandler from '@/hooks/eventHandler';
@@ -54,6 +55,8 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
         useState<boolean>(false);
 
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
+
+    const [isExamsModalOpen, setExamsModalOpen] = useState<boolean>(false);
 
     // THIS IS THE *KEY* to determine if the form will render as update or create
     const [selectedParticipant, setSelectedParticipant] =
@@ -181,6 +184,7 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                         toggleDeleteModal(true);
                         setEventId(event.id);
                     }}
+                    exams={() => setExamsModalOpen(true)}
                 ></Header>
                 <div className="transition-scale mr-5 w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
                     <Card className="transition-bg col-span-1">
@@ -246,6 +250,23 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                         eventType={event.type}
                     ></ParticipantTable>
                 </Card>
+
+                {/* EXAMS MODAL */}
+                <Dialog open={isExamsModalOpen} onOpenChange={() => setExamsModalOpen(false)}>
+  
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Event Exams</DialogTitle>
+          <DialogDescription>
+            Use this QR code to complete the Pre-Test before the session and the Post-Test after the event.
+          </DialogDescription>
+        </DialogHeader>
+                        <div className='flex gap-2 w-full justify-center'>
+        <Button className=' flex-1 cursor-pointer'>Pre Test</Button>
+        <Button className=' flex-1 cursor-pointer'>Post Test</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
                 {/* CREATE NEW  OR EDIT PARTICIPANT*/}
                 <Dialog
                     open={isRegistrationModalShown}

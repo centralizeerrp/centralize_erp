@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Spatie\Browsershot\Browsershot;
 
+
 class CertificatesController extends Controller
 {
   public function index()
@@ -34,7 +35,7 @@ class CertificatesController extends Controller
             'eventMunicipality', // Will be event_municipality in React
             'eventBarangay'      // Will be event_barangay in React
         ])
-        ->where('end_at', '>', $today)
+        ->where('end_at', '<=', $today)
         ->orderBy('end_at', 'desc')
         ->paginate(10);
 
@@ -218,7 +219,7 @@ class CertificatesController extends Controller
         }
 
         // --- PREVIEW (INERTIA) LOGIC ---
-        return Inertia::render('certificateTemps/MedTechCert', $payload);
+        return Inertia::render('certificateTemps/medTechCert', $payload);
     }
 
     /**
