@@ -23,38 +23,87 @@ use Spatie\Browsershot\Browsershot;
 
 class CertificatesController extends Controller
 {
-    public function index()
-    {
-        $today = now();
+  public function index()
+{
+    $today = now();
 
-        $events = Event::with('eventParticipants')
-            ->where('end_at', '>', $today)
-            ->orderBy('end_at', 'desc')
-            ->paginate(10);
+    $events = Event::with([
+            'eventParticipants',
+            'eventRegion',       // Will be event_region in React
+            'eventProvince',     // Will be event_province in React
+            'eventMunicipality', // Will be event_municipality in React
+            'eventBarangay'      // Will be event_barangay in React
+        ])
+        ->where('end_at', '>', $today)
+        ->orderBy('end_at', 'desc')
+        ->paginate(10);
 
-        return Inertia::render("Certificates", [
-            "events" => $events
-        ]);
-    }
+    return Inertia::render("Certificates", [
+        "events" => $events
+    ]);
+}
 
-    public function getParticipants($eventId)
-    {
-        try {
-            $event = Event::findOrFail($eventId);
+ public function getParticipants($eventId)
+{
+    try {
+        $event = Event::findOrFail($eventId);
+        $eventFacID= $event->facilityCode->id ?? null;
 
-            if ($event->type == "Cluster") {
-                $event->load(['participants', 'clusters']);
-            } else {
-                $event->load('participants');
+        if ($event->type == "Cluster") {
+            $event->load('participants');
+            
+
+            // Iterate through the participants and append the custom data
+         $event->participants->map(function ($participant) {
+    if ($participant->pivot && $participant->pivot->cluster_id) {
+        $clusterId = $participant->pivot->cluster_id;
+        $eventParticipant = EventParticipant::where('participant_id', $participant->id)
+            ->where('event_id', $participant->pivot->event_id)
+            ->first();
+
+        // 1. Fetch Cluster details (Name and Logo)
+        $cluster = Cluster::find($clusterId);
+        $participant->cluster_name = $cluster?->cluster_name;
+        $participant->cluster_logo = $cluster?->logo;
+
+        // 2. Setup variables for Facility search
+        $targetFacilityName = $eventParticipant->facility_name ?? 'Unknown Facility';
+        $foundFacilityId = null;
+
+        // 3. Get all facility IDs associated with this specific cluster
+        $clusterFacilityIds = ClustersFacility::where('cluster_id', $clusterId)
+            ->pluck('facility_id')
+            ->toArray();
+
+        // 4. Find the Facility ID that matches the participant's facility name
+        if (!empty($clusterFacilityIds)) {
+            // Optimization: Fetch all matching facilities in one query
+            $matchingFacility = Facility::whereIn('id', $clusterFacilityIds)
+                ->where('facility_name', $targetFacilityName)
+                ->first();
+
+            if ($matchingFacility) {
+                $foundFacilityId = $matchingFacility->id;
             }
-
-            return response()->json($event);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            return response()->json(['error' => 'Event not found'], 404);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
         }
+
+        // 5. Attach the Facility ID to the participant object
+        $participant->facility_id = $foundFacilityId;
+        $participant->facility_name = $targetFacilityName;
     }
+
+    return $participant;
+});
+        } else {
+            $event->load('participants');
+            $event->facility_id = $eventFacID;
+        }
+
+        return response()->json($event);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
 
     public function showMedTechCertificate($participantId, $event_id, Request $request)
     {

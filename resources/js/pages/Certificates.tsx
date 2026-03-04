@@ -265,15 +265,15 @@ const Certificates = ({ events }: any) => {
       const cpdValForUser = cpdValues[participant.id] || "0";
 
       const eventData = eventInfo;
-
+    
       const doc = (
         <MedTechCertPdfDocument
           data={participant}
           eventData={eventData}
-          region={eventData?.region_name ?? eventData?.region ?? ""}
-          province={eventData?.province_name ?? eventData?.province ?? ""}
-          municipality={eventData?.municipality_name ?? eventData?.municipality ?? ""}
-          barangay={eventData?.barangay_name ?? eventData?.barangay ?? ""}
+          region={eventData.event_region?.name}
+          province={eventData.event_province?.name}
+          municipality={eventData.event_municipality?.name}
+          barangay={eventData.event_barangay?.name}
           isCPD={isCPD}
           cpdCode={cpdValForUser}
           totalHours={
@@ -282,11 +282,11 @@ const Certificates = ({ events }: any) => {
             eventData?.total_hours ??
             0
           }
-          fac_id={eventData?.fac_id ?? eventData?.facility_id ?? ""}
+          fac_id={eventData?.facility_id ?? participant?.facility_id ?? ""}
           selectedTopics={topicsSource}
           accreditationCode={accredCode}
           includeWAHSignatories={isWahForUser}
-          logo={eventData?.logo ?? participant?.logo ?? undefined}
+          logo={eventData?.logo ?? participant.cluster_logo?? undefined}
           assetBaseUrl={window.location.origin}
         />
       );

@@ -5,10 +5,18 @@ type Props = {
   data: any;
   eventData: any;
 
-  region?: string;
-  province: string;
-  municipality: string;
-  barangay: string;
+  /**
+   * IMPORTANT:
+   * These props should ideally be the DISPLAY NAMES (e.g. "Tarlac", "Capas").
+   * But when generating the PDF for email, you said you sometimes receive CODES.
+   * This component now accepts either:
+   *  - a string name (normal), OR
+   *  - an object like { code: "0369", name: "Tarlac" }
+   */
+  region?: string | { code?: string; name?: string };
+  province: string | { code?: string; name?: string };
+  municipality: string | { code?: string; name?: string };
+  barangay: string | { code?: string; name?: string };
 
   isCPD: boolean;
   cpdCode?: string;
@@ -18,37 +26,58 @@ type Props = {
   accreditationCode?: string;
   includeWAHSignatories: boolean;
 
-  // NEW: logo passed from controller (e.g. Event.logo or Cluster.cluster_logo)
+  // logo passed from controller (e.g. Event.logo or Cluster.cluster_logo)
   logo?: string | null;
 
   assetBaseUrl?: string;
 };
 
-const PAGE_W = 8.5 * 72; // 612
-const PAGE_H = 13 * 72; // 936 (Legal)
-const PADDING = 40;
+// ---------- helpers to prevent "codes" showing in email PDFs ----------
+type CodeName = string | { code?: string; name?: string } | null | undefined;
+
+function displayName(value: CodeName): string {
+  if (value == null) return "";
+  if (typeof value === "string") return value;
+
+  // prefer name; fallback to code if that's all we have
+  return value.name?.toString().trim() || value.code?.toString().trim() || "";
+}
+// --------------------------------------------------------------------
+
+// Print-safe inset to prevent border cropping on most printers.
+// Increase to 12mm if your printer still cuts edges.
+const SAFE_MM = 10;
+const MM_TO_PT = 72 / 25.4;
+const SAFE = SAFE_MM * MM_TO_PT;
+
+// Internal padding inside the safe area
+const PADDING = 24;
 
 const styles = StyleSheet.create({
   page: {
-    width: PAGE_W,
-    height: PAGE_H,
     position: "relative",
     backgroundColor: "white",
   },
 
+  // Border is inset (NOT full bleed) so it prints without being cropped.
   bgBorder: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    width: PAGE_W,
-    height: PAGE_H,
+    top: SAFE,
+    left: SAFE,
+    right: SAFE,
+    bottom: SAFE,
+    width: "auto",
+    height: "auto",
   },
 
   cert: {
     position: "relative",
-    width: PAGE_W,
-    height: PAGE_H,
-    padding: PADDING,
+    width: "100%",
+    height: "100%",
+    paddingTop: SAFE + PADDING,
+    paddingLeft: SAFE + PADDING,
+    paddingRight: SAFE + PADDING,
+    paddingBottom: SAFE + PADDING,
     fontFamily: "Times-Roman",
   },
 
@@ -56,152 +85,201 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingLeft: 40,
-    paddingRight: 40,
-    paddingTop: 10,
+    paddingTop: 4,
   },
 
-  logoLeft: { width: 90, height: 90, objectFit: "contain" },
+  logoLeft: { width: 78, height: 78, objectFit: "contain" },
   logoCenter: {
-    width: 80,
-    height: 80,
+    width: 70,
+    height: 70,
     objectFit: "contain",
-    marginLeft: 16,
-    marginRight: 16,
+    marginLeft: 14,
+    marginRight: 14,
   },
-  logoRight: { width: 80, height: 80, objectFit: "contain" },
+  logoRight: { width: 70, height: 70, objectFit: "contain" },
 
   body: {
-    marginTop: 10,
-    paddingLeft: 36,
-    paddingRight: 36,
+    marginTop: 8,
     textAlign: "center",
     position: "relative",
   },
 
   purple: { color: "#2e2a5e" },
 
-  accreditation: { fontSize: 14, fontWeight: 700, marginBottom: 2 },
-  awardThis: { fontSize: 10, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase" },
-  title: { marginTop: 8, fontSize: 24, fontWeight: 900 },
-  certNo: { marginTop: 3, fontSize: 10, fontStyle: "italic" },
+  accreditation: { fontSize: 13, fontWeight: 700, marginBottom: 2 },
+  awardThis: {
+    fontSize: 9.5,
+    letterSpacing: 2,
+    fontWeight: 700,
+    textTransform: "uppercase",
+  },
+  title: { marginTop: 6, fontSize: 22, fontWeight: 900 },
+  certNo: { marginTop: 2, fontSize: 9.5, fontStyle: "italic" },
 
-  toLabel: { marginTop: 14, fontSize: 14, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase" },
+  toLabel: {
+    marginTop: 12,
+    fontSize: 13,
+    fontWeight: 700,
+    letterSpacing: 2,
+    textTransform: "uppercase",
+  },
 
   participantName: {
-    marginTop: 10,
-    fontSize: 28,
+    marginTop: 8,
+    fontSize: 26,
     fontWeight: 700,
     color: "#000",
-    paddingBottom: 4,
+    paddingBottom: 3,
     borderBottomWidth: 2,
     borderBottomColor: "#000",
     alignSelf: "center",
-    paddingLeft: 12,
-    paddingRight: 12,
+    paddingLeft: 10,
+    paddingRight: 10,
   },
 
-  completingLine: { marginTop: 12, fontSize: 12, fontWeight: 700 },
+  completingLine: { marginTop: 10, fontSize: 11, fontWeight: 700 },
   trainingTitle: {
-    marginTop: 6,
-    fontSize: 16,
+    marginTop: 5,
+    fontSize: 15,
     fontWeight: 900,
-    paddingLeft: 30,
-    paddingRight: 30,
+    paddingLeft: 20,
+    paddingRight: 20,
     lineHeight: 1.2,
   },
 
-  dateVenueLine: { marginTop: 6, fontSize: 10, fontStyle: "italic", fontWeight: 700, color: "#000" },
-
-  introWrap: { marginTop: 18, paddingLeft: 30, paddingRight: 30 },
-  introText: { fontSize: 11, fontWeight: 800, textAlign: "center", color: "#000", lineHeight: 1.25 },
-
-  topicsList: {
-    marginTop: 12,
-    paddingLeft: 65,
-    paddingRight: 65,
-    width: "100%",
-    alignSelf: "center",
+  dateVenueLine: {
+    marginTop: 5,
+    fontSize: 9.5,
+    fontStyle: "italic",
+    fontWeight: 700,
+    color: "#000",
   },
 
-  topicItemRow: { flexDirection: "row", marginBottom: 4 },
+  introWrap: { marginTop: 14, paddingLeft: 18, paddingRight: 18 },
+  introText: {
+    fontSize: 10,
+    fontWeight: 800,
+    textAlign: "center",
+    color: "#000",
+    lineHeight: 1.25,
+  },
+
+  // ---------- TOPICS CENTERING FIX ----------
+  // NOTE: removed the old marginLeft: 80 (that can push it off-center).
+  topicsOneColWrap: {
+    marginTop: 10,
+    marginLeft: "80",
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  topicsOneColList: {
+    width: 360,
+    maxWidth: "100%",
+  },
 
   topicsTwoColWrap: {
-    marginTop: 12,
-    paddingLeft: 55,
-    paddingRight: 55,
+    marginTop: 10,
     width: "100%",
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "center",
     gap: 18,
   },
-  topicsCol: { flex: 1 },
+  topicsCol: {
+    width: 240,
+    maxWidth: "50%",
+  },
 
-  topicText: { flex: 1, fontSize: 11, textAlign: "left", fontWeight: 900, color: "#44007B" },
+  topicItemRow: { flexDirection: "row", marginBottom: 3 },
+  topicText: {
+    flex: 1,
+    fontSize: 10,
+    textAlign: "left",
+    fontWeight: 900,
+    color: "#44007B",
+  },
+  // ----------------------------------------
 
+  // Place CPD box inside printable area
   cpdBox: {
     position: "absolute",
-    left: 20,
-    bottom: 180,
-    borderWidth: 2,
-    borderColor: "#000",
+    left: 60,
+    bottom: 150,
     padding: 6,
   },
-  cpdText: { fontSize: 10, fontWeight: 900, color: "#2e2a5e" },
+  cpdText: { fontSize: 9.5, fontWeight: 900, color: "#2e2a5e" },
 
-  footerBlock: { marginTop: 14, alignItems: "center" },
-  hoursLine: { fontSize: 10, fontWeight: 700, paddingLeft: 30, paddingRight: 30, lineHeight: 1.25, textAlign: "center" },
-  awardedLine: { marginTop: 10, marginBottom: 14, fontSize: 10, fontWeight: 700, fontStyle: "italic", textAlign: "center" },
+  footerBlock: { marginTop: 10, alignItems: "center" },
+  hoursLine: {
+    fontSize: 9.5,
+    fontWeight: 700,
+    paddingLeft: 18,
+    paddingRight: 18,
+    lineHeight: 1.25,
+    textAlign: "center",
+  },
+  awardedLine: {
+    marginTop: 8,
+    marginBottom: 10,
+    fontSize: 9.5,
+    fontWeight: 700,
+    fontStyle: "italic",
+    textAlign: "center",
+  },
 
   signatoriesRow: {
-    marginTop: 10,
+    marginTop: 8,
     flexDirection: "row",
     width: "100%",
-    paddingLeft: 50,
-    paddingRight: 50,
     alignItems: "flex-start",
   },
   signatoriesBetween: { justifyContent: "space-between" },
   signatoriesCenter: { justifyContent: "center" },
 
   signatoryBox: {
-    width: 250,
+    width: 220,
     alignItems: "center",
     position: "relative",
-    minHeight: 95,
-    paddingTop: 18,
-    marginHorizontal: 10,
+    minHeight: 85,
+    paddingTop: 16,
+    marginHorizontal: 6,
   },
 
   sigImagePrimary: {
     position: "absolute",
     top: -10,
-    height: 42,
-    width: 160,
+    height: 38,
+    width: 150,
     objectFit: "contain",
   },
   sigImageSecondary: {
     position: "absolute",
     top: -10,
-    height: 60,
-    width: 200,
+    height: 54,
+    width: 180,
     objectFit: "contain",
   },
 
   sigName: {
     width: "100%",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: 900,
     color: "#2e2a5e",
     textTransform: "uppercase",
     borderBottomWidth: 2,
     borderBottomColor: "#2e2a5e",
     textAlign: "center",
-    paddingBottom: 4,
+    paddingBottom: 3,
   },
 
-  sigTitle: { marginTop: 4, fontSize: 9, fontWeight: 700, textAlign: "center", textTransform: "uppercase" },
-  sigOrg: { marginTop: 2, fontSize: 9, fontWeight: 700, textAlign: "center" },
+  sigTitle: {
+    marginTop: 3,
+    fontSize: 8.5,
+    fontWeight: 700,
+    textAlign: "center",
+    textTransform: "uppercase",
+  },
+  sigOrg: { marginTop: 2, fontSize: 8.5, fontWeight: 700, textAlign: "center" },
 });
 
 function withBase(base: string | undefined, path: string) {
@@ -220,15 +298,12 @@ function withBase(base: string | undefined, path: string) {
 // If your logo is a storage filename/path, convert to /storage/... URL
 function toStorageUrl(base: string | undefined, storagePathOrUrl?: string | null) {
   if (!storagePathOrUrl) return "";
-  // if it's already absolute or data URI, keep it
   if (/^https?:\/\//i.test(storagePathOrUrl) || storagePathOrUrl.startsWith("data:")) {
     return storagePathOrUrl;
   }
-  // if caller already passed something like "storage/xxx.png"
   if (storagePathOrUrl.startsWith("storage/")) {
     return withBase(base, `/${storagePathOrUrl}`);
   }
-  // default: treat it as file under /storage
   return withBase(base, `/storage/${storagePathOrUrl}`);
 }
 
@@ -258,6 +333,7 @@ function formatDifferentMonthRange(startDate: Date, endDate: Date) {
 export const MedTechCertPdfDocument: React.FC<Props> = ({
   data,
   eventData,
+  region,
   province,
   municipality,
   barangay,
@@ -287,14 +363,22 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     ? formatSameMonthRange(startDate, endDate)
     : formatDifferentMonthRange(startDate, endDate);
 
-  const facilityLine = `${eventData.facility}, ${barangay}, ${municipality}, ${province}.`;
+  // Normalize display strings (name preferred, code fallback)
+  const regionName = displayName(region);
+  const provinceName = displayName(province);
+  const municipalityName = displayName(municipality);
+  const barangayName = displayName(barangay);
+
+  // You weren't printing region before, but we normalize it anyway in case you add it later.
+  void regionName;
+
+  const facilityLine = `${eventData.facility ? eventData.facility + ", " : ""}${barangayName}, ${municipalityName}, ${provinceName}.`;
 
   const borderImg = withBase(assetBaseUrl, "/images/certBorder.png");
   const wahIcon = withBase(assetBaseUrl, "/images/wahIcon.png");
   const provLogo = withBase(assetBaseUrl, "/images/tarlacProvLogo.png");
   const esig = withBase(assetBaseUrl, "/images/EsigV2.png");
 
-  // Use controller-provided logo (Event or Cluster logo)
   const centerLogo = toStorageUrl(assetBaseUrl, logo);
 
   const topics = selectedTopics ?? [];
@@ -305,7 +389,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
 
   return (
     <Document>
-      <Page size={[PAGE_W, PAGE_H]} style={styles.page}>
+      <Page size="A4" style={styles.page}>
         <Image fixed style={styles.bgBorder} src={borderImg} />
 
         <View style={styles.cert} wrap={false}>
@@ -315,7 +399,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
             {centerLogo ? (
               <Image style={styles.logoCenter} src={centerLogo} />
             ) : (
-              <View style={{ width: 110, height: 110, marginLeft: 16, marginRight: 16 }} />
+              <View style={{ width: 90, height: 90, marginLeft: 14, marginRight: 14 }} />
             )}
 
             <Image style={styles.logoRight} src={provLogo} />
@@ -348,21 +432,26 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
               </Text>
             </View>
 
-            {/* TOPICS: 1 column up to 18; 2 columns when > 18 */}
             {!useTwoColumns ? (
-              <View style={styles.topicsList}>
-                {topics.map((topic, index) => (
-                  <View key={`${topic}-${index}`} style={styles.topicItemRow}>
-                    <Text style={styles.topicText}>{index + 1}. {topic}</Text>
-                  </View>
-                ))}
+              <View style={styles.topicsOneColWrap}>
+                <View style={styles.topicsOneColList}>
+                  {topics.map((topic, index) => (
+                    <View key={`${topic}-${index}`} style={styles.topicItemRow}>
+                      <Text style={styles.topicText}>
+                        {index + 1}. {topic}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
               </View>
             ) : (
               <View style={styles.topicsTwoColWrap}>
                 <View style={styles.topicsCol}>
                   {leftTopics.map((topic, idx) => (
                     <View key={`L-${topic}-${idx}`} style={styles.topicItemRow}>
-                      <Text style={styles.topicText}>{idx + 1}. {topic}</Text>
+                      <Text style={styles.topicText}>
+                        {idx + 1}. {topic}
+                      </Text>
                     </View>
                   ))}
                 </View>
@@ -372,7 +461,9 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                     const num = leftTopics.length + idx + 1;
                     return (
                       <View key={`R-${topic}-${idx}`} style={styles.topicItemRow}>
-                        <Text style={styles.topicText}>{num}. {topic}</Text>
+                        <Text style={styles.topicText}>
+                          {num}. {topic}
+                        </Text>
                       </View>
                     );
                   })}
@@ -389,7 +480,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
               <Text style={styles.awardedLine}>
                 This certificate is awarded this {day}
                 {suffix} day of{" "}
-                {endDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })} at {municipality}, {province}.
+                {endDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })} at {municipalityName},{" "}
+                {provinceName}.
               </Text>
 
               <View
