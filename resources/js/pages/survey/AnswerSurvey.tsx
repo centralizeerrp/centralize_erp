@@ -9,15 +9,44 @@ import { useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { route } from 'ziggy-js';
 import toast from 'react-hot-toast';
+import { sub } from 'date-fns';
+
+type qType = {
+    category: string;
+    created_at: string;
+    id: number;
+    question_name: string;
+    survey_question_option: any[];
+    type: string;
+    updated_at: string;
+};
 
 const AnswerSurvey = ({ questions, event, survey }: any) => {
     console.log(questions);
     const surveyForm = useForm({
-        answers: {},
+        answers: {} as Record<number, string>,
     });
 
     const submitSurvey = () => {
-        console.log(surveyForm.data);
+        const missing: number[] = [];
+
+        console.log(typeof surveyForm.data);
+
+        // since questions is structured as [key: value[]], use Object.values to get the values[] and ignore the key
+        Object.values(questions).forEach((question: any, index: number) => {
+            question.forEach((q: qType) => {
+                if (!surveyForm.data.answers[q.id]) {
+                    missing.push(q.id);
+                }
+            });
+        });
+
+        if (missing.length > 0) {
+            toast.error(`${missing.length} question(s) are unanswered.`);
+            console.log(missing);
+            return;
+        }
+
         surveyForm.post(
             route('survey.create', {
                 event: event,
@@ -31,6 +60,7 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
         );
     };
 
+    let counter = 1;
     return (
         <div className="flex h-screen flex-col items-center">
             <Card className="mt-5 w-[50%]">
@@ -43,6 +73,7 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
                     </CardDescription>
                 </CardContent>
             </Card>
+
             {Object.entries(questions).map(
                 ([category, categoryQuestions]: any, index) => (
                     <Card key={categoryQuestions.id} className="my-5 w-[50%]">
@@ -57,12 +88,14 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
                                 {categoryQuestions.map((question: any) => (
                                     <div key={question.id}>
                                         <Label className="font-bold">
+                                            {counter++}.{' '}
                                             {question.question_name}
                                         </Label>
 
                                         {question.type === 'rating' ||
                                         question.type === 'checkbox' ? (
                                             <RadioGroup
+                                                required
                                                 className="my-5 w-fit"
                                                 onValueChange={(value) =>
                                                     surveyForm.setData(
@@ -101,6 +134,7 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
                                             </RadioGroup>
                                         ) : (
                                             <Input
+                                                required
                                                 className="my-3"
                                                 onChange={(e) => {
                                                     surveyForm.setData(
