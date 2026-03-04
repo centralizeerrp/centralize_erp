@@ -8,6 +8,7 @@ use App\Models\Cluster;
 use App\Models\Event;
 use App\Models\EventParticipant;
 use App\Models\Facility;
+use App\Models\Survey;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -127,6 +128,12 @@ class EventController extends Controller
             }
         }
 
+        $surveyFields = [
+            'event_id' => $event->id,
+            'title' => $event->name,
+        ];
+
+        Survey::create($surveyFields);
         return back();
     }
 

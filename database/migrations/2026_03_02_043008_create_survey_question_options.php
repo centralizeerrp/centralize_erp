@@ -11,14 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('questions', function (Blueprint $table) {
+        Schema::create('survey_question_options', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->foreignId('survey_id')->constrained()->cascadeOnDelete();
-            $table->string('question_text');
-            $table->boolean('is_required');
-            $table->integer('render_order');
-            $table->string('type');
+            $table->foreignId('question_id')
+                ->constrained()
+                ->cascadeOnDelete();
+            $table->string('label');
+
+            $table->string('value')->nullable();
         });
     }
 
@@ -27,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('questions');
+        Schema::dropIfExists('survey_question_options');
     }
 };
