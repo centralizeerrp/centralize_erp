@@ -6,33 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Question extends Model
 {
-
-
-    protected $table = "questions";
-    protected $fillable = [
-        "survey_id",
-        "question_text",
-        "is_required",
-        "render_order",
-        "type"
-    ];
+    protected $fillable = ["question_name", "type", "category"];
 
 
 
-
-    // Each questions belongs to specific surveys
-    protected function survey()
+    public function surveyQuestionOptions()
     {
-        return $this->belongsTo(Survey::class);
-    }
-
-    protected function questionChoices()
-    {
-        return $this->hasMany(QuestionChoices::class);
-    }
-
-    public function questionAnswers()
-    {
-        return $this->hasMany(QuestionAnswer::class);
+        return $this->hasMany(SurveyQuestionOption::class, "question_id");
     }
 }

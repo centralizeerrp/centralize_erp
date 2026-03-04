@@ -11,14 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('question_choices', function (Blueprint $table) {
+        Schema::create('questions', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            // Some questions doesnt have choices
-            $table->foreignId('question_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->string('label');
-            $table->string('value');
-            $table->integer('render_order');
+            $table->string('question_name');
+            $table->string('category');
+            // Likert, Multiple choice, text
+            $table->string('type');
         });
     }
 
@@ -27,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('question_choices');
+        Schema::dropIfExists('questions');
     }
 };

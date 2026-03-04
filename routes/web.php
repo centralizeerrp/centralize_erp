@@ -10,6 +10,7 @@ use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\UsersController;
+use App\Http\Controllers\VerificationController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -30,7 +31,8 @@ Route::get('events', [EventController::class, 'index'])->middleware('auth')->nam
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
-Route::get('event/{event}', [EventController::class, 'show'])->name('attendance.show')->middleware('auth')->name('event.show');
+Route::get('event/{event}', [EventController::class, 'show'])->middleware('auth')->name('event.show');
+
 
 
 
@@ -41,7 +43,6 @@ Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name
 // Register
 Route::post('register/{event}', [RegisterController::class, 'store'])->name('register-event.store');
 Route::put('user-update/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
-
 Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
 Route::post('event-register/{event}', [RegisterController::class, 'userRegister'])->name('user-registration-form.post');
 Route::post('create-participant/{event}', [RegisterController::class, 'userCreate'])->name('create-participant-form.post');
@@ -53,7 +54,18 @@ Route::put('update-attendance/{attendance}', [AttendanceController::class, 'upda
 
 // Survey
 Route::get('survey', [SurveyController::class, 'index'])->name('survey.index')->middleware('auth');
-Route::get('survey/create', [SurveyController::class, "show"])->name('survey.show')->middleware('auth');
+Route::patch('survey/update/{survey}', [SurveyController::class, 'update'])->name('survey.update')->middleware('auth');
+Route::get('event/{event}/survey/{survey}/form', [SurveyController::class, "show"])->name('survey.show');
+Route::post("event/{event}/survey/{survey}/submit", [SurveyController::class, 'create'])->name("survey.create");
+Route::get('event/{event}/survey/{survey}/finished', [SurveyController::class, "finished"])->name('survey.finished');
+Route::get('event/{eventId}/survey/{surveyId}/qr', [SurveyController::class, "showQr"])->name('survey.showQr');
+Route::get('event/{event}/survey/{survey}/statistics', [SurveyController::class, "showStatistics"])->name('survey.statistics');
+
+
+// Verification
+Route::get('event/{event}/survey/{survey}', [VerificationController::class, 'show'])->name('verification.show');
+Route::post('event/{event}/survey/{survey}/verify', [VerificationController::class, 'verify'])->name("verifySurvey.verify");
+
 
 //EventParticipant
 Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');

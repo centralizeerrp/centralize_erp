@@ -3,26 +3,24 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SurveySubmission extends Model
 {
 
-    protected $table = "survey_submissions";
+
+
     protected $fillable = [
-        "submitted_at",
+        "survey_id",
         "event_participants_id",
         "submitted_at"
     ];
-
-
-
-    public function eventParticipant()
+    public function survey()
     {
-        return $this->belongsTo(EventParticipant::class, "event_participants_id", "id");
+        return $this->belongsTo(Survey::class, "survey_id");
     }
-    public function questionAnswers(): HasMany
+
+    public function eventParticipantAnswers()
     {
-        return $this->hasMany(QuestionAnswer::class, "survey_submission_id", "id");
+        return $this->hasMany(EventParticipantAnswer::class, "survey_submission_id");
     }
 }

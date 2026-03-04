@@ -194,7 +194,10 @@ const useEventHandler = () => {
                 toast.success('Success Create Event!');
                 event.reset();
             },
-            onError: () => toast.error('Failed to Create Event!'),
+            onError: (e) => {
+                toast.error('Failed to Create Event!');
+                console.log(e);
+            },
         });
     };
 

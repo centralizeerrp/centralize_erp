@@ -149,7 +149,7 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
         // Debounce effect
         const timer = setTimeout(() => {
             router.get(
-                route('attendance.show', {
+                route('event.show', {
                     event: event.id,
                 }),
                 // Pass the search on the params

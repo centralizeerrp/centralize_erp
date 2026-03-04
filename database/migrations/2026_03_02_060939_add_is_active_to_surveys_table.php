@@ -11,12 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('surveys', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-            $table->foreignId('event_id')->constrained()->cascadeOnDelete();
-            $table->string('title');
-            $table->string('description');
+        Schema::table('surveys', function (Blueprint $table) {
+            $table->boolean('is_active')->default(false);
         });
     }
 
@@ -25,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('surveys');
+        Schema::table('surveys', function (Blueprint $table) {
+            //
+        });
     }
 };

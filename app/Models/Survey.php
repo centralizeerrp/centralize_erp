@@ -3,31 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Carbon\Carbon;
 
 class Survey extends Model
 {
 
 
-    protected $table = "surveys";
     protected $fillable = [
         "event_id",
-        "description",
         "title",
-        "status",
+        "is_active"
     ];
 
 
-    // Survey only has one event
+
     public function event()
     {
         return $this->belongsTo(Event::class);
     }
 
-
-    // Survet has many questions
-    public function questions(): HasMany
+    public function surveySubmissions()
     {
-        return $this->hasMany(Question::class);
+        return $this->hasMany(SurveySubmission::class);
     }
 }
