@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react"; // Added useEffect here
+import React, { useState, useRef, useEffect } from "react";
 
 const DatePicker = ({
   disablePast = false,

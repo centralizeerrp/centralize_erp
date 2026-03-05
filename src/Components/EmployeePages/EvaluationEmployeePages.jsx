@@ -55,7 +55,6 @@ export default function EvaluationEmployeePages() {
     } else {
       document.body.style.overflow = "unset";
     }
-    // Cleanup on unmount
     return () => {
       document.body.style.overflow = "unset";
     };
@@ -122,20 +121,17 @@ export default function EvaluationEmployeePages() {
 
   const confirmSubmit = async () => {
     const evaluatorName = localStorage.getItem("userName");
-    const currentUserRole = localStorage.getItem("evaluatorRole"); // "Employee" or "Supervisor"
+    const currentUserRole = localStorage.getItem("evaluatorRole");
 
     try {
       setLoading(true);
 
-      // 1. Fetch existing evaluations for this specific employee
       const evalsRef = collection(db, "evaluationsEmployee");
-      // Corrected: use employeeName (from your component state/localStorage)
       const q = query(evalsRef, where("employeeName", "==", employeeName));
       const querySnapshot = await getDocs(q);
 
       const existingEvals = querySnapshot.docs.map((doc) => doc.data());
 
-      // 2. Count existing records
       const empCount = existingEvals.filter(
         (ev) => ev.evaluatorRole === "Employee",
       ).length;
@@ -157,7 +153,6 @@ export default function EvaluationEmployeePages() {
         return;
       }
 
-      // 3. Quota Validations
       if (currentUserRole === "Employee" && empCount >= 2) {
         addToast(
           `${employeeName} already has 2 peer evaluations. evaluate another employee`,
@@ -178,7 +173,6 @@ export default function EvaluationEmployeePages() {
         return;
       }
 
-      // 4. Proceed with submission
       const evaluationData = {
         evaluatorName,
         employeeName,
@@ -203,7 +197,6 @@ export default function EvaluationEmployeePages() {
       setIsSubmiteEval(false);
       addToast("Evaluation saved successfully!", "success");
 
-      // Cleanup
       localStorage.removeItem("employeeNameBeingExamined");
       localStorage.removeItem("evalDate");
       localStorage.removeItem("designation");
@@ -408,7 +401,7 @@ export default function EvaluationEmployeePages() {
                       />
                       <RatingDot
                         disabled={isDisabled}
-                        isError={errors.ratings && ratings[c.key] === null} // Pass error state here
+                        isError={errors.ratings && ratings[c.key] === null}
                       />
                     </label>
                   </div>

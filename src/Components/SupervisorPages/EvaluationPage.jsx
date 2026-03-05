@@ -19,7 +19,6 @@ const PURPLE = "#4B1B78";
 const BG = "#F9FAFB";
 
 function RatingDot({ disabled, isError }) {
-  // Add isError prop
   return (
     <span
       className={`relative inline-flex h-4 w-4 sm:h-[18px] sm:w-[18px] items-center justify-center rounded-full border-2 transition shadow-sm
@@ -27,7 +26,7 @@ function RatingDot({ disabled, isError }) {
           disabled
             ? "border-gray-100 bg-gray-50 cursor-not-allowed"
             : isError
-              ? "border-red-500 bg-white animate-pulse" // Highlight red if error
+              ? "border-red-500 bg-white animate-pulse"
               : "border-gray-300 bg-white peer-checked:border-[#4B1B78] peer-checked:bg-[#4B1B78] group-hover:border-[#6D3AA4] peer-focus-visible:ring-2 peer-focus-visible:ring-[#9B7AC8] cursor-pointer"
         }`}
     >
@@ -220,7 +219,6 @@ export default function EvaluationPage() {
     } else {
       document.body.style.overflow = "unset";
     }
-    // Cleanup on unmount
     return () => {
       document.body.style.overflow = "unset";
     };
@@ -373,7 +371,7 @@ export default function EvaluationPage() {
                         className="peer sr-only"
                         checked={isCurrentSelection}
                         disabled={isDisabled}
-                        onChange={() => {}} // Controlled component placeholder
+                        onChange={() => {}}
                         onClick={() => {
                           if (isDisabled) return;
                           setRatings((prev) => ({
@@ -384,7 +382,7 @@ export default function EvaluationPage() {
                       />
                       <RatingDot
                         disabled={isDisabled}
-                        isError={errors.ratings && ratings[c.key] === null} // Pass error state here
+                        isError={errors.ratings && ratings[c.key] === null}
                       />
                     </label>
                   </div>

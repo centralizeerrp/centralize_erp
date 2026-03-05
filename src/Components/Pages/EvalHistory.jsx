@@ -122,7 +122,6 @@ const EvalHistory = () => {
 
             const displayDate = formatDateToWord(rawDateInput);
 
-            // 3. Keep a numeric timestamp for accurate sorting and filtering
             const numericTimestamp =
               data.submittedAt?.toMillis() ||
               (rawDateInput !== "N/A" ? new Date(rawDateInput).getTime() : 0);
@@ -134,7 +133,7 @@ const EvalHistory = () => {
               category: config.label,
               type: config.type,
               subjectName: data.evaluated || data.employeeName || "N/A",
-              date: displayDate, // Now standardized to "March 2, 2026"
+              date: displayDate,
               score: avgScore,
               timestamp: numericTimestamp,
             };
@@ -419,7 +418,7 @@ const EvalHistory = () => {
             <input
               type="date"
               value={startDate}
-              max={endDate || today} // Cannot be later than the end date or today
+              max={endDate || today}
               onChange={(e) => setStartDate(e.target.value)}
               className="bg-white px-3 py-2 rounded-xl text-sm font-bold shadow-sm outline-none cursor-pointer"
             />
@@ -429,8 +428,8 @@ const EvalHistory = () => {
             <input
               type="date"
               value={endDate}
-              min={startDate} // Cannot be earlier than the start date
-              max={today} // Cannot be later than today
+              min={startDate}
+              max={today}
               onChange={(e) => setEndDate(e.target.value)}
               className="bg-white px-3 py-2 rounded-xl text-sm font-bold shadow-sm outline-none cursor-pointer"
             />

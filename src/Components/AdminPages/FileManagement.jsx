@@ -39,7 +39,6 @@ const FileManagement = () => {
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
 
-  // --- NEW DATE FILTER STATES ---
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
@@ -52,11 +51,9 @@ const FileManagement = () => {
     );
   };
 
-  // Initialize Hooks and Refs
   const navigate = useNavigate();
   const profileRef = useRef(null);
 
-  // Close profile menu on outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (profileRef.current && !profileRef.current.contains(event.target)) {
@@ -82,7 +79,6 @@ const FileManagement = () => {
       if (collectionName) {
         await deleteDoc(doc(db, collectionName, selectedRecord.id));
 
-        // Update local state immediately to refresh the table
         setArchivedData((prev) =>
           prev.filter((item) => item.id !== selectedRecord.id),
         );
@@ -96,12 +92,10 @@ const FileManagement = () => {
     }
   };
 
-  // --- FUNCTION A: PEER/SUPERVISOR PDF (Merged Layout) ---
   const handleDownloadPDF = (record) => {
     if (!record) return;
 
     const employeeName = record.evaluated;
-    // Filter all archived data to find peer and supervisor records for this person
     const relevantEvals = archivedData.filter((ev) => {
       return (
         ev.evaluated?.trim().toLowerCase() ===
@@ -124,7 +118,6 @@ const FileManagement = () => {
       year: "numeric",
     });
 
-    // Evaluator Color Mapping
     const evaluatorColors = [
       { name: "Blue", rgb: [0, 112, 192] },
       { name: "Red", rgb: [220, 38, 38] },
@@ -150,7 +143,6 @@ const FileManagement = () => {
       20,
     );
 
-    // Header Info Table
     autoTable(doc, {
       startY: 28,
       body: [
@@ -171,7 +163,6 @@ const FileManagement = () => {
       },
     });
 
-    // Rating Scale Reference
     doc.setFontSize(9);
     doc.setTextColor(0);
     doc.setFont("helvetica", "bold");
@@ -188,7 +179,6 @@ const FileManagement = () => {
       doc.text(text, margin + 2, doc.lastAutoTable.finalY + 14 + i * 6.5);
     });
 
-    // Legend
     let legendY = doc.lastAutoTable.finalY + 48;
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
@@ -206,7 +196,6 @@ const FileManagement = () => {
       }
     });
 
-    // Competency Table with ZapfDingbats Check Icons
     const ratings = record.ratings || {};
     const competencyKeys = Object.keys(ratings);
     autoTable(doc, {
@@ -241,7 +230,6 @@ const FileManagement = () => {
       },
     });
 
-    // Overall Score and Salary Logic
     const summaryY = doc.lastAutoTable.finalY + 12;
     doc.setFontSize(11);
     doc.setTextColor(0);
@@ -261,7 +249,6 @@ const FileManagement = () => {
     doc.text(`Result: ${salaryIncreaseText}`, margin, summaryY + 7);
     doc.setTextColor(0);
 
-    // Qualitative Feedback Sections
     let currentY = summaryY + 20;
     let sections =
       record.category === "Rank & File"
@@ -338,7 +325,6 @@ const FileManagement = () => {
     setShowDownloadModal(false);
   };
 
-  // --- FUNCTION B: SELF-ASSESSMENT PDF (Red Text Layout) ---
   const handleDownloadSinglePDF = (data) => {
     const doc = new jsPDF();
     const purple = [75, 27, 120];
@@ -445,7 +431,6 @@ const FileManagement = () => {
   useEffect(() => {
     setLoading(true);
 
-    // Create queries for all three archive collections
     const collectionsToFetch = [
       { name: "archivedEvaluations", type: "Supervisory" },
       { name: "archivedEvaluationsEmployee", type: "Rank & File" },
@@ -459,20 +444,16 @@ const FileManagement = () => {
         const colData = snapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
-          // Ensure category matches the UI filter
           category: col.type,
         }));
 
         setArchivedData((prev) => {
-          // Filter out old data from this specific collection before adding new snapshot
           const filteredPrev = prev.filter(
             (item) =>
               item.originalCollection !==
               col.name.replace("archived", "").charAt(0).toLowerCase() +
                 col.name.replace("archived", "").slice(1),
           );
-          // In this complex case, simple merging might cause duplicates on real-time updates.
-          // A better way is to use a Map to track IDs
           const combined = [...filteredPrev, ...colData];
           return combined.sort(
             (a, b) =>
@@ -486,19 +467,15 @@ const FileManagement = () => {
     return () => unsubscribes.forEach((unsub) => unsub());
   }, []);
 
-  // --- UPDATED FILTERING LOGIC ---
   const filtered = archivedData.filter((item) => {
     const matchesSearch = item.evaluated
       ?.toLowerCase()
       .includes(searchQuery.toLowerCase());
 
-    // Convert record date string to a Date object for comparison
-    // Assumes item.date is in a format like "October 24, 2025" or ISO
     const recordDate = new Date(item.date);
     const start = startDate ? new Date(startDate) : null;
     const end = endDate ? new Date(endDate) : null;
 
-    // Check if within range
     const isAfterStart = !start || recordDate >= start;
     const isBeforeEnd = !end || recordDate <= end;
 
@@ -861,7 +838,6 @@ const FileManagement = () => {
               </button>
               <button
                 onClick={() => {
-                  // Logic to decide which format to use
                   if (selectedRecord.category === "Self Evaluation") {
                     handleDownloadSinglePDF(selectedRecord);
                   } else {

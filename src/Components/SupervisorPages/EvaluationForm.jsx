@@ -99,7 +99,6 @@ function EvaluationForm() {
       matchedRole = "Team Supervisor (Tech)";
     }
 
-    // Update the single source of truth
     setFormData((prev) => ({
       ...prev,
       examineeName: emp.name,

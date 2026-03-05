@@ -143,7 +143,7 @@ function Header() {
               <button
                 onClick={() => {
                   setShowLeaveModal(false);
-                  navigate(pendingPath); // Navigates to the captured path
+                  navigate(pendingPath);
                 }}
                 className="w-full py-4 bg-red-500 text-white font-black rounded-2xl shadow-lg hover:bg-red-600 active:scale-[0.98] transition-all"
               >

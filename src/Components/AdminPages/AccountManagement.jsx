@@ -626,7 +626,6 @@ const AccountManagement = () => {
                     placeholder="Surname"
                     value={regData.surname}
                     onChange={(e) => {
-                      // Regex: Replace anything that is NOT a letter or a space with an empty string
                       const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
                       setRegData({ ...regData, surname: value });
                       if (formErrors.surname)
@@ -652,7 +651,6 @@ const AccountManagement = () => {
                     placeholder="Firstname"
                     value={regData.firstName}
                     onChange={(e) => {
-                      // Regex: Replace anything that is NOT a letter or a space with an empty string
                       const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
                       setRegData({ ...regData, firstName: value });
                       if (formErrors.firstName)

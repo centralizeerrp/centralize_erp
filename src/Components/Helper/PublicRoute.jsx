@@ -13,7 +13,6 @@ const PublicRoute = () => {
     );
   }
 
-  // If not logged in, allow access to the Login page
   return <Outlet />;
 };
 

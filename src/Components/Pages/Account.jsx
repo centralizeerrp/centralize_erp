@@ -35,7 +35,7 @@ const PasswordInput = ({
   toggleVisibility,
   value,
   onChange,
-  error, // Add the error prop here
+  error,
 }) => (
   <div className="space-y-1">
     <div className="flex justify-between items-center ml-1">
@@ -210,7 +210,7 @@ const Account = () => {
       const hashedNewPassword = await hashPassword(newPwd);
 
       await updateDoc(userRef, {
-        password: hashedNewPassword, // Save the NEW HASH
+        password: hashedNewPassword,
         passwordUpdatedAt: new Date().toISOString(),
       });
 

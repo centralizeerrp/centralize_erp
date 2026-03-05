@@ -56,13 +56,12 @@ export default function SelfAssessmentPage() {
   };
 
   const handleSubmit = async (e) => {
-    // Changed to async
     e.preventDefault();
     let validationErrors = {};
     const userName = localStorage.getItem("userName");
 
     try {
-      setLoading(true); // Show loading state while checking
+      setLoading(true);
       const q = query(
         collection(db, "self_assessments"),
         where("employeeName", "==", userName),
@@ -86,7 +85,6 @@ export default function SelfAssessmentPage() {
       setLoading(false);
     }
 
-    // --- EXISTING VALIDATION LOGIC ---
     if (!startDate) validationErrors.lastEvalStart = "Start date required.";
     if (!endDate) validationErrors.nextEvalStart = "End date required.";
 
@@ -202,8 +200,8 @@ export default function SelfAssessmentPage() {
               <DateInput
                 label="Last Evaluation Start Date"
                 value={startDate}
-                disableFuture={true} // Usually you don't archive future dates
-                max={endDate} // Cannot pick a start date AFTER the end date
+                disableFuture={true}
+                max={endDate}
                 onChange={(val) => {
                   setStartDate(val);
                   if (endDate && val > endDate) setEndDate("");
@@ -215,7 +213,7 @@ export default function SelfAssessmentPage() {
                 label="Last Evaluation End Date"
                 value={endDate}
                 disableFuture={true}
-                min={startDate} // Cannot pick an end date BEFORE the start date
+                min={startDate}
                 onChange={(val) => setEndDate(val)}
                 error={errors.nextEvalStart}
               />
@@ -412,7 +410,7 @@ export default function SelfAssessmentPage() {
               <button
                 onClick={() => {
                   setShowPreview(false);
-                  setIsSubmitSelfAss(true); // Triggers your confirmation modal
+                  setIsSubmitSelfAss(true);
                 }}
                 className="w-full py-4 text-white font-black rounded-2xl shadow-lg transition-all active:scale-[0.98] hover:brightness-110 shadow-purple-200"
                 style={{ backgroundColor: PURPLE }}

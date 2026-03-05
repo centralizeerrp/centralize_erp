@@ -46,7 +46,7 @@ const AdminDashboard = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [searchQuery, setSearchQuery] = useState("");
   const [isConfirmSignOut, setIsConfirmSignout] = useState(false);
-  const [users, setUsers] = useState([]); // State for the new table
+  const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [isAddNotes, setIsAddNotes] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
@@ -61,11 +61,10 @@ const AdminDashboard = () => {
   const handleDownloadSinglePDF = (data) => {
     const doc = new jsPDF();
     const purple = [75, 27, 120];
-    const redColor = [220, 38, 38]; // Standard Red color
+    const redColor = [220, 38, 38];
     const margin = 14;
     const pageWidth = doc.internal.pageSize.getWidth();
 
-    // --- HEADER & LOGO ---
     try {
       doc.addImage(wah, "PNG", pageWidth - margin - 15, 10, 15, 15);
     } catch (e) {
@@ -81,7 +80,6 @@ const AdminDashboard = () => {
       year: "numeric",
     });
 
-    // --- CLEAN HEADER INFO TABLE ---
     autoTable(doc, {
       startY: 28,
       body: [
@@ -102,7 +100,6 @@ const AdminDashboard = () => {
       },
     });
 
-    // --- QUALITATIVE FEEDBACK SECTIONS ---
     let currentY = doc.lastAutoTable.finalY + 22;
 
     const sections = [
@@ -127,7 +124,6 @@ const AdminDashboard = () => {
         currentY = 20;
       }
 
-      // Section Title (Purple and Bold)
       doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(purple[0], purple[1], purple[2]);
@@ -138,9 +134,8 @@ const AdminDashboard = () => {
       doc.text(splitTitle, margin, currentY);
       currentY += splitTitle.length * 5 + 3;
 
-      // Section Content (Changed to Red)
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(redColor[0], redColor[1], redColor[2]); // Set text to RED
+      doc.setTextColor(redColor[0], redColor[1], redColor[2]);
       const splitContent = doc.splitTextToSize(
         section.content || "None provided",
         pageWidth - margin * 2 - 10,
@@ -151,7 +146,6 @@ const AdminDashboard = () => {
       currentY += splitContent.length * 5 + 5;
     });
 
-    // --- HR NOTES / MANAGEMENT REMARKS ---
     if (data.hrNotes && data.hrNotes.trim() !== "") {
       if (currentY > 240) {
         doc.addPage();
@@ -164,7 +158,7 @@ const AdminDashboard = () => {
       doc.text("HR Notes :", margin, currentY + 5);
 
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(redColor[0], redColor[1], redColor[2]); // HR notes also in Red for consistency
+      doc.setTextColor(redColor[0], redColor[1], redColor[2]);
       const splitNotes = doc.splitTextToSize(
         data.hrNotes,
         pageWidth - margin * 2 - 10,
@@ -231,7 +225,6 @@ const AdminDashboard = () => {
         let sourceCollection = "";
         let targetCollection = "";
 
-        // Determine source and target based on category
         if (record.category === "Supervisory") {
           sourceCollection = "evaluations";
           targetCollection = "archivedEvaluations";
@@ -253,7 +246,6 @@ const AdminDashboard = () => {
 
         const { id, ...dataToSave } = archiveData;
 
-        // Move to the specific target collection and delete from source
         await addDoc(collection(db, targetCollection), dataToSave);
         await deleteDoc(doc(db, sourceCollection, record.id));
       });
@@ -290,7 +282,6 @@ const AdminDashboard = () => {
       const isTarget =
         ev.evaluated?.trim().toLowerCase() ===
         employeeName.trim().toLowerCase();
-      // Exclude the record where the evaluator is the person being evaluated
       const isNotSelf =
         ev.evaluator?.trim().toLowerCase() !==
         employeeName.trim().toLowerCase();
@@ -315,7 +306,6 @@ const AdminDashboard = () => {
     const margin = 14;
     const pageWidth = doc.internal.pageSize.getWidth();
 
-    // 1. EVALUATOR COLOR CONFIGURATION
     const evaluatorColors = [
       { name: "Blue", rgb: [0, 112, 192] },
       { name: "Red", rgb: [220, 38, 38] },
@@ -330,7 +320,6 @@ const AdminDashboard = () => {
       colorMap[name] = evaluatorColors[index % evaluatorColors.length];
     });
 
-    // --- PAGE 1: HEADER ---
     try {
       doc.addImage(wah, "PNG", pageWidth - margin - 15, 10, 15, 15);
     } catch (e) {}
@@ -360,7 +349,6 @@ const AdminDashboard = () => {
       year: "numeric",
     });
 
-    // --- HEADER INFO TABLE ---
     autoTable(doc, {
       startY: 28,
       body: [
@@ -382,13 +370,12 @@ const AdminDashboard = () => {
       styles: { fontSize: 9, cellPadding: 3, lineColor: [200, 200, 200] },
       columnStyles: {
         0: { fontStyle: "bold", fillColor: [250, 250, 250], cellWidth: 35 },
-        1: { cellWidth: "auto" }, // Let the name/supervisors expand
+        1: { cellWidth: "auto" },
         2: { fontStyle: "bold", fillColor: [250, 250, 250], cellWidth: 35 },
         3: { cellWidth: "auto" },
       },
     });
 
-    // Rating Scale
     doc.setFontSize(9);
     doc.setTextColor(0);
 
@@ -406,7 +393,7 @@ const AdminDashboard = () => {
       doc.text(text, margin + 2, doc.lastAutoTable.finalY + 14 + i * 6.5);
     });
 
-    let legendY = doc.lastAutoTable.finalY + 48; // Adjusting Y to sit below the rating scale list
+    let legendY = doc.lastAutoTable.finalY + 48;
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(0);
@@ -468,7 +455,6 @@ const AdminDashboard = () => {
       },
     });
 
-    // --- OVERALL RESULTS SECTION (Adjusted Y positions) ---
     const summaryY = doc.lastAutoTable.finalY + 12;
     doc.setFontSize(11);
     doc.setFont("helvetica", "bold");
@@ -483,7 +469,7 @@ const AdminDashboard = () => {
     if (finalWeightedScore <= 3.4) {
       salaryIncreaseText = "No Salary Increase";
     } else if (finalWeightedScore <= 4.0) {
-      salaryIncreaseText = "PHP 1,000 Salary Increase"; // Changed ₱ to PHP
+      salaryIncreaseText = "PHP 1,000 Salary Increase";
     } else if (finalWeightedScore <= 4.5) {
       salaryIncreaseText = "PHP 2,000 Salary Increase";
     } else if (finalWeightedScore <= 5.0) {
@@ -494,14 +480,12 @@ const AdminDashboard = () => {
 
     doc.setFontSize(10);
 
-    // Setting color to Red (RGB: 220, 38, 38)
     doc.setTextColor(220, 38, 38);
 
     doc.text(`Result: ${salaryIncreaseText}`, margin, summaryY + 7);
 
-    // IMPORTANT: Reset color to Black (0) so the rest of your text isn't red!
     doc.setTextColor(0);
-    let currentY = summaryY + 20; // Start comments significantly below the results
+    let currentY = summaryY + 20;
     const category = relevantEvals[0]?.category;
     let sections = [];
     if (category === "Rank & File") {
@@ -547,7 +531,6 @@ const AdminDashboard = () => {
     }
 
     sections.forEach((section) => {
-      // Check for page overflow
       if (currentY > 260) {
         doc.addPage();
         currentY = 20;
@@ -890,14 +873,12 @@ const AdminDashboard = () => {
   };
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
-      // 1. Exclude Admin accounts from this table
       if (u.role === "Admin") return false;
 
       const fullName = (u.name || "").toLowerCase();
       const empId = (u.employeeId || "").toLowerCase();
       const search = overallSearchQuery.toLowerCase();
 
-      // 2. Apply Filters
       const matchesRole =
         overallRoleFilter === "All" || u.role === overallRoleFilter;
       const matchesSearch = fullName.includes(search) || empId.includes(search);
@@ -907,14 +888,11 @@ const AdminDashboard = () => {
   }, [users, overallSearchQuery, overallRoleFilter]);
 
   const calculateWeightedScore = (employeeName, allEvaluations) => {
-    // 1. Filter evaluations for this specific person
     const relevantEvals = allEvaluations.filter(
       (ev) =>
         ev.evaluated.trim().toLowerCase() === employeeName.trim().toLowerCase(),
     );
 
-    // 2. Identify the Supervisor (50% weight)
-    // We check the role explicitly
     const supervisorEval = relevantEvals.find(
       (ev) => ev.evaluatorRole === "Supervisor",
     );
@@ -927,7 +905,7 @@ const AdminDashboard = () => {
 
     const p1 = peerEvals[0] ? parseFloat(peerEvals[0].score) : 0;
     const p2 = peerEvals[1] ? parseFloat(peerEvals[1].score) : 0;
-    const p3 = peerEvals[2] ? parseFloat(peerEvals[2].score) : 0; // Backup if 3 exist
+    const p3 = peerEvals[2] ? parseFloat(peerEvals[2].score) : 0;
 
     let finalScore = 0;
 
@@ -1182,7 +1160,6 @@ const AdminDashboard = () => {
                   </tr>
                 ) : (
                   filteredUsers.map((user) => {
-                    // 1. Get all evaluations for this specific person (excluding their own self-eval)
                     const userEvaluations = evaluations.filter(
                       (ev) =>
                         ev.evaluated?.trim().toLowerCase() ===
@@ -1190,11 +1167,9 @@ const AdminDashboard = () => {
                         ev.category !== "Self Evaluation",
                     );
 
-                    // 2. Count them - Requirement: 3 evaluations
                     const evalCount = userEvaluations.length;
                     const isFullyEvaluated = evalCount >= 3;
 
-                    // 3. Calculate score (only valid if fully evaluated)
                     const finalScore = calculateWeightedScore(
                       user.name,
                       evaluations,
@@ -1220,7 +1195,6 @@ const AdminDashboard = () => {
                           {user.employeeId}
                         </td>
                         <td className="px-6 py-4 text-center">
-                          {/* Visual feedback for completion status */}
                           <div className="flex flex-col items-center">
                             <span
                               className={`text-sm font-bold ${isFullyEvaluated ? "text-purple-700" : "text-red-500"}`}
@@ -1235,7 +1209,6 @@ const AdminDashboard = () => {
                         <td className="px-6 py-4 text-center">
                           <button
                             onClick={() => handleDownloadPDF(user.name)}
-                            // Button is disabled until 3 evaluations are reached
                             disabled={!isFullyEvaluated}
                             className={`px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all ${
                               !isFullyEvaluated
@@ -1491,7 +1464,6 @@ const AdminDashboard = () => {
                     placeholder="Surname"
                     value={regData.surname}
                     onChange={(e) => {
-                      // Regex: Replace anything that is NOT a letter or a space with an empty string
                       const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
                       setRegData({ ...regData, surname: value });
                       if (formErrors.surname)
@@ -1517,7 +1489,6 @@ const AdminDashboard = () => {
                     placeholder="Firstname"
                     value={regData.firstName}
                     onChange={(e) => {
-                      // Regex: Replace anything that is NOT a letter or a space with an empty string
                       const value = e.target.value.replace(/[^a-zA-Z\s]/g, "");
                       setRegData({ ...regData, firstName: value });
                       if (formErrors.firstName)
@@ -1547,7 +1518,6 @@ const AdminDashboard = () => {
                     maxLength="1"
                     value={regData.middleInitial}
                     onChange={(e) => {
-                      // Regex: Replace anything that is NOT a letter with an empty string
                       const value = e.target.value.replace(/[^a-zA-Z]/g, "");
                       setRegData({
                         ...regData,
