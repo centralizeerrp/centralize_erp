@@ -9,6 +9,7 @@ use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
 use App\Models\Event;
@@ -61,7 +62,8 @@ Route::get('event/{event}/survey/{survey}/finished', [SurveyController::class, "
 Route::get('event/{eventId}/survey/{surveyId}/qr', [SurveyController::class, "showQr"])->name('survey.showQr');
 Route::get('event/{event}/survey/{survey}/statistics', [SurveyController::class, "showStatistics"])->name('survey.statistics');
 
-
+// SurveyResult
+Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');
 // Verification
 Route::get('event/{event}/survey/{survey}', [VerificationController::class, 'show'])->name('verification.show');
 Route::post('event/{event}/survey/{survey}/verify', [VerificationController::class, 'verify'])->name("verifySurvey.verify");

@@ -1,12 +1,12 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { QrCodeIcon } from 'lucide-react';
+import { ChartColumnBig, QrCodeIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { useState } from 'react';
 
 import { route } from 'ziggy-js';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 
@@ -25,49 +25,58 @@ const Survey = ({ surveys }: any) => {
             <Head title="Survey" />
 
             {surveys.data.map((survey: any) => (
-                <Card className="mx-3 my-2 flex flex-row items-center justify-between px-2">
-                    <div className="flex flex-col gap-5">
-                        <Label>{survey.title} Evaluation Survey</Label>
-                        <div className="flex items-center gap-5">
-                            <Label>Is Active</Label>
-                            <Switch
-                                onCheckedChange={(e) => {
-                                    console.log(e);
-                                    router.patch(
-                                        route('survey.update', {
-                                            survey: survey.id,
-                                        }),
-                                        {
-                                            is_active: e,
-                                        },
-                                    );
-                                }}
-                                className="my-auto"
-                                checked={survey.is_active || false}
-                            ></Switch>
-                        </div>
-                    </div>
+                <Card className="m-2">
+                    <CardContent>
+                        <CardHeader className="w-full gap-5 border-b-2">
+                            <Label className="mb-2">
+                                {survey.title} Evaluation Survey
+                            </Label>
+                        </CardHeader>
 
-                    <div className="flex flex-row items-center gap-5">
-                        <Button
-                            onClick={() =>
-                                handleCreateEventNavigate(
-                                    survey.id,
-                                    survey.event_id,
-                                )
-                            }
-                        >
-                            <QrCodeIcon></QrCodeIcon>
-                        </Button>
-                        <Link
-                            href={route('survey.statistics', {
-                                event: survey.event_id,
-                                survey: survey.id,
-                            })}
-                        >
-                            Show Stats
-                        </Link>
-                    </div>
+                        <div className="mt-2 flex items-center justify-between gap-5">
+                            <div className="flex items-center gap-2">
+                                <Label className="">Is Active</Label>
+                                <Switch
+                                    onCheckedChange={(e) => {
+                                        console.log(e);
+                                        router.patch(
+                                            route('survey.update', {
+                                                survey: survey.id,
+                                            }),
+                                            {
+                                                is_active: e,
+                                            },
+                                        );
+                                    }}
+                                    className="my-auto"
+                                    checked={survey.is_active || false}
+                                ></Switch>
+                            </div>
+
+                            <div className="flex flex-row items-center gap-5">
+                                <Button
+                                    onClick={() =>
+                                        handleCreateEventNavigate(
+                                            survey.id,
+                                            survey.event_id,
+                                        )
+                                    }
+                                >
+                                    QR Code<QrCodeIcon></QrCodeIcon>
+                                </Button>
+                                <Button asChild>
+                                    <Link
+                                        href={route('survey.statistics', {
+                                            event: survey.event_id,
+                                            survey: survey.id,
+                                        })}
+                                    >
+                                        Show Results <ChartColumnBig />
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </CardContent>
                 </Card>
             ))}
         </AppLayout>

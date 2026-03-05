@@ -53,7 +53,8 @@ class SurveyController extends Controller
 
         // Gets all the answer where [questionId => value]
         $fields = $request->validate([
-            "answers" => "array|required",
+            "answers" => "required|array",
+            "answers.*" => "required"
         ]);
 
 
@@ -71,8 +72,11 @@ class SurveyController extends Controller
                 // If value is number, will make text_answer as null since it is either a rating or a choice
                 if (is_int($value)) {
                     EventParticipantAnswer::create(["survey_submission_id" => $surveySubmit->id, "question_id" => $questionId, "question_option_id" => $value, "text_answer" => null]);
+                } elseif (is_array($value)) {
+                    foreach ($value as $answer) {
+                        EventParticipantAnswer::create(["survey_submission_id" => $surveySubmit->id, "question_id" => $questionId, "question_option_id" => $answer, "text_answer" => null]);
+                    }
                 } else {
-
                     // If not, store text
                     EventParticipantAnswer::create(["survey_submission_id" => $surveySubmit->id, "question_id" => $questionId, "question_option_id" => null, "text_answer" => $value]);
                 }
@@ -131,6 +135,7 @@ class SurveyController extends Controller
             ->select(
                 "survey_question_options.label",
                 'questions.question_name',
+                "questions.category",
                 "survey_question_options.question_id",
                 DB::raw("COUNT(survey_submissions.id) as answer_count"),
                 DB::raw("AVG(survey_question_options.value) as avg_count")
@@ -138,8 +143,19 @@ class SurveyController extends Controller
             ->groupBy(
                 'survey_question_options.label',
                 'survey_question_options.question_id',
-                'questions.question_name'
-            )
+                "questions.category",
+                'questions.question_name',
+                'survey_question_options.value'
+            )->orderByRaw("
+                        FIELD(questions.category,
+                            'Training Content',
+                            'Trainer and Delivery',
+                            'Logistics and Overall Satisfaction',
+                            'Open Ended'
+                        )
+                    ")
+            ->orderBy('survey_question_options.question_id')
+            ->orderBy('survey_question_options.value')
             ->get();
 
 
@@ -154,20 +170,27 @@ class SurveyController extends Controller
 
 
 
-        $stats = $stats->groupBy(groupBy: 'question_id');
+        $stats = $stats->groupBy(['category', 'question_id']);
         $groupTextAnswer = $textAnswers->groupBy('question_name');
 
 
         $totalRespondents = $survey->surveySubmissions()->count();
+
+
         $participantsInfo = $survey->event
             ->eventParticipants()
-            ->with('participant:id,email')
+            ->with('participant:id,email')->join('survey_submissions', "event_participants.id", "=", "survey_submissions.event_participants_id")->select([
+                'event_participants.*',
+                'survey_submissions.id as survey_submission_id',
+            ])
             ->get()->map(function ($ep) {
                 return [
+                    "survey_submission_id" => $ep->survey_submission_id,
                     "email" => $ep->participant->email,
                     "event_participant_id" => $ep->id
                 ];
-            });
+            });;
+
 
 
         return Inertia::render("survey/SurveyStatistics", [
