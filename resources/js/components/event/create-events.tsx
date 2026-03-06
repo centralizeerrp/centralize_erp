@@ -11,6 +11,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 
+import { Switch } from "@/components/ui/switch"
+
 import {
     Select,
     SelectContent,
@@ -23,6 +25,7 @@ import {
     ChangeEvent,
     Dispatch,
     SetStateAction,
+    useEffect,
     useMemo,
     useState,
 } from 'react';
@@ -69,6 +72,15 @@ export const CreateEvents = ({
     eventAction,
 }: CreateEventsType) => {
     const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
+    const [questionBank, setQuestionBank] = useState<boolean>(false);
+  
+
+  useEffect(() => {
+   const examBank = questionBank ? "private" : "lgu";
+  onChangeInput("exam_bank" as any, examBank); 
+
+    console.log(examBank)
+  }, [questionBank]);
 
     const steps = [
         // STEP 1
@@ -87,6 +99,11 @@ export const CreateEvents = ({
                         placeholder="Event Name"
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     />
+                       <div className="flex items-center space-x-2 mt-2">
+                          <Label htmlFor="facility-type">Private Facility</Label>
+      <Switch id="facility-type" checked={questionBank} onCheckedChange={() => setQuestionBank(!questionBank)} />
+    
+    </div>
                 </div>
                 <div className="flex flex-col">
                     <Label htmlFor="start_at">Start Date</Label>

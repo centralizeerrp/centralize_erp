@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EventParticipant extends Model
 {
@@ -32,5 +33,11 @@ class EventParticipant extends Model
     public function surveySubmission()
     {
         return $this->hasMany(SurveySubmission::class);
+    }
+
+
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(ExamAttempt::class, 'participant_id', 'id');
     }
 }

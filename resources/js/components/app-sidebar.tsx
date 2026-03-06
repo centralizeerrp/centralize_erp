@@ -1,3 +1,5 @@
+/* eslint-disable import/order */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { UrlMethodPair } from '@inertiajs/core';
 import { Link } from '@inertiajs/react';
 import {
@@ -10,6 +12,7 @@ import {
     ShieldCheck,
     QrCode,
     Hospital,
+    NotebookText,
     type LucideIcon,
     Paperclip,
     CalendarClock,
@@ -91,6 +94,11 @@ const navigationItem: {
         name: 'Survey',
         icon: Paperclip,
         href: '/survey',
+    },
+    {
+        name: 'Exams',
+        icon: NotebookText,
+        href: '/examsResults',
     },
 ];
 

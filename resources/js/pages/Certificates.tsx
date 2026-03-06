@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { TablePagination } from '@/components/attendance/forms/table-pagination';
@@ -34,7 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { motion, AnimatePresence } from "framer-motion";
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 
 import { MedTechCertPdfDocument } from './certificateTemps/MedTechCert.pdf';
 import { pdf } from '@react-pdf/renderer';
@@ -56,6 +57,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import Lottie from 'lottie-react';
 import errorAnimation from '../../lottie/NoResult.json';
+import { route } from 'ziggy-js';
 
 // --- TypeScript Types ---
 type EHRModule = string;
@@ -84,7 +86,14 @@ async function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-const Certificates = ({ events }: any) => {
+type Props = {
+  events: any;
+  filters?: {
+    search?: string;
+  };
+};
+
+const Certificates = ({ events, filters }: Props) => {
   const [eventInfo, setEventInfo] = useState<any>({
     id: "",
     name: "",
@@ -127,12 +136,45 @@ const Certificates = ({ events }: any) => {
   // Search (participants)
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Search (events)
-  const [eventSearchTerm, setEventSearchTerm] = useState('');
+  // Search (events) — server-side search across all pages
+  const [eventSearchTerm, setEventSearchTerm] = useState(filters?.search ?? '');
 
   // Designation-based CPD
   const [designationBasedCpdEnabled, setDesignationBasedCpdEnabled] = useState(false);
   const [designationBasedCpdValue, setDesignationBasedCpdValue] = useState('0');
+
+  // Keep input in sync with server filter on pagination/back/forward
+  useEffect(() => {
+    setEventSearchTerm(filters?.search ?? '');
+  }, [filters?.search]);
+
+  // Debounced navigation is driven ONLY by typing (not effects).
+  const searchTimerRef = useRef<number | null>(null);
+
+  const runServerSearch = useCallback((nextSearch: string) => {
+    if (searchTimerRef.current) {
+      window.clearTimeout(searchTimerRef.current);
+    }
+
+    searchTimerRef.current = window.setTimeout(() => {
+      router.get(
+        route('certificates.index'),
+        { search: nextSearch || undefined },
+        {
+          preserveScroll: true,
+          preserveState: true,
+          replace: true,
+          only: ['events', 'filters'],
+        }
+      );
+    }, 350);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) window.clearTimeout(searchTimerRef.current);
+    };
+  }, []);
 
   const addTopic = () => setCustomTopics((prev) => [...prev, '']);
   const removeTopic = (index: number) => setCustomTopics((prev) => prev.filter((_, i) => i !== index));
@@ -154,14 +196,12 @@ const Certificates = ({ events }: any) => {
     setSelectedModules(selectedModules.length === EHR_OPTIONS.length ? [] : [...EHR_OPTIONS]);
   };
 
-  // Merge: selected checkbox topics + custom input topics (trimmed + non-empty + de-duped)
   const getTopicsForCertificate = () => {
     const custom = customTopics.map((t) => t.trim()).filter(Boolean);
     const merged = [...selectedModules, ...custom];
     return Array.from(new Set(merged));
   };
 
-  // Bulk-set CPD values for a list of participants
   const bulkSetCpdForParticipants = (participants: any[], value: string) => {
     setCpdValues((prev) => {
       const next = { ...prev };
@@ -180,7 +220,6 @@ const Certificates = ({ events }: any) => {
     setDesignation([]);
     setDesignationSort('all');
 
-    // reset search + designation CPD UI inputs
     setSearchTerm('');
     setDesignationBasedCpdEnabled(false);
     setDesignationBasedCpdValue('0');
@@ -245,10 +284,6 @@ const Certificates = ({ events }: any) => {
     );
   };
 
-  /**
-   * Email certificate by generating the PDF client-side (react-pdf)
-   * then uploading it to Laravel: POST /certificates/email-upload (multipart/form-data)
-   */
   const handleSendEmail = async (participant: any) => {
     if (!isComplete) {
       setIsMdwError(true);
@@ -265,7 +300,7 @@ const Certificates = ({ events }: any) => {
       const cpdValForUser = cpdValues[participant.id] || "0";
 
       const eventData = eventInfo;
-    
+
       const doc = (
         <MedTechCertPdfDocument
           data={participant}
@@ -320,7 +355,6 @@ const Certificates = ({ events }: any) => {
     }
   };
 
-  // Filtered participants (cluster + designation + name search)
   const filteredParticipants = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
 
@@ -345,21 +379,6 @@ const Certificates = ({ events }: any) => {
     });
   }, [eventInfo.participants, eventInfo.type, clusteSort, designationSort, searchTerm]);
 
-  // Filter events list in the main page table by search input
-  const filteredEvents = useMemo(() => {
-    const term = eventSearchTerm.trim().toLowerCase();
-    const list = events?.data ?? [];
-
-    if (!term) return list;
-
-    return list.filter((ev: any) => {
-      const name = (ev?.name ?? '').toString().toLowerCase();
-      const type = (ev?.type ?? '').toString().toLowerCase();
-      return name.includes(term) || type.includes(term);
-    });
-  }, [events?.data, eventSearchTerm]);
-
-  // Reset ONLY the designation-based CPD input value when designation filter changes
   useEffect(() => {
     setDesignationBasedCpdValue('0');
   }, [designationSort]);
@@ -368,6 +387,8 @@ const Certificates = ({ events }: any) => {
     new Set((eventInfo.participants || []).map((p: any) => p.designation))
   ).filter(Boolean).sort();
 
+  const list = events?.data ?? [];
+
   return (
     <AppLayout>
       <Head title="Certificates" />
@@ -375,23 +396,25 @@ const Certificates = ({ events }: any) => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="min-w-[85%] h-[95%] flex flex-col overflow-hidden">
           <DialogHeader className="border-b pb-4">
-            <DialogTitle className="text-xl font-black text-blue-600">{eventInfo.name}</DialogTitle>
+            <DialogTitle className="text-xl font-black text-foreground">
+              <span className="text-primary">{eventInfo.name}</span>
+            </DialogTitle>
             <DialogDescription>Configure certificate details and select participants.</DialogDescription>
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-4 mt-6 text-left">
               {/* Column 1 */}
               <div className="space-y-4">
                 <div className="flex flex-col gap-1">
-                  <Label className="text-[11px] uppercase tracking-wider font-bold text-slate-500 ml-1">
+                  <Label className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground ml-1">
                     Accreditation Code
                   </Label>
 
-                  <Field className={`flex flex-row items-center border-2 rounded-md bg-white transition-all h-10 overflow-hidden
-                      ${isMdwError ? 'border-red-500 animate-pulse bg-red-50' :
-                      isInvalid ? 'border-red-300 bg-red-50/30' :
-                      'border-slate-200 focus-within:border-blue-500'}`}>
-                    <div className="flex items-center justify-center bg-slate-50 h-full px-3 border-r border-slate-200">
-                      <p className="whitespace-nowrap font-black text-xs text-slate-400">MDW-</p>
+                  <Field className={`flex flex-row items-center border-2 rounded-md transition-all h-10 overflow-hidden bg-background
+                      ${isMdwError ? 'border-destructive animate-pulse' :
+                      isInvalid ? 'border-destructive/50' :
+                      'border-input focus-within:border-primary'}`}>
+                    <div className="flex items-center justify-center bg-muted h-full px-3 border-r border-border">
+                      <p className="whitespace-nowrap font-black text-xs text-muted-foreground">MDW-</p>
                     </div>
 
                     <Input
@@ -413,12 +436,12 @@ const Certificates = ({ events }: any) => {
                     />
 
                     <div className="flex items-center px-3 h-full">
-                      {isComplete && <span className="text-green-500 text-sm font-bold">✔</span>}
+                      {isComplete && <span className="text-emerald-500 text-sm font-bold">✔</span>}
                     </div>
                   </Field>
 
                   {isMdwError && (
-                    <span className="text-[10px] text-red-500 font-bold ml-1 italic">
+                    <span className="text-[10px] text-destructive font-bold ml-1 italic">
                       Valid 17-character MDW code required
                     </span>
                   )}
@@ -426,7 +449,7 @@ const Certificates = ({ events }: any) => {
 
                 {/* Topics */}
                 <div className="relative flex flex-col gap-1">
-                  <Label className="text-[11px] uppercase tracking-wider font-bold text-slate-500 ml-1">
+                  <Label className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground ml-1">
                     Topics
                   </Label>
 
@@ -449,9 +472,9 @@ const Certificates = ({ events }: any) => {
                           initial={{ opacity: 0, y: -5 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -5 }}
-                          className="absolute left-0 right-0 z-[100] mt-1 bg-white border-2 rounded-md shadow-2xl"
+                          className="absolute left-0 right-0 z-[100] mt-1 bg-popover text-popover-foreground border-2 rounded-md shadow-2xl"
                         >
-                          <div className="p-2 border-b bg-slate-50 flex items-center space-x-2 sticky top-0">
+                          <div className="p-2 border-b border-border bg-muted flex items-center space-x-2 sticky top-0">
                             <Checkbox
                               id="all"
                               checked={selectedModules.length === EHR_OPTIONS.length}
@@ -462,11 +485,11 @@ const Certificates = ({ events }: any) => {
                             </label>
                           </div>
 
-                          <div className="max-h-56 overflow-y-auto p-1 bg-white">
+                          <div className="max-h-56 overflow-y-auto p-1">
                             {EHR_OPTIONS.map((opt) => (
                               <div
                                 key={opt}
-                                className="flex items-center space-x-2 p-2 hover:bg-blue-50 rounded group transition-colors"
+                                className="flex items-center space-x-2 p-2 hover:bg-accent rounded group transition-colors"
                               >
                                 <Checkbox
                                   id={opt}
@@ -475,7 +498,7 @@ const Certificates = ({ events }: any) => {
                                 />
                                 <label
                                   htmlFor={opt}
-                                  className="text-[11px] cursor-pointer flex-1 leading-tight group-hover:text-blue-700"
+                                  className="text-[11px] cursor-pointer flex-1 leading-tight group-hover:text-primary"
                                 >
                                   {opt}
                                 </label>
@@ -487,13 +510,13 @@ const Certificates = ({ events }: any) => {
                     </AnimatePresence>
                   </div>
 
-                  <div className="border rounded-md bg-slate-50 p-2 max-h-[140px] overflow-y-auto space-y-2 border-dashed border-slate-300">
+                  <div className="border rounded-md bg-muted/40 p-2 max-h-[140px] overflow-y-auto space-y-2 border-dashed border-border">
                     {customTopics.map((topic, index) => (
                       <div key={index} className="flex items-center gap-1">
                         <Input
                           placeholder="Enter additional topic..."
                           value={topic}
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-background"
                           onChange={(e) => updateTopic(index, e.target.value)}
                         />
                         <div className="flex">
@@ -502,7 +525,7 @@ const Certificates = ({ events }: any) => {
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-red-500 hover:text-red-700"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
                               onClick={() => removeTopic(index)}
                             >
                               <span className="text-lg">−</span>
@@ -513,7 +536,7 @@ const Certificates = ({ events }: any) => {
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-blue-600 hover:text-blue-800"
+                              className="h-8 w-8 text-primary hover:text-primary"
                               onClick={addTopic}
                             >
                               <span className="text-lg">+</span>
@@ -529,7 +552,7 @@ const Certificates = ({ events }: any) => {
               {/* Column 2 */}
               <div className="space-y-4">
                 <div className="flex flex-col gap-1">
-                  <Label className="text-[11px] uppercase tracking-wider font-bold text-slate-500 ml-1">
+                  <Label className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground ml-1">
                     {eventInfo.type === 'Cluster' ? 'Cluster Filter' : 'Configuration'}
                   </Label>
 
@@ -548,7 +571,7 @@ const Certificates = ({ events }: any) => {
                       </SelectContent>
                     </Select>
                   ) : (
-                    <div className="h-10 flex items-center text-slate-400 text-[11px] border rounded-md px-3 bg-slate-50 italic">
+                    <div className="h-10 flex items-center text-muted-foreground text-[11px] border rounded-md px-3 bg-muted italic">
                       Training Event Mode
                     </div>
                   )}
@@ -569,7 +592,7 @@ const Certificates = ({ events }: any) => {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <Label className="text-[11px] uppercase tracking-wider font-bold text-slate-500 ml-1">
+                  <Label className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground ml-1">
                     Search Participant
                   </Label>
                   <Input
@@ -581,7 +604,7 @@ const Certificates = ({ events }: any) => {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label className="text-[11px] uppercase tracking-wider font-bold text-slate-500 ml-1">
+                  <Label className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground ml-1">
                     CPD Units
                   </Label>
 
@@ -591,12 +614,12 @@ const Certificates = ({ events }: any) => {
                       setIsCPD(val);
                       if (!val) setDesignationBasedCpdEnabled(false);
                     }}
-                    className="data-[state=checked]:bg-blue-600"
+                    className="data-[state=checked]:bg-primary"
                   />
 
                   <div className={`${designationSort === 'all' ? 'hidden' : 'flex flex-col gap-2'}`}>
                     <div className="flex items-center justify-between">
-                      <Label className='text-slate-500' htmlFor="designationBasedCpdToggle">
+                      <Label className='text-muted-foreground' htmlFor="designationBasedCpdToggle">
                         Designation Based CPD
                       </Label>
                       <Switch
@@ -609,14 +632,14 @@ const Certificates = ({ events }: any) => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Label className='text-slate-500' htmlFor="groupCpd">Value:</Label>
+                      <Label className='text-muted-foreground' htmlFor="groupCpd">Value:</Label>
                       <input
                         type="text"
                         id='groupCpd'
                         value={designationBasedCpdValue}
                         onChange={(e) => setDesignationBasedCpdValue(e.target.value)}
                         disabled={!isCPD || !designationBasedCpdEnabled}
-                        className="w-24 h-8 border rounded-md px-2 text-xs border-slate-300"
+                        className="w-24 h-8 border rounded-md px-2 text-xs border-input bg-background text-foreground"
                       />
 
                       <Button
@@ -635,7 +658,7 @@ const Certificates = ({ events }: any) => {
                       </Button>
                     </div>
 
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-muted-foreground">
                       Applies to the participants currently shown (filters + selected designation). You can still edit each participant afterwards.
                     </p>
                   </div>
@@ -645,9 +668,9 @@ const Certificates = ({ events }: any) => {
           </DialogHeader>
 
           {/* Participant Table */}
-          <div className="flex-1 overflow-y-auto mt-4 border rounded-lg shadow-inner bg-slate-50/20">
+          <div className="flex-1 overflow-y-auto mt-4 border rounded-lg shadow-inner bg-muted/20">
             <Table>
-              <TableHeader className="sticky top-0 bg-white shadow-sm z-20">
+              <TableHeader className="sticky top-0 bg-background shadow-sm z-20">
                 <TableRow>
                   <TableHead className="w-[80px]">ID</TableHead>
                   <TableHead>Participant Name</TableHead>
@@ -663,19 +686,19 @@ const Certificates = ({ events }: any) => {
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-20">
                       <div className="flex flex-col items-center gap-2">
-                        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                        <p className="text-slate-500 font-black text-xs uppercase tracking-widest">Loading Records...</p>
+                        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                        <p className="text-muted-foreground font-black text-xs uppercase tracking-widest">Loading Records...</p>
                       </div>
                     </TableCell>
                   </TableRow>
                 ) : filteredParticipants.length > 0 ? (
                   filteredParticipants.map((participant: any) => (
-                    <TableRow key={participant.id} className="hover:bg-blue-50/30 transition-colors border-b last:border-0">
-                      <TableCell className="font-mono text-[10px] text-slate-400">{participant.id}</TableCell>
-                      <TableCell className="font-bold text-slate-700 whitespace-nowrap">
+                    <TableRow key={participant.id} className="hover:bg-accent/40 transition-colors border-b last:border-0">
+                      <TableCell className="font-mono text-[10px] text-muted-foreground">{participant.id}</TableCell>
+                      <TableCell className="font-bold text-foreground whitespace-nowrap">
                         {participant.first_name} {participant.last_name}
                       </TableCell>
-                      <TableCell className="text-xs text-slate-500 uppercase">{participant.designation}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground uppercase">{participant.designation}</TableCell>
                       <TableCell>
                         <Input
                           type="text"
@@ -684,7 +707,7 @@ const Certificates = ({ events }: any) => {
                           onChange={(e) =>
                             setCpdValues(prev => ({ ...prev, [participant.id]: e.target.value }))
                           }
-                          className="h-8 w-20 text-center font-bold border-slate-300"
+                          className="h-8 w-20 text-center font-bold"
                           disabled={!isCPD}
                         />
                       </TableCell>
@@ -700,22 +723,16 @@ const Certificates = ({ events }: any) => {
                             }
                             className="data-[state=checked]:bg-emerald-500"
                           />
-                          <Label className="text-[10px] font-black text-slate-400 uppercase">Include</Label>
+                          <Label className="text-[10px] font-black text-muted-foreground uppercase">Include</Label>
                         </div>
                       </TableCell>
 
                       <TableCell className="text-right px-6">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="size-8"
-                            >
+                            <Button variant="ghost" size="icon" className="size-8">
                               <MoreHorizontalIcon />
-                              <span className="sr-only">
-                                Open menu
-                              </span>
+                              <span className="sr-only">Open menu</span>
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
@@ -747,15 +764,9 @@ const Certificates = ({ events }: any) => {
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-20">
                       <Empty>
-                        <Lottie
-                          loop={true}
-                          className="h-auto w-[20%]"
-                          animationData={errorAnimation}
-                        />
+                        <Lottie loop className="h-auto w-[20%]" animationData={errorAnimation} />
                         <EmptyHeader>
-                          <EmptyDescription>
-                            No result have been found
-                          </EmptyDescription>
+                          <EmptyDescription>No result have been found</EmptyDescription>
                         </EmptyHeader>
                       </Empty>
                     </TableCell>
@@ -774,68 +785,106 @@ const Certificates = ({ events }: any) => {
       {/* Main Page Content */}
       <div className="flex flex-col p-10 md:p-20">
         <div className="flex items-end justify-between gap-4 mb-8">
-          <h1 className="text-4xl font-black text-slate-800 uppercase italic tracking-tighter">
+          <h1 className="text-4xl font-black text-foreground uppercase tracking-tighter">
             Certificates
           </h1>
 
-          {/* Event search */}
+        {/* Event search */}
           <div className="w-full max-w-md">
-            <Label className="text-[11px] uppercase tracking-wider font-bold text-slate-500 ml-1">
+            <Label className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground ml-1">
               Search Event
             </Label>
             <Input
               value={eventSearchTerm}
-              onChange={(e) => setEventSearchTerm(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setEventSearchTerm(next);
+                runServerSearch(next); // ✅ only search when typing
+              }}
               placeholder="Type event name or classification..."
               className="h-10"
             />
           </div>
         </div>
 
-        <Card className="w-full mt-5">
-          <CardContent>
-            {filteredEvents.length > 0 ? (
-              <Table className="w-full place-self-center">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead >Event Name</TableHead>
-                    <TableHead >Type</TableHead>
-                    <TableHead>Start Date</TableHead>
-                    <TableHead >End Date</TableHead>
-                  </TableRow>
-               
-                </TableHeader>
+        <Card className="w-full mt-5 overflow-hidden">
+          <CardContent className="p-0">
+            <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/20 px-4 py-3">
+              <div className="flex items-center gap-2">
+                <div className="text-sm font-semibold text-foreground">Events</div>
+                <Badge variant="secondary" className="text-xs">
+                  {list.length}
+                </Badge>
+              </div>
 
-                <TableBody>
-                  {filteredEvents.map((event: any) => (
-                    <TableRow
-                      key={event.id}
-                      className="cursor-pointer hover:bg-blue-50/50 transition-all group"
-                      onClick={() => handleRowClick(event)}
-                    >
-                      <TableCell title={event.name}> {event.name} </TableCell>
-                       <TableCell>
-                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase ${event.type === 'Cluster' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
-                          {event.type}
-                        </span>
-                      </TableCell>
-                       <TableCell> {new Date(event.start_at).toLocaleDateString()} </TableCell>
-                   <TableCell> {new Date(event.end_at).toLocaleDateString()} </TableCell>
+              <div className="text-xs text-muted-foreground">
+                Click a row to configure certificates
+              </div>
+            </div>
+
+            {list.length > 0 ? (
+              <div className="max-h-[70vh] overflow-auto">
+                <Table className="w-full">
+                  <TableHeader className="sticky top-0 z-20 bg-background/80 backdrop-blur border-b border-border">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="w-[44%]">Event Name</TableHead>
+                      <TableHead className="w-[16%]">Type</TableHead>
+                      <TableHead className="w-[20%]">Start Date</TableHead>
+                      <TableHead className="w-[20%]">End Date</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+
+                  <TableBody>
+                    {list.map((event: any, idx: number) => (
+                      <TableRow
+                        key={event.id}
+                        className="cursor-pointer transition-colors hover:bg-accent/40"
+                        onClick={() => handleRowClick(event)}
+                      >
+                        <TableCell className="py-4">
+                          <div className="flex items-start gap-3">
+                            <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted text-xs font-semibold text-muted-foreground">
+                              {idx + 1}
+                            </div>
+
+                            <div className="min-w-0">
+                              <div className="truncate font-semibold text-foreground" title={event.name}>
+                                {event.name}
+                              </div>
+                              <div className="mt-0.5 text-xs text-muted-foreground">
+                                ID: {event.id}
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+
+                        <TableCell>
+                          <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-[10px] font-black uppercase tracking-wide text-muted-foreground">
+                            {event.type}
+                          </span>
+                        </TableCell>
+
+                        <TableCell className="text-sm text-muted-foreground">
+                          {new Date(event.start_at).toLocaleDateString()}
+                        </TableCell>
+
+                        <TableCell className="text-sm text-muted-foreground">
+                          {new Date(event.end_at).toLocaleDateString()}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             ) : (
-              <Empty>
-                <Lottie
-                  loop={true}
-                  className="h-auto w-[20%]"
-                  animationData={errorAnimation}
-                />
-                <EmptyHeader>
-                  <EmptyDescription>No result have been found</EmptyDescription>
-                </EmptyHeader>
-              </Empty>
+              <div className="p-8">
+                <Empty>
+                  <Lottie loop className="h-auto w-[20%]" animationData={errorAnimation} />
+                  <EmptyHeader>
+                    <EmptyDescription>No result have been found</EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              </div>
             )}
           </CardContent>
         </Card>

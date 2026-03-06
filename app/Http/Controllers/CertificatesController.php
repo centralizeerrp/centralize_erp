@@ -21,27 +21,44 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Spatie\Browsershot\Browsershot;
 
+
 class CertificatesController extends Controller
 {
-  public function index()
-{
-    $today = now();
+    public function index(Request $request)
+    {
+        $today = now();
 
-    $events = Event::with([
-            'eventParticipants',
-            'eventRegion',       // Will be event_region in React
-            'eventProvince',     // Will be event_province in React
-            'eventMunicipality', // Will be event_municipality in React
-            'eventBarangay'      // Will be event_barangay in React
-        ])
-        ->where('end_at', '>', $today)
-        ->orderBy('end_at', 'desc')
-        ->paginate(10);
+        // NEW: get search from query string (?search=...)
+        $search = trim((string) $request->query('search', ''));
 
-    return Inertia::render("Certificates", [
-        "events" => $events
-    ]);
-}
+        $events = Event::with([
+                'eventParticipants',
+                'eventRegion',       // event_region in React
+                'eventProvince',     // event_province in React
+                'eventMunicipality', // event_municipality in React
+                'eventBarangay'      // event_barangay in React
+            ])
+            ->where('end_at', '<=', $today)
+            // NEW: search across ALL events (server-side), not just visible page
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($qq) use ($search) {
+                    $qq->where('name', 'like', "%{$search}%")
+                       ->orWhere('type', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('end_at', 'desc')
+            ->paginate(10)
+            // NEW: keep search term while paginating
+            ->withQueryString();
+
+        return Inertia::render("Certificates", [
+            "events" => $events,
+            // NEW: send filters back so input stays filled after navigation/refresh
+            "filters" => [
+                "search" => $search,
+            ],
+        ]);
+    }
 
  public function getParticipants($eventId)
 {
@@ -218,7 +235,7 @@ class CertificatesController extends Controller
         }
 
         // --- PREVIEW (INERTIA) LOGIC ---
-        return Inertia::render('certificateTemps/MedTechCert', $payload);
+        return Inertia::render('certificateTemps/medTechCert', $payload);
     }
 
     /**

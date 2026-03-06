@@ -40,7 +40,6 @@ export const ParticipantTable = ({
     const [participantAttendance, setParticipantAttendance] = useState<any>();
 
     const [participantId, setParticipantId] = useState<number>();
-
     const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
 
     const handleDelete = useCallback(() => {
@@ -65,20 +64,46 @@ export const ParticipantTable = ({
     );
 
     useEffect(() => {
-        // If there are no participants and or facilities inused are already defined. skip
         if (eventParticipants.length === 0 || facilitiesInUsed.length > 0)
             return;
 
-        // Retrieves all the participant's facilities
         const inUsed = eventParticipants.map(
-            (participant: EventParticipantType) => participant.facility_name,
+            (participant: any) => participant.facility_name,
         );
-        // Removes duplicate
-        const filter: Set<string> = new Set(inUsed);
 
-        // Place it in a global variable for checking on cluster-row
+        const filter: Set<string> = new Set(inUsed);
         setFacilitiesInUsed(Array.from(filter));
     }, [eventParticipants, facilitiesInUsed]);
+
+    const toFullName = (p: any) => {
+        const last = p?.last_name ?? '';
+        const first = p?.first_name ?? '';
+        const mi = p?.middle_initial ? ` ${p.middle_initial}.` : '';
+        const suf = p?.suffix ? ` ${p.suffix}` : '';
+        // example: "Dela Cruz, Juan P. Jr"
+        return `${last}, ${first}${mi}${suf}`.trim();
+    };
+
+    const copyFiveColumns = async (eventParticipant: any) => {
+        const p = eventParticipant?.participant;
+
+        const fullName = toFullName(p);
+        const pEmail= p?.email ?? '';
+        const pAge = p?.age ?? '';
+        const pGender=p?.gender?? '';
+        const designation = p?.designation ?? '';
+        const mobile = p?.mobile_number ?? '';
+
+        // TSV => paste into 5 columns
+        const tsv = `${fullName}\t${pEmail}\t${pAge}\t${pGender}\t${designation}\t${mobile}`;
+
+        try {
+            await navigator.clipboard.writeText(tsv);
+            toast.success('Copied to clipboard (3 columns).');
+        } catch {
+            toast.error('Copy failed. (Your browser may block clipboard access)');
+        }
+    };
 
     return (
         <>
@@ -104,10 +129,10 @@ export const ParticipantTable = ({
                             </TableHead>
                         </TableRow>
                     </TableHeader>
+
                     <TableBody>
-                        {/* Still not rendering attendance */}
                         {eventParticipants?.map((item: any) => (
-                            <TableRow>
+                            <TableRow key={item.id}>
                                 <TableCell className="font-medium">
                                     {item.participant.id}
                                 </TableCell>
@@ -134,6 +159,7 @@ export const ParticipantTable = ({
                                         {item.facility_name}
                                     </TableCell>
                                 )}
+
                                 <TableCell className="flex flex-wrap gap-5">
                                     {item.total_hours_attended}
                                 </TableCell>
@@ -147,27 +173,26 @@ export const ParticipantTable = ({
                                         </PopoverTrigger>
                                         <PopoverContent className="flex w-80 flex-wrap gap-2">
                                             {item.attendances.map(
-                                                (item: any, index: number) => {
-                                                    return (
-                                                        <Button
-                                                            key={item.id}
-                                                            onClick={() => {
-                                                                setParticipantAttendance(
-                                                                    item,
-                                                                );
-                                                                toggleAttendanceModal(
-                                                                    true,
-                                                                );
-                                                            }}
-                                                        >
-                                                            {index + 1}
-                                                        </Button>
-                                                    );
-                                                },
+                                                (item: any, index: number) => (
+                                                    <Button
+                                                        key={item.id}
+                                                        onClick={() => {
+                                                            setParticipantAttendance(
+                                                                item,
+                                                            );
+                                                            toggleAttendanceModal(
+                                                                true,
+                                                            );
+                                                        }}
+                                                    >
+                                                        {index + 1}
+                                                    </Button>
+                                                ),
                                             )}
                                         </PopoverContent>
                                     </Popover>
                                 </TableCell>
+
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -182,21 +207,29 @@ export const ParticipantTable = ({
                                                 </span>
                                             </Button>
                                         </DropdownMenuTrigger>
+
                                         <DropdownMenuContent align="end">
-                                            <DropdownMenuItem
-                                                variant="default"
-                                                asChild
-                                            >
+                                            <DropdownMenuItem asChild>
                                                 <Button
-                                                    className="w-full"
+                                                    variant="ghost"
+                                                    className="w-full justify-start"
+                                                    onClick={() =>
+                                                        copyFiveColumns(item)
+                                                    }
+                                                >
+                                                    Copy 
+                                                </Button>
+                                            </DropdownMenuItem>
+
+                                            <DropdownMenuItem asChild>
+                                                <Button
+                                                    className="w-full justify-start"
                                                     variant="ghost"
                                                     onClick={() => {
                                                         const tmp = {
                                                             ...item.participant,
-                                                            cluster_id:
-                                                                item.cluster_id,
-                                                            facility_name:
-                                                                item.facility_name,
+                                                            cluster_id: item.cluster_id,
+                                                            facility_name: item.facility_name,
                                                         };
                                                         handleEditClick(tmp);
                                                     }}
@@ -205,18 +238,12 @@ export const ParticipantTable = ({
                                                 </Button>
                                             </DropdownMenuItem>
 
-                                            <DropdownMenuItem
-                                                variant="destructive"
-                                                asChild
-                                            >
+                                            <DropdownMenuItem asChild>
                                                 <Button
-                                                    className="w-full"
-                                                    variant="ghost"
+                                                    className="w-full justify-start"
+                                                    variant="destructive"
                                                     onClick={() => {
-                                                        setParticipantId(
-                                                            item.id,
-                                                        );
-
+                                                        setParticipantId(item.id);
                                                         toggleDeleteModal(true);
                                                     }}
                                                 >
@@ -236,7 +263,7 @@ export const ParticipantTable = ({
                         loop={true}
                         className="h-auto w-[20%]"
                         animationData={errorAnimation}
-                    ></Lottie>
+                    />
 
                     <EmptyHeader>
                         <EmptyDescription>
@@ -251,7 +278,7 @@ export const ParticipantTable = ({
                     toggleDeleteModal={toggleDeleteModal}
                     onAction={() => handleDelete()}
                     isDeleteShown={isDeleteShown}
-                ></DeleteConfirmation>
+                />
             )}
 
             {participantAttendance && (

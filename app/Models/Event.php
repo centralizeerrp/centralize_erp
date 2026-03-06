@@ -110,4 +110,8 @@ class Event extends Model
     {
         return $this->hasOne(Survey::class);
     }
+    public function exams()
+{
+    return $this->hasMany(\App\Models\Exam::class, 'event_id', 'id');
+}
 }
