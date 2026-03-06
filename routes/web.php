@@ -12,6 +12,7 @@ use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
 use App\Models\Event;
@@ -75,6 +76,9 @@ Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptCo
 
 Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])
     ->name('examAttempts.submit');
+// SurveyResult
+Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');
+Route::get('survey/{survey}/submission', [SurveyResultController::class, "index"])->middleware('auth')->name('submission.index');
 
 // Verification
 Route::get('event/{event}/survey/{survey}', [VerificationController::class, 'show'])->name('verification.show');
@@ -100,6 +104,7 @@ Route::post('/certificates/email-upload', [CertificatesController::class, 'email
 
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');
+Route::get('survey/export/{surveySubmissionId}', [SurveyResultController::class, 'export'])->name('survey.export')->middleware('auth');
 
 //QRScanner 
 Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');
