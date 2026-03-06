@@ -8,9 +8,11 @@ import {
     ListCheck,
     Calendar,
     ShieldCheck,
-    QrCode,Hospital,
+    QrCode,
+    Hospital,
     type LucideIcon,
     Paperclip,
+    CalendarClock,
 } from 'lucide-react';
 
 import { NavFooter } from '@/components/nav-footer';
@@ -65,7 +67,12 @@ const navigationItem: {
         icon: Calendar,
         href: '/events',
     },
-     {
+    {
+        name: 'Calendar of Events',
+        icon: CalendarClock,
+        href: '/calendar-of-event',
+    },
+    {
         name: 'Facilities',
         icon: Hospital,
         href: '/facilities-management',

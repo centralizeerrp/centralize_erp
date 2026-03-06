@@ -12,6 +12,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
+use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -33,7 +34,6 @@ Route::post('create-event', [EventController::class, 'store'])->middleware('auth
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
 Route::get('event/{event}', [EventController::class, 'show'])->middleware('auth')->name('event.show');
-
 
 
 
@@ -76,6 +76,12 @@ Route::patch('/update-facility/{id}', [FacilityController::class, 'update'])->na
 //EventParticipant
 Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
 Route::get('events/{eventId}/search', [EventParticipantController::class, 'search'])->middleware('auth')->name('event.search');
+
+// calendar of event 
+// TODO :
+Route::get('/calendar-of-event', [ActivitiesController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('calendarOfActivies.index');
 
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
