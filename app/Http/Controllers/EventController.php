@@ -96,7 +96,7 @@ class EventController extends Controller
         'clusters.*.facilities' => 'array|nullable|required_with:clusters',
 
         // for exams (NOT stored on events table)
-        'exam_bank' => 'required|string|in:private,lgu',
+        'exam_bank' => 'required|string|in:private,lgu,specialized',
     ]);
 
     return DB::transaction(function () use ($request, $fields) {

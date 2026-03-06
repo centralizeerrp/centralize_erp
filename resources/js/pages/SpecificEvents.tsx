@@ -5,6 +5,7 @@ import { Download, Plus, Search, User } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
+
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
 import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
 import { ParticipantTable } from '@/components/attendance/participant-table';
