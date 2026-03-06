@@ -22,6 +22,7 @@ import {
     MessageSquare,
     PersonStanding,
     Star,
+    Table,
     ThumbsUp,
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
@@ -52,8 +53,6 @@ const SurveyStatistics = ({
     participantsInfo,
     groupTextAnswer,
 }: any) => {
-    console.log(participantsInfo);
-    console.log(survey);
     const average = (stat: any) => {
         const weightedAverage = stat.reduce(
             (sum: any, item: any) => sum + item.avg_count * item.answer_count,
@@ -119,10 +118,21 @@ const SurveyStatistics = ({
             </Button>
             <Card className="w-full max-w-4xl">
                 <CardContent className="p-6">
-                    <Label className="text-lg font-semibold">
-                        {totalRespondents} Responses
-                    </Label>
-
+                    <div className="flex justify-between">
+                        <Label className="text-lg font-semibold">
+                            {totalRespondents} Responses
+                        </Label>
+                        <Button className="bg-chart-3">
+                            <Link
+                                className="flex flex-row gap-2"
+                                href={route('submission.index', {
+                                    survey: survey,
+                                })}
+                            >
+                                View in Table <Table></Table>
+                            </Link>
+                        </Button>
+                    </div>
                     <div className="mt-4 max-h-40 space-y-2 overflow-y-auto">
                         {participantsInfo.map((participant: any) => (
                             <Link
@@ -132,7 +142,7 @@ const SurveyStatistics = ({
                                         participant.survey_submission_id,
                                 })}
                                 key={participant.email}
-                                className="block rounded-md bg-gray-100 px-3 py-2 hover:bg-gray-200"
+                                className="block rounded-md border px-3 py-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                             >
                                 {participant.email}
                             </Link>
@@ -283,7 +293,7 @@ const SurveyStatistics = ({
                                 <>
                                     <div
                                         key={i}
-                                        className="rounded-md bg-gray-100 px-3 py-2"
+                                        className="rounded-md border px-3 py-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                                     >
                                         {answer.text_answer}
                                     </div>

@@ -312,9 +312,9 @@ class EventController extends Controller
             ->get();
 
 
-        // ... rest of your existing code ...
 
-        // Add missing attendances for extended date range
+
+
         while ($newStartDate <= $newEndDate) {
             $existingAttendance = $eventParticipant->attendances()
                 ->where('date_on', $newStartDate)

@@ -64,6 +64,8 @@ Route::get('event/{event}/survey/{survey}/statistics', [SurveyController::class,
 
 // SurveyResult
 Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');
+Route::get('survey/{survey}/submission', [SurveyResultController::class, "index"])->middleware('auth')->name('submission.index');
+
 // Verification
 Route::get('event/{event}/survey/{survey}', [VerificationController::class, 'show'])->name('verification.show');
 Route::post('event/{event}/survey/{survey}/verify', [VerificationController::class, 'verify'])->name("verifySurvey.verify");
@@ -79,6 +81,7 @@ Route::get('certificates', [CertificatesController::class, 'index'])->name('cert
 
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');
+Route::get('survey/export/{surveySubmissionId}', [SurveyResultController::class, 'export'])->name('survey.export')->middleware('auth');
 
 //QRScanner 
 Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');
