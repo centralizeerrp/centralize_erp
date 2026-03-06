@@ -15,6 +15,7 @@ import { route } from 'ziggy-js';
 
 type HeaderType = {
     event: any;
+    hasExam: boolean;
     editEvent: () => void;
     deleteEvent: () => void;
     exams: () => void;
@@ -26,7 +27,8 @@ export const Header = ({
     editEvent,
     deleteEvent,
     involvedFacilities,
-    exams
+    exams,
+    hasExam
 }: HeaderType) => {
     return (
         <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
@@ -93,13 +95,14 @@ export const Header = ({
                         <Trash />
                         Delete
                     </Button>
-                    <Button 
+                    {hasExam && ( <Button 
                         size="lg"
                         onClick={exams}
                         >
                          <NotebookText />
                         Exams
-                    </Button>
+                    </Button>)}
+                   
 
                     {event.type === 'Cluster' && (
                         <Button

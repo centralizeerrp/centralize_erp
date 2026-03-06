@@ -1,19 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Head, Link, router } from '@inertiajs/react';
-import {
-    Building,
-    CalendarCheck2,
-    CalendarX2,
-    Download,
-    Mail,
-    Pencil,
-    Plus,
-    Search,
-    Trash,
-    User,
-} from 'lucide-react';
+import { Download, Plus, Search, User } from 'lucide-react';
 
-import { type ChangeEvent, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
@@ -27,10 +16,8 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger
 } from '@/components/ui/dialog';
 
 import useEventHandler from '@/hooks/eventHandler';
@@ -48,7 +35,7 @@ import {
     InputGroupInput,
 } from '@/components/ui/input-group';
 
-const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
+const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => {
     const [isRegistrationModalShown, toggleRegistraionModal] =
         useState<boolean>(false);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
@@ -58,7 +45,6 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
 
     const [isExamsModalOpen, setExamsModalOpen] = useState<boolean>(false);
 
-    // THIS IS THE *KEY* to determine if the form will render as update or create
     const [selectedParticipant, setSelectedParticipant] =
         useState<ParticipantType>();
 
@@ -67,7 +53,6 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
         toggleRegistraionModal(true);
     };
 
-    // Used for updating, fills all the field with user data if edit is pressed on participant table. If not, left empty for creating new
     const {
         participantForm,
         onChangeVal,
@@ -114,6 +99,7 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
             });
         }
     }, [event]);
+
     const { regions, provinces, municipalities, barangays, facilities } =
         usePSGC({
             region: currentEvent.data.region,
@@ -122,7 +108,6 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
             barangay: currentEvent.data.barangay,
         });
 
-    // Determines if its updating or creating new
     useEffect(() => {
         if (selectedParticipant) {
             participantForm.setData({
@@ -136,7 +121,6 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                 facility_name: selectedParticipant.facility_name || '',
                 email: selectedParticipant.email || '',
                 mobile_number: selectedParticipant.mobile_number || '',
-
                 cluster_id: selectedParticipant?.cluster_id || '',
             });
         } else {
@@ -144,21 +128,15 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
         }
     }, [selectedParticipant]);
 
-    // For search efect
+    // Search
     const [search, setSearch] = useState(filters.search || '');
     useEffect(() => {
         if ((filters.search ?? '') === search) return;
 
-        // Debounce effect
         const timer = setTimeout(() => {
             router.get(
-                route('event.show', {
-                    event: event.id,
-                }),
-                // Pass the search on the params
-                {
-                    search,
-                },
+                route('event.show', { event: event.id }),
+                { search },
                 {
                     preserveState: true,
                     preserveScroll: true,
@@ -167,12 +145,29 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                 },
             );
         }, 500);
+
         return () => clearTimeout(timer);
     }, [search]);
+
+    // Verification URLs encoded in QR
+    const preVerifyUrl = useMemo(() => {
+        return route('exam.verifyParticipantEligibility', {
+            eventId: event.id,
+            examType: 'pre',
+        });
+    }, [event.id]);
+
+    const postVerifyUrl = useMemo(() => {
+        return route('exam.verifyParticipantEligibility', {
+            eventId: event.id,
+            examType: 'post',
+        });
+    }, [event.id]);
 
     return (
         <AppLayout>
             <Head title="Dashboard" />
+
             <div className="flex flex-row items-center justify-between">
                 <Header
                     event={event}
@@ -185,7 +180,9 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                         setEventId(event.id);
                     }}
                     exams={() => setExamsModalOpen(true)}
-                ></Header>
+                    hasExam={hasExam}
+                />
+
                 <div className="transition-scale mr-5 w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
                     <Card className="transition-bg col-span-1">
                         <CardContent>
@@ -216,18 +213,20 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                         <InputGroupInput
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder={`Search something!`}
+                            placeholder="Search something!"
                             className="w-full"
                         />
                         <InputGroupAddon>
-                            <Search></Search>
+                            <Search />
                         </InputGroupAddon>
                     </InputGroup>
+
                     <div className="mb-2 flex flex-row gap-5">
                         <Button size="lg" onClick={() => exportXLXS(event.id)}>
-                            <Download></Download>
+                            <Download />
                             Download as XLSX
                         </Button>
+
                         {event.status === 'Upcoming' && (
                             <Button
                                 size="lg"
@@ -236,44 +235,115 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                                     participantForm.reset();
                                 }}
                             >
-                                <Plus></Plus>
+                                <Plus />
                                 Add Participant
                             </Button>
                         )}
                     </div>
                 </div>
+
                 <Card className="h-fit">
                     <ParticipantTable
                         eventParticipants={eventParticipants.data}
                         event_id={event.id}
                         handleEditClick={handleEditClick}
                         eventType={event.type}
-                    ></ParticipantTable>
+                    />
                 </Card>
 
                 {/* EXAMS MODAL */}
-                <Dialog open={isExamsModalOpen} onOpenChange={() => setExamsModalOpen(false)}>
-  
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Event Exams</DialogTitle>
-          <DialogDescription>
-            Use this QR code to complete the Pre-Test before the session and the Post-Test after the event.
-          </DialogDescription>
-        </DialogHeader>
-                        <div className='flex gap-2 w-full justify-center'>
-        <Button className=' flex-1 cursor-pointer'>Pre Test</Button>
-        <Button className=' flex-1 cursor-pointer'>Post Test</Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-                {/* CREATE NEW  OR EDIT PARTICIPANT*/}
+                <Dialog
+                    open={isExamsModalOpen}
+                    onOpenChange={() => setExamsModalOpen(false)}
+                >
+                    <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                            <DialogTitle>Event Exams</DialogTitle>
+                            <DialogDescription>
+                                Tap the QR button to open the verification page, or scan it using a phone.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="mt-4 grid gap-4 md:grid-cols-2">
+                            {/* QR BUTTON: PRE */}
+                            <button
+                                type="button"
+                                onClick={() => router.get(preVerifyUrl)}
+                                className={[
+                                    "group rounded-lg border bg-background p-4 text-left transition-colors",
+                                    "hover:bg-accent/40 focus:outline-none focus:ring-2 focus:ring-ring",
+                                ].join(" ")}
+                            >
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <div className="text-base font-semibold">Pre Test</div>
+                                        <div className="text-xs text-muted-foreground">
+                                            Click to open • Scan to open on phone
+                                        </div>
+                                    </div>
+                                    <div className="text-xs text-muted-foreground">
+                                        Open
+                                    </div>
+                                </div>
+
+                                <div className="mt-3 rounded-md border bg-background p-3">
+                                    <QRCode
+                                        size={220}
+                                        style={{
+                                            height: 'auto',
+                                            maxWidth: '100%',
+                                            width: '100%',
+                                        }}
+                                        value={preVerifyUrl}
+                                        viewBox="0 0 256 256"
+                                    />
+                                </div>
+                            </button>
+
+                            {/* QR BUTTON: POST */}
+                            <button
+                                type="button"
+                                onClick={() => router.get(postVerifyUrl)}
+                                className={[
+                                    "group rounded-lg border bg-background p-4 text-left transition-colors",
+                                    "hover:bg-accent/40 focus:outline-none focus:ring-2 focus:ring-ring",
+                                ].join(" ")}
+                            >
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <div className="text-base font-semibold">Post Test</div>
+                                        <div className="text-xs text-muted-foreground">
+                                            Click to open • Scan to open on phone
+                                        </div>
+                                    </div>
+                                    <div className="text-xs text-muted-foreground">
+                                        Open
+                                    </div>
+                                </div>
+
+                                <div className="mt-3 rounded-md border bg-background p-3">
+                                    <QRCode
+                                        size={220}
+                                        style={{
+                                            height: 'auto',
+                                            maxWidth: '100%',
+                                            width: '100%',
+                                        }}
+                                        value={postVerifyUrl}
+                                        viewBox="0 0 256 256"
+                                    />
+                                </div>
+                            </button>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+
+                {/* CREATE NEW  OR EDIT PARTICIPANT */}
                 <Dialog
                     open={isRegistrationModalShown}
                     onOpenChange={toggleRegistraionModal}
                 >
                     <DialogContent className="min-w-[50%]">
-                        {/* If there is selected participant, submit it as update. If not, submit it as adding */}
                         <form
                             onSubmit={
                                 selectedParticipant
@@ -284,12 +354,10 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                             <DialogHeader>
                                 <DialogTitle>Add a Participant</DialogTitle>
                                 <DialogDescription>
-                                    Fill the following fields to a new
-                                    participant to the event
+                                    Fill the following fields to a new participant to the event
                                 </DialogDescription>
                             </DialogHeader>
 
-                            {/* Renders different forms depending on the event_type */}
                             {RenderRegisterForms({
                                 event_type: event.type,
                                 clusters: event.clusters,
@@ -302,7 +370,7 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                                 type="submit"
                                 className="mt-3 flex w-full cursor-pointer justify-center gap-2 rounded border bg-white py-2 text-black"
                             >
-                                <User></User>
+                                <User />
                                 {selectedParticipant
                                     ? 'Update Participant'
                                     : 'Create Participant'}
@@ -310,7 +378,8 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                         </form>
                     </DialogContent>
                 </Dialog>
-                {/* EDIT EVENT MDOAL */}
+
+                {/* EDIT EVENT MODAL */}
                 <CreateEvents
                     eventAction="Updating"
                     isCreateModalShown={isEditEventShown}
@@ -325,27 +394,24 @@ const SpecificEvents = ({ event, eventParticipants, filters }: any) => {
                     facilities={facilities.data}
                     handleCluster={handleCluster}
                     clusters={currentEvent.data.clusters}
-                ></CreateEvents>
+                />
+
                 {/* MODALS */}
                 <InvolvedFacilitiesModal
                     clusters={event.clusters}
-                    isFacilitiesIncludedModalShown={
-                        isFacilitiesIncludedModalShown
-                    }
-                    toggleFacilitiesIncludedModal={
-                        toggleFacilitiesIncludedModal
-                    }
-                ></InvolvedFacilitiesModal>
+                    isFacilitiesIncludedModalShown={isFacilitiesIncludedModalShown}
+                    toggleFacilitiesIncludedModal={toggleFacilitiesIncludedModal}
+                />
+
                 {isDeleteShown && (
                     <DeleteConfirmation
                         onAction={() => handleDelete(Number(eventId))}
                         isDeleteShown={isDeleteShown}
                         toggleDeleteModal={toggleDeleteModal}
-                    ></DeleteConfirmation>
+                    />
                 )}
-                <TablePagination
-                    links={eventParticipants.links}
-                ></TablePagination>
+
+                <TablePagination links={eventParticipants.links} />
             </div>
         </AppLayout>
     );

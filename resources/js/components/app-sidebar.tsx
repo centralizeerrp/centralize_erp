@@ -9,6 +9,7 @@ import {
     Calendar,
     ShieldCheck,
     QrCode,Hospital,
+    NotebookText,
     type LucideIcon,
     Paperclip,
 } from 'lucide-react';
@@ -85,6 +86,11 @@ const navigationItem: {
         icon: Paperclip,
         href: '/survey',
     },
+    {
+        name: 'Exams',
+        icon: NotebookText,
+        href: '/examsResults',
+    }
 ];
 
 export function AppSidebar() {

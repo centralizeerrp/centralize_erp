@@ -5,6 +5,8 @@ use App\Http\Controllers\CertificatesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventParticipantController;
+use App\Http\Controllers\ExamAttemptController;
+use App\Http\Controllers\ExamResultController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
@@ -62,6 +64,17 @@ Route::get('event/{event}/survey/{survey}/finished', [SurveyController::class, "
 Route::get('event/{eventId}/survey/{surveyId}/qr', [SurveyController::class, "showQr"])->name('survey.showQr');
 Route::get('event/{event}/survey/{survey}/statistics', [SurveyController::class, "showStatistics"])->name('survey.statistics');
 
+// Exams
+Route::get('examsResults', [ExamResultController::class, 'index'])->name('exams.index')->middleware('auth');
+Route::get('event/exam/{eventId}/{eventParticipantId}/start', [ExamAttemptController::class, 'start'])->name('exam.start');
+Route::get('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'verifyParticipantEligibility'])
+    ->name('exam.verifyParticipantEligibility');
+
+Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])
+    ->name('exam.startAttempt');
+
+Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])
+    ->name('examAttempts.submit');
 
 // Verification
 Route::get('event/{event}/survey/{survey}', [VerificationController::class, 'show'])->name('verification.show');
