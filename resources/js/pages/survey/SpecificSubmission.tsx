@@ -120,7 +120,7 @@ const SpecificSiubmission = ({
     };
 
     return (
-        <div className="flex flex-col items-center">
+        <div className="flex min-h-screen flex-col items-center">
             <Button className="fixed top-5 left-5">
                 <Link
                     href={route('survey.statistics', {

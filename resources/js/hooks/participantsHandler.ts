@@ -26,7 +26,7 @@ export const participantHandler = ({
     const participantForm = useForm<ParticipantType>();
     const onChangeVal = (
         fieldName: keyof ParticipantType,
-        value: string | number,
+        value: string | number | boolean,
     ) => {
         participantForm.setData(fieldName, value);
     };
@@ -59,25 +59,26 @@ export const participantHandler = ({
 
     const onUpdateParticipant = (e: any) => {
         e.preventDefault();
-        participantForm.transform((dataset) => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { facility_name, ...rest } = dataset;
-            return rest;
-        });
+        // participantForm.transform((dataset) => {
+
+        //     const { facility_name, ...rest } = dataset;
+        //     return rest;
+        // });
 
         if (!participantId) {
             toast.error('No participant selected.');
             return;
         }
 
-        console.log(participantId);
+        console.log(event.id);
         participantForm.put(
             route('update-user.update', {
+                eventId: event.id,
                 participant: participantId,
             }),
             {
                 onSuccess: () => {
-                    toast.success('User Registered!');
+                    toast.success('User Updated!!');
                     if (toggleEditModal) toggleEditModal(false);
 
                     participantForm.reset();

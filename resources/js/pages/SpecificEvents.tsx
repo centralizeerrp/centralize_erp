@@ -36,7 +36,12 @@ import {
     InputGroupInput,
 } from '@/components/ui/input-group';
 
-const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => {
+const SpecificEvents = ({
+    event,
+    eventParticipants,
+    filters,
+    hasExam,
+}: any) => {
     const [isRegistrationModalShown, toggleRegistraionModal] =
         useState<boolean>(false);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
@@ -123,6 +128,9 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                 email: selectedParticipant.email || '',
                 mobile_number: selectedParticipant.mobile_number || '',
                 cluster_id: selectedParticipant?.cluster_id || '',
+                cpd: selectedParticipant?.cpd || false,
+                prc_license: selectedParticipant.prc_license || '',
+                expiry_date: selectedParticipant.expiry_date || '',
             });
         } else {
             participantForm.reset();
@@ -261,7 +269,8 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                         <DialogHeader>
                             <DialogTitle>Event Exams</DialogTitle>
                             <DialogDescription>
-                                Tap the QR button to open the verification page, or scan it using a phone.
+                                Tap the QR button to open the verification page,
+                                or scan it using a phone.
                             </DialogDescription>
                         </DialogHeader>
 
@@ -271,15 +280,18 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                                 type="button"
                                 onClick={() => router.get(preVerifyUrl)}
                                 className={[
-                                    "group rounded-lg border bg-background p-4 text-left transition-colors",
-                                    "hover:bg-accent/40 focus:outline-none focus:ring-2 focus:ring-ring",
-                                ].join(" ")}
+                                    'group rounded-lg border bg-background p-4 text-left transition-colors',
+                                    'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                ].join(' ')}
                             >
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-base font-semibold">Pre Test</div>
+                                        <div className="text-base font-semibold">
+                                            Pre Test
+                                        </div>
                                         <div className="text-xs text-muted-foreground">
-                                            Click to open • Scan to open on phone
+                                            Click to open • Scan to open on
+                                            phone
                                         </div>
                                     </div>
                                     <div className="text-xs text-muted-foreground">
@@ -306,15 +318,18 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                                 type="button"
                                 onClick={() => router.get(postVerifyUrl)}
                                 className={[
-                                    "group rounded-lg border bg-background p-4 text-left transition-colors",
-                                    "hover:bg-accent/40 focus:outline-none focus:ring-2 focus:ring-ring",
-                                ].join(" ")}
+                                    'group rounded-lg border bg-background p-4 text-left transition-colors',
+                                    'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                ].join(' ')}
                             >
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-base font-semibold">Post Test</div>
+                                        <div className="text-base font-semibold">
+                                            Post Test
+                                        </div>
                                         <div className="text-xs text-muted-foreground">
-                                            Click to open • Scan to open on phone
+                                            Click to open • Scan to open on
+                                            phone
                                         </div>
                                     </div>
                                     <div className="text-xs text-muted-foreground">
@@ -355,7 +370,8 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                             <DialogHeader>
                                 <DialogTitle>Add a Participant</DialogTitle>
                                 <DialogDescription>
-                                    Fill the following fields to a new participant to the event
+                                    Fill the following fields to a new
+                                    participant to the event
                                 </DialogDescription>
                             </DialogHeader>
 
@@ -366,16 +382,6 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                                 participantForm: participantForm,
                                 onChangeVal: onChangeVal,
                             }) ?? <p></p>}
-
-                            <button
-                                type="submit"
-                                className="mt-3 flex w-full cursor-pointer justify-center gap-2 rounded border bg-white py-2 text-black"
-                            >
-                                <User />
-                                {selectedParticipant
-                                    ? 'Update Participant'
-                                    : 'Create Participant'}
-                            </button>
                         </form>
                     </DialogContent>
                 </Dialog>
@@ -400,8 +406,12 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                 {/* MODALS */}
                 <InvolvedFacilitiesModal
                     clusters={event.clusters}
-                    isFacilitiesIncludedModalShown={isFacilitiesIncludedModalShown}
-                    toggleFacilitiesIncludedModal={toggleFacilitiesIncludedModal}
+                    isFacilitiesIncludedModalShown={
+                        isFacilitiesIncludedModalShown
+                    }
+                    toggleFacilitiesIncludedModal={
+                        toggleFacilitiesIncludedModal
+                    }
                 />
 
                 {isDeleteShown && (

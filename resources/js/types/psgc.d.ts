@@ -45,6 +45,10 @@ type ParticipantType = {
     facility_name;
     mobile_number: string;
 
+    cpd?: boolean;
+    prc_license?: string;
+    expiry_date?: string;
+
     // for cluster assembly/Training type
     cluster_id?: string;
     facility_name?: string;

@@ -28,9 +28,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 export default function Events({ eventsList, filters }: any) {
-    // Retrieves data
     const { event, onChangeInput, handleCluster, onSubmit } = useEventHandler();
     const { regions, provinces, municipalities, barangays, facilities } =
         usePSGC({

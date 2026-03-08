@@ -2,83 +2,14 @@
 
 @import 'tw-animate-css';
 
-@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Oswald:wght@200..700&family=Permanent+Marker&family=Roboto&display=swap');
-
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @custom-variant dark (&:is(.dark *));
 
-
-
-
-
-
-@media print {
-  @page {
-    size: a4;
-    margin: 0; /* Removes default browser headers/footers */
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-  }
-}
-
-
-.font-certificate {
-    font-family: 'Old Standard TT', serif;
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --destructive-foreground: oklch(0.985 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-}
-@layer base {
-    * {
-        @apply border-border;
-    }
-
-    body {
-        @apply bg-background text-foreground;
-    }
-} */
-
-
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -129,20 +60,6 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 }
-
-
-/* 
-This `@theme { ... }` block is NOT valid standard CSS.
-If you're using Tailwind v4, the correct syntax is `@theme { ... }` BUT:
-- it must live in a CSS file that Tailwind processes
-- and any values must be valid CSS values.
-
-Your main issue here is the font-family value formatting. You have a trailing comma after `sans-serif,`
-which makes the whole `--font-sans` value invalid CSS.
-
-Fix: remove the trailing comma and keep it as a normal font-family list.
-*/
-
 
 :root {
     --radius: 0.625rem;
@@ -261,5 +178,16 @@ Fix: remove the trailing comma and keep it as a normal font-family list.
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+@media print {
+    @page {
+        size: a4;
+        margin: 0; /* Removes default browser headers/footers */
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
     }
 }

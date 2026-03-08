@@ -46,7 +46,7 @@ Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name
 
 // Register
 Route::post('register/{event}', [RegisterController::class, 'store'])->name('register-event.store');
-Route::put('user-update/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
+Route::put('event/{eventId}/udpate/user/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
 Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
 Route::post('event-register/{event}', [RegisterController::class, 'userRegister'])->name('user-registration-form.post');
 Route::post('create-participant/{event}', [RegisterController::class, 'userCreate'])->name('create-participant-form.post');

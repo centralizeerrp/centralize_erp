@@ -2,16 +2,31 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { designations, gender, suffix } from '@/constants/constant';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, ArrowRight, User } from 'lucide-react';
+import usePageHandler from '@/hooks/usePageHandler';
+import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
+import TermsAndConditions from '@/components/reusable/terms-and-conditions';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 type RegisterClusterFormsType = {
     clusters: ReturnedClusterType[] | undefined;
     participantForm: InertiaFormProps<ParticipantType>;
-
     onChangeVal: (
         fieldName: keyof ParticipantType,
-        value: string | number,
+        value: string | number | boolean,
     ) => void;
 };
+
 const RegisterClusterForms = ({
     clusters,
     participantForm,
@@ -19,252 +34,419 @@ const RegisterClusterForms = ({
 }: RegisterClusterFormsType) => {
     const [selectedCluster, setSelectedCluster] =
         useState<ReturnedClusterType>();
+    const [isTermsShown, toggleTerms] = useState(false);
 
     useEffect(() => {
         if (!participantForm.data.cluster_id) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setSelectedCluster(undefined);
             return;
         }
 
-        // used in editing. Renders pre-selected facilites under specified cluster.
-        setSelectedCluster(() => {
-            const tmp = clusters?.find(
-                (item) => item.id === Number(participantForm.data.cluster_id),
-            );
-            return tmp;
-        });
+        const foundCluster = clusters?.find(
+            (item) => item.id === Number(participantForm.data.cluster_id),
+        );
+
+        setSelectedCluster(foundCluster);
     }, [participantForm.data.cluster_id, clusters]);
+
+    const {
+        nextPage,
+        prevPage,
+        page,
+        handleClusterSubmit,
+        isFormClusterFormComplete,
+    } = usePageHandler({
+        participantForm,
+        event_type: 'Cluster',
+        facility_name: '',
+    });
+
     return (
-        <div className="min-max-h-[50vh] -mx-4 flex flex-col gap-5 overflow-y-auto px-4">
-            <div className="mt-5 grid grid-cols-2 gap-5">
-                <div className="flex flex-col">
-                    <Label htmlFor="first_name">
-                        First Name <span className="text-red-500">*</span>
-                    </Label>
-                    <input
-                        placeholder="Juan"
-                        id="first_name"
-                        value={participantForm.data.first_name || ''}
-                        onChange={(e) => {
-                            onChangeVal('first_name', e.target.value);
-                        }}
-                        name="first_name"
-                        required
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    />
-                </div>
-                <div className="flex flex-col">
-                    <Label htmlFor="surname">
-                        Last Name
-                        <span className="text-red-500">*</span>
-                    </Label>
-                    <input
-                        placeholder="Dela Cruz"
-                        value={participantForm.data.last_name || ''}
-                        onChange={(e) =>
-                            onChangeVal('last_name', e.target.value)
-                        }
-                        id="last_name"
-                        name="last_name"
-                        required
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    />
-                </div>
-            </div>
+        <div
+            className="min-max-h-[50vh] -mx-4 flex flex-col gap-5 overflow-y-auto px-4"
+            onSubmitCapture={handleClusterSubmit}
+        >
+            {page + 1 === 1 && (
+                <div>
+                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div className="flex flex-col">
+                            <Label htmlFor="first_name">
+                                First Name{' '}
+                                <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                placeholder="Juan"
+                                id="first_name"
+                                name="first_name"
+                                value={participantForm.data.first_name || ''}
+                                onChange={(e) =>
+                                    onChangeVal('first_name', e.target.value)
+                                }
+                                required
+                                className="mt-2"
+                            />
+                        </div>
 
-            <div className="grid grid-cols-5 gap-5">
-                <div className="col-span-2 flex flex-col">
-                    <Label htmlFor="middle_initial">
-                        Middle Initial <span className="text-red-500">*</span>
-                    </Label>
-                    <input
-                        type="text"
-                        minLength={1}
-                        placeholder="D"
-                        maxLength={1}
-                        value={participantForm.data.middle_initial || ''}
-                        onChange={(e) =>
-                            onChangeVal('middle_initial', e.target.value)
-                        }
-                        id="middle_initial"
-                        name="middle_initial"
-                        required
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    />
-                </div>
-                <div className="col-span-2 flex flex-col">
-                    <Label htmlFor="suffix">Suffix</Label>
-                    <select
-                        id="suffix"
-                        name="suffix"
-                        value={participantForm.data.suffix || ''}
-                        onChange={(e) => onChangeVal('suffix', e.target.value)}
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    >
-                        <option value="">Not Applicable</option>
-                        {suffix.map((item, index) => (
-                            <option key={index} value={item}>
-                                {item}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <div className="flex flex-col">
-                    <Label htmlFor="age">Age</Label>
-                    <input
-                        type="number"
-                        id="age"
-                        name="age"
-                        value={participantForm.data.age || ''}
-                        onChange={(e) =>
-                            onChangeVal('age', Number(e.target.value))
-                        }
-                        required
-                        placeholder="21"
-                        min={14}
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    />
-                </div>
-            </div>
+                        <div className="flex flex-col">
+                            <Label htmlFor="last_name">
+                                Last Name{' '}
+                                <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                placeholder="Dela Cruz"
+                                id="last_name"
+                                name="last_name"
+                                value={participantForm.data.last_name || ''}
+                                onChange={(e) =>
+                                    onChangeVal('last_name', e.target.value)
+                                }
+                                required
+                                className="mt-2"
+                            />
+                        </div>
+                    </div>
 
-            <div className="grid grid-cols-2 gap-5">
-                <div className="flex flex-col">
-                    <Label htmlFor="designation">
-                        Designation <span className="text-red-500">*</span>
-                    </Label>
+                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-5">
+                        <div className="flex flex-col md:col-span-2">
+                            <Label htmlFor="middle_initial">
+                                Middle Initial{' '}
+                                <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                type="text"
+                                minLength={1}
+                                maxLength={1}
+                                placeholder="D"
+                                id="middle_initial"
+                                name="middle_initial"
+                                value={
+                                    participantForm.data.middle_initial || ''
+                                }
+                                onChange={(e) =>
+                                    onChangeVal(
+                                        'middle_initial',
+                                        e.target.value,
+                                    )
+                                }
+                                required
+                                className="mt-2"
+                            />
+                        </div>
 
-                    <select
-                        id="designation"
-                        name="designation"
-                        onChange={(e) =>
-                            onChangeVal('designation', e.target.value)
-                        }
-                        required
-                        value={participantForm.data.designation || ''}
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    >
-                        <option value="">Select Designation</option>
-                        {designations.map((item, index) => {
-                            return (
-                                <option key={index} value={item}>
-                                    {item}
-                                </option>
-                            );
-                        })}
-                    </select>
-                </div>
-                <div className="flex flex-col">
-                    <Label htmlFor="gender">Gender</Label>
-                    <select
-                        id="gender"
-                        name="gender"
-                        onChange={(e) => onChangeVal('gender', e.target.value)}
-                        required
-                        value={participantForm.data.gender || ''}
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    >
-                        <option value="">Select Gender</option>
-                        {gender.map((item, index) => (
-                            <option key={index} value={item}>
-                                {item}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </div>
-            <div className="flex flex-col">
-                <Label htmlFor="cluster_id">
-                    Cluster List <span className="text-red-500">*</span>
-                </Label>
-                <select
-                    onChange={(e) => {
-                        setSelectedCluster(() => {
-                            const selectedCluster = clusters?.find(
-                                (cluster) =>
-                                    cluster.id === Number(e.target.value),
-                            );
-                            onChangeVal('cluster_id', e.target.value);
-                            onChangeVal('facility_name', '');
-                            return selectedCluster;
-                        });
-                    }}
-                    id="cluster_id"
-                    name="cluster_id"
-                    value={participantForm.data.cluster_id || ''}
-                    required
-                    className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                >
-                    <option value="">Select Facility</option>
-                    {clusters?.map((cluster: ReturnedClusterType, index) => (
-                        <option key={index} value={cluster.id}>
-                            {cluster.cluster_name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            <div className="flex flex-col">
-                <Label htmlFor="facility_name">
-                    Facilities <span className="text-red-500">*</span>
-                </Label>
+                        <div className="flex flex-col md:col-span-2">
+                            <Label htmlFor="suffix">Suffix</Label>
+                            <Select
+                                value={participantForm.data.suffix || ''}
+                                onValueChange={(value) =>
+                                    onChangeVal('suffix', value)
+                                }
+                            >
+                                <SelectTrigger className="mt-2 w-full">
+                                    <SelectValue placeholder="Not Applicable" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {suffix.map((item, index) => (
+                                        <SelectItem key={index} value={item}>
+                                            {item}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                <select
-                    id="facility_name"
-                    name="facility_name"
-                    onChange={(e) =>
-                        onChangeVal('facility_name', e.target.value)
-                    }
-                    value={participantForm.data.facility_name || ''}
-                    required
-                    className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                >
-                    <option value="">Select Facility</option>
-                    {selectedCluster?.facilities?.map(
-                        (facility: FacilityType, index) => (
-                            <option key={index} value={facility.facility_name}>
-                                {facility.facility_name}
-                            </option>
-                        ),
+                        <div className="flex flex-col">
+                            <Label htmlFor="age">Age</Label>
+                            <Input
+                                type="number"
+                                id="age"
+                                name="age"
+                                min={14}
+                                placeholder="21"
+                                value={participantForm.data.age || ''}
+                                onChange={(e) =>
+                                    onChangeVal('age', Number(e.target.value))
+                                }
+                                required
+                                className="mt-2"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mt-5 flex flex-col">
+                        <Label htmlFor="gender">Gender</Label>
+                        <Select
+                            value={participantForm.data.gender || ''}
+                            onValueChange={(value) =>
+                                onChangeVal('gender', value)
+                            }
+                        >
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Gender" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {gender.map((item, index) => (
+                                    <SelectItem key={index} value={item}>
+                                        {item}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="mt-5 flex flex-col">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                            type="email"
+                            placeholder="loremipsum@gmail.com"
+                            id="email"
+                            name="email"
+                            value={participantForm.data.email || ''}
+                            onChange={(e) =>
+                                onChangeVal('email', e.target.value)
+                            }
+                            required
+                            className="mt-2"
+                        />
+                    </div>
+
+                    <div className="mt-5">
+                        <div className="flex flex-col">
+                            <Label htmlFor="mobile_number">
+                                Mobile Number{' '}
+                                <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                id="mobile_number"
+                                name="mobile_number"
+                                type="text"
+                                inputMode="numeric"
+                                pattern="^(09|9)[0-9]{9}$"
+                                placeholder="09129873456"
+                                value={participantForm.data.mobile_number || ''}
+                                onChange={(e) =>
+                                    onChangeVal('mobile_number', e.target.value)
+                                }
+                                required
+                                className="mt-2"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {page + 1 === 2 && (
+                <div>
+                    <div className="mt-5 flex flex-col">
+                        <div className="flex flex-col">
+                            <Label htmlFor="designation">
+                                Designation{' '}
+                                <span className="text-red-500">*</span>
+                            </Label>
+
+                            <Select
+                                value={participantForm.data.designation || ''}
+                                onValueChange={(value) =>
+                                    onChangeVal('designation', value)
+                                }
+                            >
+                                <SelectTrigger className="mt-2 w-full">
+                                    <SelectValue placeholder="Select Designation" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {designations.map((item, index) => (
+                                        <SelectItem key={index} value={item}>
+                                            {item}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="mt-5 w-full">
+                            <Label htmlFor="cluster_id">
+                                Cluster List{' '}
+                                <span className="text-red-500">*</span>
+                            </Label>
+
+                            <Select
+                                value={String(
+                                    participantForm.data.cluster_id || '',
+                                )}
+                                onValueChange={(value) => {
+                                    const foundCluster = clusters?.find(
+                                        (cluster) =>
+                                            cluster.id === Number(value),
+                                    );
+
+                                    setSelectedCluster(foundCluster);
+                                    onChangeVal('cluster_id', value);
+                                    onChangeVal('facility_name', '');
+                                }}
+                            >
+                                <SelectTrigger className="mt-2 w-full">
+                                    <SelectValue placeholder="Select Cluster" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {clusters?.map((cluster, index) => (
+                                        <SelectItem
+                                            key={index}
+                                            value={String(cluster.id)}
+                                        >
+                                            {cluster.cluster_name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+
+                    <div className="mt-5 flex flex-col">
+                        <Label htmlFor="facility_name">
+                            Facilities <span className="text-red-500">*</span>
+                        </Label>
+
+                        <Select
+                            value={participantForm.data.facility_name || ''}
+                            onValueChange={(value) =>
+                                onChangeVal('facility_name', value)
+                            }
+                        >
+                            <SelectTrigger className="mt-2 w-full">
+                                <SelectValue placeholder="Select Facility" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {selectedCluster?.facilities?.map(
+                                    (facility: FacilityType, index) => (
+                                        <SelectItem
+                                            key={index}
+                                            value={facility.facility_name}
+                                        >
+                                            {facility.facility_name}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <FieldGroup className="mt-5 flex flex-row items-center gap-2">
+                        <Switch
+                            checked={!!participantForm.data.cpd}
+                            onCheckedChange={(checked) =>
+                                onChangeVal('cpd', checked)
+                            }
+                        />
+                        <FieldLabel>CPD</FieldLabel>
+                    </FieldGroup>
+
+                    {participantForm.data.cpd && (
+                        <FieldSet className="mt-5">
+                            <FieldGroup className="flex flex-col gap-4 md:flex-row">
+                                <Field className="flex-1">
+                                    <FieldLabel htmlFor="prc_license">
+                                        PRC License
+                                    </FieldLabel>
+                                    <Input
+                                        id="prc_license"
+                                        name="prc_license"
+                                        placeholder="123456"
+                                        value={
+                                            participantForm.data.prc_license ||
+                                            ''
+                                        }
+                                        onChange={(e) =>
+                                            onChangeVal(
+                                                'prc_license',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+
+                                <Field className="flex-1">
+                                    <FieldLabel htmlFor="expiry_date">
+                                        Expiry Date
+                                    </FieldLabel>
+                                    <Input
+                                        id="expiry_date"
+                                        name="expiry_date"
+                                        type="date"
+                                        value={
+                                            participantForm.data.expiry_date ||
+                                            ''
+                                        }
+                                        onChange={(e) =>
+                                            onChangeVal(
+                                                'expiry_date',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+                            </FieldGroup>
+                        </FieldSet>
                     )}
-                </select>
-            </div>
-            <div className="flex flex-col">
-                <Label htmlFor="email">Email</Label>
-                <input
-                    type="email"
-                    placeholder="loremipsum@gmail.com"
-                    id="email"
-                    name="email"
-                    onChange={(e) => onChangeVal('email', e.target.value)}
-                    value={participantForm.data.email || ''}
-                    required
-                    className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                />
+                </div>
+            )}
+
+            <div className="mt-5 flex gap-2">
+                <Checkbox id="terms" required />
+                <Label htmlFor="terms">
+                    <button
+                        type="button"
+                        onClick={() => toggleTerms((prev) => !prev)}
+                    >
+                        Accept terms and conditions
+                    </button>
+                </Label>
             </div>
 
-            <div className="gap-5">
-                <div className="col-span-2 flex flex-col">
-                    <Label htmlFor="mobile_number">
-                        Mobile Number
-                        <span className="text-red-500">*</span>
-                    </Label>
-                    <input
-                        pattern="^(09|9)[0-9]{9}$"
-                        placeholder="09129873456"
-                        id="mobile_number"
-                        onChange={(e) =>
-                            onChangeVal('mobile_number', e.target.value)
-                        }
-                        value={participantForm.data.mobile_number || ''}
-                        name="mobile_number"
-                        inputMode="numeric"
-                        type="number"
-                        required
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                    />
+            <div>
+                <div className="flex flex-row gap-5">
+                    <Button
+                        className="w-full"
+                        type="button"
+                        disabled={page === 0}
+                        onClick={prevPage}
+                    >
+                        <ArrowLeft />
+                        Previous
+                    </Button>
+
+                    <Button
+                        type="button"
+                        className="w-full"
+                        disabled={page !== 0}
+                        onClick={nextPage}
+                    >
+                        Next
+                        <ArrowRight />
+                    </Button>
                 </div>
+
+                <Button
+                    type="submit"
+                    size="lg"
+                    disabled={!isFormClusterFormComplete}
+                    className={`mt-2 w-full transition-all ${
+                        isFormClusterFormComplete
+                            ? 'opacity-100 ring-2 ring-primary/30'
+                            : 'cursor-not-allowed opacity-50'
+                    }`}
+                >
+                    <User />
+                    Register
+                </Button>
             </div>
+
+            {isTermsShown && (
+                <TermsAndConditions
+                    isTermsShown={isTermsShown}
+                    toggleTerms={toggleTerms}
+                />
+            )}
         </div>
     );
 };
+
 export default RegisterClusterForms;
