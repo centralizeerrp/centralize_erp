@@ -20,6 +20,7 @@ const usePageHandler = ({
         last_name: participantForm.data.last_name,
         middle_initial: participantForm.data.middle_initial,
         age: participantForm.data.age,
+        
     };
     // Checks if there are empty fields
     const isValid = (value: string | number | undefined | null) => {
@@ -38,6 +39,7 @@ const usePageHandler = ({
     const nextPage = () => {
         // Check if first page is valid
         if (!isPageOneValid) {
+            console.log(pageOneMissing);
             toast.error(
                 `(${pageOneMissing.length}) required field/s are empty!`,
             );
