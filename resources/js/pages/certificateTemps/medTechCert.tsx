@@ -213,7 +213,7 @@ const MedTechCert = ({
           </div>
 
           <div className="text-center relative z-10 px-12">
-            <p className="text-[#2e2a5e] font-bold text-lg mb-0">
+            <p className={isCPD?`text-[#2e2a5e] font-bold text-lg mb-0`: `hidden`}>
               {accreditationCode ?? ""}
             </p>
 

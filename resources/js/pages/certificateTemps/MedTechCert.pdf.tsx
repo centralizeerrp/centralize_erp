@@ -406,7 +406,10 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
           </View>
 
           <View style={styles.body}>
-            <Text style={[styles.accreditation, styles.purple]}>{accreditationCode ?? ""}</Text>
+            {isCPD &&(
+                   <Text style={[styles.accreditation, styles.purple]}>{accreditationCode ?? ""}</Text>
+            )}
+         
             <Text style={[styles.awardThis, styles.purple]}>Award This</Text>
             <Text style={[styles.title, styles.purple]}>CERTIFICATE OF COMPLETION</Text>
             <Text style={[styles.certNo, styles.purple]}>(Certificate #26-{fac_id}-{data.id})</Text>

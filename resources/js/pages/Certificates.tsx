@@ -707,9 +707,10 @@ const Certificates = ({ events, filters }: Props) => {
                           onChange={(e) =>
                             setCpdValues(prev => ({ ...prev, [participant.id]: e.target.value }))
                           }
-                          className="h-8 w-20 text-center font-bold"
+                          className={participant.cpd ==1?`hidden`: `h-8 w-20 text-center font-bold`}
                           disabled={!isCPD}
                         />
+                        <p className={participant.cpd==1?`ml-2 text-xs text-muted-foreground text-red-800`: `hidden`}>NON CPD</p>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">

@@ -24,6 +24,7 @@ class RegisterController extends Controller
     }
     public function store(Request $request, Event $event)
     {
+          
         $fields = $request->validate([
             'first_name' => 'required|string',
             'middle_initial' => 'nullable|string',
@@ -31,6 +32,7 @@ class RegisterController extends Controller
             'suffix' => 'nullable|string',
             'designation' => 'required|string',
             'age' => 'required|integer',
+            'birthday' => 'required|date',
             'email' => 'required|email',
             'gender' => 'required|string',
             'mobile_number' => 'required|string',
@@ -168,6 +170,7 @@ class RegisterController extends Controller
             'suffix' => 'nullable|string',
             'designation' => 'required|string',
             'age' => 'required|integer',
+            'birthday' => 'required|date',
             'email' => 'required|email',
             'gender' => 'required|string',
             'mobile_number' => 'required|string',

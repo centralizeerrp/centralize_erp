@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect, type Dispatch, type SetStateAction } from 'react';
-import { toast } from 'sonner';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import toast from 'react-hot-toast';
 import { route } from 'ziggy-js';
 import {
     Dialog,
@@ -40,6 +40,8 @@ const AttendanceModal = ({
         });
     }, [participantAttendance]);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+const [attendanceChecked, setAttendanceChecked] = useState<any>(false);
+
     const handleSubmitAttendance = (e: any) => {
         e.preventDefault();
 
@@ -84,10 +86,12 @@ const AttendanceModal = ({
                         <Checkbox
                             checked={updateAttendance.data.hasAttended}
                             onCheckedChange={(checked) =>
-                                updateAttendance.setData(
+                                {updateAttendance.setData(
                                     'hasAttended',
                                     !!checked,
                                 )
+                            
+                            setAttendanceChecked(checked)}
                             }
                             required
                         ></Checkbox>
@@ -113,7 +117,7 @@ const AttendanceModal = ({
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        <Button type="submit" onClick={handleSubmitAttendance}>
+                        <Button type="submit" disabled={!attendanceChecked} onClick={handleSubmitAttendance}>
                             Save changes
                         </Button>
                     </DialogFooter>

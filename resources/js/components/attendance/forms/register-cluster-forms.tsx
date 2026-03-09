@@ -1,5 +1,5 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { designations, gender, suffix } from '@/constants/constant';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,33 @@ type RegisterClusterFormsType = {
         value: string | number | boolean,
     ) => void;
 };
+
+function computeAgeFromBirthday(birthdayISO?: string): number | null {
+    if (!birthdayISO) return null;
+
+    // expects YYYY-MM-DD
+    const parts = birthdayISO.split('-').map((p) => Number(p));
+    if (parts.length !== 3) return null;
+
+    const [y, m, d] = parts;
+    if (!y || !m || !d) return null;
+
+    const birthDate = new Date(y, m - 1, d);
+    if (Number.isNaN(birthDate.getTime())) return null;
+
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+        age -= 1;
+    }
+
+    if (age < 0) return null;
+    return age;
+}
 
 const RegisterClusterForms = ({
     clusters,
@@ -60,6 +87,20 @@ const RegisterClusterForms = ({
         event_type: 'Cluster',
         facility_name: '',
     });
+
+    // NEW: compute age from birthday and push into form (so it is submitted)
+    const derivedAge = useMemo(() => {
+        return computeAgeFromBirthday(participantForm.data.birthday);
+    }, [participantForm.data.birthday]);
+
+    useEffect(() => {
+        if (derivedAge === null) return;
+
+        if (participantForm.data.age !== derivedAge) {
+            onChangeVal('age', derivedAge);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [derivedAge]);
 
     return (
         <div
@@ -154,21 +195,27 @@ const RegisterClusterForms = ({
                             </Select>
                         </div>
 
+                        {/* CHANGED: Age input -> Birthday input (age computed + submitted) */}
                         <div className="flex flex-col">
-                            <Label htmlFor="age">Age</Label>
+                            <Label htmlFor="birthday">
+                                Birthday <span className="text-red-500">*</span>
+                            </Label>
                             <Input
-                                type="number"
-                                id="age"
-                                name="age"
-                                min={14}
-                                placeholder="21"
-                                value={participantForm.data.age || ''}
+                                type="date"
+                                id="birthday"
+                                name="birthday"
+                                value={participantForm.data.birthday || ''}
                                 onChange={(e) =>
-                                    onChangeVal('age', Number(e.target.value))
+                                    onChangeVal('birthday', e.target.value)
                                 }
                                 required
                                 className="mt-2"
                             />
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                {derivedAge === null
+                                    ? 'Age will be calculated automatically.'
+                                    : `Calculated age: ${derivedAge}`}
+                            </p>
                         </div>
                     </div>
 
