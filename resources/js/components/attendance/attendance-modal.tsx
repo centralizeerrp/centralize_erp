@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import {
     Dialog,
@@ -27,6 +27,8 @@ const AttendanceModal = ({
     attendanceModal,
     toggleAttendanceModal,
 }: AttendanceModal) => {
+    console.log(participantAttendance);
+
     const updateAttendance = useForm({
         hasAttended: false,
         hours_attended: 0,
@@ -53,11 +55,15 @@ const AttendanceModal = ({
             }),
             {
                 onSuccess: () => {
-                    toast.success('Updated Attendace!');
+                    toast.success('Updated Attendace!', {
+                        position: 'top-right',
+                    });
                     toggleAttendanceModal(false);
                 },
                 onError: (error) => {
-                    toast.error('Error updating attendace');
+                    toast.error('Error updating attendace', {
+                        position: 'top-right',
+                    });
                     console.log(error);
                 },
             },

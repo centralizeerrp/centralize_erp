@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AttendanceSubmissionController;
 use App\Http\Controllers\CertificatesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
@@ -15,11 +16,10 @@ use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
-use App\Models\Event;
+
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
-use PragmaRX\Google2FA\Support\QRCode;
+
 
 Route::get('/', function () {
     return Inertia::render('Index');
@@ -56,6 +56,13 @@ Route::get('attendance', [AttendanceController::class, 'index'])->name('attendan
 Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
 Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
 
+
+
+// AttendanceSubmission
+Route::get('attendance/event/{eventId}/qr', [AttendanceSubmissionController::class, 'show'])->name('attendanceSubmission.show')->middleware('auth');
+Route::get('attendance/event/{eventId}/verify', [AttendanceSubmissionController::class, 'verify'])->name('attendanceSubmission.verify');
+Route::patch('attendance/event/{eventId}/submit', [AttendanceSubmissionController::class, 'patch'])->name('attendanceSubmission.patch');
+
 // Survey
 Route::get('survey', [SurveyController::class, 'index'])->name('survey.index')->middleware('auth');
 Route::patch('survey/update/{survey}', [SurveyController::class, 'update'])->name('survey.update')->middleware('auth');
@@ -75,6 +82,8 @@ Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptCo
     ->name('exam.startAttempt');
 
 Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])
+
+
     ->name('examAttempts.submit');
 // SurveyResult
 Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');

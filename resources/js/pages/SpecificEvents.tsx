@@ -42,6 +42,7 @@ const SpecificEvents = ({
     filters,
     hasExam,
 }: any) => {
+    console.log(eventParticipants);
     const [isRegistrationModalShown, toggleRegistraionModal] =
         useState<boolean>(false);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =

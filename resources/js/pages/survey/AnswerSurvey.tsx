@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import { sub } from 'date-fns';
 import imgasd from '../../../../public/images/Likert/Strongly Disagree.png';
 import { AnimatePresence, motion } from 'motion/react';
+import { Star } from 'lucide-react';
 type qType = {
     category: string;
     created_at: string;
@@ -214,13 +215,24 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
                                                                     : 'bg-transparent opacity-80 ring-1 ring-muted',
                                                             ].join(' ')}
                                                         >
-                                                            <img
-                                                                src={imgSrc}
-                                                                alt={
-                                                                    option.label
-                                                                }
-                                                                className="h-20 w-20 object-contain"
-                                                            />
+                                                            {!isNaN(
+                                                                Number(
+                                                                    option.label,
+                                                                ),
+                                                            ) ? (
+                                                                <Star
+                                                                    fill="yellow"
+                                                                    size={30}
+                                                                ></Star>
+                                                            ) : (
+                                                                <img
+                                                                    src={imgSrc}
+                                                                    alt={
+                                                                        option.label
+                                                                    }
+                                                                    className="h-20 w-20 object-contain"
+                                                                />
+                                                            )}
                                                             <span
                                                                 className={[
                                                                     'texgt-center text-xs select-none',

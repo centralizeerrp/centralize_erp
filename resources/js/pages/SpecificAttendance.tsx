@@ -32,14 +32,14 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { useDebounce } from '@/hooks/useDebounce';
+
 import AppLayout from '@/layouts/app-layout';
-import eventParticipant from '@/routes/event-participant';
+
 import { BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import Lottie from 'lottie-react';
 import { ChartArea, MoreHorizontalIcon, User } from 'lucide-react';
-import { number } from 'motion/react';
+
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
@@ -139,7 +139,11 @@ const SpecificAttendance = ({
                 <Card className="">
                     <CardContent>
                         <Link
-                            href={route('user-register-event.show', {
+                            // href={route('user-register-event.show', {
+                            //     eventId: event.id,
+                            // })}
+
+                            href={route('attendanceSubmission.show', {
                                 eventId: event.id,
                             })}
                         >
@@ -199,7 +203,7 @@ const SpecificAttendance = ({
                             {event.type === 'Cluster' && (
                                 <TableHead>Facility</TableHead>
                             )}
-                            <TableHead>Total hours attended</TableHead>
+                            <TableHead>hours attended</TableHead>
                             <TableHead>Status</TableHead>
 
                             <TableHead className="text-right">

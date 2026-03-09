@@ -1,16 +1,24 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ChartColumnBig, QrCodeIcon } from 'lucide-react';
+import {
+    ChartColumnBig,
+    ChevronRight,
+    ClipboardList,
+    QrCodeIcon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { useState } from 'react';
 
 import { route } from 'ziggy-js';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
+import { TablePagination } from '@/components/event/table-pagination';
 
 const Survey = ({ surveys }: any) => {
+    console.log(surveys);
     const handleCreateEventNavigate = (surveyId: number, eventId: number) => {
         router.get(
             route('survey.showQr', {
@@ -23,35 +31,92 @@ const Survey = ({ surveys }: any) => {
         <AppLayout>
             <Head title="Survey" />
 
-            <div className="grid grid-cols-3 gap-1">
-                {surveys.data.map((survey: any) => (
-                    <Card className="mx-1 my-1 h-50">
-                        <CardContent>
-                            <CardHeader className="gap-5 border-b-2">
-                                <Label className="mb-2">
-                                    {survey.title} Evaluation Survey
-                                </Label>
+            <div className="space-y-6 p-6">
+                <div className="flex items-end justify-between">
+                    <div>
+                        <Label className="text-2xl font-semibold">
+                            Survey Results
+                        </Label>
+                        <div className="text-sm text-muted-foreground">
+                            View survey access, QR code, and participant
+                            results.
+                        </div>
+                    </div>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {(surveys?.data ?? []).map((survey: any) => (
+                        <Card
+                            key={survey.id}
+                            className="group transition-shadow hover:shadow-sm"
+                        >
+                            <CardHeader className="pb-3">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-start gap-3">
+                                        <div className="mt-0.5 rounded-md border bg-muted/40 p-2">
+                                            <ClipboardList className="h-5 w-5 text-muted-foreground" />
+                                        </div>
+
+                                        <div className="min-w-0">
+                                            <CardTitle className="text-base">
+                                                {survey.title} Evaluation Survey
+                                            </CardTitle>
+
+                                            <div className="mt-2 flex flex-wrap gap-2">
+                                                <Badge
+                                                    variant={
+                                                        survey.is_active
+                                                            ? 'default'
+                                                            : 'secondary'
+                                                    }
+                                                >
+                                                    {survey.is_active
+                                                        ? 'Active'
+                                                        : 'Inactive'}
+                                                </Badge>
+                                                <Badge variant="secondary">
+                                                    Survey
+                                                </Badge>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <ChevronRight className="h-5 w-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                                </div>
                             </CardHeader>
 
-                            <div className="mt-2 flex flex-col justify-between gap-5">
-                                <div className="flex flex-row items-center gap-5">
+                            <CardContent className="space-y-4">
+                                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
+                                    <div>
+                                        <div className="text-sm font-medium">
+                                            Survey Status
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            Enable or disable this survey
+                                        </div>
+                                    </div>
+
                                     <div className="flex items-center gap-2">
-                                        <Label className="">Is Active</Label>
+                                        <Label className="text-xs text-muted-foreground">
+                                            {survey.is_active ? 'On' : 'Off'}
+                                        </Label>
                                         <Switch
-                                            onCheckedChange={(e) => {
+                                            checked={survey.is_active || false}
+                                            onCheckedChange={(checked) => {
                                                 router.patch(
                                                     route('survey.update', {
                                                         survey: survey.id,
                                                     }),
                                                     {
-                                                        is_active: e,
+                                                        is_active: checked,
                                                     },
                                                 );
                                             }}
-                                            className="my-auto"
-                                            checked={survey.is_active || false}
-                                        ></Switch>
+                                        />
                                     </div>
+                                </div>
+
+                                <div className="flex flex-col gap-2 sm:flex-row">
                                     <Button
                                         onClick={() =>
                                             handleCreateEventNavigate(
@@ -59,25 +124,37 @@ const Survey = ({ surveys }: any) => {
                                                 survey.event_id,
                                             )
                                         }
+                                        className="flex-1 gap-2"
+                                        variant="outline"
                                     >
-                                        QR Code<QrCodeIcon></QrCodeIcon>
+                                        QR Code
+                                        <QrCodeIcon className="h-4 w-4" />
                                     </Button>
-                                    <Button asChild>
+
+                                    <Button asChild className="flex-1 gap-2">
                                         <Link
                                             href={route('survey.statistics', {
                                                 event: survey.event_id,
                                                 survey: survey.id,
                                             })}
                                         >
-                                            Show Results <ChartColumnBig />
+                                            Show Results
+                                            <ChartColumnBig className="h-4 w-4" />
                                         </Link>
                                     </Button>
                                 </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
+
+                                <div className="text-xs text-muted-foreground">
+                                    Manage survey access and view evaluation
+                                    results.
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
             </div>
+
+            <TablePagination links={surveys.links}></TablePagination>
         </AppLayout>
     );
 };

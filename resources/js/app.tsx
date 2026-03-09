@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import '../css/app.css';
 import { Toaster } from 'react-hot-toast';
 import { initializeTheme } from './hooks/use-appearance';
+import { Toaster as Test } from '@/components/ui/sonner';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -26,6 +27,7 @@ createInertiaApp({
                 <Toaster position="top-center" reverseOrder={false}></Toaster>
                 <QueryClientProvider client={queryClient}>
                     <App {...props} />
+                    <Test />
                 </QueryClientProvider>
             </StrictMode>,
         );

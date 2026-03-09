@@ -2,7 +2,8 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { useForm } from '@inertiajs/react';
 import type { Dispatch, SetStateAction } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
+
 import { route } from 'ziggy-js';
 
 type ParticpantHandlerType = {
@@ -78,7 +79,9 @@ export const participantHandler = ({
             }),
             {
                 onSuccess: () => {
-                    toast.success('User Updated!!');
+                    toast.success('User Updated!!', {
+                        position: 'top-center',
+                    });
                     if (toggleEditModal) toggleEditModal(false);
 
                     participantForm.reset();
@@ -88,7 +91,9 @@ export const participantHandler = ({
                 onError: (error) => {
                     console.log(error);
                     console.log(participantId);
-                    toast.error('Failed to Update!');
+                    toast.error('Failed to Update!', {
+                        position: 'top-center',
+                    });
                     return;
                 },
             },

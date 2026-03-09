@@ -423,6 +423,8 @@ class EventController extends Controller
             ->withQueryString();
 
 
+
+
         return Inertia::render(
             // Diko alam bat ganto
             "SpecificEvents",

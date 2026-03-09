@@ -15,8 +15,13 @@ import { EyeOffIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { router } from '@inertiajs/react';
 import { route } from 'ziggy-js';
-import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { ChangeEvent, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { useMutation } from '@tanstack/react-query';
+import { Html5Qrcode } from 'html5-qrcode';
+import useQrReader from '@/hooks/queries/useQrReader';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
 
 type VerifySurveyType = {
     survey: number;
@@ -24,7 +29,9 @@ type VerifySurveyType = {
 };
 
 const VerifySurvey = ({ survey, event }: VerifySurveyType) => {
-    const [verificationCode, setVerificationCode] = useState<string>();
+    const [verificationCode, setVerificationCode] = useState<
+        string | undefined
+    >();
 
     const verify = () => {
         router.post(
@@ -36,12 +43,20 @@ const VerifySurvey = ({ survey, event }: VerifySurveyType) => {
                 attendance_code: verificationCode,
             },
             {
+                onSuccess: () => {
+                    toast.success('Success scanning QR!');
+                },
                 onError: (e) => {
-                    toast.error(e.attendance_code);
+                    toast.error(e.attendance_code, {
+                        position: 'top-center',
+                    });
                 },
             },
         );
     };
+    const { inputRef, qr, textRef } = useQrReader({
+        setVerificationCode,
+    });
 
     return (
         <div className="flex min-h-screen w-screen items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950">
@@ -56,12 +71,30 @@ const VerifySurvey = ({ survey, event }: VerifySurveyType) => {
                             animationData={success}
                             className="h-50 w-auto"
                         ></Lottie>
+                        <div className="w-125" id="reader"></div>
+                        <Field className="max-w-sm">
+                            <FieldLabel htmlFor="inline-end-input">
+                                Uploade QR Code
+                            </FieldLabel>
+
+                            <Input
+                                ref={inputRef}
+                                type="file"
+                                onChange={qr.mutate}
+                                id="qr-reader"
+                                placeholder="Enter your Attendance code"
+                            />
+                        </Field>
+
+                        <Label className="my-5">OR</Label>
+
                         <Field className="max-w-sm">
                             <FieldLabel htmlFor="inline-end-input">
                                 Verification Code
                             </FieldLabel>
-                            <InputGroup>
+                            <InputGroup className="" ref={textRef}>
                                 <InputGroupInput
+                                    value={verificationCode ?? ''}
                                     onChange={(e) =>
                                         setVerificationCode(e.target.value)
                                     }
