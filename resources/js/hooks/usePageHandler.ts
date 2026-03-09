@@ -19,7 +19,7 @@ const usePageHandler = ({
         first_name: participantForm.data.first_name,
         last_name: participantForm.data.last_name,
         middle_initial: participantForm.data.middle_initial,
-        age: participantForm.data.age,
+        birthday: participantForm.data.birthday,
         
     };
     // Checks if there are empty fields
