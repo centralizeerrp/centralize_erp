@@ -38,7 +38,7 @@ class CertificatesController extends Controller
                 'eventMunicipality', // event_municipality in React
                 'eventBarangay'      // event_barangay in React
             ])
-            ->where('end_at', '<=', $today)
+            ->where('end_at', '>', $today)
             // NEW: search across ALL events (server-side), not just visible page
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
@@ -163,7 +163,7 @@ class CertificatesController extends Controller
             }
         }
 
-        $isCPD = $request->query('cpd') === 'true';
+        $isCPD = Participant::where('id', $participantId)->where('cpd', true)->exists();
         $cpdCode = $request->query('cpd_code', '');
 
         $totalHours = EventParticipant::where('participant_id', $participantId)

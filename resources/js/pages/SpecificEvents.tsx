@@ -122,6 +122,7 @@ const SpecificEvents = ({
                 middle_initial: selectedParticipant.middle_initial || '',
                 suffix: selectedParticipant.suffix || '',
                 age: Number(selectedParticipant.age) || 0,
+                birthday: selectedParticipant.birthday || '',
                 designation: selectedParticipant.designation || '',
                 gender: selectedParticipant.gender || '',
                 facility_name: selectedParticipant.facility_name || '',

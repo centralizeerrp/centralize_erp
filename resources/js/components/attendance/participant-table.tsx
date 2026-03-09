@@ -114,6 +114,7 @@ export const ParticipantTable = ({
                             <TableHead>ID</TableHead>
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
+                            <TableHead>Birthday</TableHead>
                             <TableHead>Age</TableHead>
                             <TableHead>Gender</TableHead>
                             <TableHead>Designation</TableHead>
@@ -142,6 +143,7 @@ export const ParticipantTable = ({
                                     {item.participant.middle_initial}.
                                 </TableCell>
                                 <TableCell>{item.participant.email}</TableCell>
+                                <TableCell>{new Date(item.participant.birthday).toLocaleDateString('en-US')}</TableCell>
                                 <TableCell>{item.participant.age}</TableCell>
                                 <TableCell>{item.participant.gender}</TableCell>
                                 <TableCell>

@@ -15,6 +15,7 @@ class Participant extends Model
         "suffix",
         "designation",
         "age",
+        "birthday",
         "email",
         "gender",
         "mobile_number",

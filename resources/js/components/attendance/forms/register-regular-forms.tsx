@@ -9,10 +9,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, User } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { Switch } from '@/components/ui/switch';
 
 import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
@@ -30,6 +29,33 @@ type RegisterClusterForms = {
 
     participantForm: InertiaFormProps<ParticipantType>;
 };
+
+function computeAgeFromBirthday(birthdayISO?: string): number | '' {
+    if (!birthdayISO) return '';
+    // expects YYYY-MM-DD
+    const parts = birthdayISO.split('-').map((p) => Number(p));
+    if (parts.length !== 3) return '';
+
+    const [y, m, d] = parts;
+    if (!y || !m || !d) return '';
+
+    const birthDate = new Date(y, m - 1, d);
+    if (Number.isNaN(birthDate.getTime())) return '';
+
+    const today = new Date();
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    // if birthday hasn't occurred yet this year, subtract 1
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+        age -= 1;
+    }
+
+    return age < 0 ? '' : age;
+}
+
 const RegisterRegularForms = ({
     facility_name,
     event_type,
@@ -49,6 +75,27 @@ const RegisterRegularForms = ({
     });
 
     const [isTermsShown, toggleTerms] = useState<boolean>(false);
+
+    // Age is derived from birthday (source of truth)
+    const derivedAge = useMemo(() => {
+           console.log('Recomputing age from birthday:', participantForm.data.birthday);
+        return computeAgeFromBirthday(participantForm.data.birthday);
+     
+    }, [participantForm.data.birthday]);
+
+    // Ensure `age` is always computed + included in the payload (no visible input)
+    useEffect(() => {
+        if (derivedAge === '') return;
+
+        // only update if different to avoid extra renders
+        if (Number(participantForm.data.age) !== derivedAge) {
+            onChangeVal('age', derivedAge);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [derivedAge]);
+
+    console.log(participantForm.data);
+
     return (
         <div
             className="no-scrollbar -mx-4 flex flex-col gap-3 overflow-y-auto px-4"
@@ -120,6 +167,7 @@ const RegisterRegularForms = ({
                                 className="mt-2 rounded border px-2 py-2 shadow-2xs"
                             />
                         </div>
+
                         <div className="col-span-2 flex flex-col">
                             <Label htmlFor="suffix">Suffix</Label>
 
@@ -140,21 +188,29 @@ const RegisterRegularForms = ({
                                 </SelectContent>
                             </Select>
                         </div>
+
+                        {/* Birthday (source of truth for computed age) */}
                         <div className="flex flex-col">
-                            <Label htmlFor="age">Age</Label>
+                            <Label htmlFor="birthday">
+                                Birthday <span className="text-red-500">*</span>
+                            </Label>
                             <Input
                                 onChange={(e) =>
-                                    onChangeVal('age', e.target.value)
+                                    onChangeVal('birthday', e.target.value)
                                 }
-                                type="number"
-                                id="age"
-                                name="age"
+                                type="date"
+                                id="birthday"
+                                name="birthday"
                                 required
-                                placeholder="21"
-                                min={14}
-                                value={participantForm.data.age || ''}
+                                value={participantForm.data.birthday || ''}
                                 className="mt-2 rounded border px-2 py-2 shadow-2xs"
                             />
+                            {/* Optional: show computed age as read-only text (not an input) */}
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                {derivedAge === ''
+                                    ? 'Age will be calculated automatically.'
+                                    : `Calculated age: ${derivedAge}`}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -189,6 +245,7 @@ const RegisterRegularForms = ({
                                 </SelectContent>
                             </Select>
                         </div>
+
                         <div className="flex flex-col">
                             <Label htmlFor="gender">Gender</Label>
 
@@ -211,7 +268,6 @@ const RegisterRegularForms = ({
                         </div>
                     </div>
 
-                    {/* Facility only exist on training. Will skip this if event type is meeting or worskshop */}
                     {event_type === 'Training' ? (
                         <div className="flex flex-col">
                             <Label htmlFor="gender">
@@ -235,6 +291,7 @@ const RegisterRegularForms = ({
                     ) : (
                         <></>
                     )}
+
                     <div className="flex flex-col">
                         <Label htmlFor="email">Email</Label>
                         <Input
@@ -325,6 +382,7 @@ const RegisterRegularForms = ({
                             </FieldGroup>
                         </FieldSet>
                     )}
+
                     <div className="mt-5 flex gap-2">
                         <Checkbox id="terms" required />
                         <Label htmlFor="terms">
@@ -386,4 +444,5 @@ const RegisterRegularForms = ({
         </div>
     );
 };
-export default RegisterRegularForms;
+
+export default RegisterRegularForms;    

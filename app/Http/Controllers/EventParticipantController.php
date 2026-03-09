@@ -28,7 +28,7 @@ class EventParticipantController extends Controller
     public function store(Request $request, Event $event)
     {
 
-
+            
         $fields = $request->validate([
             'first_name' => 'required|string',
             'middle_initial' => 'nullable|string',
@@ -36,6 +36,7 @@ class EventParticipantController extends Controller
             'suffix' => 'nullable|string',
             'designation' => 'required|string',
             'age' => 'required|integer',
+            'birthday' => 'required|date',
             'email' => 'required|email',
             'gender' => 'required|string',
             'mobile_number' => 'required|string',
@@ -46,6 +47,7 @@ class EventParticipantController extends Controller
             'facility_name' => 'nullable|string'
         ]);
 
+          
         // Checks for existing participant
         $existingParticipant = Participant::where('email', $fields['email'])->where('first_name', $fields['first_name'])->where('last_name', $fields['last_name'])->first();
 
@@ -63,6 +65,7 @@ class EventParticipantController extends Controller
             $participantId = $existingParticipant->id;
         } else {
             // If not, create new participant
+              dd($fields);
             $newParticipant = Participant::create($fields);
 
             // And use that participant id instead
