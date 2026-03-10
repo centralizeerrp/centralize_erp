@@ -25,6 +25,7 @@ class Event extends Model
         'logo',
         'leader',
         'position',
+        'required_hours',
 
     ];
     protected function casts(): array

@@ -77,6 +77,8 @@ Route::get('examsResults', [ExamResultController::class, 'index'])->name('exams.
 Route::get('event/exam/{eventId}/{eventParticipantId}/start', [ExamAttemptController::class, 'start'])->name('exam.start');
 Route::get('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'verifyParticipantEligibility'])
     ->name('exam.verifyParticipantEligibility');
+Route::get('/exam-results/{eventId}/export', [ExamResultController::class, 'exportEvent'])
+    ->name('examResults.exportEvent');
 
 Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])
     ->name('exam.startAttempt');
