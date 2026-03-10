@@ -14,12 +14,15 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
+   
 use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use PragmaRX\Google2FA\Support\QRCode;
+
+
 
 Route::get('/', function () {
     return Inertia::render('Index');
@@ -92,9 +95,17 @@ Route::get('events/{eventId}/search', [EventParticipantController::class, 'searc
 
 // calendar of event 
 // TODO :
+
 Route::get('/calendar-of-event', [ActivitiesController::class, 'index'])
     ->middleware(['auth', 'verified'])
-    ->name('calendarOfActivies.index');
+    ->name('CalendarOfActivities');
+    
+
+Route::post('/activities', [ActivitiesController::class, 'store'])
+    ->middleware(['auth', 'verified'])
+    ->name('activities.store');
+
+    Route::get('/api/activities', [ActivitiesController::class, 'getActivities']);
 
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
