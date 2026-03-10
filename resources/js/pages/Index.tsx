@@ -58,7 +58,7 @@ export default function Login({ status }: Props) {
     const { appearance, updateAppearance } = useAppearance();
     const isDark = appearance === 'dark';
 
-    const [isDtsShown, toggleDts] = useState<boolean>(true);
+    const [isDtsShown, toggleDts] = useState<boolean>(false);
 
     const personalDataCollectedWithIcons: {
         label: string;

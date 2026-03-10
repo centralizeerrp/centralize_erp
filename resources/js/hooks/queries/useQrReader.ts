@@ -64,14 +64,6 @@ const useQrReader = ({ setVerificationCode }: useQrReader) => {
         },
     });
 
-    // const qrScanner = useMutation({
-    //     mutationKey: ['qrScanner'],
-    //     mutationFn: async () => {
-    //         const htmlScanner = new Html5Qrcode('qr-reader');
-
-    //         htmlScanner.start()
-    //     },
-    // });
     return { inputRef, qr, textRef };
 };
 

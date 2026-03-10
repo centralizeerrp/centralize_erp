@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import {
     Dialog,
@@ -40,7 +40,7 @@ const AttendanceModal = ({
         });
     }, [participantAttendance]);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const [attendanceChecked, setAttendanceChecked] = useState<any>(false);
+    const [attendanceChecked, setAttendanceChecked] = useState<any>(false);
 
     const handleSubmitAttendance = (e: any) => {
         e.preventDefault();
@@ -85,14 +85,14 @@ const [attendanceChecked, setAttendanceChecked] = useState<any>(false);
                     <div className="flex flex-row items-center gap-5">
                         <Checkbox
                             checked={updateAttendance.data.hasAttended}
-                            onCheckedChange={(checked) =>
-                                {updateAttendance.setData(
+                            onCheckedChange={(checked) => {
+                                updateAttendance.setData(
                                     'hasAttended',
                                     !!checked,
-                                )
-                            
-                            setAttendanceChecked(checked)}
-                            }
+                                );
+
+                                setAttendanceChecked(checked);
+                            }}
                             required
                         ></Checkbox>
                         <h1>Has this participant attended?</h1>
@@ -117,7 +117,7 @@ const [attendanceChecked, setAttendanceChecked] = useState<any>(false);
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        <Button type="submit" disabled={!attendanceChecked} onClick={handleSubmitAttendance}>
+                        <Button type="submit" onClick={handleSubmitAttendance}>
                             Save changes
                         </Button>
                     </DialogFooter>

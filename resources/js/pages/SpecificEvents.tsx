@@ -7,9 +7,9 @@ import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
 
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
-import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
-import { ParticipantTable } from '@/components/attendance/participant-table';
-import { TablePagination } from '@/components/event/table-pagination';
+import InvolvedFacilitiesModal from '@/components/event/involved-facilities-modal';
+import { ParticipantTable } from '@/components/event/participant-table';
+import { TablePagination } from '@/components/reusable/table-pagination';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,7 +29,7 @@ import AppLayout from '@/layouts/app-layout';
 import { DeleteConfirmation } from '@/components/reusable/delete-modal';
 
 import { CreateEvents } from '@/components/event/create-events';
-import { Header } from '@/components/attendance/header';
+import { Header } from '@/components/event/header';
 import {
     InputGroup,
     InputGroupAddon,

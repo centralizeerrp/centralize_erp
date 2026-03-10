@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { MoreHorizontalIcon } from 'lucide-react';
+import { ClipboardCheck, MoreHorizontalIcon } from 'lucide-react';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -20,7 +20,7 @@ import {
 
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import AttendanceModal from './attendance-modal';
+import AttendanceModal from '../attendance/attendance-modal';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import { router } from '@inertiajs/react';
@@ -30,17 +30,24 @@ import Lottie from 'lottie-react';
 import errorAnimation from '../../../lottie/NoResult.json';
 
 import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
+import AttendanceCodeModal from './attendance-code-modal';
 
 export const ParticipantTable = ({
     eventParticipants,
     handleEditClick,
     eventType,
 }: any) => {
+    // useStates for attendance isself
     const [attendanceModal, toggleAttendanceModal] = useState<boolean>(false);
     const [participantAttendance, setParticipantAttendance] = useState<any>();
 
+    // useStates for deletion of participants
     const [participantId, setParticipantId] = useState<number>();
     const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
+
+    const [attendanceCode, setAttendanceCode] = useState<string>();
+    const [attendanceCodeModal, toggleAttendanceCodeModal] =
+        useState<boolean>(false);
 
     const handleDelete = useCallback(() => {
         router.delete(
@@ -117,6 +124,11 @@ export const ParticipantTable = ({
         }
     };
 
+    const onShowAttendanceCode = (attendanceCode: string) => {
+        setAttendanceCode(attendanceCode);
+        toggleAttendanceCodeModal((prev) => !prev);
+    };
+
     return (
         <>
             {eventParticipants.length > 0 ? (
@@ -155,7 +167,11 @@ export const ParticipantTable = ({
                                     {item.participant.middle_initial}.
                                 </TableCell>
                                 <TableCell>{item.participant.email}</TableCell>
-                                <TableCell>{new Date(item.participant.birthday).toLocaleDateString('en-US')}</TableCell>
+                                <TableCell>
+                                    {new Date(
+                                        item.participant.birthday,
+                                    ).toLocaleDateString('en-US')}
+                                </TableCell>
                                 <TableCell>{item.participant.age}</TableCell>
                                 <TableCell>{item.participant.gender}</TableCell>
                                 <TableCell>
@@ -171,6 +187,7 @@ export const ParticipantTable = ({
                                         title={item.facility_name}
                                     >
                                         {item.facility_name}
+                                        {item.attendance_code}
                                     </TableCell>
                                 )}
 
@@ -182,14 +199,17 @@ export const ParticipantTable = ({
                                     <Popover>
                                         <PopoverTrigger asChild>
                                             <Button variant="outline">
-                                                Open popover
+                                                <ClipboardCheck></ClipboardCheck>
                                             </Button>
                                         </PopoverTrigger>
                                         <PopoverContent className="flex w-80 flex-wrap gap-2">
                                             {item.attendances.map(
                                                 (item: any, index: number) => (
                                                     <Button
-                                                        className={`bg-[${item.hours_attended_color_sceheme}]`}
+                                                        style={{
+                                                            backgroundColor:
+                                                                item.hours_attended_color_sceheme,
+                                                        }}
                                                         key={item.id}
                                                         onClick={() => {
                                                             setParticipantAttendance(
@@ -217,9 +237,6 @@ export const ParticipantTable = ({
                                                 className="size-8"
                                             >
                                                 <MoreHorizontalIcon />
-                                                <span className="sr-only">
-                                                    Open menu
-                                                </span>
                                             </Button>
                                         </DropdownMenuTrigger>
 
@@ -235,7 +252,19 @@ export const ParticipantTable = ({
                                                     Copy
                                                 </Button>
                                             </DropdownMenuItem>
-
+                                            <DropdownMenuItem asChild>
+                                                <Button
+                                                    onClick={() =>
+                                                        onShowAttendanceCode(
+                                                            item.attendance_code,
+                                                        )
+                                                    }
+                                                    variant="ghost"
+                                                    className="w-full justify-start"
+                                                >
+                                                    Attendance Code
+                                                </Button>
+                                            </DropdownMenuItem>
                                             <DropdownMenuItem asChild>
                                                 <Button
                                                     className="w-full justify-start"
@@ -292,6 +321,7 @@ export const ParticipantTable = ({
                 </Empty>
             )}
 
+            {/* Deletion of participants */}
             {participantId && (
                 <DeleteConfirmation
                     toggleDeleteModal={toggleDeleteModal}
@@ -300,12 +330,25 @@ export const ParticipantTable = ({
                 />
             )}
 
+            {/* Editing of attendance */}
             {participantAttendance && (
                 <AttendanceModal
                     participantAttendance={participantAttendance}
                     attendanceModal={attendanceModal}
                     toggleAttendanceModal={toggleAttendanceModal}
                 />
+            )}
+
+            {/* Showing of attendance code again */}
+            {attendanceCode && (
+                <AttendanceCodeModal
+                    attendanceCode={attendanceCode}
+                    attendanceCodeModal={attendanceCodeModal}
+                    toggleAttendanceCodeModal={() => {
+                        setAttendanceCode('');
+                        toggleAttendanceCodeModal((prev) => !prev);
+                    }}
+                ></AttendanceCodeModal>
             )}
         </>
     );
