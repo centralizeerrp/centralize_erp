@@ -15,7 +15,7 @@ type ClusterType = {
 };
 
 type EventType = {
-    id?: string;
+    id?: number;
     name: string;
     start_at: string;
     end_at: string;
@@ -62,16 +62,6 @@ type FacilityType = {
     province_code: string;
     municipality_code: string;
     barangay_code: string;
-};
-type AttendanceType = {
-    created_at: string;
-    date_on: string;
-    event_participants_id: number;
-    hasAttended: number;
-    hours_attended: number;
-    // THE ATTENDANCE ID
-    id: number;
-    updated_at: string;
 };
 
 type EagerLoadedParticipantType = {

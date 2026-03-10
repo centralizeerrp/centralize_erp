@@ -78,9 +78,11 @@ const RegisterRegularForms = ({
 
     // Age is derived from birthday (source of truth)
     const derivedAge = useMemo(() => {
-           console.log('Recomputing age from birthday:', participantForm.data.birthday);
+        console.log(
+            'Recomputing age from birthday:',
+            participantForm.data.birthday,
+        );
         return computeAgeFromBirthday(participantForm.data.birthday);
-     
     }, [participantForm.data.birthday]);
 
     // Ensure `age` is always computed + included in the payload (no visible input)
@@ -141,8 +143,8 @@ const RegisterRegularForms = ({
                         </div>
                     </div>
 
-                    <div className="mt-5 flex grid-cols-5 flex-col gap-5 md:grid">
-                        <div className="col-span-2 flex flex-col">
+                    <div className="mt-5 grid grid-cols-4 flex-col gap-5">
+                        <div className="col-span-1">
                             <Label htmlFor="truncate">
                                 Middle Initial{' '}
                                 <span className="text-red-500">*</span>
@@ -168,7 +170,7 @@ const RegisterRegularForms = ({
                             />
                         </div>
 
-                        <div className="col-span-2 flex flex-col">
+                        <div className="col-span-1 flex flex-col">
                             <Label htmlFor="suffix">Suffix</Label>
 
                             <Select
@@ -190,7 +192,7 @@ const RegisterRegularForms = ({
                         </div>
 
                         {/* Birthday (source of truth for computed age) */}
-                        <div className="flex flex-col">
+                        <div className="col-span-2">
                             <Label htmlFor="birthday">
                                 Birthday <span className="text-red-500">*</span>
                             </Label>
@@ -445,4 +447,4 @@ const RegisterRegularForms = ({
     );
 };
 
-export default RegisterRegularForms;    
+export default RegisterRegularForms;

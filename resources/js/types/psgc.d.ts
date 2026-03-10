@@ -59,4 +59,4 @@ type ParticipantType = {
 
     // for cluster assembly/Training type
     cluster_id?: string;
-};  
+};

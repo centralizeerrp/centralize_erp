@@ -147,8 +147,8 @@ const RegisterClusterForms = ({
                         </div>
                     </div>
 
-                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-5">
-                        <div className="flex flex-col md:col-span-2">
+                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-4">
+                        <div className="flex flex-col md:col-span-1">
                             <Label htmlFor="middle_initial">
                                 Middle Initial{' '}
                                 <span className="text-red-500">*</span>
@@ -174,7 +174,7 @@ const RegisterClusterForms = ({
                             />
                         </div>
 
-                        <div className="flex flex-col md:col-span-2">
+                        <div className="flex flex-col md:col-span-1">
                             <Label htmlFor="suffix">Suffix</Label>
                             <Select
                                 value={participantForm.data.suffix || ''}
@@ -196,7 +196,7 @@ const RegisterClusterForms = ({
                         </div>
 
                         {/* CHANGED: Age input -> Birthday input (age computed + submitted) */}
-                        <div className="flex flex-col">
+                        <div className="flex flex-col md:col-span-2">
                             <Label htmlFor="birthday">
                                 Birthday <span className="text-red-500">*</span>
                             </Label>
@@ -433,20 +433,19 @@ const RegisterClusterForms = ({
                             </FieldGroup>
                         </FieldSet>
                     )}
+                    <div className="mt-5 flex gap-2">
+                        <Checkbox id="terms" required />
+                        <Label htmlFor="terms">
+                            <button
+                                type="button"
+                                onClick={() => toggleTerms((prev) => !prev)}
+                            >
+                                Accept terms and conditions
+                            </button>
+                        </Label>
+                    </div>
                 </div>
             )}
-
-            <div className="mt-5 flex gap-2">
-                <Checkbox id="terms" required />
-                <Label htmlFor="terms">
-                    <button
-                        type="button"
-                        onClick={() => toggleTerms((prev) => !prev)}
-                    >
-                        Accept terms and conditions
-                    </button>
-                </Label>
-            </div>
 
             <div>
                 <div className="flex flex-row gap-5">

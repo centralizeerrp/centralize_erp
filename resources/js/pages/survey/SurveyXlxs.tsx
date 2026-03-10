@@ -1,4 +1,4 @@
-import { TablePagination } from '@/components/event/table-pagination';
+import { TablePagination } from '@/components/reusable/table-pagination';
 import { Button } from '@/components/ui/button';
 import {
     Table,
