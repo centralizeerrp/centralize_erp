@@ -60,63 +60,44 @@ class CertificatesController extends Controller
         ]);
     }
 
- public function getParticipants($eventId)
+// The reason it "can’t add" / doesn’t show is because you only set
+// $participant->total_hours_attended inside the `else` of:
+// if ($participant->pivot && $participant->pivot->cluster_id)
+//
+// So for Cluster participants (the common case), you never assign it.
+//
+// Fix: compute/attach total_hours_attended for EVERY participant first,
+// then do your cluster-specific enrichment.
+
+public function getParticipants($eventId)
 {
     try {
         $event = Event::findOrFail($eventId);
-        $eventFacID= $event->facilityCode->id ?? null;
+        $eventFacID = $event->facilityCode->id ?? null;
 
-        if ($event->type == "Cluster") {
-            $event->load('participants');
-            
+        $event->load('participants');
 
-            // Iterate through the participants and append the custom data
-         $event->participants->map(function ($participant) {
-    if ($participant->pivot && $participant->pivot->cluster_id) {
-        $clusterId = $participant->pivot->cluster_id;
-        $eventParticipant = EventParticipant::where('participant_id', $participant->id)
-            ->where('event_id', $participant->pivot->event_id)
-            ->first();
+       $event->load('participants');
 
-        // 1. Fetch Cluster details (Name and Logo)
-        $cluster = Cluster::find($clusterId);
-        $participant->cluster_name = $cluster?->cluster_name;
-        $participant->cluster_logo = $cluster?->logo;
-
-        // 2. Setup variables for Facility search
-        $targetFacilityName = $eventParticipant->facility_name ?? 'Unknown Facility';
-        $foundFacilityId = null;
-
-        // 3. Get all facility IDs associated with this specific cluster
-        $clusterFacilityIds = ClustersFacility::where('cluster_id', $clusterId)
-            ->pluck('facility_id')
-            ->toArray();
-
-        // 4. Find the Facility ID that matches the participant's facility name
-        if (!empty($clusterFacilityIds)) {
-            // Optimization: Fetch all matching facilities in one query
-            $matchingFacility = Facility::whereIn('id', $clusterFacilityIds)
-                ->where('facility_name', $targetFacilityName)
-                ->first();
-
-            if ($matchingFacility) {
-                $foundFacilityId = $matchingFacility->id;
-            }
-        }
-
-        // 5. Attach the Facility ID to the participant object
-        $participant->facility_id = $foundFacilityId;
-        $participant->facility_name = $targetFacilityName;
-    }
+$mapped = $event->participants->map(function ($participant) use ($eventId) {
+    $participant->total_hours_attended =
+        $participant->pivot->total_hours_attended
+        ?? EventParticipant::where('participant_id', $participant->id)
+            ->where('event_id', $eventId)
+            ->value('total_hours_attended')
+        ?? 0;
 
     return $participant;
 });
-        } else {
-            $event->load('participants');
+
+$event->setRelation('participants', $mapped);
+
+        if ($event->type !== "Cluster") {
             $event->facility_id = $eventFacID;
         }
 
         return response()->json($event);
+
     } catch (\Exception $e) {
         return response()->json(['error' => $e->getMessage()], 500);
     }
@@ -166,10 +147,16 @@ class CertificatesController extends Controller
         $isCPD = Participant::where('id', $participantId)->where('cpd', true)->exists();
         $cpdCode = $request->query('cpd_code', '');
 
-        $totalHours = EventParticipant::where('participant_id', $participantId)
+        $hoursAttended = EventParticipant::where('participant_id', $participantId)
             ->where('event_id', $event_id)
             ->first()
             ->total_hours_attended ?? 0;
+
+            $totalHours= $event->required_hours??0;
+
+         
+        
+        $isCompleted = $hoursAttended >= $totalHours;
 
         $participant = Participant::with(['events' => function ($query) use ($event_id) {
             $query->where('events.id', $event_id);
@@ -197,6 +184,8 @@ class CertificatesController extends Controller
             'isCPD' => $isCPD,
             'cpdCode' => $cpdCode,
             'totalHours' => $totalHours,
+            'participantHoursAttended' => $hoursAttended,
+            'isCompleted' => $isCompleted,
             'fac_id' => $fac_id,
             'selectedTopics' => $selectedTopics,
             'accreditationCode' => $accreditationCode,
@@ -204,6 +193,8 @@ class CertificatesController extends Controller
             'download' => $download,
             'logo' => $logo,
         ];
+
+      
 
         // --- PDF DOWNLOAD LOGIC (Browsershot::html) ---
         if ($download) {
@@ -217,13 +208,15 @@ class CertificatesController extends Controller
                 'isCPD' => $isCPD,
                 'cpdCode' => $cpdCode,
                 'totalHours' => $totalHours,
+                'isCompleted' => $isCompleted,
+                'participantHoursAttended' => $hoursAttended,
                 'fac_id' => $fac_id,
                 'selectedTopics' => $selectedTopics,
                 'accreditationCode' => $accreditationCode,
                 'includeWAHSignatories' => $includeWAHSignatories,
                 'logo' => $logo,
             ])->toResponse(request())->getContent();
-
+        
             return response()->streamDownload(function () use ($html) {
                 echo Browsershot::html($html)
                     ->setChromePath('C:\Program Files (x86)\Google\Chrome\Application\chrome.exe')

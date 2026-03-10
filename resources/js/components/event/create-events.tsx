@@ -189,7 +189,7 @@ export const CreateEvents = ({
                     </Select>
                 </div>
 
-                {/* ✅ FIX: correct condition + correct JSX syntax */}
+             
                 {isExamBankAllowed && (
                     <div className="mt-2 flex flex-col space-y-2">
                         <Label htmlFor="exam_bank" className="place-self-start">
@@ -284,6 +284,25 @@ export const CreateEvents = ({
                         placeholder="ex. Mayor/Kagawad/Kapitan"
                     />
                 </div>
+
+                {event.type === 'Cluster' || event.type === 'Training' && (
+                        <div className="flex flex-col">
+                    <Label htmlFor="required_hours">Required Number of Hours</Label>
+                    <Input
+                        id="required_hours"
+                        type='number'
+                        name="required_hours"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onChangeInput('required_hours', e.target.value)
+                        }
+                        value={event.required_hours}
+                        required
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        placeholder="ex. 8"
+                    />
+                </div>
+                )}
+                 
             </CardContent>
         </Card>,
     ];

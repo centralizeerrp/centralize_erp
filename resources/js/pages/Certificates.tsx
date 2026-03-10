@@ -301,6 +301,7 @@ const Certificates = ({ events, filters }: Props) => {
 
       const eventData = eventInfo;
 
+
       const doc = (
         <MedTechCertPdfDocument
           data={participant}
@@ -312,11 +313,12 @@ const Certificates = ({ events, filters }: Props) => {
           isCPD={isCPD}
           cpdCode={cpdValForUser}
           totalHours={
-            participant?.pivot?.total_hours_attended ??
-            eventData?.totalHours ??
-            eventData?.total_hours ??
-            0
+           eventData.required_hours
           }
+          participantHoursAttended={participant.total_hours_attended}
+        isCompleted={
+            participant.total_hours_attended >= eventData?.required_hours
+        }
           fac_id={eventData?.facility_id ?? participant?.facility_id ?? ""}
           selectedTopics={topicsSource}
           accreditationCode={accredCode}
@@ -707,10 +709,10 @@ const Certificates = ({ events, filters }: Props) => {
                           onChange={(e) =>
                             setCpdValues(prev => ({ ...prev, [participant.id]: e.target.value }))
                           }
-                          className={participant.cpd ==1?`hidden`: `h-8 w-20 text-center font-bold`}
-                          disabled={!isCPD}
+                          className={participant.cpd ==null?`hidden`: `h-8 w-20 text-center font-bold`}
+                          disabled={participant.cpd == 1?false:true}
                         />
-                        <p className={participant.cpd==1?`ml-2 text-xs text-muted-foreground text-red-800`: `hidden`}>NON CPD</p>
+                        <p className={participant.cpd==null?`ml-2 text-xs text-red-800`: `hidden`}>NON CPD</p>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">

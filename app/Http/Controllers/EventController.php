@@ -83,6 +83,7 @@ class EventController extends Controller
             'municipality' => 'string|required',
             'barangay' => 'string|required',
             'address' => 'string|required',
+            'required_hours' => 'nullable|integer',
 
             // clusters
             'clusters' => 'nullable|array',
@@ -214,6 +215,9 @@ class EventController extends Controller
             'municipality' => 'string|required',
             'barangay' => 'string|required',
             'address' => 'string|required',
+            'required_hours' => 'nullable|integer',
+
+             // clusters
 
 
             'clusters' => 'nullable|array',
