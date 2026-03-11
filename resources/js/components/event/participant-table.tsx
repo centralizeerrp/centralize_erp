@@ -31,11 +31,13 @@ import errorAnimation from '../../../lottie/NoResult.json';
 
 import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
 import AttendanceCodeModal from './attendance-code-modal';
+import event from '@/routes/event';
 
 export const ParticipantTable = ({
     eventParticipants,
     handleEditClick,
     eventType,
+    event_status
 }: any) => {
     // useStates for attendance isself
     const [attendanceModal, toggleAttendanceModal] = useState<boolean>(false);
@@ -196,11 +198,16 @@ export const ParticipantTable = ({
                                 </TableCell>
 
                                 <TableCell>
+                                    
                                     <Popover>
                                         <PopoverTrigger asChild>
-                                            <Button variant="outline">
-                                                <ClipboardCheck></ClipboardCheck>
-                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                disabled={event_status === 'Upcoming' || event_status === 'Finished'}
+                                                className="disabled:!cursor-not-allowed"
+                                                >
+                                                <ClipboardCheck />
+                                                </Button>
                                         </PopoverTrigger>
                                         <PopoverContent className="flex w-80 flex-wrap gap-2">
                                             {item.attendances.map(

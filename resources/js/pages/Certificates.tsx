@@ -939,7 +939,7 @@ const Certificates = ({ events, filters }: Props) => {
                                                             )
                                                         }
                                                         className={
-                                                            participant.cpd == 1
+                                                            participant.cpd == null
                                                                 ? `hidden`
                                                                 : `h-8 w-20 text-center font-bold`
                                                         }
@@ -947,7 +947,7 @@ const Certificates = ({ events, filters }: Props) => {
                                                     />
                                                     <p
                                                         className={
-                                                            participant.cpd == 1
+                                                            participant.cpd == null
                                                                 ? `ml-2 text-xs text-muted-foreground text-red-800`
                                                                 : `hidden`
                                                         }

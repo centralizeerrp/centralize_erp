@@ -85,6 +85,8 @@ const SpecificEvents = ({
         exportXLXS,
     } = useEventHandler();
 
+    console.log(currentEvent)
+
     useEffect(() => {
         if (event) {
             currentEvent.setData({
@@ -103,6 +105,8 @@ const SpecificEvents = ({
                 address: event.address || '',
                 leader: event.leader || '',
                 position: event.position || '',
+                required_hours: event.required_hours || 0,
+                exam_bank: event.exams?.[0]?.bank || '',
             });
         }
     }, [event]);
@@ -175,6 +179,8 @@ const SpecificEvents = ({
         });
     }, [event.id]);
 
+
+  console.log("eto yung event sa labas:" , event);
     return (
         <AppLayout>
             <Head title="Dashboard" />
@@ -259,6 +265,7 @@ const SpecificEvents = ({
                         event_id={event.id}
                         handleEditClick={handleEditClick}
                         eventType={event.type}
+                        event_status={event.status}
                     />
                 </Card>
 

@@ -32,6 +32,7 @@ type EventType = {
     exam_bank: string;
     leader: string;
     position: string;
+    required_hours: number;
     [key: string]: any;
 };
 
@@ -202,14 +203,10 @@ export const CreateEvents = ({
                                 onChangeInput('exam_bank', value)
                             }
                             required
-                            disabled={eventAction === 'Updating'}
+    
                         >
                             <SelectTrigger
-                                className={`mt-2 rounded border px-2 py-2 text-left ${
-                                    eventAction === 'Updating'
-                                        ? 'cursor-not-allowed'
-                                        : ''
-                                }`}
+                                className='mt-2 rounded border px-2 py-2 text-left'                  
                             >
                                 <SelectValue placeholder="Select Exam Type" />
                             </SelectTrigger>
@@ -307,6 +304,7 @@ export const CreateEvents = ({
         </Card>,
     ];
 
+    console.log("event from creation and upadting",event);
     return (
         <Dialog open={isCreateModalShown} onOpenChange={toggleCreateModal}>
             <DialogContent className="flex h-[85vh] min-w-[50%] flex-col">

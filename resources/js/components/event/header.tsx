@@ -104,7 +104,7 @@ export const Header = ({
                         Delete
                     </Button>
                     {hasExam && (
-                        <Button size="lg" onClick={exams}>
+                        <Button size="lg" onClick={exams} disabled={event.status !== 'Ongoing'}>
                             <NotebookText />
                             Exams
                         </Button>
