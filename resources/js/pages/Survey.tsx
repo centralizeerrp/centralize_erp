@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 
 import { useState } from 'react';
 
+import { Paperclip } from 'lucide-react';
+
 import { route } from 'ziggy-js';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -34,9 +36,13 @@ const Survey = ({ surveys }: any) => {
             <div className="space-y-6 p-6">
                 <div className="flex items-end justify-between">
                     <div>
-                        <Label className="text-2xl font-semibold">
-                            Survey Results
-                        </Label>
+                        <div className='flex gap-2'>
+                              <Paperclip className="h-8 w-8 text-primary" />
+                         <h1 className="text-4xl font-black tracking-tighter text-foreground uppercase">
+                        Survey Results
+                    </h1>
+                        </div>
+                      
                         <div className="text-sm text-muted-foreground">
                             View survey access, QR code, and participant
                             results.
