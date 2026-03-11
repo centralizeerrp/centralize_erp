@@ -16,7 +16,7 @@ import axios from 'axios';
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 import { MoreHorizontal, Trash2, Pencil, Mail, Plus, X } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -60,6 +60,14 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     const [statusFilter, setStatusFilter] = useState('all');
     const [isOpen, setIsOpen] = useState(false);
     const [participantsList, setParticipantsList] = useState([]);
+    const [errors, setErrors] = useState({
+        event: undefined,
+        email: undefined,
+        startDate: undefined,
+        endDate: undefined,
+        status: undefined,
+        participants: undefined,
+    });
     const [currentParticipant, setCurrentParticipant] = useState({
         name: '',
         email: '',
@@ -76,7 +84,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         endDate: null,
         status: '',
     });
-
+    const [showAddConfirm, setShowAddConfirm] = useState(false);
     const [searchTerms, setSearchTerms] = useState('');
     const [suggestions, setSuggestions] = useState([]);
     const [showDropdown, setShowDropdown] = useState(false);
@@ -129,7 +137,9 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         const email = currentParticipant.email.trim();
 
         if (!name || !email) {
-            alert('Both name and email are required.');
+            toast.success(
+                'You need to provide an name and email before clicking the plus button.',
+            );
             return;
         }
 
@@ -138,7 +148,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         );
 
         if (exists) {
-            alert('This email is already added.');
+            toast.success('This email is already added.');
             return;
         }
 
@@ -146,6 +156,10 @@ const CalendarOfActivities = ({ activitiess }: any) => {
 
         setCurrentParticipant({ name: '', email: '' });
         setSearchTerms('');
+
+        if (errors.participants) {
+            setErrors((prev) => ({ ...prev, participants: '' }));
+        }
     };
 
     const removeParticipant = (index) => {
@@ -157,17 +171,51 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`; // YYYY-MM-DD format
+        return `${year}-${month}-${day}`;
+    };
+
+    const validateForm = () => {
+        let valid = true;
+        const newErrors = {};
+
+        if (!formData.event) {
+            newErrors.event = 'Event name is required';
+            valid = false;
+        }
+        if (!formData.email) {
+            newErrors.email = 'Organizer email is required';
+            valid = false;
+        }
+        // Validate Start Date
+        if (!formData.startDate) {
+            newErrors.startDate = 'Start date is required';
+            valid = false;
+        }
+        // Validate End Date
+        if (!formData.endDate) {
+            newErrors.endDate = 'End date is required';
+            valid = false;
+        }
+        // Validate Status
+        if (!formData.status) {
+            newErrors.status = 'Please select a status';
+            valid = false;
+        }
+        // Participant validation
+        if (participantsList.length === 0) {
+            newErrors.participants = 'At least one participant is required';
+            valid = false;
+        }
+
+        setErrors(newErrors);
+        return valid;
     };
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (isSubmitting) return;
-        if (participantsList.length === 0) {
-            alert('Please add at least one participant.');
-            return;
-        }
+
         setIsSubmitting(true);
         try {
             const payload = {
@@ -211,13 +259,14 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 setFormData({
                     event: '',
                     email: '',
-                    startDate: '',
-                    endDate: '',
+                    startDate: null,
+                    endDate: null,
                     status: '',
                 });
                 setParticipantsList([]);
                 setCurrentParticipant({ name: '', email: '' });
                 setIsOpen(false);
+                setShowAddConfirm(false);
             }
         } catch (error: any) {
             console.error('Failed to save activity:', error);
@@ -257,6 +306,9 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         } catch (error) {
             console.error('Failed to delete activity:', error);
             alert('Could not delete the activity. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+            setDeleteId(null);
         }
     };
 
@@ -347,6 +399,14 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                             endDate: '',
                                             status: '',
                                         });
+                                        setErrors({
+                                            event: undefined,
+                                            email: undefined,
+                                            startDate: undefined,
+                                            endDate: undefined,
+                                            status: undefined,
+                                            participants: undefined,
+                                        });
 
                                         setParticipantsList([]);
                                         setCurrentParticipant({
@@ -383,14 +443,28 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                     placeholder="Event name"
                                                     required
                                                     value={formData.event}
-                                                    onChange={(e) =>
+                                                    onChange={(e) => {
                                                         setFormData({
                                                             ...formData,
                                                             event: e.target
                                                                 .value,
-                                                        })
+                                                        });
+                                                        setErrors({
+                                                            ...errors,
+                                                            event: undefined,
+                                                        });
+                                                    }}
+                                                    className={
+                                                        errors.event
+                                                            ? 'border-red-500'
+                                                            : ''
                                                     }
                                                 />
+                                                {errors.event && (
+                                                    <p className="mt-1 text-xs text-red-500">
+                                                        {errors.event}
+                                                    </p>
+                                                )}
                                             </div>
                                             <div className="grid gap-2">
                                                 <label className="text-sm font-medium">
@@ -401,14 +475,28 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                     type="email"
                                                     required
                                                     value={formData.email}
-                                                    onChange={(e) =>
+                                                    onChange={(e) => {
                                                         setFormData({
                                                             ...formData,
                                                             email: e.target
                                                                 .value,
-                                                        })
+                                                        });
+                                                        setErrors({
+                                                            ...errors,
+                                                            email: undefined,
+                                                        });
+                                                    }}
+                                                    className={
+                                                        errors.email
+                                                            ? 'border-red-500'
+                                                            : ''
                                                     }
                                                 />
+                                                {errors.email && (
+                                                    <p className="mt-1 text-xs text-red-500">
+                                                        {errors.email}
+                                                    </p>
+                                                )}
                                             </div>
 
                                             <div className="grid grid-cols-2 gap-4">
@@ -426,7 +514,11 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         <PopoverTrigger asChild>
                                                             <Button
                                                                 variant="outline"
-                                                                className="justify-start text-left font-normal"
+                                                                className={
+                                                                    errors.startDate
+                                                                        ? '!border-red-500'
+                                                                        : ''
+                                                                }
                                                             >
                                                                 <CalendarIcon className="mr-2 h-4 w-4" />
 
@@ -474,6 +566,13 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                                     : formData.endDate,
                                                                         },
                                                                     );
+
+                                                                    setErrors({
+                                                                        ...errors,
+                                                                        startDate:
+                                                                            undefined,
+                                                                    });
+
                                                                     setOpenStart(
                                                                         false,
                                                                     );
@@ -481,6 +580,11 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                             />
                                                         </PopoverContent>
                                                     </Popover>
+                                                    {errors.startDate && (
+                                                        <p className="mt-1 text-xs text-red-500">
+                                                            {errors.startDate}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <label className="text-sm font-medium">
@@ -496,7 +600,11 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         <PopoverTrigger asChild>
                                                             <Button
                                                                 variant="outline"
-                                                                className="justify-start text-left font-normal"
+                                                                className={
+                                                                    errors.endDate
+                                                                        ? '!border-red-500'
+                                                                        : ''
+                                                                }
                                                             >
                                                                 <CalendarIcon className="mr-2 h-4 w-4" />
 
@@ -539,6 +647,13 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                                 date,
                                                                         },
                                                                     );
+
+                                                                    setErrors({
+                                                                        ...errors,
+                                                                        endDate:
+                                                                            undefined,
+                                                                    });
+
                                                                     setOpenEnd(
                                                                         false,
                                                                     );
@@ -546,6 +661,11 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                             />
                                                         </PopoverContent>
                                                     </Popover>
+                                                    {errors.endDate && (
+                                                        <p className="mt-1 text-xs text-red-500">
+                                                            {errors.endDate}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
 
@@ -557,15 +677,25 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                 </label>
                                                 <Select
                                                     value={formData.status}
-                                                    onValueChange={(value) =>
+                                                    onValueChange={(value) => {
                                                         setFormData({
                                                             ...formData,
                                                             status: value,
-                                                        })
-                                                    }
+                                                        });
+                                                        setErrors({
+                                                            ...errors,
+                                                            status: undefined,
+                                                        });
+                                                    }}
                                                     required
                                                 >
-                                                    <SelectTrigger className="w-full">
+                                                    <SelectTrigger
+                                                        className={`w-full border ${
+                                                            errors.status
+                                                                ? 'border-red-500'
+                                                                : 'border-gray-300'
+                                                        } rounded-md`}
+                                                    >
                                                         <SelectValue placeholder="Select event status" />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -589,11 +719,18 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         </SelectItem>
                                                     </SelectContent>
                                                 </Select>
+                                                {errors.status && (
+                                                    <p className="mt-1 text-xs text-red-500">
+                                                        {errors.status}
+                                                    </p>
+                                                )}
                                             </div>
 
                                             <hr />
 
-                                            <div className="space-y-3">
+                                            <div
+                                                className={`space-y-3 ${errors.participants ? 'rounded-md border border-red-500 p-2' : ''}`}
+                                            >
                                                 <label className="text-sm font-semibold">
                                                     Invite Participants
                                                 </label>
@@ -602,12 +739,25 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         <Input
                                                             placeholder="Search Name..."
                                                             value={searchTerms}
-                                                            onChange={(e) =>
+                                                            onChange={(e) => {
                                                                 setSearchTerms(
                                                                     e.target
                                                                         .value,
-                                                                )
-                                                            }
+                                                                );
+                                                                if (
+                                                                    errors.participants
+                                                                ) {
+                                                                    setErrors(
+                                                                        (
+                                                                            prev,
+                                                                        ) => ({
+                                                                            ...prev,
+                                                                            participants:
+                                                                                '',
+                                                                        }),
+                                                                    );
+                                                                }
+                                                            }}
                                                             onFocus={() =>
                                                                 suggestions.length >
                                                                     0 &&
@@ -664,12 +814,12 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                     </div>
 
                                                     <Input
-                                                        className="flex-1"
+                                                        readOnly
                                                         placeholder="Email"
                                                         value={
                                                             currentParticipant.email
                                                         }
-                                                        readOnly
+                                                        className="flex-1"
                                                     />
 
                                                     <Button
@@ -708,6 +858,11 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         )}
                                                     </div>
                                                 )}
+                                                {errors.participants && (
+                                                    <p className="mt-1 text-xs text-red-500">
+                                                        {errors.participants}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
 
@@ -724,22 +879,28 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         endDate: '',
                                                         status: '',
                                                     });
+                                                    setErrors({
+                                                        event: undefined,
+                                                        email: undefined,
+                                                        startDate: undefined,
+                                                        endDate: undefined,
+                                                        status: undefined,
+                                                        participants: undefined,
+                                                    });
                                                 }}
                                             >
                                                 Cancel
                                             </Button>
                                             <Button
-                                                type="submit"
+                                                type="button"
                                                 disabled={isSubmitting}
+                                                onClick={() => {
+                                                    if (validateForm()) {
+                                                        setShowAddConfirm(true);
+                                                    }
+                                                }}
                                             >
-                                                {isSubmitting ? (
-                                                    <span className="flex items-center gap-2">
-                                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                                        Saving...
-                                                    </span>
-                                                ) : (
-                                                    'Save Activity'
-                                                )}
+                                                Save Activity
                                             </Button>
                                         </div>
                                     </form>
@@ -885,7 +1046,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         <DropdownMenuItem
                                                             onClick={() =>
                                                                 alert(
-                                                                    'Edit logic here',
+                                                                    'Edit  here',
                                                                 )
                                                             }
                                                         >
@@ -899,7 +1060,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                 openDeleteDialog(
                                                                     item.id,
                                                                 )
-                                                            } // Changed this line
+                                                            }
                                                         >
                                                             <Trash2 className="mr-2 h-4 w-4" />
                                                             Delete Activity
@@ -951,6 +1112,39 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                             )}
                         </Button>
                     </div>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={showAddConfirm} onOpenChange={setShowAddConfirm}>
+                <DialogContent className="sm:max-w-[300px]">
+                    <DialogHeader>
+                        <DialogTitle>Are you sure?</DialogTitle>
+                        <DialogDescription>
+                            Do you want to add this event?
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleSave}>
+                        <div className="mt-4 flex justify-end gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setShowAddConfirm(false)}
+                            >
+                                Cancel
+                            </Button>
+
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting ? (
+                                    <span className="flex items-center gap-2">
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                        Creating...
+                                    </span>
+                                ) : (
+                                    'Create'
+                                )}
+                            </Button>
+                        </div>
+                    </form>
                 </DialogContent>
             </Dialog>
         </AppLayout>
