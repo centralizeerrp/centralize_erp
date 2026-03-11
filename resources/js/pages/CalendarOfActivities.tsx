@@ -4,10 +4,19 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+import { format } from 'date-fns';
+import { CalendarIcon } from 'lucide-react';
 import axios from 'axios';
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 import { MoreHorizontal, Trash2, Pencil, Mail, Plus, X } from 'lucide-react';
+import { toast } from 'sonner';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -56,16 +65,64 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         email: '',
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
-
+    const [openStart, setOpenStart] = useState(false);
+    const [openEnd, setOpenEnd] = useState(false);
     const [activities, setActivities] = useState([]);
 
     const [formData, setFormData] = useState({
         event: '',
         email: '',
-        startDate: '',
-        endDate: '',
+        startDate: null,
+        endDate: null,
         status: '',
     });
+
+    const [searchTerms, setSearchTerms] = useState('');
+    const [suggestions, setSuggestions] = useState([]);
+    const [showDropdown, setShowDropdown] = useState(false);
+    const today = new Date().toISOString().split('T')[0];
+    const [deleteId, setDeleteId] = useState(null);
+    const formatDate = (dateString) => {
+        if (!dateString) return '';
+
+        const date = new Date(dateString);
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const year = date.getFullYear();
+
+        return `${month}/${day}/${year}`;
+    };
+
+    useEffect(() => {
+        if (searchTerms.trim().length === 0) {
+            setCurrentParticipant({ name: '', email: '' });
+            setSuggestions([]);
+            setShowDropdown(false);
+            return;
+        }
+        const delayDebounceFn = setTimeout(() => {
+            if (searchTerms.trim().length > 1) {
+                axios
+                    .get(`/api/search-users?term=${searchTerms}`)
+                    .then((res) => {
+                        setSuggestions(res.data);
+                        setShowDropdown(true);
+                    })
+                    .catch((err) => console.error(err));
+            } else {
+                setSuggestions([]);
+                setShowDropdown(false);
+            }
+        }, 300);
+
+        return () => clearTimeout(delayDebounceFn);
+    }, [searchTerms]);
+
+    const handleSelect = (user) => {
+        setCurrentParticipant({ name: user.name, email: user.email });
+        setSearchTerms(user.name);
+        setShowDropdown(false);
+    };
 
     const addParticipant = () => {
         const name = currentParticipant.name.trim();
@@ -88,17 +145,25 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         setParticipantsList([...participantsList, { name, email }]);
 
         setCurrentParticipant({ name: '', email: '' });
+        setSearchTerms('');
     };
 
     const removeParticipant = (index) => {
         setParticipantsList(participantsList.filter((_, i) => i !== index));
     };
 
+    const formatLocalDate = (date) => {
+        if (!date) return null;
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`; // YYYY-MM-DD format
+    };
+
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (isSubmitting) return;
-        // Ensure at least one participant
         if (participantsList.length === 0) {
             alert('Please add at least one participant.');
             return;
@@ -108,8 +173,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
             const payload = {
                 event: formData.event,
                 email: formData.email,
-                startDate: formData.startDate,
-                endDate: formData.endDate,
+                startDate: formatLocalDate(formData.startDate),
+                endDate: formatLocalDate(formData.endDate),
                 status: formData.status,
                 participants: participantsList.map((p) => ({
                     name: p.name?.trim(),
@@ -139,6 +204,10 @@ const CalendarOfActivities = ({ activitiess }: any) => {
 
                 setActivities((prev) => [savedActivity, ...prev]);
 
+                toast.success('Activity Created', {
+                    description: 'Event activity create successfully',
+                });
+
                 setFormData({
                     event: '',
                     email: '',
@@ -160,13 +229,34 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 alert('Failed to save activity. Check console for details.');
             }
         } finally {
-            setIsSubmitting(false); // STOP LOADING
+            setIsSubmitting(false);
         }
     };
 
-    const handleDelete = (id) => {
-        if (confirm('Are you sure you want to delete this activity?')) {
-            setActivities(activities.filter((activity) => activity.id !== id));
+    const openDeleteDialog = (id) => {
+        setDeleteId(id);
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteId) return;
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        try {
+            const response = await axios.delete(`/activities/${deleteId}`);
+
+            if (response.data.success) {
+                setActivities((prev) =>
+                    prev.filter((activity) => activity.id !== deleteId),
+                );
+                toast.success('Activity Deleted', {
+                    description: 'Event activity deleted successfully.',
+                });
+
+                setDeleteId(null);
+            }
+        } catch (error) {
+            console.error('Failed to delete activity:', error);
+            alert('Could not delete the activity. Please try again.');
         }
     };
 
@@ -326,39 +416,136 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                     <label className="text-sm font-medium">
                                                         Start Date
                                                     </label>
-                                                    <Input
-                                                        type="date"
-                                                        required
-                                                        value={
-                                                            formData.startDate
+
+                                                    <Popover
+                                                        open={openStart}
+                                                        onOpenChange={
+                                                            setOpenStart
                                                         }
-                                                        onChange={(e) =>
-                                                            setFormData({
-                                                                ...formData,
-                                                                startDate:
-                                                                    e.target
-                                                                        .value,
-                                                            })
-                                                        }
-                                                    />
+                                                    >
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant="outline"
+                                                                className="justify-start text-left font-normal"
+                                                            >
+                                                                <CalendarIcon className="mr-2 h-4 w-4" />
+
+                                                                {formData.startDate
+                                                                    ? format(
+                                                                          formData.startDate,
+                                                                          'MM/dd/yyyy',
+                                                                      )
+                                                                    : 'Pick a date'}
+                                                            </Button>
+                                                        </PopoverTrigger>
+
+                                                        <PopoverContent className="w-auto p-0">
+                                                            <Calendar
+                                                                mode="single"
+                                                                selected={
+                                                                    formData.startDate
+                                                                }
+                                                                disabled={(
+                                                                    date,
+                                                                ) =>
+                                                                    date <
+                                                                    new Date(
+                                                                        new Date().setHours(
+                                                                            0,
+                                                                            0,
+                                                                            0,
+                                                                            0,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                onSelect={(
+                                                                    date,
+                                                                ) => {
+                                                                    setFormData(
+                                                                        {
+                                                                            ...formData,
+                                                                            startDate:
+                                                                                date,
+                                                                            endDate:
+                                                                                formData.endDate &&
+                                                                                formData.endDate <
+                                                                                    date
+                                                                                    ? null
+                                                                                    : formData.endDate,
+                                                                        },
+                                                                    );
+                                                                    setOpenStart(
+                                                                        false,
+                                                                    );
+                                                                }}
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <label className="text-sm font-medium">
                                                         End Date
                                                     </label>
-                                                    <Input
-                                                        type="date"
-                                                        required
-                                                        value={formData.endDate}
-                                                        onChange={(e) =>
-                                                            setFormData({
-                                                                ...formData,
-                                                                endDate:
-                                                                    e.target
-                                                                        .value,
-                                                            })
+
+                                                    <Popover
+                                                        open={openEnd}
+                                                        onOpenChange={
+                                                            setOpenEnd
                                                         }
-                                                    />
+                                                    >
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant="outline"
+                                                                className="justify-start text-left font-normal"
+                                                            >
+                                                                <CalendarIcon className="mr-2 h-4 w-4" />
+
+                                                                {formData.endDate
+                                                                    ? format(
+                                                                          formData.endDate,
+                                                                          'MM/dd/yyyy',
+                                                                      )
+                                                                    : 'Pick a date'}
+                                                            </Button>
+                                                        </PopoverTrigger>
+
+                                                        <PopoverContent className="w-auto p-0">
+                                                            <Calendar
+                                                                mode="single"
+                                                                selected={
+                                                                    formData.endDate
+                                                                }
+                                                                disabled={(
+                                                                    date,
+                                                                ) =>
+                                                                    date <
+                                                                    (formData.startDate ||
+                                                                        new Date(
+                                                                            new Date().setHours(
+                                                                                0,
+                                                                                0,
+                                                                                0,
+                                                                                0,
+                                                                            ),
+                                                                        ))
+                                                                }
+                                                                onSelect={(
+                                                                    date,
+                                                                ) => {
+                                                                    setFormData(
+                                                                        {
+                                                                            ...formData,
+                                                                            endDate:
+                                                                                date,
+                                                                        },
+                                                                    );
+                                                                    setOpenEnd(
+                                                                        false,
+                                                                    );
+                                                                }}
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
                                                 </div>
                                             </div>
 
@@ -376,6 +563,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                             status: value,
                                                         })
                                                     }
+                                                    required
                                                 >
                                                     <SelectTrigger className="w-full">
                                                         <SelectValue placeholder="Select event status" />
@@ -410,40 +598,80 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                     Invite Participants
                                                 </label>
                                                 <div className="flex gap-2">
-                                                    <Input
-                                                        placeholder="Name"
-                                                        value={
-                                                            currentParticipant.name
-                                                        }
-                                                        onChange={(e) =>
-                                                            setCurrentParticipant(
-                                                                {
-                                                                    ...currentParticipant,
-                                                                    name: e
-                                                                        .target
+                                                    <div className="relative flex-1">
+                                                        <Input
+                                                            placeholder="Search Name..."
+                                                            value={searchTerms}
+                                                            onChange={(e) =>
+                                                                setSearchTerms(
+                                                                    e.target
                                                                         .value,
-                                                                },
-                                                            )
-                                                        }
-                                                    />
+                                                                )
+                                                            }
+                                                            onFocus={() =>
+                                                                suggestions.length >
+                                                                    0 &&
+                                                                setShowDropdown(
+                                                                    true,
+                                                                )
+                                                            }
+                                                            onBlur={() =>
+                                                                setTimeout(
+                                                                    () =>
+                                                                        setShowDropdown(
+                                                                            false,
+                                                                        ),
+                                                                    200,
+                                                                )
+                                                            }
+                                                        />
+
+                                                        {showDropdown &&
+                                                            suggestions.length >
+                                                                0 && (
+                                                                <div className="absolute bottom-full z-50 mb-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-xl">
+                                                                    {suggestions.map(
+                                                                        (
+                                                                            user,
+                                                                            index,
+                                                                        ) => (
+                                                                            <div
+                                                                                key={
+                                                                                    index
+                                                                                }
+                                                                                className="cursor-pointer border-b px-4 py-2 last:border-0 hover:bg-blue-50"
+                                                                                onClick={() =>
+                                                                                    handleSelect(
+                                                                                        user,
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                <p className="text-sm font-bold text-gray-800">
+                                                                                    {
+                                                                                        user.name
+                                                                                    }
+                                                                                </p>
+                                                                                <p className="text-xs text-gray-500">
+                                                                                    {
+                                                                                        user.email
+                                                                                    }
+                                                                                </p>
+                                                                            </div>
+                                                                        ),
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                    </div>
 
                                                     <Input
+                                                        className="flex-1"
                                                         placeholder="Email"
-                                                        type="email"
                                                         value={
                                                             currentParticipant.email
                                                         }
-                                                        onChange={(e) =>
-                                                            setCurrentParticipant(
-                                                                {
-                                                                    ...currentParticipant,
-                                                                    email: e
-                                                                        .target
-                                                                        .value,
-                                                                },
-                                                            )
-                                                        }
+                                                        readOnly
                                                     />
+
                                                     <Button
                                                         type="button"
                                                         variant="secondary"
@@ -452,34 +680,34 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         <Plus className="h-4 w-4" />
                                                     </Button>
                                                 </div>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {participantsList.map(
-                                                        (p, index) => (
-                                                            <Badge
-                                                                key={index}
-                                                                variant="outline"
-                                                                className="flex items-center gap-1 px-2 py-1"
-                                                            >
-                                                                {p.name} (
-                                                                {p.email})
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={(
-                                                                        e,
-                                                                    ) => {
-                                                                        e.stopPropagation();
-                                                                        removeParticipant(
-                                                                            index,
-                                                                        );
-                                                                    }}
-                                                                    className="ml-1 flex items-center"
+                                                {participantsList.length >
+                                                    0 && (
+                                                    <div className="flex flex-wrap gap-2 pt-2">
+                                                        {participantsList.map(
+                                                            (p, index) => (
+                                                                <Badge
+                                                                    key={index}
+                                                                    variant="secondary"
+                                                                    className="flex items-center gap-1 px-2 py-1"
                                                                 >
-                                                                    <X className="h-3 w-3 text-gray-500 hover:text-red-500" />
-                                                                </button>
-                                                            </Badge>
-                                                        ),
-                                                    )}
-                                                </div>
+                                                                    {p.name} (
+                                                                    {p.email})
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            removeParticipant(
+                                                                                index,
+                                                                            )
+                                                                        }
+                                                                        className="ml-1"
+                                                                    >
+                                                                        <X className="h-3 w-3" />
+                                                                    </button>
+                                                                </Badge>
+                                                            ),
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
 
@@ -555,8 +783,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                 {item.email}
                                             </TableCell>
                                             <TableCell className="text-xs">
-                                                {item.startDate} to{' '}
-                                                {item.endDate}
+                                                {formatDate(item.startDate)} to{' '}
+                                                {formatDate(item.endDate)}
                                             </TableCell>
                                             <TableCell>
                                                 <Dialog>
@@ -636,7 +864,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="text-xs text-muted-foreground">
-                                                {item.createdAt}
+                                                {formatDate(item.createdAt)}
                                             </TableCell>
                                             <TableCell>
                                                 <DropdownMenu>
@@ -668,12 +896,12 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         <DropdownMenuItem
                                                             className="text-red-600"
                                                             onClick={() =>
-                                                                handleDelete(
+                                                                openDeleteDialog(
                                                                     item.id,
                                                                 )
-                                                            }
+                                                            } // Changed this line
                                                         >
-                                                            <Trash2 className="mr-2 h-4 w-4" />{' '}
+                                                            <Trash2 className="mr-2 h-4 w-4" />
                                                             Delete Activity
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
@@ -687,6 +915,44 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                     </div>
                 </CardContent>
             </Card>
+            <Dialog
+                open={!!deleteId}
+                onOpenChange={(open) => {
+                    if (!open) setDeleteId(null);
+                }}
+            >
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Confirm Deletion</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to delete this activity? This
+                            action cannot be undone.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="mt-4 flex justify-end gap-3">
+                        <Button
+                            variant="outline"
+                            onClick={() => setDeleteId(null)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            disabled={isSubmitting}
+                            onClick={confirmDelete}
+                        >
+                            {isSubmitting ? (
+                                <span className="flex items-center gap-2">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    Deleting...
+                                </span>
+                            ) : (
+                                'Delete Activity'
+                            )}
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 };

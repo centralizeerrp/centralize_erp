@@ -15,6 +15,7 @@ use Carbon\Carbon;
 class ActivitiesController extends Controller
 {
 
+
   public function index()
 {
     $activities = Activity::with('participants')->get()->map(function ($activity) {
@@ -39,6 +40,18 @@ class ActivitiesController extends Controller
     return Inertia::render('CalendarOfActivities', [
         'activitiess' => $activities,
     ]);
+}
+
+public function searchUsers(Request $request)
+{
+    $term = $request->query('term');
+
+    $results = DB::table('activity_users')
+        ->where('name', 'LIKE', '%' . $term . '%')
+        ->orWhere('email', 'LIKE', '%' . $term . '%')
+        ->get(['name', 'email']);
+
+    return response()->json($results);
 }
 
 public function store(Request $request): \Illuminate\Http\JsonResponse
@@ -82,18 +95,16 @@ public function store(Request $request): \Illuminate\Http\JsonResponse
     $calendar = $googleService->calendar();
     $calendarId = 'c_b6cdbe39e1e0c8a8ae12f63c5a0a83676770048dab630bf1ab25b8207bf2f672@group.calendar.google.com';
     
+$start = new \DateTime($validated['startDate']);
+$end = new \DateTime($validated['endDate']);
+
+$end->modify('+1 day');
 
   $event = new \Google\Service\Calendar\Event([
     'summary' => $validated['event'],
     'description' => "Participants:\n" . $participantNames,
-    'start' => [
-    'dateTime' => \Carbon\Carbon::parse($validated['startDate'])->setTime(9, 0)->toRfc3339String(),
-    'timeZone' => 'Asia/Manila'
-],
-'end' => [
-    'dateTime' => \Carbon\Carbon::parse($validated['endDate'])->setTime(17, 0)->toRfc3339String(),
-    'timeZone' => 'Asia/Manila'
-],
+    'start'       => ['date' => $start->format('Y-m-d')],
+    'end'         => ['date' => $end->format('Y-m-d')],
     'attendees' => collect($validated['participants'])->map(function($p) {
         return ['email' => $p['email']];
     })->toArray(),
@@ -152,14 +163,14 @@ public function store(Request $request): \Illuminate\Http\JsonResponse
     $sheetService->spreadsheets_values->update($spreadsheetId, $range, $body, $params);
 
 
-    $colorMap = [
-    'sure'      => ['red' => 0.29, 'green' => 0.53, 'blue' => 0.91], // #4a86e8
-    'not sure'  => ['red' => 1.00, 'green' => 0.60, 'blue' => 0.00], // #ff9900
-    'cancelled' => ['red' => 1.00, 'green' => 0.00, 'blue' => 0.00], // #FF0000
+   $colorMap = [
+    'sure'      => ['red' => 0.0, 'green' => 0.48, 'blue' => 0.95], 
+    'not sure'  => ['red' => 1.0, 'green' => 0.65, 'blue' => 0.0],   
+    'cancelled' => ['red' => 0.9, 'green' => 0.1, 'blue' => 0.1],   
 ];
 
     $statusKey = strtolower($validated['status'] ?? '');
-    $bgColor = $colorMap[$statusKey] ?? ['red' => 1, 'green' => 1, 'blue' => 1]; // Default White
+    $bgColor = $colorMap[$statusKey] ?? ['red' => 1, 'green' => 1, 'blue' => 1]; 
 
     $spreadsheet = $sheetService->spreadsheets->get($spreadsheetId);
     $targetSheetId = 0;
@@ -171,30 +182,35 @@ public function store(Request $request): \Illuminate\Http\JsonResponse
     }
 
     $requests = [
-        new \Google_Service_Sheets_Request([
-            'repeatCell' => [
-                'range' => [
-                    'sheetId' => $targetSheetId,
-                    'startRowIndex' => $targetRow - 1, // 0-indexed
-                    'endRowIndex' => $targetRow + 1,   // Colors both rows in the pair
-                    'startColumnIndex' => $columnIndex,
-                    'endColumnIndex' => $columnIndex + 1,
+    new \Google_Service_Sheets_Request([
+        'repeatCell' => [
+            'range' => [
+                'sheetId' => $targetSheetId,
+                'startRowIndex' => $targetRow - 1,
+                'endRowIndex' => $targetRow + 1,
+                'startColumnIndex' => $columnIndex,
+                'endColumnIndex' => $columnIndex + 1,
+            ],
+            'cell' => [
+                'userEnteredFormat' => [
+                    'backgroundColor' => $bgColor,
+                    'horizontalAlignment' => 'CENTER',
+                    'verticalAlignment' => 'MIDDLE',
+                    'wrapStrategy' => 'WRAP',
+                    'textFormat' => [
+                        'bold' => true,
+                        'foregroundColor' => [
+                            'red' => 1.0,
+                            'green' => 1.0,
+                            'blue' => 1.0,
+                        ],
+                    ],
                 ],
-                'cell' => [
-                    'userEnteredFormat' => [
-    'backgroundColor' => $bgColor,
-    'horizontalAlignment' => 'CENTER', // Centers text horizontally
-    'verticalAlignment' => 'MIDDLE',   // Centers text vertically
-    'textFormat' => [
-        'bold' => true,
-        'foregroundColor' => ['red' => 1.0, 'green' => 1.0, 'blue' => 1.0] // Pure White Text
-    ]
-]
-                ],
-                'fields' => 'userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment)'
-            ]
-        ])
-    ];
+            ],
+            'fields' => 'userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)'
+        ],
+    ]),
+];
 
     $batchUpdateRequest = new \Google_Service_Sheets_BatchUpdateSpreadsheetRequest(['requests' => $requests]);
     $sheetService->spreadsheets->batchUpdate($spreadsheetId, $batchUpdateRequest);
@@ -231,5 +247,137 @@ private function getNameFromNumber($num) {
         return $letter;
     }
 }
+
+public function destroy($id)
+{
+    try {
+        $activity = Activity::findOrFail($id);
+        $googleService = new GoogleService();
+
+        // --- 1. Delete from Google Calendar ---
+        if ($activity->google_event_id) {
+            try {
+                $calendar = $googleService->calendar();
+                // Use the specific Calendar ID from your store method
+                $calendarId = 'c_b6cdbe39e1e0c8a8ae12f63c5a0a83676770048dab630bf1ab25b8207bf2f672@group.calendar.google.com';
+                $calendar->events->delete($calendarId, $activity->google_event_id);
+            } catch (\Exception $e) {
+                Log::error("Google Calendar Delete Failed: " . $e->getMessage());
+            }
+        }
+
+        // --- 2. Delete from Google Sheets ---
+        try {
+            $this->removeFromSheets($activity->event_name);
+        } catch (\Exception $e) {
+            Log::error("Google Sheets Delete Failed: " . $e->getMessage());
+        }
+
+        // --- 3. Delete from Database ---
+        // Participants will be deleted automatically if cascade is on, 
+        // otherwise: ActivityParticipant::where('activity_id', $id)->delete();
+        $activity->delete();
+
+        return response()->json(['success' => true, 'message' => 'Activity deleted successfully']);
+
+    } catch (\Exception $e) {
+        Log::error("Deletion failed: " . $e->getMessage());
+        return response()->json(['success' => false, 'message' => 'Internal Server Error'], 500);
+    }
+}
+
+/**
+ * Helper to find and clear the event from the sheet
+ */
+private function removeFromSheets($eventName)
+{
+    $googleService = new GoogleService();
+    $sheetService = $googleService->sheets();
+    $spreadsheetId = '1qfC2MhygDsTM9t1bsWnnSwOZQQ3OEztcn-x5qCFOPhE';
+    $sheetName = 'calendarOfActivities';
+
+    // Fetch the entire sheet to find the text
+    $response = $sheetService->spreadsheets_values->get($spreadsheetId, "{$sheetName}!A:Z");
+    $rows = $response->getValues();
+
+    if (!$rows) return;
+
+    foreach ($rows as $rowIndex => $row) {
+        foreach ($row as $colIndex => $cellValue) {
+            if (trim($cellValue) === trim($eventName)) {
+                $colLetter = $this->getNameFromNumber($colIndex);
+                $rowNumber = $rowIndex + 1;
+                
+                // Clear the Event Title and the Participant list (the cell below it)
+                $range = "{$sheetName}!{$colLetter}{$rowNumber}:{$colLetter}" . ($rowNumber + 1);
+                $clearRequest = new \Google_Service_Sheets_ClearValuesRequest();
+                $sheetService->spreadsheets_values->clear($spreadsheetId, $range, $clearRequest);
+
+                // Optional: Reset formatting to white background
+                $this->resetCellFormat($spreadsheetId, $colIndex, $rowIndex);
+                return;
+            }
+        }
+    }
+}
+
+private function resetCellFormat($spreadsheetId, $colIndex, $rowIndex) {
+    $googleService = new GoogleService();
+    $sheetService = $googleService->sheets();
+    $sheetName = 'calendarOfActivities';
+
+    try {
+        // 1. Get the internal Sheet ID (GID) for the tab named 'calendarOfActivities'
+        $spreadsheet = $sheetService->spreadsheets->get($spreadsheetId);
+        $targetSheetId = 0;
+        foreach ($spreadsheet->getSheets() as $s) {
+            if ($s->getProperties()->getTitle() == $sheetName) {
+                $targetSheetId = $s->getProperties()->getSheetId();
+                break;
+            }
+        }
+
+        
+
+        // 2. Define the reset request
+        $requests = [
+            new \Google_Service_Sheets_Request([
+                'repeatCell' => [
+                    'range' => [
+                        'sheetId' => $targetSheetId,
+                        'startRowIndex' => $rowIndex,    // 0-based index
+                        'endRowIndex' => $rowIndex + 2,  // Resets the title cell and participant cell below
+                        'startColumnIndex' => $colIndex,
+                        'endColumnIndex' => $colIndex + 1,
+                    ],
+                    'cell' => [
+                        'userEnteredFormat' => [
+                            'backgroundColor' => ['red' => 1.0, 'green' => 1.0, 'blue' => 1.0], // White
+                            'horizontalAlignment' => 'LEFT',
+                            'verticalAlignment' => 'TOP',
+                            'textFormat' => [
+                                'bold' => false,
+                                'foregroundColor' => ['red' => 0.0, 'green' => 0.0, 'blue' => 0.0], // Black
+                            ],
+                        ],
+                    ],
+                    // Apply changes to background, alignment, and text format
+                    'fields' => 'userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment)'
+                ],
+            ]),
+        ];
+
+        $batchUpdateRequest = new \Google_Service_Sheets_BatchUpdateSpreadsheetRequest([
+            'requests' => $requests
+        ]);
+
+        $sheetService->spreadsheets->batchUpdate($spreadsheetId, $batchUpdateRequest);
+
+    } catch (\Exception $e) {
+        Log::error("Failed to reset Google Sheet format: " . $e->getMessage());
+    }
+}
+
+
 
 }

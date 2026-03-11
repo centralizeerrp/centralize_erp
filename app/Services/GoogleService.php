@@ -21,11 +21,7 @@ class GoogleService
             Sheets::SPREADSHEETS,
         ]);
 
-        /**
-         * DOMAIN-WIDE DELEGATION
-         * This line allows the Service Account to impersonate a real user.
-         * It fixes the "Service accounts cannot invite attendees" error.
-         */
+        
         $this->client->setSubject('info@wah.ph');
     }
 

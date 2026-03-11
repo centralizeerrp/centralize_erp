@@ -95,17 +95,15 @@ Route::get('events/{eventId}/search', [EventParticipantController::class, 'searc
 
 // calendar of event 
 // TODO :
-
 Route::get('/calendar-of-event', [ActivitiesController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('CalendarOfActivities');
-    
-
 Route::post('/activities', [ActivitiesController::class, 'store'])
     ->middleware(['auth', 'verified'])
     ->name('activities.store');
-
-    Route::get('/api/activities', [ActivitiesController::class, 'getActivities']);
+Route::get('/api/activities', [ActivitiesController::class, 'getActivities']);
+Route::get('/api/search-users', [ActivitiesController::class, 'searchUsers']);
+Route::delete('/activities/{id}', [ActivitiesController::class, 'destroy']); 
 
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
