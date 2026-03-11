@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AttendanceSubmissionController;
 use App\Http\Controllers\CertificatesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
    
@@ -19,8 +21,7 @@ use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
-use PragmaRX\Google2FA\Support\QRCode;
+
 
 
 
@@ -48,7 +49,7 @@ Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name
 
 // Register
 Route::post('register/{event}', [RegisterController::class, 'store'])->name('register-event.store');
-Route::put('user-update/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
+Route::put('event/{eventId}/udpate/user/{participant}', action: [RegisterController::class, 'update'])->middleware('auth')->name('update-user.update');
 Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
 Route::post('event-register/{event}', [RegisterController::class, 'userRegister'])->name('user-registration-form.post');
 Route::post('create-participant/{event}', [RegisterController::class, 'userCreate'])->name('create-participant-form.post');
@@ -57,6 +58,13 @@ Route::post('create-participant/{event}', [RegisterController::class, 'userCreat
 Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index')->middleware('auth');
 Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('attendance.show')->middleware('auth');
 Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
+
+
+
+// AttendanceSubmission
+Route::get('attendance/event/{eventId}/qr', [AttendanceSubmissionController::class, 'show'])->name('attendanceSubmission.show')->middleware('auth');
+Route::get('attendance/event/{eventId}/verify', [AttendanceSubmissionController::class, 'verify'])->name('attendanceSubmission.verify');
+Route::patch('attendance/event/{eventId}/submit', [AttendanceSubmissionController::class, 'patch'])->name('attendanceSubmission.patch');
 
 // Survey
 Route::get('survey', [SurveyController::class, 'index'])->name('survey.index')->middleware('auth');
@@ -72,12 +80,19 @@ Route::get('examsResults', [ExamResultController::class, 'index'])->name('exams.
 Route::get('event/exam/{eventId}/{eventParticipantId}/start', [ExamAttemptController::class, 'start'])->name('exam.start');
 Route::get('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'verifyParticipantEligibility'])
     ->name('exam.verifyParticipantEligibility');
+Route::get('/exam-results/{eventId}/export', [ExamResultController::class, 'exportEvent'])
+    ->name('examResults.exportEvent');
 
 Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])
     ->name('exam.startAttempt');
 
 Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])
+
+
     ->name('examAttempts.submit');
+// SurveyResult
+Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');
+Route::get('survey/{survey}/submission', [SurveyResultController::class, "index"])->middleware('auth')->name('submission.index');
 
 // Verification
 Route::get('event/{event}/survey/{survey}', [VerificationController::class, 'show'])->name('verification.show');
@@ -115,6 +130,7 @@ Route::post('/certificates/email-upload', [CertificatesController::class, 'email
 
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');
+Route::get('survey/export/{surveySubmissionId}', [SurveyResultController::class, 'export'])->name('survey.export')->middleware('auth');
 
 //QRScanner 
 Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { MoreHorizontalIcon } from 'lucide-react';
+import { ClipboardCheck, MoreHorizontalIcon } from 'lucide-react';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -20,8 +20,8 @@ import {
 
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import AttendanceModal from './attendance-modal';
-import toast from 'react-hot-toast';
+import AttendanceModal from '../attendance/attendance-modal';
+import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import { router } from '@inertiajs/react';
 import { DeleteConfirmation } from '../reusable/delete-modal';
@@ -30,17 +30,26 @@ import Lottie from 'lottie-react';
 import errorAnimation from '../../../lottie/NoResult.json';
 
 import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
+import AttendanceCodeModal from './attendance-code-modal';
+import event from '@/routes/event';
 
 export const ParticipantTable = ({
     eventParticipants,
     handleEditClick,
     eventType,
+    event_status
 }: any) => {
+    // useStates for attendance isself
     const [attendanceModal, toggleAttendanceModal] = useState<boolean>(false);
     const [participantAttendance, setParticipantAttendance] = useState<any>();
 
+    // useStates for deletion of participants
     const [participantId, setParticipantId] = useState<number>();
     const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
+
+    const [attendanceCode, setAttendanceCode] = useState<string>();
+    const [attendanceCodeModal, toggleAttendanceCodeModal] =
+        useState<boolean>(false);
 
     const handleDelete = useCallback(() => {
         router.delete(
@@ -56,6 +65,7 @@ export const ParticipantTable = ({
         );
     }, [participantId]);
 
+    // Zustand
     const setFacilitiesInUsed = useFacilitiesStore(
         (state) => state.setFacilitiesInUsed,
     );
@@ -63,7 +73,9 @@ export const ParticipantTable = ({
         (state) => state.facilitiesInUsed,
     );
 
+    // This is used for restricting deselect of facilities with already registered participants
     useEffect(() => {
+        // Load facilitiesInUsed on first render only!
         if (eventParticipants.length === 0 || facilitiesInUsed.length > 0)
             return;
 
@@ -71,11 +83,18 @@ export const ParticipantTable = ({
             (participant: any) => participant.facility_name,
         );
 
+        // Remove duplicates
         const filter: Set<string> = new Set(inUsed);
+        // Turn it into array then store it on zustand as global variable
         setFacilitiesInUsed(Array.from(filter));
     }, [eventParticipants, facilitiesInUsed]);
 
-    const toFullName = (p: any) => {
+    const toFullName = (p: {
+        last_name: string;
+        first_name: string;
+        middle_initial: string;
+        suffix: string;
+    }) => {
         const last = p?.last_name ?? '';
         const first = p?.first_name ?? '';
         const mi = p?.middle_initial ? ` ${p.middle_initial}.` : '';
@@ -88,9 +107,9 @@ export const ParticipantTable = ({
         const p = eventParticipant?.participant;
 
         const fullName = toFullName(p);
-        const pEmail= p?.email ?? '';
+        const pEmail = p?.email ?? '';
         const pAge = p?.age ?? '';
-        const pGender=p?.gender?? '';
+        const pGender = p?.gender ?? '';
         const designation = p?.designation ?? '';
         const mobile = p?.mobile_number ?? '';
 
@@ -101,8 +120,15 @@ export const ParticipantTable = ({
             await navigator.clipboard.writeText(tsv);
             toast.success('Copied to clipboard (3 columns).');
         } catch {
-            toast.error('Copy failed. (Your browser may block clipboard access)');
+            toast.error(
+                'Copy failed. (Your browser may block clipboard access)',
+            );
         }
+    };
+
+    const onShowAttendanceCode = (attendanceCode: string) => {
+        setAttendanceCode(attendanceCode);
+        toggleAttendanceCodeModal((prev) => !prev);
     };
 
     return (
@@ -114,6 +140,7 @@ export const ParticipantTable = ({
                             <TableHead>ID</TableHead>
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
+                            <TableHead>Birthday</TableHead>
                             <TableHead>Age</TableHead>
                             <TableHead>Gender</TableHead>
                             <TableHead>Designation</TableHead>
@@ -142,6 +169,11 @@ export const ParticipantTable = ({
                                     {item.participant.middle_initial}.
                                 </TableCell>
                                 <TableCell>{item.participant.email}</TableCell>
+                                <TableCell>
+                                    {new Date(
+                                        item.participant.birthday,
+                                    ).toLocaleDateString('en-US')}
+                                </TableCell>
                                 <TableCell>{item.participant.age}</TableCell>
                                 <TableCell>{item.participant.gender}</TableCell>
                                 <TableCell>
@@ -157,6 +189,7 @@ export const ParticipantTable = ({
                                         title={item.facility_name}
                                     >
                                         {item.facility_name}
+                                        {item.attendance_code}
                                     </TableCell>
                                 )}
 
@@ -165,16 +198,25 @@ export const ParticipantTable = ({
                                 </TableCell>
 
                                 <TableCell>
+                                    
                                     <Popover>
                                         <PopoverTrigger asChild>
-                                            <Button variant="outline">
-                                                Open popover
-                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                disabled={event_status === 'Upcoming' || event_status === 'Finished'}
+                                                className="disabled:!cursor-not-allowed"
+                                                >
+                                                <ClipboardCheck />
+                                                </Button>
                                         </PopoverTrigger>
                                         <PopoverContent className="flex w-80 flex-wrap gap-2">
                                             {item.attendances.map(
                                                 (item: any, index: number) => (
                                                     <Button
+                                                        style={{
+                                                            backgroundColor:
+                                                                item.hours_attended_color_sceheme,
+                                                        }}
                                                         key={item.id}
                                                         onClick={() => {
                                                             setParticipantAttendance(
@@ -202,9 +244,6 @@ export const ParticipantTable = ({
                                                 className="size-8"
                                             >
                                                 <MoreHorizontalIcon />
-                                                <span className="sr-only">
-                                                    Open menu
-                                                </span>
                                             </Button>
                                         </DropdownMenuTrigger>
 
@@ -217,10 +256,22 @@ export const ParticipantTable = ({
                                                         copyFiveColumns(item)
                                                     }
                                                 >
-                                                    Copy 
+                                                    Copy
                                                 </Button>
                                             </DropdownMenuItem>
-
+                                            <DropdownMenuItem asChild>
+                                                <Button
+                                                    onClick={() =>
+                                                        onShowAttendanceCode(
+                                                            item.attendance_code,
+                                                        )
+                                                    }
+                                                    variant="ghost"
+                                                    className="w-full justify-start"
+                                                >
+                                                    Attendance Code
+                                                </Button>
+                                            </DropdownMenuItem>
                                             <DropdownMenuItem asChild>
                                                 <Button
                                                     className="w-full justify-start"
@@ -228,8 +279,10 @@ export const ParticipantTable = ({
                                                     onClick={() => {
                                                         const tmp = {
                                                             ...item.participant,
-                                                            cluster_id: item.cluster_id,
-                                                            facility_name: item.facility_name,
+                                                            cluster_id:
+                                                                item.cluster_id,
+                                                            facility_name:
+                                                                item.facility_name,
                                                         };
                                                         handleEditClick(tmp);
                                                     }}
@@ -243,7 +296,9 @@ export const ParticipantTable = ({
                                                     className="w-full justify-start"
                                                     variant="destructive"
                                                     onClick={() => {
-                                                        setParticipantId(item.id);
+                                                        setParticipantId(
+                                                            item.id,
+                                                        );
                                                         toggleDeleteModal(true);
                                                     }}
                                                 >
@@ -273,6 +328,7 @@ export const ParticipantTable = ({
                 </Empty>
             )}
 
+            {/* Deletion of participants */}
             {participantId && (
                 <DeleteConfirmation
                     toggleDeleteModal={toggleDeleteModal}
@@ -281,12 +337,25 @@ export const ParticipantTable = ({
                 />
             )}
 
+            {/* Editing of attendance */}
             {participantAttendance && (
                 <AttendanceModal
                     participantAttendance={participantAttendance}
                     attendanceModal={attendanceModal}
                     toggleAttendanceModal={toggleAttendanceModal}
                 />
+            )}
+
+            {/* Showing of attendance code again */}
+            {attendanceCode && (
+                <AttendanceCodeModal
+                    attendanceCode={attendanceCode}
+                    attendanceCodeModal={attendanceCodeModal}
+                    toggleAttendanceCodeModal={() => {
+                        setAttendanceCode('');
+                        toggleAttendanceCodeModal((prev) => !prev);
+                    }}
+                ></AttendanceCodeModal>
             )}
         </>
     );

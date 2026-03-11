@@ -23,4 +23,9 @@ class SurveySubmission extends Model
     {
         return $this->hasMany(EventParticipantAnswer::class, "survey_submission_id");
     }
+
+    public function eventParticipant()
+    {
+        return $this->belongsTo(EventParticipant::class, "event_participants_id");
+    }
 }

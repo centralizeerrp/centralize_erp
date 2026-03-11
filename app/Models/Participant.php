@@ -15,9 +15,13 @@ class Participant extends Model
         "suffix",
         "designation",
         "age",
+        "birthday",
         "email",
         "gender",
         "mobile_number",
+        "cpd",
+        "prc_license",
+        "expiry_date"
     ];
 
 
@@ -27,17 +31,17 @@ class Participant extends Model
     }
 
     public function clusters()
-{
-    // If the cluster_id is on the event_participant pivot table:
-    return $this->belongsTo(Cluster::class, 'cluster_id'); 
-}
+    {
+        // If the cluster_id is on the event_participant pivot table:
+        return $this->belongsTo(Cluster::class, 'cluster_id');
+    }
 
     public function events()
-{
-    return $this->belongsToMany(Event::class, 'event_participants', 'participant_id', 'event_id')
-                ->withPivot('registration_id')
-                ->withTimestamps();
-}
+    {
+        return $this->belongsToMany(Event::class, 'event_participants', 'participant_id', 'event_id')
+            ->withPivot('registration_id')
+            ->withTimestamps();
+    }
 
     // Diko pa alam ano ginagawa neto, dito muna sha
     // public function attendances()

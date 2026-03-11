@@ -5,13 +5,9 @@ import {
     Dialog,
     DialogClose,
     DialogContent,
-    DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-
-import { Switch } from "@/components/ui/switch"
 
 import {
     Select,
@@ -21,27 +17,31 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@radix-ui/react-label';
-import {
-    ChangeEvent,
-    Dispatch,
-    SetStateAction,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react';
+import { ChangeEvent, Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription } from '../ui/card';
 
 import { renderOptions } from './render-options';
 import { eventType } from '@/constants/constant';
-import { AnimatePresence, motion, scale } from 'motion/react';
-import { LucideAlignRight } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+
+type EventType = {
+    name: string;
+    start_at: string;
+    end_at: string;
+    type: string;
+    exam_bank: string;
+    leader: string;
+    position: string;
+    required_hours: number;
+    [key: string]: any;
+};
 
 type CreateEventsType = {
     isCreateModalShown: boolean;
     toggleCreateModal: Dispatch<SetStateAction<boolean>>;
     onSubmit: (e: any) => void;
     event: any;
-    onChangeInput: (fieldName: keyof EventType, value: any) => void;
+    onChangeInput: any
     regions: RegionsType[];
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
@@ -72,19 +72,39 @@ export const CreateEvents = ({
     eventAction,
 }: CreateEventsType) => {
     const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
-    const [questionBank, setQuestionBank] = useState<boolean>(false);
-  
 
-  useEffect(() => {
-   const examBank = questionBank ? "private" : "lgu";
-  onChangeInput("exam_bank" as any, examBank); 
+    const totalSteps = 3;
 
-    console.log(examBank)
-  }, [questionBank]);
+    // ✅ FIX: use `event.type` (not an undefined `type`)
+    const isExamBankAllowed = useMemo(() => {
+        return event?.type === 'Cluster' || event?.type === 'Training';
+    }, [event?.type]);
+
+    const go = (dir: number) => {
+        setStep(([prev]) => {
+            const tmp = prev + dir;
+            if (tmp < 0 || tmp >= totalSteps) return [prev, 0];
+            return [tmp, dir];
+        });
+    };
+
+    const stepsVariant = {
+        enter: (dir: number) => ({
+            x: dir > 0 ? 100 : -100,
+            opacity: 0,
+        }),
+        center: { x: 0, opacity: 1 },
+        exit: (dir: number) => ({
+            x: dir > 0 ? -100 : 100,
+            opacity: 0,
+        }),
+    };
+
+    const progress = ((step + 1) / totalSteps) * 100;
 
     const steps = [
         // STEP 1
-        <Card className="h-full">
+        <Card key="step-1" className="h-full">
             <CardContent className="flex h-full flex-col gap-5">
                 <div className="flex flex-col">
                     <Label htmlFor="name">Name</Label>
@@ -99,12 +119,8 @@ export const CreateEvents = ({
                         placeholder="Event Name"
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     />
-                       <div className="flex items-center space-x-2 mt-2">
-                          <Label htmlFor="facility-type">Private Facility</Label>
-      <Switch id="facility-type" checked={questionBank} onCheckedChange={() => setQuestionBank(!questionBank)} />
-    
-    </div>
                 </div>
+
                 <div className="flex flex-col">
                     <Label htmlFor="start_at">Start Date</Label>
                     <Input
@@ -120,8 +136,9 @@ export const CreateEvents = ({
                         min={new Date().toISOString().split('T')[0]}
                     />
                 </div>
+
                 <div className="flex flex-col">
-                    <Label htmlFor="end_date">End Date</Label>
+                    <Label htmlFor="end_at">End Date</Label>
                     <Input
                         value={event.end_at}
                         type="date"
@@ -136,16 +153,30 @@ export const CreateEvents = ({
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     />
                 </div>
+
                 <div className="flex flex-col">
                     <Label htmlFor="type">Type</Label>
                     <Select
                         value={event.type}
-                        onValueChange={(value) => onChangeInput('type', value)}
+                        onValueChange={(value) => {
+                            onChangeInput('type', value);
+
+                            // ✅ Optional but recommended:
+                            // when switching to a type that shouldn't have exam_bank,
+                            // clear it so validation doesn't break.
+                            if (value !== 'Cluster' && value !== 'Training') {
+                                onChangeInput('exam_bank', '');
+                            }
+                        }}
                         required
                         disabled={eventAction === 'Updating'}
                     >
                         <SelectTrigger
-                            className={`mt-2 rounded border px-2 py-2 text-left ${eventAction === 'Updating' ? 'cursor-not-allowed' : ''}`}
+                            className={`mt-2 rounded border px-2 py-2 text-left ${
+                                eventAction === 'Updating'
+                                    ? 'cursor-not-allowed'
+                                    : ''
+                            }`}
                         >
                             <SelectValue placeholder="Select Type" />
                         </SelectTrigger>
@@ -158,11 +189,46 @@ export const CreateEvents = ({
                         </SelectContent>
                     </Select>
                 </div>
+
+             
+                {isExamBankAllowed && (
+                    <div className="mt-2 flex flex-col space-y-2">
+                        <Label htmlFor="exam_bank" className="place-self-start">
+                            Exam Type
+                        </Label>
+
+                        <Select
+                            value={event.exam_bank ?? ''}
+                            onValueChange={(value) =>
+                                onChangeInput('exam_bank', value)
+                            }
+                            required
+    
+                        >
+                            <SelectTrigger
+                                className='mt-2 rounded border px-2 py-2 text-left'                  
+                            >
+                                <SelectValue placeholder="Select Exam Type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="private">
+                                    Private Facility Exam
+                                </SelectItem>
+                                <SelectItem value="lgu">
+                                    RHU/CHC Exam
+                                </SelectItem>
+                                <SelectItem value="specialized">
+                                    Specialized Facility Exam
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                )}
             </CardContent>
         </Card>,
-        // STEP 2
 
-        <>
+        // STEP 2
+        <div key="step-2">
             {renderOptions({
                 toRender: event.type,
                 event: event,
@@ -181,9 +247,10 @@ export const CreateEvents = ({
                     </CardContent>
                 </Card>
             )}
-        </>,
+        </div>,
+
         // STEP 3
-        <Card>
+        <Card key="step-3">
             <CardContent className="flex flex-col gap-5">
                 <div className="flex flex-col">
                     <Label htmlFor="leader">Name of Signatory</Label>
@@ -214,43 +281,45 @@ export const CreateEvents = ({
                         placeholder="ex. Mayor/Kagawad/Kapitan"
                     />
                 </div>
+
+                {event.type === 'Cluster' || event.type === 'Training' && (
+                        <div className="flex flex-col">
+                    <Label htmlFor="required_hours">Required Number of Hours</Label>
+                    <Input
+                        id="required_hours"
+                        type='number'
+                        name="required_hours"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onChangeInput('required_hours', e.target.value)
+                        }
+                        value={event.required_hours}
+                        required
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        placeholder="ex. 8"
+                    />
+                </div>
+                )}
+                 
             </CardContent>
         </Card>,
     ];
 
-    const totalSteps = 3;
-
-    const go = (direction: number) => {
-        setStep(([prev]) => {
-            // Adds the prev state to the direction the user is going
-            const tmp = prev + direction;
-            if (tmp < 0 || tmp >= totalSteps) return [prev, 0]; // Makes sures steps (3) does not exceed by just returning the prev value
-            return [tmp, direction];
-        });
-    };
-
-    const stepsVariant = {
-        enter: (direction: number) => ({
-            x: direction > 0 ? 100 : -100,
-            opacity: 0,
-        }),
-        center: { x: 0, opacity: 1 },
-        exit: (direction: number) => ({
-            x: direction > 0 ? -100 : 100,
-            opacity: 0,
-        }),
-    };
-
-    const progress = ((step + 1) / totalSteps) * 100;
+    console.log("event from creation and upadting",event);
     return (
         <Dialog open={isCreateModalShown} onOpenChange={toggleCreateModal}>
             <DialogContent className="flex h-[85vh] min-w-[50%] flex-col">
                 <form onSubmit={onSubmit} className="flex flex-1 flex-col">
                     <DialogHeader>
-                        <DialogTitle>Create Event</DialogTitle>
+                        <DialogTitle>
+                            {eventAction === 'Updating'
+                                ? 'Update Event'
+                                : 'Create Event'}
+                        </DialogTitle>
                         <CardDescription>
-                            Fill in the following to create an Event
+                            Fill in the following to {eventAction.toLowerCase()}{' '}
+                            an Event
                         </CardDescription>
+
                         {eventAction === 'Creating' && (
                             <div className="mx-3 h-2 w-full overflow-hidden rounded-full bg-muted">
                                 <motion.div
@@ -261,7 +330,7 @@ export const CreateEvents = ({
                                         duration: 0.35,
                                         ease: 'easeInOut',
                                     }}
-                                ></motion.div>
+                                />
                             </div>
                         )}
                     </DialogHeader>
@@ -281,15 +350,17 @@ export const CreateEvents = ({
                             </motion.div>
                         </AnimatePresence>
                     </div>
+
                     <div className="flex flex-row justify-between px-3">
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
+
                         <div className="flex flex-row gap-5">
                             <Button
                                 type="button"
                                 onClick={() => go(-1)}
-                                disabled={!(step !== 0)}
+                                disabled={step === 0}
                             >
                                 Prev
                             </Button>
@@ -297,16 +368,13 @@ export const CreateEvents = ({
                             <Button
                                 type="button"
                                 onClick={() => go(1)}
-                                disabled={!(step < totalSteps - 1)}
+                                disabled={step >= totalSteps - 1}
                             >
                                 Next
                             </Button>
                         </div>
 
-                        <Button
-                            type="submit"
-                            disabled={step !== totalSteps - 1}
-                        >
+                        <Button type="submit" disabled={step !== totalSteps - 1}>
                             {eventAction === 'Updating'
                                 ? 'Update Event'
                                 : 'Create Event'}

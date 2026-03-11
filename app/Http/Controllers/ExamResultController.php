@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\EventExamRecordsExport;
 use App\Models\Event;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ExamResultController extends Controller
 {
@@ -55,5 +57,17 @@ class ExamResultController extends Controller
         return Inertia::render('ExamResult', [
             'events' => $events,
         ]);
+    }
+
+    // NEW: download an Excel for one event
+    public function exportEvent(int $eventId)
+    {
+        // optional: authorization check here
+        $event = Event::select(['id', 'name'])->findOrFail($eventId);
+
+        $safe = preg_replace('/[\\\\\/:*?"<>|]+/', '-', $event->name);
+        $fileName = "exam-records-event-{$event->id}-{$safe}.xlsx";
+
+        return Excel::download(new EventExamRecordsExport($event->id), $fileName);
     }
 }

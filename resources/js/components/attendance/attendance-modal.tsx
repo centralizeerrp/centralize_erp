@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect, type Dispatch, type SetStateAction } from 'react';
-import toast from 'react-hot-toast';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import {
     Dialog,
@@ -27,6 +27,8 @@ const AttendanceModal = ({
     attendanceModal,
     toggleAttendanceModal,
 }: AttendanceModal) => {
+    console.log(participantAttendance);
+
     const updateAttendance = useForm({
         hasAttended: false,
         hours_attended: 0,
@@ -38,6 +40,8 @@ const AttendanceModal = ({
         });
     }, [participantAttendance]);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [attendanceChecked, setAttendanceChecked] = useState<any>(false);
+
     const handleSubmitAttendance = (e: any) => {
         e.preventDefault();
 
@@ -53,11 +57,15 @@ const AttendanceModal = ({
             }),
             {
                 onSuccess: () => {
-                    toast.success('Updated Attendace!');
+                    toast.success('Updated Attendace!', {
+                        position: 'top-right',
+                    });
                     toggleAttendanceModal(false);
                 },
                 onError: (error) => {
-                    toast.error('Error updating attendace');
+                    toast.error('Error updating attendace', {
+                        position: 'top-right',
+                    });
                     console.log(error);
                 },
             },
@@ -77,12 +85,14 @@ const AttendanceModal = ({
                     <div className="flex flex-row items-center gap-5">
                         <Checkbox
                             checked={updateAttendance.data.hasAttended}
-                            onCheckedChange={(checked) =>
+                            onCheckedChange={(checked) => {
                                 updateAttendance.setData(
                                     'hasAttended',
                                     !!checked,
-                                )
-                            }
+                                );
+
+                                setAttendanceChecked(checked);
+                            }}
                             required
                         ></Checkbox>
                         <h1>Has this participant attended?</h1>

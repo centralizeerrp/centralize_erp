@@ -5,10 +5,11 @@ import { Download, Plus, Search, User } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
+
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
-import InvolvedFacilitiesModal from '@/components/attendance/involved-facilities-modal';
-import { ParticipantTable } from '@/components/attendance/participant-table';
-import { TablePagination } from '@/components/event/table-pagination';
+import InvolvedFacilitiesModal from '@/components/event/involved-facilities-modal';
+import { ParticipantTable } from '@/components/event/participant-table';
+import { TablePagination } from '@/components/reusable/table-pagination';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,14 +29,20 @@ import AppLayout from '@/layouts/app-layout';
 import { DeleteConfirmation } from '@/components/reusable/delete-modal';
 
 import { CreateEvents } from '@/components/event/create-events';
-import { Header } from '@/components/attendance/header';
+import { Header } from '@/components/event/header';
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui/input-group';
 
-const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => {
+const SpecificEvents = ({
+    event,
+    eventParticipants,
+    filters,
+    hasExam,
+}: any) => {
+    console.log(eventParticipants);
     const [isRegistrationModalShown, toggleRegistraionModal] =
         useState<boolean>(false);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
@@ -78,6 +85,8 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
         exportXLXS,
     } = useEventHandler();
 
+    console.log(currentEvent)
+
     useEffect(() => {
         if (event) {
             currentEvent.setData({
@@ -96,6 +105,8 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                 address: event.address || '',
                 leader: event.leader || '',
                 position: event.position || '',
+                required_hours: event.required_hours || 0,
+                exam_bank: event.exams?.[0]?.bank || '',
             });
         }
     }, [event]);
@@ -116,12 +127,16 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                 middle_initial: selectedParticipant.middle_initial || '',
                 suffix: selectedParticipant.suffix || '',
                 age: Number(selectedParticipant.age) || 0,
+                birthday: selectedParticipant.birthday || '',
                 designation: selectedParticipant.designation || '',
                 gender: selectedParticipant.gender || '',
                 facility_name: selectedParticipant.facility_name || '',
                 email: selectedParticipant.email || '',
                 mobile_number: selectedParticipant.mobile_number || '',
                 cluster_id: selectedParticipant?.cluster_id || '',
+                cpd: selectedParticipant?.cpd || false,
+                prc_license: selectedParticipant.prc_license || '',
+                expiry_date: selectedParticipant.expiry_date || '',
             });
         } else {
             participantForm.reset();
@@ -164,6 +179,8 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
         });
     }, [event.id]);
 
+
+  console.log("eto yung event sa labas:" , event);
     return (
         <AppLayout>
             <Head title="Dashboard" />
@@ -248,6 +265,7 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                         event_id={event.id}
                         handleEditClick={handleEditClick}
                         eventType={event.type}
+                        event_status={event.status}
                     />
                 </Card>
 
@@ -260,7 +278,8 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                         <DialogHeader>
                             <DialogTitle>Event Exams</DialogTitle>
                             <DialogDescription>
-                                Tap the QR button to open the verification page, or scan it using a phone.
+                                Tap the QR button to open the verification page,
+                                or scan it using a phone.
                             </DialogDescription>
                         </DialogHeader>
 
@@ -270,15 +289,18 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                                 type="button"
                                 onClick={() => router.get(preVerifyUrl)}
                                 className={[
-                                    "group rounded-lg border bg-background p-4 text-left transition-colors",
-                                    "hover:bg-accent/40 focus:outline-none focus:ring-2 focus:ring-ring",
-                                ].join(" ")}
+                                    'group rounded-lg border bg-background p-4 text-left transition-colors',
+                                    'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                ].join(' ')}
                             >
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-base font-semibold">Pre Test</div>
+                                        <div className="text-base font-semibold">
+                                            Pre Test
+                                        </div>
                                         <div className="text-xs text-muted-foreground">
-                                            Click to open • Scan to open on phone
+                                            Click to open • Scan to open on
+                                            phone
                                         </div>
                                     </div>
                                     <div className="text-xs text-muted-foreground">
@@ -305,15 +327,18 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                                 type="button"
                                 onClick={() => router.get(postVerifyUrl)}
                                 className={[
-                                    "group rounded-lg border bg-background p-4 text-left transition-colors",
-                                    "hover:bg-accent/40 focus:outline-none focus:ring-2 focus:ring-ring",
-                                ].join(" ")}
+                                    'group rounded-lg border bg-background p-4 text-left transition-colors',
+                                    'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                ].join(' ')}
                             >
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-base font-semibold">Post Test</div>
+                                        <div className="text-base font-semibold">
+                                            Post Test
+                                        </div>
                                         <div className="text-xs text-muted-foreground">
-                                            Click to open • Scan to open on phone
+                                            Click to open • Scan to open on
+                                            phone
                                         </div>
                                     </div>
                                     <div className="text-xs text-muted-foreground">
@@ -354,7 +379,8 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                             <DialogHeader>
                                 <DialogTitle>Add a Participant</DialogTitle>
                                 <DialogDescription>
-                                    Fill the following fields to a new participant to the event
+                                    Fill the following fields to a new
+                                    participant to the event
                                 </DialogDescription>
                             </DialogHeader>
 
@@ -365,16 +391,6 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                                 participantForm: participantForm,
                                 onChangeVal: onChangeVal,
                             }) ?? <p></p>}
-
-                            <button
-                                type="submit"
-                                className="mt-3 flex w-full cursor-pointer justify-center gap-2 rounded border bg-white py-2 text-black"
-                            >
-                                <User />
-                                {selectedParticipant
-                                    ? 'Update Participant'
-                                    : 'Create Participant'}
-                            </button>
                         </form>
                     </DialogContent>
                 </Dialog>
@@ -399,8 +415,12 @@ const SpecificEvents = ({ event, eventParticipants, filters, hasExam }: any) => 
                 {/* MODALS */}
                 <InvolvedFacilitiesModal
                     clusters={event.clusters}
-                    isFacilitiesIncludedModalShown={isFacilitiesIncludedModalShown}
-                    toggleFacilitiesIncludedModal={toggleFacilitiesIncludedModal}
+                    isFacilitiesIncludedModalShown={
+                        isFacilitiesIncludedModalShown
+                    }
+                    toggleFacilitiesIncludedModal={
+                        toggleFacilitiesIncludedModal
+                    }
                 />
 
                 {isDeleteShown && (

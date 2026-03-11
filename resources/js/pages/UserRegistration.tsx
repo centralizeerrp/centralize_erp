@@ -6,24 +6,33 @@ import { route } from 'ziggy-js';
 import RenderRegisterForms from '@/components/attendance/forms/render-register-forms';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const UserRegistration = ({ event }: any) => {
     const participantForm = useForm<ParticipantType>();
+
     const onChangeVal = (
         fieldName: keyof ParticipantType,
-        value: string | number,
+        value: string | number | boolean,
     ) => {
         participantForm.setData(fieldName, value);
     };
 
     const onRegisterParticipant = (e: any) => {
         e.preventDefault();
+
         participantForm.transform((dataset) => {
+            let payload = { ...dataset };
             if (event.type === 'Training') {
-                return { ...dataset, facility_name: event.facility };
+                payload.facility_name = event.facility;
             }
-            return dataset;
+            if (!dataset.cpd) {
+                const { cpd, prc_license, expiry_date, ...rest } = payload;
+                return rest;
+            }
+            return payload;
         });
+
         participantForm.post(
             route('user-registration-form.post', { event: event.id }),
             {
@@ -32,8 +41,6 @@ const UserRegistration = ({ event }: any) => {
                 },
                 onError: (error) => {
                     console.log(participantForm.data);
-                    console.log(error);
-
                     toast.error('Failed to Register!');
                     return;
                 },
@@ -42,8 +49,8 @@ const UserRegistration = ({ event }: any) => {
     };
 
     return (
-        <div className="gradient-to-br to-purple-8000 relative flex min-h-screen min-w-screen items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950 px-6 md:justify-end">
-            <Card className="px-5-md min-h-[20%] w-full overflow-y-auto rounded-md md:w-[32%]">
+        <div className="gradient-to-br to-purple-8000 relative flex min-h-screen min-w-screen items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950 px-6">
+            <Card className="px-5-md ] min-w-[30%] overflow-y-auto rounded-md md:max-w-[50%]">
                 <CardHeader>
                     <h1 className="text-center text-xl font-extrabold">
                         Event Registration for {event.name}
@@ -68,14 +75,6 @@ const UserRegistration = ({ event }: any) => {
                                     participantForm: participantForm,
                                     onChangeVal: onChangeVal,
                                 })}
-                                <Button
-                                    type="submit"
-                                    size="lg"
-                                    className="mt-2 w-full"
-                                >
-                                    <User></User>
-                                    Register
-                                </Button>
                             </form>
                         </CardContent>
                     </Card>

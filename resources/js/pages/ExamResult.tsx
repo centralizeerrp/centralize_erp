@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -17,7 +17,9 @@ import {
   ClipboardList,
   FileBarChart2,
   ChevronRight,
+  Download,
 } from 'lucide-react';
+import { route } from 'ziggy-js';
 
 type Choice = {
   id: number;
@@ -249,9 +251,19 @@ export default function ExamResult({ events }: Props) {
 
                       <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                         <CalendarRange className="h-4 w-4" />
-                        <span className="truncate">
-                          {ev.start_at} - {ev.end_at}
-                        </span>
+                       <span className="truncate">
+  {new Date(ev.start_at).toLocaleDateString('en-US', {
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric',
+  })} 
+  - 
+  {new Date(ev.end_at).toLocaleDateString('en-US', {
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric',
+  })}
+</span>
                       </div>
 
                       <div className="mt-2 flex flex-wrap gap-2">
@@ -286,11 +298,32 @@ export default function ExamResult({ events }: Props) {
           <DialogContent className="min-w-[70%] max-h-[85vh] overflow-hidden">
             <div className="flex max-h-[85vh] flex-col">
               <DialogHeader className="shrink-0">
-                <DialogTitle>{selectedEvent?.name}</DialogTitle>
-                <DialogDescription>
-                  Click a score to view answers. Use Analytics to see which questions most people got
-                  wrong.
-                </DialogDescription>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <DialogTitle>{selectedEvent?.name}</DialogTitle>
+                    <DialogDescription>
+                      Click a score to view answers. Use Analytics to see which questions most people got
+                      wrong.
+                    </DialogDescription>
+                  </div>
+
+                  {/* DOWNLOAD EXCEL (Laravel-Excel) */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="gap-2"
+                    disabled={!selectedEvent}
+                    onClick={() => {
+                      if (!selectedEvent) return;
+                      window.location.href = route('examResults.exportEvent', {
+                        eventId: selectedEvent.id,
+                      });
+                    }}
+                  >
+                    <Download className="h-4 w-4" />
+                    Download Excel
+                  </Button>
+                </div>
               </DialogHeader>
 
               <div className="mt-4 grid gap-3 md:grid-cols-2 shrink-0">
@@ -366,8 +399,8 @@ export default function ExamResult({ events }: Props) {
                   {participants.map((row) => {
                     const p = row.participant?.participant;
 
-                    const preItems = getTotalItemsFromAttempt(row.pre);
-                    const postItems = getTotalItemsFromAttempt(row.post);
+                    const preItems = row.pre?.submitted_at ? getTotalItemsFromAttempt(row.pre) : 0;
+                    const postItems = row.post?.submitted_at ? getTotalItemsFromAttempt(row.post) : 0;
 
                     return (
                       <div

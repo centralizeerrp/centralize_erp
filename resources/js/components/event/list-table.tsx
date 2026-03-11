@@ -72,21 +72,25 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                                         >
                                             {item.name}
                                         </TableCell>
-                                     <TableCell>
-  {new Date(item.start_at).toLocaleDateString('en-US', {
-    month: '2-digit',
-    day: '2-digit',
-    year: 'numeric',
-  })}
-</TableCell>
+                                        <TableCell>
+                                            {new Date(
+                                                item.start_at,
+                                            ).toLocaleDateString('en-US', {
+                                                month: '2-digit',
+                                                day: '2-digit',
+                                                year: 'numeric',
+                                            })}
+                                        </TableCell>
 
-<TableCell>
-  {new Date(item.end_at).toLocaleDateString('en-US', {
-    month: '2-digit',
-    day: '2-digit',
-    year: 'numeric',
-  })}
-</TableCell>
+                                        <TableCell>
+                                            {new Date(
+                                                item.end_at,
+                                            ).toLocaleDateString('en-US', {
+                                                month: '2-digit',
+                                                day: '2-digit',
+                                                year: 'numeric',
+                                            })}
+                                        </TableCell>
                                         <TableCell>{item.type}</TableCell>
                                         <TableCell
                                             className="max-w-50 truncate"

@@ -45,7 +45,7 @@ export const suffix = [
     'VIII',
 ] as const;
 
-export const gender = ['male', 'female', 'others'] as const;
+export const gender = ['Male', 'Female', 'Others'] as const;
 
 export const designations = [
     'Barangay Health Worker',
@@ -69,8 +69,8 @@ export const designations = [
     'Sanitary Engineers',
     'Sanitation Inspector',
     "Women and Children's Protection Desk Officer",
-    "Facility Owner",
-    "Admin Officer"
+    'Facility Owner',
+    'Admin Officer',
 ] as const;
 
 export const choices = ['text', 'radio', 'multiple', 'rating'] as const;

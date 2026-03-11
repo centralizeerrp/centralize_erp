@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { pdf } from "@react-pdf/renderer";
 import { MedTechCertPdfDocument } from "./MedTechCert.pdf"; // adjust path if needed
+import { Certificate } from "crypto";
 
 async function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -24,14 +25,16 @@ const MedTechCert = ({
   isCPD,
   cpdCode,
   totalHours,
+  isCompleted,
   fac_id,
+  participantHoursAttended,
   selectedTopics,
   accreditationCode,
   includeWAHSignatories,
   logo,
 }: any) => {
   const certificateRef = useRef<HTMLDivElement | null>(null);
-
+console.log({ participantHoursAttended });
   const [downloading, setDownloading] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
 
@@ -64,7 +67,9 @@ const MedTechCert = ({
       barangay={barangay}
       isCPD={!!isCPD}
       cpdCode={cpdCode}
+      isCompleted={isCompleted}
       totalHours={totalHours}
+      participantHoursAttended={participantHoursAttended}
       fac_id={fac_id}
       selectedTopics={selectedTopics ?? []}
       accreditationCode={accreditationCode}
@@ -213,7 +218,7 @@ const MedTechCert = ({
           </div>
 
           <div className="text-center relative z-10 px-12">
-            <p className="text-[#2e2a5e] font-bold text-lg mb-0">
+            <p className={isCPD?`text-[#2e2a5e] font-bold text-lg mb-0`: `hidden`}>
               {accreditationCode ?? ""}
             </p>
 
@@ -222,7 +227,7 @@ const MedTechCert = ({
             </p>
 
             <h1 className="font-certificate text-[#2e2a5e] text-3xl font-serif font-black leading-tight">
-              CERTIFICATE OF COMPLETION
+              CERTIFICATE OF {isCompleted ? "COMPLETION" : "PARTICIPATION"}
             </h1>
 
             <p className="italic text-[#2e2a5e] text-sm">
@@ -280,8 +285,8 @@ const MedTechCert = ({
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 pl-10 text-black">
                 <p className="w-130 text-center text-md font-extrabold">
                   This certificate is awarded based on the participants’
-                  performance and attendance rating for the duration of the
-                  training. For this Certificate of Completion, the awardee
+                  performance and attendance rating for the duration of the 
+                  {" "+ eventData.type}. For this {isCompleted?"Certificate of Completion":"Certificate of Participation"}, the awardee
                   satisfactorily completed all the requirements for the
                   following EHR topics:
                 </p>
@@ -315,10 +320,15 @@ const MedTechCert = ({
             )}
 
             <div className="flex flex-col items-center">
-              <p className="text-[11px] font-bold px-10 leading-snug">
-                This further certifies that the awardee successfully completed
-                the required ({totalHours} hours) seminar and hands-on training.
-              </p>
+              {isCompleted?( <p className="text-[11px] font-bold px-10 leading-snug">
+                  This further certifies that the awardee successfully completed
+                  the required ({totalHours} hours) seminar and hands-on training.
+                </p>):(<p className="text-[11px] font-bold px-10 leading-snug">
+                 This further certifies that the awardees successfully participated in ({participantHoursAttended} hours) of the {eventData.type=="Cluster"?"Cluster Assembly":eventData.type} and hands-on training on the modules outlined above.
+                </p>)}
+               
+             
+                
 
               <p className="mt-4 mb-5 text-[11px] font-bold italic">
                 This certificate is awarded this {day}

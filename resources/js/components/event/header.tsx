@@ -5,7 +5,7 @@ import {
     Pencil,
     Trash,
     Link,
-    NotebookText 
+    NotebookText,
 } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { Card, CardContent } from '../ui/card';
@@ -28,7 +28,7 @@ export const Header = ({
     deleteEvent,
     involvedFacilities,
     exams,
-    hasExam
+    hasExam,
 }: HeaderType) => {
     return (
         <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
@@ -58,26 +58,34 @@ export const Header = ({
                         </div>
                     )}
                     <div className="mb-5 flex flex-row gap-5">
-    <CalendarCheck2 />
-    <p>
-        Start Date: {new Date(event.start_at).toLocaleDateString('en-US', {
-            month: '2-digit',
-            day: '2-digit',
-            year: 'numeric',
-        })}
-    </p>
-</div>
+                        <CalendarCheck2 />
+                        <p>
+                            Start Date:{' '}
+                            {new Date(event.start_at).toLocaleDateString(
+                                'en-US',
+                                {
+                                    month: '2-digit',
+                                    day: '2-digit',
+                                    year: 'numeric',
+                                },
+                            )}
+                        </p>
+                    </div>
 
-<div className="mb-2 flex flex-row gap-5">
-    <CalendarX2 />
-    <p>
-        End Date: {new Date(event.end_at).toLocaleDateString('en-US', {
-            month: '2-digit',
-            day: '2-digit',
-            year: 'numeric',
-        })}
-    </p>
-</div>
+                    <div className="mb-2 flex flex-row gap-5">
+                        <CalendarX2 />
+                        <p>
+                            End Date:{' '}
+                            {new Date(event.end_at).toLocaleDateString(
+                                'en-US',
+                                {
+                                    month: '2-digit',
+                                    day: '2-digit',
+                                    year: 'numeric',
+                                },
+                            )}
+                        </p>
+                    </div>
                 </div>
 
                 <div className="mt-5 flex flex-row gap-3">
@@ -95,14 +103,12 @@ export const Header = ({
                         <Trash />
                         Delete
                     </Button>
-                    {hasExam && ( <Button 
-                        size="lg"
-                        onClick={exams}
-                        >
-                         <NotebookText />
-                        Exams
-                    </Button>)}
-                   
+                    {hasExam && (
+                        <Button size="lg" onClick={exams} disabled={event.status !== 'Ongoing'}>
+                            <NotebookText />
+                            Exams
+                        </Button>
+                    )}
 
                     {event.type === 'Cluster' && (
                         <Button
@@ -113,8 +119,6 @@ export const Header = ({
                             <Building />
                             Involved Facilities
                         </Button>
-
-                        
                     )}
                 </div>
             </div>

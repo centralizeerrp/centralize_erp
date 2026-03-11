@@ -18,7 +18,9 @@ class SurveyController extends Controller
     public function index()
     {
 
-        $surveys = Survey::has('event')->latest()->paginate(10);
+        $surveys = Survey::has('event')->latest()->paginate(5);
+
+
         return Inertia::render("Survey", [
             "surveys" => $surveys
         ]);
@@ -53,7 +55,8 @@ class SurveyController extends Controller
 
         // Gets all the answer where [questionId => value]
         $fields = $request->validate([
-            "answers" => "array|required",
+            "answers" => "required|array",
+            "answers.*" => "required"
         ]);
 
 
@@ -71,8 +74,11 @@ class SurveyController extends Controller
                 // If value is number, will make text_answer as null since it is either a rating or a choice
                 if (is_int($value)) {
                     EventParticipantAnswer::create(["survey_submission_id" => $surveySubmit->id, "question_id" => $questionId, "question_option_id" => $value, "text_answer" => null]);
+                } elseif (is_array($value)) {
+                    foreach ($value as $answer) {
+                        EventParticipantAnswer::create(["survey_submission_id" => $surveySubmit->id, "question_id" => $questionId, "question_option_id" => $answer, "text_answer" => null]);
+                    }
                 } else {
-
                     // If not, store text
                     EventParticipantAnswer::create(["survey_submission_id" => $surveySubmit->id, "question_id" => $questionId, "question_option_id" => null, "text_answer" => $value]);
                 }
@@ -108,16 +114,94 @@ class SurveyController extends Controller
     public function showStatistics(Event $event, Survey $survey)
     {
 
+        $stats = DB::table("survey_question_options")
+            ->leftJoin(
+                "event_participant_answers",
+                "survey_question_options.id",
+                "=",
+                "event_participant_answers.question_option_id"
+            )
+            ->leftJoin("survey_submissions", function ($join) use ($survey) {
+                $join->on(
+                    "event_participant_answers.survey_submission_id",
+                    "=",
+                    "survey_submissions.id"
+                )->where("survey_submissions.survey_id", $survey->id);
+            })
+            ->leftJoin(
+                'questions',
+                "survey_question_options.question_id",
+                "=",
+                "questions.id"
+            )
+            ->select(
+                "survey_question_options.label",
+                'questions.question_name',
+                "questions.category",
+                "survey_question_options.question_id",
+                DB::raw("COUNT(survey_submissions.id) as answer_count"),
+                DB::raw("AVG(survey_question_options.value) as avg_count")
+            )
+            ->groupBy(
+                'survey_question_options.label',
+                'survey_question_options.question_id',
+                "questions.category",
+                'questions.question_name',
+                'survey_question_options.value'
+            )->orderByRaw("
+                        FIELD(questions.category,
+                            'Training Content',
+                            'Trainer and Delivery',
+                            'Logistics and Overall Satisfaction',
+                            'Open Ended'
+                        )
+                    ")
+            ->orderBy('survey_question_options.question_id')
+            ->orderBy('survey_question_options.value')
+            ->get();
+
+
+        // SELECT a.id, a.text_answer FROM event_participant_answers a JOIN survey_submissions s ON a.survey_submission_id = s.id WHERE s.id = 13 AND a.text_answer IS NOT NULL;
+        $textAnswers = DB::table('event_participant_answers')
+            ->join('survey_submissions', "event_participant_answers.survey_submission_id", "=", "survey_submissions.id")
+            ->join("questions", "event_participant_answers.question_id", "=", "questions.id")
+            ->where("survey_submissions.survey_id", $survey->id)
+            ->select('event_participant_answers.id', "event_participant_answers.text_answer", "event_participant_answers.question_id", "questions.question_name")
+            ->whereNotNull("event_participant_answers.text_answer")
+            ->get();
 
 
 
-        //         $questionIds = Question::all()->pluck("id")->toArray();
-        // $stats = DB::table("survey_question_options")->leftJoin("event_participant_answers","survey_question_options.id" , "=", "event_participant_answers.question_option_id")->
+        $stats = $stats->groupBy(['category', 'question_id']);
+        $groupTextAnswer = $textAnswers->groupBy('question_name');
+
+
+        $totalRespondents = $survey->surveySubmissions()->count();
+
+
+        $participantsInfo = $survey->event
+            ->eventParticipants()
+            ->with('participant:id,email')->join('survey_submissions', "event_participants.id", "=", "survey_submissions.event_participants_id")->select([
+                'event_participants.*',
+                'survey_submissions.id as survey_submission_id',
+            ])
+            ->get()->map(function ($ep) {
+                return [
+                    "survey_submission_id" => $ep->survey_submission_id,
+                    "email" => $ep->participant->email,
+                    "event_participant_id" => $ep->id
+                ];
+            });;
+
 
 
         return Inertia::render("survey/SurveyStatistics", [
             "event" => $event->id,
-            "survey" => $survey->id
+            "survey" => $survey->id,
+            "stats" => $stats,
+            "totalRespondents" => $totalRespondents,
+            "participantsInfo" => $participantsInfo,
+            "groupTextAnswer" => $groupTextAnswer
         ]);
     }
 }

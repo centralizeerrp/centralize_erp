@@ -15,7 +15,7 @@ const useEventHandler = () => {
     // Handle input change
     const onChangeInput = useCallback(
         (fieldName: keyof EventType, value: any) => {
-            // Empties next droptown if new region select
+            // Empties next dropdown if new region select
 
             if (fieldName === 'region') {
                 event.setData((prev: EventType) => ({
@@ -28,7 +28,7 @@ const useEventHandler = () => {
                 }));
                 return;
             }
-            // Empties next droptown if new province select
+            // Empties next dropdown if new province select
             if (fieldName === 'province') {
                 event.setData((prev: EventType) => ({
                     ...prev,
@@ -39,7 +39,7 @@ const useEventHandler = () => {
                 }));
                 return;
             }
-            // Empties next droptown if new municipality select
+            // Empties next dropdown if new municipality select
             if (fieldName === 'municipality') {
                 event.setData((prev: EventType) => ({
                     ...prev,
@@ -166,19 +166,17 @@ const useEventHandler = () => {
         event.transform((payload) => {
             if (payload.type === 'Cluster') {
                 console.log(payload);
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
                 const { facility_code, ...rest } = payload;
 
                 return rest;
             }
             if (payload.type === 'Training') {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { clusters, ...rest } = payload;
                 console.log(rest);
                 return rest;
             }
             if (payload.type === 'Workshop' || payload.type === 'Meeting') {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { clusters, facility_code, ...rest } = payload;
                 console.log(rest);
                 return rest;
@@ -207,19 +205,16 @@ const useEventHandler = () => {
 
         event.transform((payload) => {
             if (payload.type === 'Cluster') {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { facility_code, ...rest } = payload;
 
                 return rest;
             }
             if (payload.type === 'Training') {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { clusters, ...rest } = payload;
                 console.log(rest);
                 return rest;
             }
             if (payload.type === 'Workshop' || payload.type === 'Meeting') {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { clusters, facility_code, ...rest } = payload;
                 console.log(rest);
                 return rest;
@@ -249,7 +244,6 @@ const useEventHandler = () => {
     };
 
     const exportXLXS = (eventId: number) => {
-        // console.log(eventId);
         if (!eventId) {
             toast.error('No eventid');
             return;

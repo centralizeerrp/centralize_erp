@@ -9,7 +9,7 @@ type Props = {
    * IMPORTANT:
    * These props should ideally be the DISPLAY NAMES (e.g. "Tarlac", "Capas").
    * But when generating the PDF for email, you said you sometimes receive CODES.
-   * This component now accepts either:
+   * This component accepts either:
    *  - a string name (normal), OR
    *  - an object like { code: "0369", name: "Tarlac" }
    */
@@ -20,9 +20,14 @@ type Props = {
 
   isCPD: boolean;
   cpdCode?: string;
+
   totalHours: number | string;
+  participantHoursAttended?: number | string; // NEW (for participation cert)
+
+  isCompleted: boolean;
   fac_id: string | number;
   selectedTopics: string[];
+
   accreditationCode?: string;
   includeWAHSignatories: boolean;
 
@@ -38,7 +43,6 @@ type CodeName = string | { code?: string; name?: string } | null | undefined;
 function displayName(value: CodeName): string {
   if (value == null) return "";
   if (typeof value === "string") return value;
-
   // prefer name; fallback to code if that's all we have
   return value.name?.toString().trim() || value.code?.toString().trim() || "";
 }
@@ -165,10 +169,9 @@ const styles = StyleSheet.create({
   },
 
   // ---------- TOPICS CENTERING FIX ----------
-  // NOTE: removed the old marginLeft: 80 (that can push it off-center).
   topicsOneColWrap: {
+    marginLeft: 80,
     marginTop: 10,
-    marginLeft: "80",
     width: "100%",
     alignItems: "center",
     justifyContent: "center",
@@ -340,6 +343,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
   isCPD,
   cpdCode,
   totalHours,
+  participantHoursAttended,
+  isCompleted,
   fac_id,
   selectedTopics,
   accreditationCode,
@@ -357,7 +362,9 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
   const day = endDate.getDate();
   const suffix = ordinalSuffix(day);
 
-  const participantFullName = `${data.first_name} ${data.middle_initial ? data.middle_initial + "." : ""} ${data.last_name}`;
+  const participantFullName = `${data.first_name} ${
+    data.middle_initial ? data.middle_initial + "." : ""
+  } ${data.last_name}`;
 
   const dateRange = isSameMonth
     ? formatSameMonthRange(startDate, endDate)
@@ -369,7 +376,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
   const municipalityName = displayName(municipality);
   const barangayName = displayName(barangay);
 
-  // You weren't printing region before, but we normalize it anyway in case you add it later.
+  // (not printed currently, but normalized if needed later)
   void regionName;
 
   const facilityLine = `${eventData.facility ? eventData.facility + ", " : ""}${barangayName}, ${municipalityName}, ${provinceName}.`;
@@ -386,6 +393,22 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
 
   const leftTopics = useTwoColumns ? topics.slice(0, Math.ceil(topics.length / 2)) : topics;
   const rightTopics = useTwoColumns ? topics.slice(Math.ceil(topics.length / 2)) : [];
+
+  const certTypeText = isCompleted ? "COMPLETION" : "PARTICIPATION";
+
+  // match your UI’s "Cluster" wording for the participation line
+  const displayEventType =
+    eventData?.type === "Cluster" ? "Cluster Assembly" : eventData?.type;
+
+  const introText = isCompleted
+    ? `This certificate is awarded based on the participants’ performance and attendance rating for the duration of the ${eventData?.type}. For this Certificate of Completion, the awardee satisfactorily completed all the requirements for the following EHR topics:`
+    : `This certificate is awarded based on the participants’ performance and attendance rating for the duration of the ${eventData?.type}. For this Certificate of Participation, the awardee satisfactorily completed all the requirements for the following EHR topics:`;
+
+  const hoursLine = isCompleted
+    ? `This further certifies that the awardee successfully completed the required (${totalHours} hours) seminar and hands-on training.`
+    : `This further certifies that the awardees successfully participated in (${
+        participantHoursAttended ?? ""
+      } hours) of the ${displayEventType} and hands-on training on the modules outlined above.`;
 
   return (
     <Document>
@@ -406,10 +429,21 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
           </View>
 
           <View style={styles.body}>
-            <Text style={[styles.accreditation, styles.purple]}>{accreditationCode ?? ""}</Text>
+            {isCPD && (
+              <Text style={[styles.accreditation, styles.purple]}>
+                {accreditationCode ?? ""}
+              </Text>
+            )}
+
             <Text style={[styles.awardThis, styles.purple]}>Award This</Text>
-            <Text style={[styles.title, styles.purple]}>CERTIFICATE OF COMPLETION</Text>
-            <Text style={[styles.certNo, styles.purple]}>(Certificate #26-{fac_id}-{data.id})</Text>
+
+            <Text style={[styles.title, styles.purple]}>
+              CERTIFICATE OF {certTypeText}
+            </Text>
+
+            <Text style={[styles.certNo, styles.purple]}>
+              (Certificate #26-{fac_id}-{data.id})
+            </Text>
 
             <Text style={[styles.toLabel, styles.purple]}>To</Text>
             <Text style={styles.participantName}>{participantFullName}</Text>
@@ -425,11 +459,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
             </Text>
 
             <View style={styles.introWrap}>
-              <Text style={styles.introText}>
-                This certificate is awarded based on the participants’ performance and attendance rating for the duration
-                of the training. For this Certificate of Completion, the awardee satisfactorily completed all the
-                requirements for the following EHR topics:
-              </Text>
+              <Text style={styles.introText}>{introText}</Text>
             </View>
 
             {!useTwoColumns ? (
@@ -472,16 +502,13 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
             )}
 
             <View style={styles.footerBlock}>
-              <Text style={styles.hoursLine}>
-                This further certifies that the awardee successfully completed the required ({totalHours} hours) seminar
-                and hands-on training.
-              </Text>
+              <Text style={styles.hoursLine}>{hoursLine}</Text>
 
               <Text style={styles.awardedLine}>
                 This certificate is awarded this {day}
                 {suffix} day of{" "}
-                {endDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })} at {municipalityName},{" "}
-                {provinceName}.
+                {endDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })} at{" "}
+                {municipalityName}, {provinceName}.
               </Text>
 
               <View

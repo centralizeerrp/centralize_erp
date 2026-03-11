@@ -10,7 +10,7 @@ export type RenderRegisterForms = {
 
     onChangeVal: (
         fieldName: keyof ParticipantType,
-        value: string | number,
+        value: string | number | boolean,
     ) => void;
     participantForm: InertiaFormProps<ParticipantType>;
 };

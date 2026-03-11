@@ -32,20 +32,31 @@ type FacilityType = {
 };
 
 type ParticipantType = {
-    // ppARTICIPANT IDDDD
+    // PARTICIPANT ID
     id?: string;
+
     first_name: string;
     last_name: string;
     middle_initial: string;
     suffix: string;
+
+    // NEW: store birthday, compute age from it (age still submitted)
+    birthday: string; // YYYY-MM-DD
     age: number;
+
     designation: string;
     gender: string;
     email: string;
-    facility_name;
+
+    // pick ONE facility_name definition (avoid duplicate)
+    facility_name?: string;
+
     mobile_number: string;
+
+    cpd?: boolean;
+    prc_license?: string;
+    expiry_date?: string;
 
     // for cluster assembly/Training type
     cluster_id?: string;
-    facility_name?: string;
 };

@@ -3,7 +3,7 @@ import { Head, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { ListTable } from '@/components/event/list-table';
 
-import { TablePagination } from '@/components/event/table-pagination';
+import { TablePagination } from '@/components/reusable/table-pagination';
 import { Button } from '@/components/ui/button';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,9 +28,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 export default function Events({ eventsList, filters }: any) {
-    // Retrieves data
     const { event, onChangeInput, handleCluster, onSubmit } = useEventHandler();
     const { regions, provinces, municipalities, barangays, facilities } =
         usePSGC({
