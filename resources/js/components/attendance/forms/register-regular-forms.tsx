@@ -9,7 +9,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, User } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
@@ -18,6 +18,7 @@ import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Checkbox } from '@/components/ui/checkbox';
 import TermsAndConditions from '@/components/reusable/terms-and-conditions';
 import usePageHandler from '@/hooks/usePageHandler';
+
 
 type RegisterClusterForms = {
     facility_name: string | undefined;
@@ -56,6 +57,8 @@ function computeAgeFromBirthday(birthdayISO?: string): number | '' {
     return age < 0 ? '' : age;
 }
 
+const MIN_REGISTRATION_AGE = 21;
+
 const RegisterRegularForms = ({
     facility_name,
     event_type,
@@ -78,10 +81,6 @@ const RegisterRegularForms = ({
 
     // Age is derived from birthday (source of truth)
     const derivedAge = useMemo(() => {
-        console.log(
-            'Recomputing age from birthday:',
-            participantForm.data.birthday,
-        );
         return computeAgeFromBirthday(participantForm.data.birthday);
     }, [participantForm.data.birthday]);
 
@@ -96,12 +95,31 @@ const RegisterRegularForms = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [derivedAge]);
 
-    console.log(participantForm.data);
+    /**
+     * Guard registration:
+     * - Do NOT allow submit if computed age < 21
+     * - Use existing toast system (you must connect showToastError to it)
+     */
+    const guardedSubmit = useCallback(
+        (e: any) => {
+            // If birthday missing/invalid, let your existing required validation handle it.
+            if (derivedAge !== '' && derivedAge < MIN_REGISTRATION_AGE) {
+                if (e?.preventDefault) e.preventDefault();
+                if (e?.stopPropagation) e.stopPropagation();
+
+            
+                return;
+            }
+
+            return handleRegularSubmit(e);
+        },
+        [derivedAge, handleRegularSubmit],
+    );
 
     return (
         <div
             className="no-scrollbar -mx-4 flex flex-col gap-3 overflow-y-auto px-4"
-            onSubmitCapture={handleRegularSubmit}
+            onSubmitCapture={guardedSubmit}
         >
             {/* Page 1 */}
             {page + 1 === 1 && (
@@ -207,12 +225,20 @@ const RegisterRegularForms = ({
                                 value={participantForm.data.birthday || ''}
                                 className="mt-2 rounded border px-2 py-2 shadow-2xs"
                             />
-                            {/* Optional: show computed age as read-only text (not an input) */}
                             <p className="mt-1 text-xs text-muted-foreground">
                                 {derivedAge === ''
                                     ? 'Age will be calculated automatically.'
                                     : `Calculated age: ${derivedAge}`}
                             </p>
+
+                            {/* Optional: inline warning (does not replace toast) */}
+                            {derivedAge !== '' &&
+                                derivedAge < MIN_REGISTRATION_AGE && (
+                                    <p className="mt-1 text-xs text-red-500">
+                                        You must be {MIN_REGISTRATION_AGE} or
+                                        older to register.
+                                    </p>
+                                )}
                         </div>
                     </div>
                 </div>

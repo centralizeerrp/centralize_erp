@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Head, Link, router } from '@inertiajs/react';
-import { Download, Plus, Search, User } from 'lucide-react';
+import { Download, Plus, Search } from 'lucide-react';
 
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'react-qr-code';
@@ -36,13 +36,15 @@ import {
     InputGroupInput,
 } from '@/components/ui/input-group';
 
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+
 const SpecificEvents = ({
     event,
     eventParticipants,
     filters,
     hasExam,
 }: any) => {
-    console.log(eventParticipants);
     const [isRegistrationModalShown, toggleRegistraionModal] =
         useState<boolean>(false);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
@@ -51,6 +53,10 @@ const SpecificEvents = ({
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
 
     const [isExamsModalOpen, setExamsModalOpen] = useState<boolean>(false);
+
+    // NEW: per-exam switches (show/hide QR)
+    const [showPreQr, setShowPreQr] = useState<boolean>(true);
+    const [showPostQr, setShowPostQr] = useState<boolean>(true);
 
     const [selectedParticipant, setSelectedParticipant] =
         useState<ParticipantType>();
@@ -84,8 +90,6 @@ const SpecificEvents = ({
         setEventId,
         exportXLXS,
     } = useEventHandler();
-
-    console.log(currentEvent)
 
     useEffect(() => {
         if (event) {
@@ -179,8 +183,6 @@ const SpecificEvents = ({
         });
     }, [event.id]);
 
-
-  console.log("eto yung event sa labas:" , event);
     return (
         <AppLayout>
             <Head title="Dashboard" />
@@ -274,7 +276,7 @@ const SpecificEvents = ({
                     open={isExamsModalOpen}
                     onOpenChange={() => setExamsModalOpen(false)}
                 >
-                    <DialogContent className="max-w-2xl">
+                    <DialogContent className="min-w-[50vw]">
                         <DialogHeader>
                             <DialogTitle>Event Exams</DialogTitle>
                             <DialogDescription>
@@ -284,81 +286,125 @@ const SpecificEvents = ({
                         </DialogHeader>
 
                         <div className="mt-4 grid gap-4 md:grid-cols-2">
-                            {/* QR BUTTON: PRE */}
-                            <button
-                                type="button"
-                                onClick={() => router.get(preVerifyUrl)}
-                                className={[
-                                    'group rounded-lg border bg-background p-4 text-left transition-colors',
-                                    'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
-                                ].join(' ')}
-                            >
-                                <div className="flex items-center justify-between gap-3">
-                                    <div>
-                                        <div className="text-base font-semibold">
-                                            Pre Test
+                            {/* PRE: switch + card */}
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between rounded-lg border bg-background px-4 py-3">
+                                    <div className="space-y-0.5">
+                                        <div className="text-sm font-semibold">
+                                            Pre Test QR
                                         </div>
-                                        <div className="text-xs text-muted-foreground">
-                                            Click to open • Scan to open on
-                                            phone
-                                        </div>
+                                        <Label className="text-xs text-muted-foreground">
+                                            {showPreQr
+                                                ? 'QR code is visible'
+                                                : 'QR code is hidden'}
+                                        </Label>
                                     </div>
-                                    <div className="text-xs text-muted-foreground">
-                                        Open
-                                    </div>
-                                </div>
 
-                                <div className="mt-3 rounded-md border bg-background p-3">
-                                    <QRCode
-                                        size={220}
-                                        style={{
-                                            height: 'auto',
-                                            maxWidth: '100%',
-                                            width: '100%',
-                                        }}
-                                        value={preVerifyUrl}
-                                        viewBox="0 0 256 256"
+                                    <Switch
+                                        checked={showPreQr}
+                                        onCheckedChange={setShowPreQr}
                                     />
                                 </div>
-                            </button>
 
-                            {/* QR BUTTON: POST */}
-                            <button
-                                type="button"
-                                onClick={() => router.get(postVerifyUrl)}
-                                className={[
-                                    'group rounded-lg border bg-background p-4 text-left transition-colors',
-                                    'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
-                                ].join(' ')}
-                            >
-                                <div className="flex items-center justify-between gap-3">
-                                    <div>
-                                        <div className="text-base font-semibold">
-                                            Post Test
+                                {showPreQr && (
+                                    <button
+                                        type="button"
+                                        onClick={() => router.get(preVerifyUrl)}
+                                        className={[
+                                            'group w-full rounded-lg border bg-background p-4 text-left transition-colors',
+                                            'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                        ].join(' ')}
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <div>
+                                                <div className="text-base font-semibold">
+                                                    Pre Test
+                                                </div>
+                                                <div className="text-xs text-muted-foreground">
+                                                    Click to open • Scan to open
+                                                    on phone
+                                                </div>
+                                            </div>
+                                            <div className="text-xs text-muted-foreground">
+                                                Open
+                                            </div>
                                         </div>
-                                        <div className="text-xs text-muted-foreground">
-                                            Click to open • Scan to open on
-                                            phone
-                                        </div>
-                                    </div>
-                                    <div className="text-xs text-muted-foreground">
-                                        Open
-                                    </div>
-                                </div>
 
-                                <div className="mt-3 rounded-md border bg-background p-3">
-                                    <QRCode
-                                        size={220}
-                                        style={{
-                                            height: 'auto',
-                                            maxWidth: '100%',
-                                            width: '100%',
-                                        }}
-                                        value={postVerifyUrl}
-                                        viewBox="0 0 256 256"
+                                        <div className="mt-3 rounded-md border bg-background p-3">
+                                            <QRCode
+                                                size={220}
+                                                style={{
+                                                    height: 'auto',
+                                                    maxWidth: '100%',
+                                                    width: '100%',
+                                                }}
+                                                value={preVerifyUrl}
+                                                viewBox="0 0 256 256"
+                                            />
+                                        </div>
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* POST: switch + card */}
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between rounded-lg border bg-background px-4 py-3">
+                                    <div className="space-y-0.5">
+                                        <div className="text-sm font-semibold">
+                                            Post Test QR
+                                        </div>
+                                        <Label className="text-xs text-muted-foreground">
+                                            {showPostQr
+                                                ? 'QR code is visible'
+                                                : 'QR code is hidden'}
+                                        </Label>
+                                    </div>
+
+                                    <Switch
+                                        checked={showPostQr}
+                                        onCheckedChange={setShowPostQr}
                                     />
                                 </div>
-                            </button>
+
+                                {showPostQr && (
+                                    <button
+                                        type="button"
+                                        onClick={() => router.get(postVerifyUrl)}
+                                        className={[
+                                            'group w-full rounded-lg border bg-background p-4 text-left transition-colors',
+                                            'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                        ].join(' ')}
+                                    >
+                                        <div className="flex items-center justify-between gap-3">
+                                            <div>
+                                                <div className="text-base font-semibold">
+                                                    Post Test
+                                                </div>
+                                                <div className="text-xs text-muted-foreground">
+                                                    Click to open • Scan to open
+                                                    on phone
+                                                </div>
+                                            </div>
+                                            <div className="text-xs text-muted-foreground">
+                                                Open
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3 rounded-md border bg-background p-3">
+                                            <QRCode
+                                                size={220}
+                                                style={{
+                                                    height: 'auto',
+                                                    maxWidth: '100%',
+                                                    width: '100%',
+                                                }}
+                                                value={postVerifyUrl}
+                                                viewBox="0 0 256 256"
+                                            />
+                                        </div>
+                                    </button>
+                                )}
+                            </div>
                         </div>
                     </DialogContent>
                 </Dialog>

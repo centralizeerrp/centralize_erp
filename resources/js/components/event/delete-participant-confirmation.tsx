@@ -37,7 +37,7 @@ export function DeleteParticipantConfirmation({
             }),
             {
                 onSuccess: () => {
-                    toast.success('Event Deleted!');
+                    toast.success('Participant Deleted!');
                     toggleDeleteModal(false);
                 },
             },
