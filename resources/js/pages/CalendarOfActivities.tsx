@@ -16,7 +16,7 @@ import axios from 'axios';
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 import { MoreHorizontal, Trash2, Pencil, Mail, Plus, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from 'react-hot-toast';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -204,7 +204,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
 
                 setActivities((prev) => [savedActivity, ...prev]);
 
-                toast.success('Activity Created', {
+                toast.success('Event activity create successfully', {
                     description: 'Event activity create successfully',
                 });
 
@@ -248,7 +248,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 setActivities((prev) =>
                     prev.filter((activity) => activity.id !== deleteId),
                 );
-                toast.success('Activity Deleted', {
+                toast.success('Event activity deleted successfully', {
                     description: 'Event activity deleted successfully.',
                 });
 
