@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -16,6 +17,8 @@ return new class extends Migration
             $table->unsignedBigInteger('event_participants_id');
             $table->unsignedBigInteger('event_id');
             $table->boolean('certificate_sent')->default(false);
+
+
             $table->string('email');
             $table->timestamps();
 
