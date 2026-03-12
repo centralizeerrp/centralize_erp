@@ -11,24 +11,25 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('events', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('facility_code')->nullable();
-            $table->integer('user_id');
-            $table->string('type');
-            $table->string('code');
-            // Change to string temporary
-            $table->string('logo')->nullable();
-            $table->string('leader');
-            $table->string('position');
-            $table->string('region');
-            $table->string('province');
-            $table->string('municipality');
-            $table->string('barangay');
-            $table->string('address');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('events')) {
+            Schema::create('events', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('facility_code')->nullable();
+                $table->integer('user_id');
+                $table->string('type');
+                $table->string('code');
+                $table->string('logo')->nullable();
+                $table->string('leader');
+                $table->string('position');
+                $table->string('region');
+                $table->string('province');
+                $table->string('municipality');
+                $table->string('barangay');
+                $table->string('address');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

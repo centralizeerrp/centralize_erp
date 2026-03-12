@@ -11,14 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('regions', function (Blueprint $table) {
-            $table->id();
-            $table->string('name', 255);
-            $table->string('code', 255);
-            $table->string('psgc_10_digit_code', 255);
-            $table->integer('population');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('regions')) {
+            Schema::create('regions', function (Blueprint $table) {
+                $table->id();
+                $table->string('name', 255);
+                $table->string('code', 255);
+                $table->string('psgc_10_digit_code', 255);
+                $table->integer('population');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

@@ -11,16 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exams', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('event_id')->constrained()->cascadeOnDelete();
-            $table->enum('exam_type', ['pre', 'post']);
-            $table->enum('bank', ['private', 'lgu', 'specialized'])->index('idx_exams_bank');
-            $table->string('title');
-            $table->timestamps();
-            $table->boolean('isActive')->default(0);
-            $table->unique(['event_id', 'exam_type'], 'uniq_event_exam_type');
-        });
+        if (! Schema::hasTable('exams')) {
+            Schema::create('exams', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('event_id')->constrained()->cascadeOnDelete();
+                $table->enum('exam_type', ['pre', 'post']);
+                $table->enum('bank', ['private', 'lgu', 'specialized'])->index('idx_exams_bank');
+                $table->string('title');
+                $table->timestamps();
+                $table->boolean('isActive')->default(0);
+                $table->unique(['event_id', 'exam_type'], 'uniq_event_exam_type');
+            });
+        }
     }
 
     /**

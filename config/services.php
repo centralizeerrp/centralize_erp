@@ -21,7 +21,9 @@ return [
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
-
+    'google' => [
+        'key_json' => json_decode(env('GOOGLE_CLOUD_KEY_JSON'), true)
+    ],
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

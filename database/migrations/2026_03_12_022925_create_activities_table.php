@@ -11,16 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('activities', function (Blueprint $table) {
-            $table->id();
-            $table->string('event_name')->nullable();
-            $table->string('organizer_email')->nullable();
-            $table->date('start_date')->nullable();
-            $table->date('end_date')->nullable();
-            $table->string('status')->nullable();
-            $table->string('google_event_id')->nullable();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('activities')) {
+            Schema::create('activities', function (Blueprint $table) {
+                $table->id();
+                $table->string('event_name')->nullable();
+                $table->string('organizer_email')->nullable();
+                $table->date('start_date')->nullable();
+                $table->date('end_date')->nullable();
+                $table->string('status')->nullable();
+                $table->string('google_event_id')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     /**

@@ -11,19 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('participants', function (Blueprint $table) {
-            $table->id();
-            $table->string('first_name');
-            $table->string('middle_initial')->nullable();
-            $table->string('last_name');
-            $table->string('suffix')->nullable();
-            $table->string('designation');
-            $table->integer('age');
-            $table->string('email')->unique();
-            $table->string('gender');
-            $table->string('mobile_number');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('participants')) {
+            Schema::create('participants', function (Blueprint $table) {
+                $table->id();
+                $table->string('first_name');
+                $table->string('middle_initial')->nullable();
+                $table->string('last_name');
+                $table->string('suffix')->nullable();
+                $table->string('designation');
+                $table->integer('age');
+                $table->string('email')->unique();
+                $table->string('gender');
+                $table->string('mobile_number');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

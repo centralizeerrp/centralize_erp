@@ -11,19 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('facilities', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-            $table->string('code')->unique();
-            $table->string('short_code')->unique();
-            $table->string('facility_name');
-            $table->string('region_code');
-            $table->string('province_code');
-            $table->string('municipality_code');
-            $table->string('barangay_code');
-        });
+        if (! Schema::hasTable('facilities')) {
+            Schema::create('facilities', function (Blueprint $table) {
+                $table->id();
+                $table->timestamps();
+                $table->string('code')->unique();
+                $table->string('short_code')->unique();
+                $table->string('facility_name');
+                $table->string('region_code');
+                $table->string('province_code');
+                $table->string('municipality_code');
+                $table->string('barangay_code');
+            });
+        }
     }
-
 
     /**
      * Reverse the migrations.

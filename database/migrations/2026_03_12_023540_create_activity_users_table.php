@@ -11,13 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('activity_users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->string('email')->nullable();
-
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('activity_users')) {
+            Schema::create('activity_users', function (Blueprint $table) {
+                $table->id();
+                $table->string('name')->nullable();
+                $table->string('email')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     /**

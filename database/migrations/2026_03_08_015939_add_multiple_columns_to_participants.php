@@ -11,11 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('participants', function (Blueprint $table) {
-            $table->boolean('cpd')->nullable();
-            $table->string('prc_license')->nullable();
-            $table->string('expiry_date')->nullable();
-        });
+        if (Schema::hasTable('participants')) {
+            Schema::table('participants', function (Blueprint $table) {
+                if (! Schema::hasColumn('participants', 'cpd')) {
+                    $table->boolean('cpd')->nullable();
+                }
+
+                if (! Schema::hasColumn('participants', 'prc_license')) {
+                    $table->string('prc_license')->nullable();
+                }
+
+                if (! Schema::hasColumn('participants', 'expiry_date')) {
+                    $table->string('expiry_date')->nullable();
+                }
+            });
+        }
     }
 
     /**
@@ -23,8 +33,26 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('participants', function (Blueprint $table) {
-            $table->dropColumn(['cpd', 'prc_license', 'expiry_date']);
-        });
+        if (Schema::hasTable('participants')) {
+            Schema::table('participants', function (Blueprint $table) {
+                $columnsToDrop = [];
+
+                if (Schema::hasColumn('participants', 'cpd')) {
+                    $columnsToDrop[] = 'cpd';
+                }
+
+                if (Schema::hasColumn('participants', 'prc_license')) {
+                    $columnsToDrop[] = 'prc_license';
+                }
+
+                if (Schema::hasColumn('participants', 'expiry_date')) {
+                    $columnsToDrop[] = 'expiry_date';
+                }
+
+                if (! empty($columnsToDrop)) {
+                    $table->dropColumn($columnsToDrop);
+                }
+            });
+        }
     }
 };

@@ -11,15 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('events', function (Blueprint $table) {
-            $table->integer('required_hours')->nullable();
-        });
+        if (Schema::hasTable('events') && ! Schema::hasColumn('events', 'required_hours')) {
+            Schema::table('events', function (Blueprint $table) {
+                $table->integer('required_hours')->nullable();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('events', function (Blueprint $table) {
-            $table->dropColumn('required_hours');
-        });
+        if (Schema::hasTable('events') && Schema::hasColumn('events', 'required_hours')) {
+            Schema::table('events', function (Blueprint $table) {
+                $table->dropColumn('required_hours');
+            });
+        }
     }
 };

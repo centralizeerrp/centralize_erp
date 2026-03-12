@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exams_questions', function (Blueprint $table) {
-            $table->id();
-            $table->enum('bank', ['private', 'lgu', 'specialized'])->index('idx_exams_questions_bank');
-            $table->text('question_text');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('exams_questions')) {
+            Schema::create('exams_questions', function (Blueprint $table) {
+                $table->id();
+                $table->enum('bank', ['private', 'lgu', 'specialized'])->index('idx_exams_questions_bank');
+                $table->text('question_text');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

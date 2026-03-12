@@ -11,14 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('event_participant_answers', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-            $table->foreignId('survey_submission_id')->constrained()->cascadeOnDelete();;
-            $table->foreignId('question_id')->constrained()->cascadeOnDelete();;
-            $table->foreignId('question_option_id')->nullable()->constrained('survey_question_options')->cascadeOnDelete();
-            $table->string('text_answer')->nullable();
-        });
+        if (! Schema::hasTable('event_participant_answers')) {
+            Schema::create('event_participant_answers', function (Blueprint $table) {
+                $table->id();
+                $table->timestamps();
+                $table->foreignId('survey_submission_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('question_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('question_option_id')
+                    ->nullable()
+                    ->constrained('survey_question_options')
+                    ->cascadeOnDelete();
+                $table->string('text_answer')->nullable();
+            });
+        }
     }
 
     /**

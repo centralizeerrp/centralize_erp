@@ -11,18 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('clusters', function (Blueprint $table) {
-            $table->id();
-            $table->string('cluster_name');
-            $table->foreignId('event_id')->constrained()->cascadeOnDelete();
-            $table->string('region');
-            $table->string('province');
-            $table->string('logo')->nullable();
-            $table->string('municipality');
-            $table->string('barangay');
-            $table->string('address');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('clusters')) {
+            Schema::create('clusters', function (Blueprint $table) {
+                $table->id();
+                $table->string('cluster_name');
+                $table->foreignId('event_id')->constrained()->cascadeOnDelete();
+                $table->string('region');
+                $table->string('province');
+                $table->string('logo')->nullable();
+                $table->string('municipality');
+                $table->string('barangay');
+                $table->string('address');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

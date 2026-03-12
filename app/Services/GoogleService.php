@@ -14,14 +14,14 @@ class GoogleService
     {
         $this->client = new Client();
 
-        $this->client->setAuthConfig(storage_path('app/google/google-credentials.json'));
+        $this->client->setAuthConfig(config('services.google.key_json'));
 
         $this->client->setScopes([
             Calendar::CALENDAR,
             Sheets::SPREADSHEETS,
         ]);
 
-        
+
         $this->client->setSubject('info@wah.ph');
     }
 

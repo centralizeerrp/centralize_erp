@@ -11,16 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('provinces', function (Blueprint $table) {
-            $table->id();
-            $table->string('code')->unique();
-            $table->string('psgc_10_digit_code')->unique();
-            $table->foreignId('region_id')->constrained()->cascadeOnDelete();
-            $table->string('name');
-            $table->string('income_class');
-            $table->string('population');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('provinces')) {
+            Schema::create('provinces', function (Blueprint $table) {
+                $table->id();
+                $table->string('code')->unique();
+                $table->string('psgc_10_digit_code')->unique();
+                $table->foreignId('region_id')->constrained()->cascadeOnDelete();
+                $table->string('name');
+                $table->string('income_class');
+                $table->string('population');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

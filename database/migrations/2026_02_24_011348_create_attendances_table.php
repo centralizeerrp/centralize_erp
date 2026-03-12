@@ -11,14 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('attendance', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('event_participants_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('date_on');
-            $table->integer('hasAttended');
-            $table->integer('hours_attended');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('attendance')) {
+            Schema::create('attendance', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('event_participants_id')->constrained()->cascadeOnDelete();
+                $table->timestamp('date_on');
+                $table->integer('hasAttended');
+                $table->integer('hours_attended');
+                $table->timestamps();
+            });
+        }
     }
 
     /**
@@ -26,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('attendances');
+        Schema::dropIfExists('attendance');
     }
 };

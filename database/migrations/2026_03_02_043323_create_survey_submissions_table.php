@@ -11,14 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('survey_submissions', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-            $table->foreignId('survey_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('event_participants_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('submitted_at');
-            $table->unique(['survey_id', 'event_participants_id']);
-        });
+        if (! Schema::hasTable('survey_submissions')) {
+            Schema::create('survey_submissions', function (Blueprint $table) {
+                $table->id();
+                $table->timestamps();
+                $table->foreignId('survey_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('event_participants_id')->constrained()->cascadeOnDelete();
+                $table->timestamp('submitted_at');
+                $table->unique(['survey_id', 'event_participants_id']);
+            });
+        }
     }
 
     /**

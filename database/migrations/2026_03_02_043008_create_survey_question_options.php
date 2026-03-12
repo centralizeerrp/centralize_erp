@@ -11,16 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('survey_question_options', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-            $table->foreignId('question_id')
-                ->constrained()
-                ->cascadeOnDelete();
-            $table->string('label');
-
-            $table->string('value')->nullable();
-        });
+        if (! Schema::hasTable('survey_question_options')) {
+            Schema::create('survey_question_options', function (Blueprint $table) {
+                $table->id();
+                $table->timestamps();
+                $table->foreignId('question_id')
+                    ->constrained()
+                    ->cascadeOnDelete();
+                $table->string('label');
+                $table->string('value')->nullable();
+            });
+        }
     }
 
     /**

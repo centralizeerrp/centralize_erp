@@ -11,14 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('questions', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-            $table->string('question_name');
-            $table->string('category');
-            // Likert, Multiple choice, text
-            $table->string('type');
-        });
+        if (! Schema::hasTable('questions')) {
+            Schema::create('questions', function (Blueprint $table) {
+                $table->id();
+                $table->timestamps();
+                $table->string('question_name');
+                $table->string('category');
+                $table->string('type');
+            });
+        }
     }
 
     /**

@@ -11,13 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('activity_participants', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('activity_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->string('participant_name')->nullable();
-            $table->string('participant_email')->nullable();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('activity_participants')) {
+            Schema::create('activity_participants', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('activity_id')->nullable()->constrained()->cascadeOnDelete();
+                $table->string('participant_name')->nullable();
+                $table->string('participant_email')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     /**

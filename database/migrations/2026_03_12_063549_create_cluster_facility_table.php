@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('cluster_facility', function (Blueprint $table) {
-            $table->foreignId("cluster_id")->constrained()->cascadeOnDelete();
-            $table->foreignId("facility_id")->constrained()->cascadeOnDelete();
-        });
+        if (! Schema::hasTable('cluster_facility')) {
+            Schema::create('cluster_facility', function (Blueprint $table) {
+                $table->foreignId('cluster_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('facility_id')->constrained()->cascadeOnDelete();
+            });
+        }
     }
 
     /**

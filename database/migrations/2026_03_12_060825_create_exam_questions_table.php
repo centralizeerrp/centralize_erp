@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exam_questions', function (Blueprint $table) {
-            $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
-            $table->foreignId('question_id')->constrained('exams_questions')->cascadeOnDelete();
-            $table->timestamps();
-            $table->primary(['exam_id', 'question_id']);
-        });
+        if (! Schema::hasTable('exam_questions')) {
+            Schema::create('exam_questions', function (Blueprint $table) {
+                $table->foreignId('exam_id')->constrained('exams')->cascadeOnDelete();
+                $table->foreignId('question_id')->constrained('exams_questions')->cascadeOnDelete();
+                $table->timestamps();
+                $table->primary(['exam_id', 'question_id']);
+            });
+        }
     }
 
     /**

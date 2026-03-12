@@ -11,19 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('event_participants', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('registration_id')->default(0);
-            $table->string('participant_cluster')->nullable();
-            $table->integer('total_hours_attended')->default(0);
-            $table->string('attendance_code');
-            $table->foreignId('event_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('participant_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('cluster_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->string('facility_name')->nullable();
-            $table->foreignId("facility_id")->nullable()->constrained()->cascadeOnDelete();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('event_participants')) {
+            Schema::create('event_participants', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('registration_id')->default(0);
+                $table->string('participant_cluster')->nullable();
+                $table->integer('total_hours_attended')->default(0);
+                $table->string('attendance_code');
+                $table->foreignId('event_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('participant_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('cluster_id')->nullable()->constrained()->cascadeOnDelete();
+                $table->string('facility_name')->nullable();
+                $table->foreignId('facility_id')->nullable()->constrained()->cascadeOnDelete();
+                $table->timestamps();
+            });
+        }
     }
 
     /**
