@@ -19,7 +19,7 @@ class VerificationController extends Controller
     {
         // if survey is inactive
         if (!$survey->is_active) {
-            return Inertia::render("survey/Inactive", []);
+            return Inertia::render("survey/Inactive", ["type" => "Survey"]);
         }
         return Inertia::render("survey/VerifySurvey", [
             "event" => $event->id,

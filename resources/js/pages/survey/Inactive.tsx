@@ -1,22 +1,45 @@
 import React from 'react';
-import errorAnimation from '../../../lottie/404Error.json';
+import inactive from '../../../lottie/inactive.json';
 import Lottie from 'lottie-react';
-import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
-const Inactive = () => {
+type InactiveProps = {
+    type: 'Survey' | 'Exam';
+};
+
+const Inactive = ({ type }: InactiveProps) => {
     return (
-        <Empty className="flex min-h-screen w-screen items-center justify-center">
-            <Lottie
-                animationData={errorAnimation}
-                loop={true}
-                className="h-auto w-[40%]"
-            />
-            <EmptyHeader>
-                <EmptyDescription>
-                    This survey is currently closed.
-                </EmptyDescription>
-            </EmptyHeader>
-        </Empty>
+        <div className="flex min-h-screen w-full items-center justify-center bg-background px-4">
+            <Card className="w-full max-w-xl border-none shadow-none">
+                <CardContent className="flex flex-col items-center justify-center space-y-4 py-10 text-center">
+                    <Lottie
+                        animationData={inactive}
+                        loop={true}
+                        className="h-52 w-52 md:h-64 md:w-64"
+                    />
+
+                    <div className="space-y-2">
+                        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+                            {type} Unavailable
+                        </h1>
+                        <p className="text-sm text-muted-foreground md:text-base">
+                            This {type} is currently inactive or temporarily
+                            closed. Please check again later or contact the
+                            event organizer for more information.
+                        </p>
+                    </div>
+
+                    <Button
+                        variant="outline"
+                        onClick={() => window.history.back()}
+                        className="mt-2"
+                    >
+                        Go Back
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
     );
 };
 

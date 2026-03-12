@@ -30,6 +30,9 @@ import { renderOptions } from './render-options';
 import { eventType } from '@/constants/constant';
 import { AnimatePresence, motion } from 'motion/react';
 import { allowNumbersOnly } from '@/hooks/utils/textRestrictions';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Calendar } from '../ui/calendar';
+import { format } from 'date-fns';
 
 type CreateEventsType = {
     isCreateModalShown: boolean;

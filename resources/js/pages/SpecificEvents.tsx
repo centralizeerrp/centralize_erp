@@ -12,12 +12,7 @@ import { ParticipantTable } from '@/components/event/participant-table';
 import { TablePagination } from '@/components/reusable/table-pagination';
 
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardFooter,
-    CardHeader,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -40,7 +35,6 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui/input-group';
-import ParticipantCard from '@/components/event/participant-card';
 import useParticipantActions from '@/hooks/utils/useParticiapantActions.utils';
 import AttendanceModal from '@/components/attendance/attendance-modal';
 import AttendanceCodeModal from '@/components/event/attendance-code-modal';
@@ -54,33 +48,27 @@ const SpecificEvents = ({
     filters,
     hasExam,
 }: any) => {
-    console.log(eventParticipants);
-
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
         useState<boolean>(false);
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
     const [isExamsModalOpen, setExamsModalOpen] = useState<boolean>(false);
 
     const {
-        // Attendance
         attendanceModal,
         participantAttendance,
         openAttendance,
         closeAttendance,
 
-        // ParticipantDeletion
         handleDeleteParticipant,
         deleteRequest,
         closeDeleteRequest,
         isDeleteParticipantShown,
 
-        // AttendanceCode
         openAttendanceCode,
         closeAttendanceCode,
         attendanceCode,
         attendanceCodeModal,
 
-        // Edit of participant
         handleEditClick,
         closeEditModal,
         isRegistrationModalShown,
@@ -113,8 +101,6 @@ const SpecificEvents = ({
         exportXLXS,
     } = useEventHandler();
 
-    console.log('Current Event in SpecificEvents:', currentEvent.data);
-
     useEffect(() => {
         if (event) {
             currentEvent.setData({
@@ -141,16 +127,6 @@ const SpecificEvents = ({
         }
     }, [event]);
 
-    /**
-     * IMPORTANT:
-     * - Switches must reflect DB values on page load/refresh.
-     * - Do NOT update `isActive` just because the page refreshed.
-     *
-     * So we:
-     * 1) Hydrate local switch state from `event.exams` (DB-provided props).
-     * 2) Skip posting on initial hydration.
-     * 3) Only POST when the user actually toggles and the new value differs from DB.
-     */
     const dbPreIsActive = Boolean(event?.exams?.[0]?.isActive);
     const dbPostIsActive = Boolean(event?.exams?.[1]?.isActive);
 
@@ -159,7 +135,6 @@ const SpecificEvents = ({
 
     const switchesHydratedRef = useRef(false);
 
-    // Re-hydrate if server props change (refresh/navigation)
     useEffect(() => {
         setShowPreQr(dbPreIsActive);
         setShowPostQr(dbPostIsActive);
@@ -173,9 +148,6 @@ const SpecificEvents = ({
             municipality: currentEvent.data.municipality,
             barangay: currentEvent.data.barangay,
         });
-
-    console.log(showPreQr, showPostQr);
-    console.log('from db', dbPreIsActive, dbPostIsActive);
 
     useEffect(() => {
         if (selectedParticipant) {
@@ -201,8 +173,8 @@ const SpecificEvents = ({
         }
     }, [selectedParticipant]);
 
-    // Search
     const [search, setSearch] = useState(filters.search || '');
+
     useEffect(() => {
         if ((filters.search ?? '') === search) return;
 
@@ -222,7 +194,6 @@ const SpecificEvents = ({
         return () => clearTimeout(timer);
     }, [search]);
 
-    // Verification URLs encoded in QR
     const preVerifyUrl = useMemo(() => {
         return route('exam.verifyParticipantEligibility', {
             eventId: event.id,
@@ -237,12 +208,9 @@ const SpecificEvents = ({
         });
     }, [event.id]);
 
-    // POST only after hydration AND only if user changed state away from DB value
     useEffect(() => {
         if (!switchesHydratedRef.current) return;
         if (showPreQr === dbPreIsActive) return;
-
-        console.log('isActiveExamLink set to (pre):', showPreQr);
 
         router.post(
             route('examAttempts.setIsActive', {
@@ -259,8 +227,6 @@ const SpecificEvents = ({
         if (!switchesHydratedRef.current) return;
         if (showPostQr === dbPostIsActive) return;
 
-        console.log('isActiveExamLink set to (post):', showPostQr);
-
         router.post(
             route('examAttempts.setIsActive', {
                 eventId: event.id,
@@ -276,373 +242,336 @@ const SpecificEvents = ({
         <AppLayout>
             <Head title="Dashboard" />
 
-            <div className="mt-5 flex flex-col-reverse items-center justify-between md:flex-row">
-                <Header
-                    event={event}
-                    involvedFacilities={() =>
-                        toggleFacilitiesIncludedModal((prev) => !prev)
-                    }
-                    editEvent={() => toggleEditEvent((prev) => !prev)}
-                    deleteEvent={() => {
-                        toggleDeleteModal(true);
-                        setEventId(event.id);
-                    }}
-                    exams={() => setExamsModalOpen(true)}
-                    hasExam={hasExam}
-                />
-
-                <div className="transition-scale mr-5 w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
-                    <Card className="transition-bg col-span-1">
-                        <CardContent>
-                            <Link
-                                href={route('user-register-event.show', {
-                                    eventId: event.id,
-                                })}
-                            >
-                                <QRCode
-                                    size={500}
-                                    style={{
-                                        height: 'auto',
-                                        maxWidth: '100%',
-                                        width: '100%',
-                                    }}
-                                    value={`${event.id}`}
-                                    viewBox={`0 0 256 256`}
-                                />
-                            </Link>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-
-            <div className="mx-3 mt-10">
-                <div className="flex flex-row justify-between">
-                    <InputGroup className="mx-5 w-full md:w-[30%]">
-                        <InputGroupInput
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search something!"
-                            className="w-full"
+            <div className="w-full overflow-x-hidden px-3 pb-6">
+                <div className="mt-5 flex flex-col-reverse gap-6 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="min-w-0 flex-1">
+                        <Header
+                            event={event}
+                            involvedFacilities={() =>
+                                toggleFacilitiesIncludedModal((prev) => !prev)
+                            }
+                            editEvent={() => toggleEditEvent((prev) => !prev)}
+                            deleteEvent={() => {
+                                toggleDeleteModal(true);
+                                setEventId(event.id);
+                            }}
+                            exams={() => setExamsModalOpen(true)}
+                            hasExam={hasExam}
                         />
-                        <InputGroupAddon>
-                            <Search />
-                        </InputGroupAddon>
-                    </InputGroup>
+                    </div>
 
-                    <div className="mb-2 flex flex-row gap-5">
-                        <Button size="lg" onClick={() => exportXLXS(event.id)}>
-                            <Download />
-                            Download as XLSX
-                        </Button>
-
-                        {event.status === 'Upcoming' && (
-                            <Button
-                                size="lg"
-                                onClick={() => {
-                                    toggleRegistraionModal((prev) => !prev);
-                                    participantForm.reset();
-                                }}
-                            >
-                                <Plus />
-                                Add Participant
-                            </Button>
-                        )}
+                    <div className="mx-auto w-full max-w-[280px] shrink-0 sm:max-w-[320px] lg:mx-0">
+                        <Card>
+                            <CardContent className="p-4">
+                                <Link
+                                    href={route('user-register-event.show', {
+                                        eventId: event.id,
+                                    })}
+                                >
+                                    <QRCode
+                                        size={500}
+                                        style={{
+                                            height: 'auto',
+                                            maxWidth: '100%',
+                                            width: '100%',
+                                        }}
+                                        value={`${event.id}`}
+                                        viewBox="0 0 256 256"
+                                    />
+                                </Link>
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
 
-                <Card className="h-fit">
-                    <ParticipantTable
-                        eventParticipants={eventParticipants.data}
-                        handleEditClick={handleEditClick}
-                        eventType={event.type}
-                        openAttendance={openAttendance}
-                        openAttendanceCode={openAttendanceCode}
-                        deleteRequest={deleteRequest}
-                        event_status={event.status}
-                    />
-                </Card>
+                <div className="mt-10">
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                        <InputGroup className="w-full lg:max-w-md">
+                            <InputGroupInput
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search something!"
+                                className="w-full"
+                            />
+                            <InputGroupAddon>
+                                <Search />
+                            </InputGroupAddon>
+                        </InputGroup>
 
-                {/* CARD VERSION FOR MOBILE VIEW **NOT IN USED** */}
-                {/* <div className="space-y-3  md:hidden">
-                    {eventParticipants.data.map((ep: any) => {
-                        console.log(ep.attendances);
-                        return (
-                            <ParticipantCard
-                                facilityName={ep.facility_name}
-                                key={ep.id}
-                                id={ep.participant.id}
-                                eventParticipantid={ep.id}
-                                first_name={ep.participant.first_name}
-                                last_name={ep.participant.last_name}
-                                middle_initial={ep.participant.middle_initial}
-                                email={ep.participant.email}
-                                birthday={new Date(
-                                    ep.participant.birthday,
-                                ).toLocaleDateString('en-US')}
-                                age={ep.participant.age}
-                                gender={ep.participant.gender}
-                                designation={ep.participant.designation}
-                                mobileNumber={ep.participant.mobile_number}
-                                eventType={event.type}
-                                totalHoursAttended={ep.total_hours_attended}
-                                attendances={ep.attendances}
-                                openAttendance={openAttendance}
-                                openAttendanceCode={openAttendanceCode}
-                                deleteRequest={deleteRequest}
-                                attendanceCode={ep.attendance_code}
-                                onEdit={() => {
-                                    const tmp = {
-                                        ...ep.participant,
-                                        cluster_id: ep.cluster_id,
-                                        facility_name: ep.facility_name,
-                                    };
-                                    handleEditClick(tmp);
-                                }}
-                            ></ParticipantCard>
-                        );
-                    })}
-                </div> */}
+                        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                            <Button
+                                size="lg"
+                                onClick={() => exportXLXS(event.id)}
+                                className="w-full sm:w-auto"
+                            >
+                                <Download />
+                                Download as XLSX
+                            </Button>
 
-                {/* EXAMS MODAL */}
-                <Dialog
-                    open={isExamsModalOpen}
-                    onOpenChange={() => setExamsModalOpen(false)}
-                >
-                    <DialogContent className="min-w-[50vw]">
-                        <DialogHeader>
-                            <DialogTitle>Event Exams</DialogTitle>
-                            <DialogDescription>
-                                Tap the QR button to open the verification page,
-                                or scan it using a phone.
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <div className="mt-4 grid gap-4 md:grid-cols-2">
-                            {/* PRE: switch + card */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between rounded-lg border bg-background px-4 py-3">
-                                    <div className="space-y-0.5">
-                                        <div className="text-sm font-semibold">
-                                            Pre Test QR
-                                        </div>
-                                        <Label className="text-xs text-muted-foreground">
-                                            {showPreQr
-                                                ? 'QR code is visible'
-                                                : 'QR code is hidden'}
-                                        </Label>
-                                    </div>
-
-                                    <Switch
-                                        checked={showPreQr}
-                                        onCheckedChange={setShowPreQr}
-                                    />
-                                </div>
-
-                                {showPreQr && (
-                                    <button
-                                        type="button"
-                                        onClick={() => router.get(preVerifyUrl)}
-                                        className={[
-                                            'group w-full rounded-lg border bg-background p-4 text-left transition-colors',
-                                            'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
-                                        ].join(' ')}
-                                    >
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div>
-                                                <div className="text-base font-semibold">
-                                                    Pre Test
-                                                </div>
-                                                <div className="text-xs text-muted-foreground">
-                                                    Click to open • Scan to open
-                                                    on phone
-                                                </div>
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                Open
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-3 rounded-md border bg-background p-3">
-                                            <QRCode
-                                                size={220}
-                                                style={{
-                                                    height: 'auto',
-                                                    maxWidth: '100%',
-                                                    width: '100%',
-                                                }}
-                                                value={preVerifyUrl}
-                                                viewBox="0 0 256 256"
-                                            />
-                                        </div>
-                                    </button>
-                                )}
-                            </div>
-
-                            {/* POST: switch + card */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between rounded-lg border bg-background px-4 py-3">
-                                    <div className="space-y-0.5">
-                                        <div className="text-sm font-semibold">
-                                            Post Test QR
-                                        </div>
-                                        <Label className="text-xs text-muted-foreground">
-                                            {showPostQr
-                                                ? 'QR code is visible'
-                                                : 'QR code is hidden'}
-                                        </Label>
-                                    </div>
-
-                                    <Switch
-                                        checked={showPostQr}
-                                        onCheckedChange={setShowPostQr}
-                                    />
-                                </div>
-
-                                {showPostQr && (
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            router.get(postVerifyUrl)
-                                        }
-                                        className={[
-                                            'group w-full rounded-lg border bg-background p-4 text-left transition-colors',
-                                            'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
-                                        ].join(' ')}
-                                    >
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div>
-                                                <div className="text-base font-semibold">
-                                                    Post Test
-                                                </div>
-                                                <div className="text-xs text-muted-foreground">
-                                                    Click to open • Scan to open
-                                                    on phone
-                                                </div>
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                Open
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-3 rounded-md border bg-background p-3">
-                                            <QRCode
-                                                size={220}
-                                                style={{
-                                                    height: 'auto',
-                                                    maxWidth: '100%',
-                                                    width: '100%',
-                                                }}
-                                                value={postVerifyUrl}
-                                                viewBox="0 0 256 256"
-                                            />
-                                        </div>
-                                    </button>
-                                )}
-                            </div>
+                            {event.status === 'Upcoming' && (
+                                <Button
+                                    size="lg"
+                                    className="w-full sm:w-auto"
+                                    onClick={() => {
+                                        toggleRegistraionModal((prev) => !prev);
+                                        participantForm.reset();
+                                    }}
+                                >
+                                    <Plus />
+                                    Add Participant
+                                </Button>
+                            )}
                         </div>
-                    </DialogContent>
-                </Dialog>
+                    </div>
 
-                {/* CREATE NEW  OR EDIT PARTICIPANT */}
-                <Dialog
-                    open={isRegistrationModalShown}
-                    onOpenChange={closeEditModal}
-                >
-                    <DialogContent className="min-w-[50%]">
-                        <form
-                            onSubmit={
-                                selectedParticipant
-                                    ? onUpdateParticipant
-                                    : onCreateNewParticipant
-                            }
-                        >
+                    <Card className="mt-4 w-full overflow-hidden">
+                        <ParticipantTable
+                            eventParticipants={eventParticipants.data}
+                            handleEditClick={handleEditClick}
+                            eventType={event.type}
+                            openAttendance={openAttendance}
+                            openAttendanceCode={openAttendanceCode}
+                            deleteRequest={deleteRequest}
+                            event_status={event.status}
+                        />
+                    </Card>
+
+                    <Dialog
+                        open={isExamsModalOpen}
+                        onOpenChange={() => setExamsModalOpen(false)}
+                    >
+                        <DialogContent className="max-h-[90vh] w-[95vw] max-w-4xl overflow-y-auto">
                             <DialogHeader>
-                                <DialogTitle>Add a Participant</DialogTitle>
+                                <DialogTitle>Event Exams</DialogTitle>
                                 <DialogDescription>
-                                    Fill the following fields to a new
-                                    participant to the event
+                                    Tap the QR button to open the verification
+                                    page, or scan it using a phone.
                                 </DialogDescription>
                             </DialogHeader>
 
-                            {RenderRegisterForms({
-                                event_type: event.type,
-                                clusters: event.clusters,
-                                facility_name: event.facility,
-                                participantForm: participantForm,
-                                onChangeVal: onChangeVal,
-                            }) ?? <p></p>}
-                        </form>
-                    </DialogContent>
-                </Dialog>
+                            <div className="mt-4 grid gap-4 md:grid-cols-2">
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between rounded-lg border bg-background px-4 py-3">
+                                        <div className="space-y-0.5">
+                                            <div className="text-sm font-semibold">
+                                                Pre Test QR
+                                            </div>
+                                            <Label className="text-xs text-muted-foreground">
+                                                {showPreQr
+                                                    ? 'QR code is visible'
+                                                    : 'QR code is hidden'}
+                                            </Label>
+                                        </div>
 
-                {/* EDIT EVENT MODAL */}
-                <CreateEvents
-                    eventAction="Updating"
-                    isCreateModalShown={isEditEventShown}
-                    toggleCreateModal={toggleEditEvent}
-                    onSubmit={(e: any) => onUpdateEvent(e)}
-                    event={currentEvent.data}
-                    onChangeInput={onChangeInput}
-                    regions={regions.data}
-                    provinces={provinces.data}
-                    municipalities={municipalities.data}
-                    barangays={barangays.data}
-                    facilities={facilities.data}
-                    handleCluster={handleCluster}
-                    clusters={currentEvent.data.clusters}
-                />
+                                        <Switch
+                                            checked={showPreQr}
+                                            onCheckedChange={setShowPreQr}
+                                        />
+                                    </div>
 
-                {/* MODALS */}
-                <InvolvedFacilitiesModal
-                    clusters={event.clusters}
-                    isFacilitiesIncludedModalShown={
-                        isFacilitiesIncludedModalShown
-                    }
-                    toggleFacilitiesIncludedModal={
-                        toggleFacilitiesIncludedModal
-                    }
-                />
+                                    {showPreQr && (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                router.get(preVerifyUrl)
+                                            }
+                                            className={[
+                                                'group w-full rounded-lg border bg-background p-4 text-left transition-colors',
+                                                'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                            ].join(' ')}
+                                        >
+                                            <div className="flex items-center justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <div className="text-base font-semibold">
+                                                        Pre Test
+                                                    </div>
+                                                    <div className="text-xs text-muted-foreground">
+                                                        Click to open • Scan to
+                                                        open on phone
+                                                    </div>
+                                                </div>
+                                                <div className="shrink-0 text-xs text-muted-foreground">
+                                                    Open
+                                                </div>
+                                            </div>
 
-                {/* Deletion of participants */}
-                {isDeleteParticipantShown && (
-                    <DeleteConfirmation
-                        toggleDeleteModal={() => closeDeleteRequest()}
-                        onAction={() => handleDeleteParticipant()}
-                        isDeleteShown={isDeleteParticipantShown}
+                                            <div className="mt-3 rounded-md border bg-background p-3">
+                                                <QRCode
+                                                    size={220}
+                                                    style={{
+                                                        height: 'auto',
+                                                        maxWidth: '100%',
+                                                        width: '100%',
+                                                    }}
+                                                    value={preVerifyUrl}
+                                                    viewBox="0 0 256 256"
+                                                />
+                                            </div>
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between rounded-lg border bg-background px-4 py-3">
+                                        <div className="space-y-0.5">
+                                            <div className="text-sm font-semibold">
+                                                Post Test QR
+                                            </div>
+                                            <Label className="text-xs text-muted-foreground">
+                                                {showPostQr
+                                                    ? 'QR code is visible'
+                                                    : 'QR code is hidden'}
+                                            </Label>
+                                        </div>
+
+                                        <Switch
+                                            checked={showPostQr}
+                                            onCheckedChange={setShowPostQr}
+                                        />
+                                    </div>
+
+                                    {showPostQr && (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                router.get(postVerifyUrl)
+                                            }
+                                            className={[
+                                                'group w-full rounded-lg border bg-background p-4 text-left transition-colors',
+                                                'hover:bg-accent/40 focus:ring-2 focus:ring-ring focus:outline-none',
+                                            ].join(' ')}
+                                        >
+                                            <div className="flex items-center justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <div className="text-base font-semibold">
+                                                        Post Test
+                                                    </div>
+                                                    <div className="text-xs text-muted-foreground">
+                                                        Click to open • Scan to
+                                                        open on phone
+                                                    </div>
+                                                </div>
+                                                <div className="shrink-0 text-xs text-muted-foreground">
+                                                    Open
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-3 rounded-md border bg-background p-3">
+                                                <QRCode
+                                                    size={220}
+                                                    style={{
+                                                        height: 'auto',
+                                                        maxWidth: '100%',
+                                                        width: '100%',
+                                                    }}
+                                                    value={postVerifyUrl}
+                                                    viewBox="0 0 256 256"
+                                                />
+                                            </div>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+
+                    <Dialog
+                        open={isRegistrationModalShown}
+                        onOpenChange={closeEditModal}
+                    >
+                        <DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto">
+                            <form
+                                onSubmit={
+                                    selectedParticipant
+                                        ? onUpdateParticipant
+                                        : onCreateNewParticipant
+                                }
+                            >
+                                <DialogHeader>
+                                    <DialogTitle>Add a Participant</DialogTitle>
+                                    <DialogDescription>
+                                        Fill the following fields to a new
+                                        participant to the event
+                                    </DialogDescription>
+                                </DialogHeader>
+
+                                {RenderRegisterForms({
+                                    event_type: event.type,
+                                    clusters: event.clusters,
+                                    facility_name: event.facility,
+                                    participantForm: participantForm,
+                                    onChangeVal: onChangeVal,
+                                }) ?? <p></p>}
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+
+                    <CreateEvents
+                        eventAction="Updating"
+                        isCreateModalShown={isEditEventShown}
+                        toggleCreateModal={toggleEditEvent}
+                        onSubmit={(e: any) => onUpdateEvent(e)}
+                        event={currentEvent.data}
+                        onChangeInput={onChangeInput}
+                        regions={regions.data}
+                        provinces={provinces.data}
+                        municipalities={municipalities.data}
+                        barangays={barangays.data}
+                        facilities={facilities.data}
+                        handleCluster={handleCluster}
+                        clusters={currentEvent.data.clusters}
                     />
-                )}
 
-                {/* Editing of attendance */}
-                {participantAttendance && (
-                    <AttendanceModal
-                        participantAttendance={participantAttendance}
-                        attendanceModal={attendanceModal}
-                        toggleAttendanceModal={() => closeAttendance()}
-                    />
-                )}
-
-                {/* Showing of attendance code again */}
-                {attendanceCode && (
-                    <AttendanceCodeModal
-                        attendanceCode={attendanceCode}
-                        attendanceCodeModal={attendanceCodeModal}
-                        toggleAttendanceCodeModal={() => {
-                            closeAttendanceCode();
-                        }}
-                    ></AttendanceCodeModal>
-                )}
-
-                {isDeleteShown && (
-                    <DeleteConfirmation
-                        onAction={() => handleDelete(Number(eventId))}
-                        isDeleteShown={isDeleteShown}
-                        toggleDeleteModal={() =>
-                            toggleDeleteModal((prev) => !prev)
+                    <InvolvedFacilitiesModal
+                        clusters={event.clusters}
+                        isFacilitiesIncludedModalShown={
+                            isFacilitiesIncludedModalShown
+                        }
+                        toggleFacilitiesIncludedModal={
+                            toggleFacilitiesIncludedModal
                         }
                     />
-                )}
 
-                <TablePagination links={eventParticipants.links} />
+                    {isDeleteParticipantShown && (
+                        <DeleteConfirmation
+                            toggleDeleteModal={() => closeDeleteRequest()}
+                            onAction={() => handleDeleteParticipant()}
+                            isDeleteShown={isDeleteParticipantShown}
+                        />
+                    )}
+
+                    {participantAttendance && (
+                        <AttendanceModal
+                            participantAttendance={participantAttendance}
+                            attendanceModal={attendanceModal}
+                            toggleAttendanceModal={() => closeAttendance()}
+                        />
+                    )}
+
+                    {attendanceCode && (
+                        <AttendanceCodeModal
+                            attendanceCode={attendanceCode}
+                            attendanceCodeModal={attendanceCodeModal}
+                            toggleAttendanceCodeModal={() => {
+                                closeAttendanceCode();
+                            }}
+                        />
+                    )}
+
+                    {isDeleteShown && (
+                        <DeleteConfirmation
+                            onAction={() => handleDelete(Number(eventId))}
+                            isDeleteShown={isDeleteShown}
+                            toggleDeleteModal={() =>
+                                toggleDeleteModal((prev) => !prev)
+                            }
+                        />
+                    )}
+
+                    <div className="mt-4">
+                        <TablePagination links={eventParticipants.links} />
+                    </div>
+                </div>
             </div>
         </AppLayout>
     );

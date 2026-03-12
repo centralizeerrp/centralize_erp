@@ -86,8 +86,6 @@ Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptCo
     ->name('exam.startAttempt');
 
 Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])
-
-
     ->name('examAttempts.submit');
 // SurveyResult
 Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');
@@ -129,7 +127,6 @@ Route::get('get-provinces/{psgcCode}', [RegionsController::class, 'getProvinces'
 Route::get('get-municipalities/{psgcCode}', [RegionsController::class, 'getMunicipalities'])->middleware(middleware: 'auth');
 Route::get('get-barangay/{psgcCode}', action: [RegionsController::class, 'getBarangays'])->middleware(middleware: 'auth');
 Route::get('get-facilities/{psgcCode}', action: [RegionsController::class, 'getFacilities'])->middleware(middleware: 'auth');
-Route::fallback(function () {
-    return Inertia::render('NotFound');
-});
+
+
 require __DIR__ . '/settings.php';

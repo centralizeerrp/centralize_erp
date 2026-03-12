@@ -18,7 +18,7 @@ class ExamAttemptController extends Controller
      */
 
 
-   
+
     public function verifyParticipantEligibility($eventId, $examType)
     {
         abort_unless(in_array($examType, ['pre', 'post'], true), 404);
@@ -28,6 +28,12 @@ class ExamAttemptController extends Controller
             ->where('event_id', $eventId)
             ->where('exam_type', $examType)
             ->firstOrFail();
+
+        // If exam is currently closed
+        if ($exam->isActive === 0) {
+            return Inertia::render('survey/Inactive', ["type" => "Exam"]);
+        }
+
 
         return Inertia::render('Exams/participantVerificationForPreExam', [
             'eventId' => (int) $eventId,
@@ -166,10 +172,10 @@ class ExamAttemptController extends Controller
         });
     }
 
-    public function setIsActive($eventId,$examType,$isActive)
+    public function setIsActive($eventId, $examType, $isActive)
     {
-        $exam=Exam::where('event_id',$eventId)->where('exam_type',$examType)->firstOrFail();
-        $exam->isActive=$isActive;
+        $exam = Exam::where('event_id', $eventId)->where('exam_type', $examType)->firstOrFail();
+        $exam->isActive = $isActive;
         $exam->save();
     }
 }
