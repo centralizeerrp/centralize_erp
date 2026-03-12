@@ -33,29 +33,29 @@ class EventController extends Controller
         $statusBy = $request->get("statusBy", "All");
 
         $events = Event::with([
-        'clusters:id,event_id,cluster_name',
-        'exams:id,event_id,exam_type,isActive'
-    ])
-    ->when($filterBy !== "All", function ($qq) use ($filterBy) {
-        $qq->where("type", $filterBy);
-    })
-    ->when($search, function ($q) use ($search) {
-        $q->where('name', 'like', "%{$search}%");
-    })
-    ->when($statusBy !== "All", function ($qqq) use ($statusBy) {
-        if ($statusBy === "Upcoming") {
-            $qqq->where("start_at", ">", now());
-        } elseif ($statusBy === "Finished") {
-            $qqq->where("end_at", "<", now());
-        } elseif ($statusBy === "Ongoing") {
-            $qqq->where("start_at", "<=", now())
-                ->where("end_at", ">=", now());
-        }
-    })
-    ->where('user_id', Auth::id())
-    ->orderBy('created_at', 'desc')
-    ->paginate(10)
-    ->withQueryString();
+            'clusters:id,event_id,cluster_name',
+            'exams:id,event_id,exam_type,isActive'
+        ])
+            ->when($filterBy !== "All", function ($qq) use ($filterBy) {
+                $qq->where("type", $filterBy);
+            })
+            ->when($search, function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            })
+            ->when($statusBy !== "All", function ($qqq) use ($statusBy) {
+                if ($statusBy === "Upcoming") {
+                    $qqq->where("start_at", ">", now());
+                } elseif ($statusBy === "Finished") {
+                    $qqq->where("end_at", "<", now());
+                } elseif ($statusBy === "Ongoing") {
+                    $qqq->where("start_at", "<=", now())
+                        ->where("end_at", ">=", now());
+                }
+            })
+            ->where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render('Events', [
             'eventsList' => $events,
@@ -118,8 +118,8 @@ class EventController extends Controller
 
             // Handle event logo
             if ($request->hasFile('logo')) {
-                $path = $request->file('logo')->store('events-logo', 'public');
-                $fields['logo'] = $path;
+
+                $fields['logo'] =    $request->file('logo')->store('events-logo', 'wahems_storage');
             }
 
             $fields['user_id'] = Auth::user()->id;
@@ -179,10 +179,9 @@ class EventController extends Controller
                         isset($clusterToSave['logo']) &&
                         $clusterToSave['logo'] instanceof \Illuminate\Http\UploadedFile
                     ) {
-                        $path = $clusterToSave['logo']->store('cluster-logo', 'public');
+                        $path = $clusterToSave['logo']->store('cluster-logo', 'wahems_storage');
                         $clusterToSave['logo'] = $path;
                     }
-
                     $cluster = $event->clusters()->create($clusterToSave);
 
                     if (isset($clusterData['facilities'])) {
@@ -190,9 +189,6 @@ class EventController extends Controller
                     }
                 }
             }
-
-
-
             // ONly create survey for cluster or training
             if ($event->type === 'Cluster' || $event->type === 'Training') {
                 Survey::create([
@@ -230,7 +226,7 @@ class EventController extends Controller
             'barangay' => 'string|required',
             'address' => 'string|required',
             'required_hours' => 'nullable|integer',
-      
+
 
             // clusters
 
@@ -247,25 +243,25 @@ class EventController extends Controller
             'clusters.*.address' => 'string|required_with:clusters',
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
         ]);
-        
+
         $examBank = $request->validate([
             'exam_bank' => 'required|string|in:private,lgu,specialized',
         ])['exam_bank'];
-    
-        $exam= Exam::where('event_id', $event->id)->get();
-        if($exam){
-            foreach($exam as $e){
-                if($e->exam_type === 'pre'){
-                    $e->title=strtoupper($examBank)." Pre Exam";
-                }else{
-                     $e->title=strtoupper($examBank)." Post Exam";
+
+        $exam = Exam::where('event_id', $event->id)->get();
+        if ($exam) {
+            foreach ($exam as $e) {
+                if ($e->exam_type === 'pre') {
+                    $e->title = strtoupper($examBank) . " Pre Exam";
+                } else {
+                    $e->title = strtoupper($examBank) . " Post Exam";
                 }
                 $e->bank = $examBank;
                 $e->save();
             }
         }
 
-    
+
 
         $newStartDate = $fields['start_at'];
         $newEndDate = $fields['end_at'];
@@ -290,7 +286,7 @@ class EventController extends Controller
 
 
         if ($request->hasFile('logo')) {
-            $fields['logo'] = $request->file('logo')->store('events-logo', 'public');
+            $fields['logo'] = $request->file('logo')->store('events-logo');
         } else {
             unset($fields['logo']);
         }
@@ -327,7 +323,7 @@ class EventController extends Controller
                 unset($clusterFields['id'], $clusterFields['facilities']);
 
                 if (isset($clusterFields['logo']) && !is_string($clusterFields['logo'])) {
-                    $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo', 'public');
+                    $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo');
                 }
 
                 $cluster->fill($clusterFields);
@@ -439,11 +435,12 @@ class EventController extends Controller
         $search = $request->get('search');
 
         $event = Event::with([
-            'clusters.facilities','exams'
+            'clusters.facilities',
+            'exams'
         ])->find($eventId);
 
         $hasExam = Exam::where('event_id', $eventId)->exists();
-        $exams= Exam::where('event_id', $eventId)->get();
+        $exams = Exam::where('event_id', $eventId)->get();
 
 
         $eventParticipants = $event->eventParticipants()

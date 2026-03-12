@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Event extends Model
 {
@@ -29,12 +30,12 @@ class Event extends Model
 
     ];
     protected function casts(): array
-{
-    return [
-        'created_at' => 'datetime:m-d-Y',
-        'updated_at' => 'datetime:m-d-Y',
-    ];
-}
+    {
+        return [
+            'created_at' => 'datetime:m-d-Y',
+            'updated_at' => 'datetime:m-d-Y',
+        ];
+    }
 
     protected $appends = ['status'];
 
@@ -93,18 +94,30 @@ class Event extends Model
         return $this->hasMany(EventParticipant::class, 'event_id');
     }
 
- public function participants()
-{
-    return $this->belongsToMany(Participant::class, 'event_participants')
-                ->withPivot('cluster_id') // Safe to add
-                ->withTimestamps();       // Also safe, adds created_at/updated_at
-}
+    public function participants()
+    {
+        return $this->belongsToMany(Participant::class, 'event_participants')
+            ->withPivot('cluster_id') // Safe to add
+            ->withTimestamps();       // Also safe, adds created_at/updated_at
+    }
     public function logo(): string | null
     {
-        if ($this->logo) {
-            return asset('storage/' . $this->logo);
+        // if ($this->logo) {
+        //     return asset('storage/' . $this->logo);
+        // }
+        // return null;
+
+
+
+        // Deployment, transform path link as URL
+        if (! $this->logo) {
+            return null;
         }
-        return null;
+        // Nag rred pag may inteliphesne kaya kinakbit ko to, diko alam ano gainagawa
+        /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
+        $disk = Storage::disk('wahems_storage');
+
+        return $disk->url($this->logo);
     }
 
     public function survey()
@@ -112,7 +125,7 @@ class Event extends Model
         return $this->hasOne(Survey::class);
     }
     public function exams()
-{
-    return $this->hasMany(\App\Models\Exam::class, 'event_id', 'id');
-}
+    {
+        return $this->hasMany(\App\Models\Exam::class, 'event_id', 'id');
+    }
 }
