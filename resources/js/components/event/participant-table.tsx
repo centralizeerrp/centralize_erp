@@ -37,6 +37,7 @@ type ParticipatTableProps = {
     openAttendance: (attendance: AttendanceType) => void;
     deleteRequest: (participantId: number) => void;
     openAttendanceCode: (attendanceCode: string) => void;
+    event_status: string;
 };
 
 export const ParticipantTable = ({
@@ -46,6 +47,7 @@ export const ParticipantTable = ({
     openAttendance,
     openAttendanceCode,
     deleteRequest,
+    event_status,
 }: ParticipatTableProps) => {
     const setFacilitiesInUsed = useFacilitiesStore(
         (state) => state.setFacilitiesInUsed,
@@ -196,11 +198,16 @@ export const ParticipantTable = ({
                                 <TableCell>
                                     <Popover>
                                         <PopoverTrigger asChild>
-                                            <Button variant="outline" size="sm">
-                                                <ClipboardCheck className="h-4 w-4" />
-                                                <span className="sr-only">
-                                                    View attendance
-                                                </span>
+                                            <Button
+                                                variant="outline"
+                                                disabled={
+                                                    event_status ===
+                                                        'Upcoming' ||
+                                                    event_status === 'Finished'
+                                                }
+                                                className="disabled:cursor-not-allowed!"
+                                            >
+                                                <ClipboardCheck />
                                             </Button>
                                         </PopoverTrigger>
 
