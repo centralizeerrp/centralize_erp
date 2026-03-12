@@ -20,7 +20,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Exam;
 use App\Models\ExamBankQuestion;
 
-use Pest\Support\Str;
+use Illuminate\Support\Str;
 
 class EventController extends Controller
 {
