@@ -63,68 +63,90 @@ export default function ParticipationVerification({ eventId, examType, examTitle
   }, [ready, stopScanner]);
 
   return (
-    <div className="flex min-h-screen w-screen items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950">
-      <motion.div
-        key="participation-verification"
-        initial={{ opacity: 0.1, y: -10, scale: 0.8 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-      >
-        <Card className="px-5 py-6 w-[420px]">
-          <CardContent className="pt-6">
-            <div className="flex flex-col items-center justify-center">
-              <Lottie animationData={success} className="h-50 w-auto" />
+   <div className="min-h-dvh w-full bg-linear-to-br from-black via-indigo-950 to-purple-950 px-4 py-6 sm:px-6 sm:py-10">
+  {/* Center container (responsive width + safe spacing) */}
+  <div className="mx-auto flex min-h-[calc(100dvh-theme(spacing.12))] w-full max-w-xl items-center justify-center">
+    <motion.div
+      key="participation-verification"
+      initial={{ opacity: 0.1, y: -10, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      className="w-full"
+    >
+      {/* Card becomes fluid on small screens, fixed-ish on larger screens */}
+      <Card className="w-full max-w-[420px] sm:max-w-[480px] md:max-w-[520px] px-4 py-5 sm:px-6 sm:py-6">
+        <CardContent className="pt-4 sm:pt-6">
+          <div className="flex flex-col items-center justify-center">
+            {/* Lottie scales down/up nicely */}
+            <Lottie
+              animationData={success}
+              className="h-28 w-auto sm:h-36 md:h-40"
+            />
 
-              <div className="mb-4 text-center">
-                <div className="text-white text-lg font-semibold">{examTitle}</div>
-                <div className="text-white/70 text-sm">
-                  {isActive ? 'Scan/upload your QR or enter your attendance code, then proceed.' : 'This exam is not currently active.'}
-                </div>
+            <div className="mb-4 text-center">
+              <div className="text-balance text-base font-semibold text-white sm:text-lg">
+                {examTitle}
               </div>
+              <div className="mt-1 text-pretty text-xs text-white/70 sm:text-sm">
+                {isActive
+                  ? 'Scan/upload your QR or enter your attendance code, then proceed.'
+                  : 'This exam is not currently active.'}
+              </div>
+            </div>
 
-              {/* CAMERA QR SCANNER */}
-              <div className={`w-full ${!isActive ? 'hidden' : 'block'}`}>
-                <div
-                  id="participation-verification-reader"
-                  className={[
-                    'w-full overflow-hidden rounded-md bg-black/30 transition-[height,margin] duration-200',
-                    scanning ? 'h-[280px] mb-4' : 'h-0 mb-0',
-                  ].join(' ')}
-                />
+            {/* CAMERA QR SCANNER */}
+            <div className={['w-full', !isActive ? 'hidden' : 'block'].join(' ')}>
+              <div
+                id="participation-verification-reader"
+                className={[
+                  'w-full overflow-hidden rounded-md bg-black/30 transition-[height,margin] duration-200',
+                  // smaller height on phones, larger on bigger screens
+                  scanning ? 'h-[220px] sm:h-[260px] md:h-[280px] mb-4' : 'h-0 mb-0',
+                ].join(' ')}
+              />
 
-                <div className="flex gap-2 mb-4">
-                  {!scanning ? (
-                    <Button type="button" onClick={startScanner} className="w-1/2">
-                      Scan QR
-                    </Button>
-                  ) : (
-                    <Button type="button" variant="secondary" onClick={stopScanner} className="w-1/2">
-                      Stop
-                    </Button>
-                  )}
-
+              {/* Buttons stack on mobile, row on sm+ */}
+              <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {!scanning ? (
+                  <Button type="button" onClick={startScanner} className="w-full">
+                    Scan QR
+                  </Button>
+                ) : (
                   <Button
                     type="button"
                     variant="secondary"
-                    className="w-1/2"
-                    onClick={() => inputRef.current?.click()}
+                    onClick={stopScanner}
+                    className="w-full"
                   >
-                    Upload QR
+                    Stop
                   </Button>
+                )}
 
-                  <input
-                    ref={inputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={qr.mutate}
-                  />
-                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => inputRef.current?.click()}
+                >
+                  Upload QR
+                </Button>
+
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={qr.mutate}
+                />
               </div>
+            </div>
 
-              {/* MANUAL CODE INPUT */}
-              <Field className={`max-w-sm w-full ${!isActive ? 'hidden' : 'block'}`}>
-                <FieldLabel>Attendance Code</FieldLabel>
-                <InputGroup ref={textRef as any}>
+            {/* MANUAL CODE INPUT */}
+            <Field className={['w-full', !isActive ? 'hidden' : 'block'].join(' ')}>
+              <FieldLabel>Attendance Code</FieldLabel>
+
+              {/* Avoid max-w-sm on small screens; cap only on larger */}
+              <div className="w-full sm:mx-auto sm:max-w-sm">
+                <InputGroup ref={textRef as any} className="w-full">
                   <InputGroupInput
                     value={code}
                     onChange={(e) => {
@@ -136,7 +158,8 @@ export default function ParticipationVerification({ eventId, examType, examTitle
                   />
                 </InputGroup>
 
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                {/* Buttons stack on mobile, 2 columns on sm+ */}
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <Button type="button" variant="secondary" onClick={cancel} className="w-full">
                     Cancel
                   </Button>
@@ -145,13 +168,13 @@ export default function ParticipationVerification({ eventId, examType, examTitle
                     Proceed
                   </Button>
                 </div>
-              </Field>
-
-
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-    </div>
+              </div>
+            </Field>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  </div>
+</div>
   );
 }
