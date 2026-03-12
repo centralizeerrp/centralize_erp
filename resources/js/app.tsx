@@ -24,10 +24,10 @@ createInertiaApp({
 
         root.render(
             <StrictMode>
-                <Toaster position="top-center" reverseOrder={false}></Toaster>
+                <Toaster></Toaster>
                 <QueryClientProvider client={queryClient}>
                     <App {...props} />
-                    <Test />
+                    <Test position="top-right" />
                 </QueryClientProvider>
             </StrictMode>,
         );

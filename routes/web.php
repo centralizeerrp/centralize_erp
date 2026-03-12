@@ -16,9 +16,13 @@ use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
-
+   
+use App\Http\Controllers\ActivitiesController;
+use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+
 
 
 Route::get('/', function () {
@@ -36,7 +40,6 @@ Route::post('create-event', [EventController::class, 'store'])->middleware('auth
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
 Route::get('event/{event}', [EventController::class, 'show'])->middleware('auth')->name('event.show');
-
 
 
 
@@ -105,6 +108,21 @@ Route::patch('/update-facility/{id}', [FacilityController::class, 'update'])->na
 Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
 Route::get('events/{eventId}/search', [EventParticipantController::class, 'search'])->middleware('auth')->name('event.search');
 
+// calendar of event 
+// TODO :
+Route::get('/calendar-of-event', [ActivitiesController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('CalendarOfActivities');
+Route::post('/activities', [ActivitiesController::class, 'store'])
+    ->middleware(['auth', 'verified'])
+    ->name('activities.store');
+Route::get('/api/activities', [ActivitiesController::class, 'getActivities']);
+Route::get('/api/search-users', [ActivitiesController::class, 'searchUsers']);
+Route::delete('/activities/{id}', [ActivitiesController::class, 'destroy']); 
+Route::put('/activities/{id}', [ActivitiesController::class, 'update'])
+    ->middleware(['auth', 'verified'])
+    ->name('activities.update');
+    
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 Route::get('/certificates/get-participants/{eventId}', [CertificatesController::class, 'getParticipants']);

@@ -1,3 +1,5 @@
+/* eslint-disable import/order */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { UrlMethodPair } from '@inertiajs/core';
 import { Link } from '@inertiajs/react';
 import {
@@ -8,10 +10,12 @@ import {
     ListCheck,
     Calendar,
     ShieldCheck,
-    QrCode,Hospital,
+    QrCode,
+    Hospital,
     NotebookText,
     type LucideIcon,
     Paperclip,
+    CalendarClock,
 } from 'lucide-react';
 
 import { NavFooter } from '@/components/nav-footer';
@@ -66,7 +70,12 @@ const navigationItem: {
         icon: Calendar,
         href: '/events',
     },
-     {
+    {
+        name: 'Calendar of Activities',
+        icon: CalendarClock,
+        href: '/calendar-of-event',
+    },
+    {
         name: 'Facilities',
         icon: Hospital,
         href: '/facilities-management',
@@ -90,7 +99,7 @@ const navigationItem: {
         name: 'Exams',
         icon: NotebookText,
         href: '/examsResults',
-    }
+    },
 ];
 
 export function AppSidebar() {
