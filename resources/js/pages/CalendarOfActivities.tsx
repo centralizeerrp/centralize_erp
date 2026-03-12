@@ -56,6 +56,26 @@ import {
     DialogDescription,
 } from '@/components/ui/dialog';
 const CalendarOfActivities = ({ activitiess }: any) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [editActivityId, setEditActivityId] = useState(null);
+
+    const openEditDialog = (activity) => {
+        setIsOpen(true); // open the dialog
+        setIsEditing(true);
+        setEditActivityId(activity.id);
+
+        // populate form with activity data
+        setFormData({
+            event: activity.event,
+            email: activity.email,
+            startDate: new Date(activity.startDate),
+            endDate: new Date(activity.endDate),
+            status: activity.status,
+        });
+
+        setParticipantsList(activity.participants || []);
+    };
+
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [isOpen, setIsOpen] = useState(false);
@@ -88,7 +108,6 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     const [searchTerms, setSearchTerms] = useState('');
     const [suggestions, setSuggestions] = useState([]);
     const [showDropdown, setShowDropdown] = useState(false);
-    const today = new Date().toISOString().split('T')[0];
     const [deleteId, setDeleteId] = useState(null);
     const formatDate = (dateString) => {
         if (!dateString) return '';
@@ -183,25 +202,31 @@ const CalendarOfActivities = ({ activitiess }: any) => {
             valid = false;
         }
         if (!formData.email) {
-            newErrors.email = 'Organizer email is required';
+            newErrors.email = 'Event Email is required';
             valid = false;
         }
-        // Validate Start Date
         if (!formData.startDate) {
             newErrors.startDate = 'Start date is required';
             valid = false;
         }
-        // Validate End Date
         if (!formData.endDate) {
             newErrors.endDate = 'End date is required';
             valid = false;
         }
-        // Validate Status
+
+        if (
+            formData.startDate &&
+            formData.endDate &&
+            formData.endDate < formData.startDate
+        ) {
+            newErrors.endDate = 'End date must be after start date';
+            valid = false;
+        }
+
         if (!formData.status) {
             newErrors.status = 'Please select a status';
             valid = false;
         }
-        // Participant validation
         if (participantsList.length === 0) {
             newErrors.participants = 'At least one participant is required';
             valid = false;
@@ -215,8 +240,10 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         e.preventDefault();
 
         if (isSubmitting) return;
+        if (!validateForm()) return;
 
         setIsSubmitting(true);
+
         try {
             const payload = {
                 event: formData.event,
@@ -230,53 +257,85 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 })),
             };
 
-            const { data } = await axios.post('/activities', payload);
+            let data;
 
-            if (data.success && data.activity) {
-                const savedActivity = {
-                    id: data.activity.id,
-                    event: data.activity.event_name,
-                    email: data.activity.organizer_email,
-                    startDate: data.activity.start_date,
-                    endDate: data.activity.end_date,
-                    status: data.activity.status,
-                    createdAt: data.activity.created_at
-                        ? new Date(data.activity.created_at)
-                              .toISOString()
-                              .split('T')[0]
-                        : new Date().toISOString().split('T')[0],
-                    participants:
-                        data.activity.participants || participantsList,
-                    googleEventId: data.activity.google_event_id || null,
-                };
+            if (isEditing && editActivityId) {
+                const response = await axios.put(
+                    `/activities/${editActivityId}`,
+                    payload,
+                );
+                data = response.data;
 
-                setActivities((prev) => [savedActivity, ...prev]);
+                if (data.success && data.activity) {
+                    setActivities((prev) =>
+                        prev.map((a) =>
+                            a.id === editActivityId
+                                ? {
+                                      ...a,
+                                      event: data.activity.event_name,
+                                      email: data.activity.organizer_email,
+                                      startDate: data.activity.start_date,
+                                      endDate: data.activity.end_date,
+                                      status: data.activity.status,
+                                      participants:
+                                          data.activity.participants ||
+                                          participantsList,
+                                  }
+                                : a,
+                        ),
+                    );
 
-                toast.success('Event activity create successfully', {
-                    description: 'Event activity create successfully',
-                });
+                    toast.success('Event activity updated successfully');
+                }
+            } else {
+                // CREATE new activity
+                const response = await axios.post('/activities', payload);
+                data = response.data;
 
-                setFormData({
-                    event: '',
-                    email: '',
-                    startDate: null,
-                    endDate: null,
-                    status: '',
-                });
-                setParticipantsList([]);
-                setCurrentParticipant({ name: '', email: '' });
-                setIsOpen(false);
-                setShowAddConfirm(false);
+                if (data.success && data.activity) {
+                    const savedActivity = {
+                        id: data.activity.id,
+                        event: data.activity.event_name,
+                        email: data.activity.organizer_email,
+                        startDate: data.activity.start_date,
+                        endDate: data.activity.end_date,
+                        status: data.activity.status,
+                        createdAt: data.activity.created_at
+                            ? new Date(data.activity.created_at)
+                                  .toISOString()
+                                  .split('T')[0]
+                            : new Date().toISOString().split('T')[0],
+                        participants:
+                            data.activity.participants || participantsList,
+                        googleEventId: data.activity.google_event_id || null,
+                    };
+
+                    setActivities((prev) => [savedActivity, ...prev]);
+
+                    toast.success('Event activity created successfully');
+                }
             }
+
+            // Reset form & state
+            setFormData({
+                event: '',
+                email: '',
+                startDate: null,
+                endDate: null,
+                status: '',
+            });
+            setParticipantsList([]);
+            setCurrentParticipant({ name: '', email: '' });
+            setIsOpen(false);
+            setShowAddConfirm(false);
+            setIsEditing(false);
+            setEditActivityId(null);
         } catch (error: any) {
             console.error('Failed to save activity:', error);
-            if (error.response?.data?.message) {
-                alert(
-                    `Failed to save activity: ${error.response.data.message}`,
-                );
-            } else {
-                alert('Failed to save activity. Check console for details.');
-            }
+            alert(
+                error.response?.data?.message ||
+                    'Failed to save activity. Check console.',
+            );
         } finally {
             setIsSubmitting(false);
         }
@@ -358,7 +417,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                             </CardDescription>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                        <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
+                            {' '}
                             <Input
                                 placeholder="Search events..."
                                 value={searchTerm}
@@ -385,7 +445,6 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-
                             <Dialog
                                 open={isOpen}
                                 onOpenChange={(open) => {
@@ -395,8 +454,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                         setFormData({
                                             event: '',
                                             email: '',
-                                            startDate: '',
-                                            endDate: '',
+                                            startDate: null,
+                                            endDate: null,
                                             status: '',
                                         });
                                         setErrors({
@@ -426,7 +485,9 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                     <form onSubmit={handleSave}>
                                         <DialogHeader>
                                             <DialogTitle>
-                                                Create New Activity
+                                                {isEditing
+                                                    ? 'Edit Activity'
+                                                    : 'Create New Activity'}
                                             </DialogTitle>
                                             <DialogDescription>
                                                 Add event details and
@@ -468,7 +529,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                             </div>
                                             <div className="grid gap-2">
                                                 <label className="text-sm font-medium">
-                                                    Organizer Email
+                                                    Event Email
                                                 </label>
                                                 <Input
                                                     placeholder="Email"
@@ -702,13 +763,13 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         <SelectItem value="Sure">
                                                             <div className="flex items-center">
                                                                 <span className="mr-2 flex h-2 w-2 rounded-full bg-primary" />
-                                                                Sure
+                                                                Approved
                                                             </div>
                                                         </SelectItem>
                                                         <SelectItem value="Not Sure">
                                                             <div className="flex items-center">
                                                                 <span className="mr-2 flex h-2 w-2 rounded-full bg-slate-400" />
-                                                                Not Sure
+                                                                Pending
                                                             </div>
                                                         </SelectItem>
                                                         <SelectItem value="Cancelled">
@@ -740,10 +801,21 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                             placeholder="Search Name..."
                                                             value={searchTerms}
                                                             onChange={(e) => {
-                                                                setSearchTerms(
+                                                                const value =
                                                                     e.target
-                                                                        .value,
+                                                                        .value;
+
+                                                                setSearchTerms(
+                                                                    value,
                                                                 );
+
+                                                                setCurrentParticipant(
+                                                                    {
+                                                                        ...currentParticipant,
+                                                                        name: value,
+                                                                    },
+                                                                );
+
                                                                 if (
                                                                     errors.participants
                                                                 ) {
@@ -812,14 +884,22 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                 </div>
                                                             )}
                                                     </div>
-
                                                     <Input
-                                                        readOnly
                                                         placeholder="Email"
                                                         value={
                                                             currentParticipant.email
                                                         }
                                                         className="flex-1"
+                                                        onChange={(e) =>
+                                                            setCurrentParticipant(
+                                                                {
+                                                                    ...currentParticipant,
+                                                                    email: e
+                                                                        .target
+                                                                        .value,
+                                                                },
+                                                            )
+                                                        }
                                                     />
 
                                                     <Button
@@ -895,12 +975,13 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                 type="button"
                                                 disabled={isSubmitting}
                                                 onClick={() => {
-                                                    if (validateForm()) {
+                                                    if (validateForm())
                                                         setShowAddConfirm(true);
-                                                    }
                                                 }}
                                             >
-                                                Save Activity
+                                                {isEditing
+                                                    ? 'Update Activity'
+                                                    : 'Save Activity'}
                                             </Button>
                                         </div>
                                     </form>
@@ -916,7 +997,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Event Name</TableHead>
-                                    <TableHead>Organizer</TableHead>
+                                    <TableHead>Event Email</TableHead>
                                     <TableHead>Dates</TableHead>
                                     <TableHead>Participants</TableHead>
                                     <TableHead>Status</TableHead>
@@ -1021,7 +1102,12 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                               : 'secondary'
                                                     }
                                                 >
-                                                    {item.status}
+                                                    {item.status === 'Sure'
+                                                        ? 'Approved'
+                                                        : item.status ===
+                                                            'Not Sure'
+                                                          ? 'Pending'
+                                                          : 'Cancelled'}
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="text-xs text-muted-foreground">
@@ -1045,8 +1131,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         </DropdownMenuLabel>
                                                         <DropdownMenuItem
                                                             onClick={() =>
-                                                                alert(
-                                                                    'Edit  here',
+                                                                openEditDialog(
+                                                                    item,
                                                                 )
                                                             }
                                                         >
@@ -1119,9 +1205,18 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 <DialogContent className="sm:max-w-[300px]">
                     <DialogHeader>
                         <DialogTitle>Are you sure?</DialogTitle>
-                        <DialogDescription>
-                            Do you want to add this event?
-                        </DialogDescription>
+                        <DialogHeader>
+                            <DialogTitle>
+                                {isEditing
+                                    ? 'Update Activity'
+                                    : 'Create New Activity'}
+                            </DialogTitle>
+                            <DialogDescription>
+                                {isEditing
+                                    ? 'Make changes to the event details and participants.'
+                                    : 'Do you want to add this event activity?'}
+                            </DialogDescription>
+                        </DialogHeader>
                     </DialogHeader>
                     <form onSubmit={handleSave}>
                         <div className="mt-4 flex justify-end gap-2">
@@ -1137,10 +1232,14 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                 {isSubmitting ? (
                                     <span className="flex items-center gap-2">
                                         <Loader2 className="h-4 w-4 animate-spin" />
-                                        Creating...
+                                        {isEditing
+                                            ? 'Updating...'
+                                            : 'Creating...'}
                                     </span>
+                                ) : isEditing ? (
+                                    'Update Activity'
                                 ) : (
-                                    'Create'
+                                    'Save Activity'
                                 )}
                             </Button>
                         </div>

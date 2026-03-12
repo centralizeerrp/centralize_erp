@@ -119,7 +119,10 @@ Route::post('/activities', [ActivitiesController::class, 'store'])
 Route::get('/api/activities', [ActivitiesController::class, 'getActivities']);
 Route::get('/api/search-users', [ActivitiesController::class, 'searchUsers']);
 Route::delete('/activities/{id}', [ActivitiesController::class, 'destroy']); 
-
+Route::put('/activities/{id}', [ActivitiesController::class, 'update'])
+    ->middleware(['auth', 'verified'])
+    ->name('activities.update');
+    
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 Route::get('/certificates/get-participants/{eventId}', [CertificatesController::class, 'getParticipants']);

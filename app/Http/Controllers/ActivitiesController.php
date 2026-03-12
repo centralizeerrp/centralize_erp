@@ -16,6 +16,8 @@ class ActivitiesController extends Controller
 {
 
 
+
+
   public function index()
 {
     $activities = Activity::with('participants')->get()->map(function ($activity) {
@@ -100,14 +102,28 @@ $end = new \DateTime($validated['endDate']);
 
 $end->modify('+1 day');
 
+   $staticEmails = ['healthpartners@wah.com', 'wah.pilipanas@gmail.com'];
+
+$attendees = collect($validated['participants'])->map(function($p) use ($validated, $staticEmails) {
+    $emails = [
+        ['email' => $p['email']],         // participant
+        ['email' => $validated['email']], // organizer
+    ];
+
+    // Add all static emails
+    foreach ($staticEmails as $static) {
+        $emails[] = ['email' => $static];
+    }
+
+    return $emails;
+})->flatten(1)->unique('email')->values()->toArray(); // flatten and remove duplicates
+
   $event = new \Google\Service\Calendar\Event([
     'summary' => $validated['event'],
     'description' => "Participants:\n" . $participantNames,
     'start'       => ['date' => $start->format('Y-m-d')],
     'end'         => ['date' => $end->format('Y-m-d')],
-    'attendees' => collect($validated['participants'])->map(function($p) {
-        return ['email' => $p['email']];
-    })->toArray(),
+    'attendees' => $attendees,
     
 ]);
 
@@ -378,6 +394,186 @@ private function resetCellFormat($spreadsheetId, $colIndex, $rowIndex) {
     }
 }
 
+public function update(Request $request, $id)
+{
+    $validated = $request->validate([
+        'event' => 'required|string|max:255',
+        'email' => 'required|email|max:255',
+        'startDate' => 'required|date',
+        'endDate' => 'required|date|after_or_equal:startDate',
+        'status' => 'required|string|in:Sure,Not Sure,Cancelled',
+        'participants' => 'required|array|min:1',
+        'participants.*.name' => 'required|string|max:255',
+        'participants.*.email' => 'required|string|email|max:255',
+    ]);
 
+    DB::beginTransaction();
+    try {
+        $activity = Activity::findOrFail($id);
+        $oldEventName = $activity->event_name; // Keep for finding it in Sheets
+
+        // 1. Update Database
+        $activity->update([
+            'event_name' => $validated['event'],
+            'organizer_email' => $validated['email'],
+            'start_date' => $validated['startDate'],
+            'end_date' => $validated['endDate'],
+            'status' => $validated['status'],
+        ]);
+
+        // Sync Participants: Delete old, add new
+        ActivityParticipant::where('activity_id', $id)->delete();
+        foreach ($validated['participants'] as $p) {
+            ActivityParticipant::create([
+                'activity_id' => $activity->id,
+                'participant_name' => $p['name'],
+                'participant_email' => $p['email'],
+            ]);
+        }
+
+        $googleService = new GoogleService();
+        $participantNames = collect($validated['participants'])
+            ->map(fn($p) => "- {$p['name']} ({$p['email']})")
+            ->implode("\n");
+
+        // 2. Update Google Calendar
+        if ($activity->google_event_id) {
+            try {
+                $calendar = $googleService->calendar();
+                $calendarId = 'c_b6cdbe39e1e0c8a8ae12f63c5a0a83676770048dab630bf1ab25b8207bf2f672@group.calendar.google.com';
+                
+                $event = $calendar->events->get($calendarId, $activity->google_event_id);
+                $event->setSummary($validated['event']);
+                $event->setDescription("Participants:\n" . $participantNames);
+                
+                $start = new \Google\Service\Calendar\EventDateTime();
+                $start->setDate($validated['startDate']);
+                $event->setStart($start);
+                
+                $endDate = new \DateTime($validated['endDate']);
+                $endDate->modify('+1 day');
+                $end = new \Google\Service\Calendar\EventDateTime();
+                $end->setDate($endDate->format('Y-m-d'));
+                $event->setEnd($end);
+
+                $calendar->events->update($calendarId, $activity->google_event_id, $event);
+            } catch (\Exception $e) {
+                Log::error('Google Calendar Update Failed: ' . $e->getMessage());
+            }
+        }
+
+        try {
+    $this->removeFromSheets($oldEventName);
+    $this->addToSheets($activity, $validated['participants']);
+} catch (\Exception $e) {
+    Log::error('Google Sheets Update Failed: ' . $e->getMessage());
+}
+
+        DB::commit();
+        return response()->json(['success' => true, 'activity' => $activity->load('participants')]);
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+    }
+}
+private function addToSheets($activity, $participants)
+{
+    $googleService = new GoogleService();
+    $sheetService = $googleService->sheets();
+    $spreadsheetId = '1qfC2MhygDsTM9t1bsWnnSwOZQQ3OEztcn-x5qCFOPhE';
+    $sheetName = 'calendarOfActivities';
+
+    $participantNames = collect($participants)
+        ->map(fn($p) => "- {$p['name']} ({$p['email']})")
+        ->implode("\n");
+
+    $startDate = \Carbon\Carbon::parse($activity->start_date)->startOfWeek(\Carbon\Carbon::MONDAY);
+    $searchFull = $startDate->format('F j'); 
+    $searchShort = $startDate->format('M j'); 
+
+    // Find the column based on week headers
+    $headerRange = "{$sheetName}!A1:Z1";
+    $headerResponse = $sheetService->spreadsheets_values->get($spreadsheetId, $headerRange);
+    $headers = $headerResponse->getValues()[0] ?? [];
+
+    $columnIndex = -1;
+    foreach ($headers as $index => $headerValue) {
+        if (stripos($headerValue, $searchFull) !== false || stripos($headerValue, $searchShort) !== false) {
+            $columnIndex = $index;
+            break;
+        }
+    }
+
+    if ($columnIndex === -1) {
+        throw new \Exception("No matching week span found for " . $searchFull);
+    }
+
+    $columnLetter = $this->getNameFromNumber($columnIndex);
+
+    // Find next available row
+    $colResponse = $sheetService->spreadsheets_values->get($spreadsheetId, "{$sheetName}!{$columnLetter}:{$columnLetter}");
+    $existingRows = $colResponse->getValues() ?? [];
+    $rowCount = count($existingRows);
+    $targetRow = ($rowCount < 2) ? 2 : (floor($rowCount / 2) * 2) + 2;
+
+    $values = [
+        [$activity->event_name],
+        [$participantNames],
+    ];
+
+    $body = new \Google_Service_Sheets_ValueRange(['values' => $values]);
+    $params = ['valueInputOption' => 'USER_ENTERED'];
+    $sheetService->spreadsheets_values->update($spreadsheetId, "{$sheetName}!{$columnLetter}{$targetRow}", $body, $params);
+
+    // Optional: Set background color based on status
+    $colorMap = [
+        'sure'      => ['red' => 0.0, 'green' => 0.48, 'blue' => 0.95], 
+        'not sure'  => ['red' => 1.0, 'green' => 0.65, 'blue' => 0.0],   
+        'cancelled' => ['red' => 0.9, 'green' => 0.1, 'blue' => 0.1],   
+    ];
+    $statusKey = strtolower($activity->status ?? '');
+    $bgColor = $colorMap[$statusKey] ?? ['red' => 1, 'green' => 1, 'blue' => 1]; 
+
+    // Set cell formatting
+    $spreadsheet = $sheetService->spreadsheets->get($spreadsheetId);
+    $targetSheetId = 0;
+    foreach ($spreadsheet->getSheets() as $s) {
+        if ($s->getProperties()->getTitle() == $sheetName) {
+            $targetSheetId = $s->getProperties()->getSheetId();
+            break;
+        }
+    }
+
+    $requests = [
+        new \Google_Service_Sheets_Request([
+            'repeatCell' => [
+                'range' => [
+                    'sheetId' => $targetSheetId,
+                    'startRowIndex' => $targetRow - 1,
+                    'endRowIndex' => $targetRow + 1,
+                    'startColumnIndex' => $columnIndex,
+                    'endColumnIndex' => $columnIndex + 1,
+                ],
+                'cell' => [
+                    'userEnteredFormat' => [
+                        'backgroundColor' => $bgColor,
+                        'horizontalAlignment' => 'CENTER',
+                        'verticalAlignment' => 'MIDDLE',
+                        'wrapStrategy' => 'WRAP',
+                        'textFormat' => [
+                            'bold' => true,
+                            'foregroundColor' => ['red' => 1, 'green' => 1, 'blue' => 1],
+                        ],
+                    ],
+                ],
+                'fields' => 'userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)'
+            ],
+        ]),
+    ];
+
+    $batchUpdateRequest = new \Google_Service_Sheets_BatchUpdateSpreadsheetRequest(['requests' => $requests]);
+    $sheetService->spreadsheets->batchUpdate($spreadsheetId, $batchUpdateRequest);
+}
 
 }

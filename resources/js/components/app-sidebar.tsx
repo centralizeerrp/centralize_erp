@@ -71,7 +71,7 @@ const navigationItem: {
         href: '/events',
     },
     {
-        name: 'Calendar of Events',
+        name: 'Calendar of Activities',
         icon: CalendarClock,
         href: '/calendar-of-event',
     },
