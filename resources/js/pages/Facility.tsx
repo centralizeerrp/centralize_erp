@@ -172,9 +172,9 @@ const Facility = ({ facilities }: any) => {
                     <div className="space-y-1">
                         <div className="flex items-center gap-2">
                             <Building2 className="h-6 w-6 text-primary" />
-                            <h1 className="text-2xl font-black text-foreground md:text-3xl">
-                                Facility Management
-                            </h1>
+                            <h1 className="text-4xl font-black tracking-tighter text-foreground uppercase">
+                        Facility Management
+                    </h1>
                         </div>
                         <p className="text-sm text-muted-foreground">
                             Manage private facilities and their PSGC address

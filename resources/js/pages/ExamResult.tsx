@@ -18,6 +18,7 @@ import {
   FileBarChart2,
   ChevronRight,
   Download,
+  NotebookIcon,
 } from 'lucide-react';
 import { route } from 'ziggy-js';
 
@@ -228,7 +229,12 @@ export default function ExamResult({ events }: Props) {
       <div className="p-6 space-y-6">
         <div className="flex items-end justify-between">
           <div>
-            <Label className="text-2xl font-semibold">Exam Results</Label>
+           <div className='flex'>
+                                <NotebookIcon className="h-10 w-10 text-primary"/>
+                    <h1 className="text-4xl font-black tracking-tighter text-foreground uppercase">
+                        Exam Results
+                    </h1>
+                    </div>
             <div className="text-sm text-muted-foreground">
               View per-participant results and exam-level analytics.
             </div>
@@ -251,9 +257,19 @@ export default function ExamResult({ events }: Props) {
 
                       <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                         <CalendarRange className="h-4 w-4" />
-                        <span className="truncate">
-                          {ev.start_at} - {ev.end_at}
-                        </span>
+                       <span className="truncate">
+  {new Date(ev.start_at).toLocaleDateString('en-US', {
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric',
+  })} 
+  - 
+  {new Date(ev.end_at).toLocaleDateString('en-US', {
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric',
+  })}
+</span>
                       </div>
 
                       <div className="mt-2 flex flex-wrap gap-2">

@@ -1,4 +1,5 @@
 import axios from 'axios';
+
 import { Head } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
@@ -44,7 +45,7 @@ import { pdf } from '@react-pdf/renderer';
 import toast from 'react-hot-toast';
 
 // Reference-style imports (for table actions dropdown)
-import { MoreHorizontalIcon } from 'lucide-react';
+import { MoreHorizontalIcon, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
     DropdownMenu,
@@ -878,7 +879,7 @@ const Certificates = ({ events, filters }: Props) => {
                                     </TableHead>
                                     <TableHead>Participant Name</TableHead>
                                     <TableHead>Designation</TableHead>
-                                    <TableHead className="w-[180px]">
+                                    <TableHead className="w-45">
                                         CPD Units
                                     </TableHead>
                                     <TableHead className="w-[160px]">
@@ -1086,11 +1087,23 @@ const Certificates = ({ events, filters }: Props) => {
             </Dialog>
 
             {/* Main Page Content */}
-            <div className="flex flex-col p-10 md:p-20">
+            <div className="flex flex-col p-10">
                 <div className="mb-8 flex items-end justify-between gap-4">
-                    <h1 className="text-4xl font-black tracking-tighter text-foreground uppercase">
-                        Certificates
-                    </h1>
+                    <div className="flex flex-col">
+                        <div className="flex">
+                            <ShieldCheck className="h-9 w-9 text-primary" />
+                            <h1 className="text-4xl font-black tracking-tighter text-foreground uppercase">
+                                Certificates
+                            </h1>
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                            <p>
+                                {' '}
+                                Manage, Generate and Send certificates for event
+                                participants.
+                            </p>
+                        </div>
+                    </div>
 
                     {/* Event search */}
                     <div className="w-full max-w-md">

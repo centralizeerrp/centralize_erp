@@ -30,6 +30,8 @@ type EventType = {
     address: string;
     leader: string;
     position: string;
+    required_hours:number;
+    exam_bank?
 };
 
 type EventListType = EventType & {

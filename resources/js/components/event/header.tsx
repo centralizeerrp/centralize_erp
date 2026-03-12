@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Label } from '../ui/label';
 
 type HeaderType = {
     event: any;
@@ -117,7 +116,7 @@ export const Header = ({
                         <Button
                             size="lg"
                             onClick={exams}
-                            className="w-full xl:w-auto"
+                            disabled={event.status !== 'Ongoing'}
                         >
                             <NotebookText />
                             Exams

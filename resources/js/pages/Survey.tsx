@@ -1,6 +1,8 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, router } from '@inertiajs/react';
 
+import { Paperclip } from 'lucide-react';
+
 import { route } from 'ziggy-js';
 
 import { TablePagination } from '@/components/reusable/table-pagination';

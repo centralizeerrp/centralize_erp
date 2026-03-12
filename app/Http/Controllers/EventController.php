@@ -220,6 +220,7 @@ class EventController extends Controller
             'barangay' => 'string|required',
             'address' => 'string|required',
             'required_hours' => 'nullable|integer',
+      
 
             // clusters
 
@@ -236,6 +237,25 @@ class EventController extends Controller
             'clusters.*.address' => 'string|required_with:clusters',
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
         ]);
+        
+        $examBank = $request->validate([
+            'exam_bank' => 'required|string|in:private,lgu,specialized',
+        ])['exam_bank'];
+    
+        $exam= Exam::where('event_id', $event->id)->get();
+        if($exam){
+            foreach($exam as $e){
+                if($e->exam_type === 'pre'){
+                    $e->title=strtoupper($examBank)." Pre Exam";
+                }else{
+                     $e->title=strtoupper($examBank)." Post Exam";
+                }
+                $e->bank = $examBank;
+                $e->save();
+            }
+        }
+
+    
 
         $newStartDate = $fields['start_at'];
         $newEndDate = $fields['end_at'];
@@ -409,7 +429,7 @@ class EventController extends Controller
         $search = $request->get('search');
 
         $event = Event::with([
-            'clusters.facilities',
+            'clusters.facilities','exams'
         ])->find($eventId);
 
         $hasExam = Exam::where('event_id', $eventId)->exists();
