@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('question_choices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('question_id')->constrained('exam_questions')->cascadeOnDelete();
+            $table->foreignId('question_id')->constrained('exams_questions')->cascadeOnDelete();
             $table->text('choice_text');
             $table->boolean('is_correct')->default(false)->index('idx_question_choices_is_correct');
             $table->timestamps();
