@@ -2,7 +2,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Download, Plus, Search } from 'lucide-react';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
 
@@ -61,9 +61,6 @@ const SpecificEvents = ({
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
     const [isExamsModalOpen, setExamsModalOpen] = useState<boolean>(false);
 
-    const [showPostQr, setShowPostQr] = useState<boolean>(false);
-    const [showPreQr, setShowPreQr] = useState<boolean>(false);
-
     const {
         // Attendance
         attendanceModal,
@@ -116,6 +113,8 @@ const SpecificEvents = ({
         exportXLXS,
     } = useEventHandler();
 
+    console.log('Current Event in SpecificEvents:', currentEvent.data);
+
     useEffect(() => {
         if (event) {
             currentEvent.setData({
@@ -136,9 +135,36 @@ const SpecificEvents = ({
                 position: event.position || '',
                 required_hours: event.required_hours || 0,
                 exam_bank: event.exams?.[0]?.bank || '',
+                preExamisactive: event.exams?.[0]?.isActive || false,
+                postExamisactive: event.exams?.[1]?.isActive || false,
             });
         }
     }, [event]);
+
+    /**
+     * IMPORTANT:
+     * - Switches must reflect DB values on page load/refresh.
+     * - Do NOT update `isActive` just because the page refreshed.
+     *
+     * So we:
+     * 1) Hydrate local switch state from `event.exams` (DB-provided props).
+     * 2) Skip posting on initial hydration.
+     * 3) Only POST when the user actually toggles and the new value differs from DB.
+     */
+    const dbPreIsActive = Boolean(event?.exams?.[0]?.isActive);
+    const dbPostIsActive = Boolean(event?.exams?.[1]?.isActive);
+
+    const [showPreQr, setShowPreQr] = useState<boolean>(dbPreIsActive);
+    const [showPostQr, setShowPostQr] = useState<boolean>(dbPostIsActive);
+
+    const switchesHydratedRef = useRef(false);
+
+    // Re-hydrate if server props change (refresh/navigation)
+    useEffect(() => {
+        setShowPreQr(dbPreIsActive);
+        setShowPostQr(dbPostIsActive);
+        switchesHydratedRef.current = true;
+    }, [dbPreIsActive, dbPostIsActive]);
 
     const { regions, provinces, municipalities, barangays, facilities } =
         usePSGC({
@@ -147,6 +173,9 @@ const SpecificEvents = ({
             municipality: currentEvent.data.municipality,
             barangay: currentEvent.data.barangay,
         });
+
+    console.log(showPreQr, showPostQr);
+    console.log('from db', dbPreIsActive, dbPostIsActive);
 
     useEffect(() => {
         if (selectedParticipant) {
@@ -207,6 +236,41 @@ const SpecificEvents = ({
             examType: 'post',
         });
     }, [event.id]);
+
+    // POST only after hydration AND only if user changed state away from DB value
+    useEffect(() => {
+        if (!switchesHydratedRef.current) return;
+        if (showPreQr === dbPreIsActive) return;
+
+        console.log('isActiveExamLink set to (pre):', showPreQr);
+
+        router.post(
+            route('examAttempts.setIsActive', {
+                eventId: event.id,
+                examType: 'pre',
+                isActive: showPreQr ? 1 : 0,
+            }),
+            {},
+            { preserveScroll: true },
+        );
+    }, [showPreQr, dbPreIsActive, event.id]);
+
+    useEffect(() => {
+        if (!switchesHydratedRef.current) return;
+        if (showPostQr === dbPostIsActive) return;
+
+        console.log('isActiveExamLink set to (post):', showPostQr);
+
+        router.post(
+            route('examAttempts.setIsActive', {
+                eventId: event.id,
+                examType: 'post',
+                isActive: showPostQr ? 1 : 0,
+            }),
+            {},
+            { preserveScroll: true },
+        );
+    }, [showPostQr, dbPostIsActive, event.id]);
 
     return (
         <AppLayout>

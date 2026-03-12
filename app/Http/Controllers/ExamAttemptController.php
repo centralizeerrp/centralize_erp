@@ -163,4 +163,11 @@ class ExamAttemptController extends Controller
             return back()->with('success', 'Exam submitted successfully.');
         });
     }
+
+    public function setIsActive($eventId,$examType,$isActive)
+    {
+        $exam=Exam::where('event_id',$eventId)->where('exam_type',$examType)->firstOrFail();
+        $exam->isActive=$isActive;
+        $exam->save();
+    }
 }

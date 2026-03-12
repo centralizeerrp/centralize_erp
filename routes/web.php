@@ -79,6 +79,8 @@ Route::get('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptCon
     ->name('exam.verifyParticipantEligibility');
 Route::get('/exam-results/{eventId}/export', [ExamResultController::class, 'exportEvent'])
     ->name('examResults.exportEvent');
+Route::post('/exam-results/{eventId}/{examType}/{isActive}', [ExamAttemptController::class, 'setIsActive'])
+    ->name('examAttempts.setIsActive');
 
 Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])
     ->name('exam.startAttempt');
