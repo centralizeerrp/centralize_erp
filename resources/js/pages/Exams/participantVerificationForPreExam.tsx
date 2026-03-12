@@ -18,9 +18,10 @@ type Props = {
   eventId: number;
   examType: 'pre' | 'post';
   examTitle: string;
+  isActive: boolean;
 };
 
-export default function ParticipationVerification({ eventId, examType, examTitle }: Props) {
+export default function ParticipationVerification({ eventId, examType, examTitle, isActive }: Props) {
   const [code, setCode] = useState('');
   const [ready, setReady] = useState(false);
 
@@ -76,12 +77,12 @@ export default function ParticipationVerification({ eventId, examType, examTitle
               <div className="mb-4 text-center">
                 <div className="text-white text-lg font-semibold">{examTitle}</div>
                 <div className="text-white/70 text-sm">
-                  Scan/upload your QR or enter your attendance code, then proceed.
+                  {isActive ? 'Scan/upload your QR or enter your attendance code, then proceed.' : 'This exam is not currently active.'}
                 </div>
               </div>
 
               {/* CAMERA QR SCANNER */}
-              <div className="w-full">
+              <div className={`w-full ${!isActive ? 'hidden' : 'block'}`}>
                 <div
                   id="participation-verification-reader"
                   className={[
@@ -121,7 +122,7 @@ export default function ParticipationVerification({ eventId, examType, examTitle
               </div>
 
               {/* MANUAL CODE INPUT */}
-              <Field className="max-w-sm w-full">
+              <Field className={`max-w-sm w-full ${!isActive ? 'hidden' : 'block'}`}>
                 <FieldLabel>Attendance Code</FieldLabel>
                 <InputGroup ref={textRef as any}>
                   <InputGroupInput
@@ -145,6 +146,8 @@ export default function ParticipationVerification({ eventId, examType, examTitle
                   </Button>
                 </div>
               </Field>
+
+
             </div>
           </CardContent>
         </Card>
