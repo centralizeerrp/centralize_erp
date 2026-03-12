@@ -14,6 +14,7 @@ type Props = {
   questions: Question[] | Record<string, Question>;
   attemptId: number;
   examTitle?: string;
+  isActive?: boolean;
 };
 
 // Fisher–Yates shuffle (stable, unbiased)
@@ -81,7 +82,7 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
 
   return (
     <div className="flex min-h-screen flex-col items-center pb-10">
-      <Card className="mt-5 w-[50%]">
+      <Card className="mt-5 w-[90%]">
         <CardContent className="pt-6">
           <Label className="text-xl">{examTitle ?? 'Exam'}</Label>
           <CardDescription className="mt-2">
@@ -91,7 +92,7 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
       </Card>
 
       {questionsArray.map((q, idx) => (
-        <Card key={q.id} className="my-5 w-[50%]">
+        <Card key={q.id} className="my-5 w-[90%]">
           <CardContent className="pt-6">
             <Label className="text-base font-bold">
               {idx + 1}. {q.question_text}

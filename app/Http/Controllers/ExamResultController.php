@@ -18,7 +18,7 @@ class ExamResultController extends Controller
             ->with([
                 // load both exams
                 'exams' => fn ($q) => $q->whereIn('exam_type', ['pre', 'post'])
-                    ->select(['id', 'event_id', 'exam_type', 'title', 'bank']),
+                    ->select(['id', 'event_id', 'exam_type', 'title', 'bank','isActive']),
 
                 // load attempts -> eventParticipant
                 'exams.attempts' => fn ($q) => $q->select([
@@ -54,6 +54,7 @@ class ExamResultController extends Controller
             ->orderByDesc('id')
             ->get();
 
+                
         return Inertia::render('ExamResult', [
             'events' => $events,
         ]);

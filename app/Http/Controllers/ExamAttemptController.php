@@ -33,6 +33,7 @@ class ExamAttemptController extends Controller
             'eventId' => (int) $eventId,
             'examType' => $examType,
             'examTitle' => $exam->title,
+            'isActive' => $exam->isActive,
         ]);
     }
 
@@ -93,6 +94,7 @@ class ExamAttemptController extends Controller
                 'examType' => $examType,
                 'eventId' => (int) $eventId,
                 'examTitle' => $exam->title,
+                'isActive' => $exam->isActive,
             ]);
         });
     }
