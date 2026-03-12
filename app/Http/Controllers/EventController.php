@@ -32,20 +32,30 @@ class EventController extends Controller
         $filterBy = $request->get("filterBy", "All");
         $statusBy = $request->get("statusBy", "All");
 
-        $events = Event::with('clusters:id,event_id,cluster_name')->when($filterBy !== "All", function ($qq) use ($filterBy) {
-            $qq->where("type", $filterBy);
-        })->when($search, function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%");
-        })->when($statusBy !== "All", function ($qqq) use ($statusBy) {
-            if ($statusBy === "Upcoming") {
-                $qqq->where("start_at", ">", now());
-            } elseif ($statusBy === "Finished") {
-                $qqq->where("end_at", "<", now());
-            } elseif ($statusBy === "Ongoing") {
-                $qqq->where("start_at", "<=", now())
-                    ->where("end_at", ">=", now());
-            }
-        })->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+        $events = Event::with([
+        'clusters:id,event_id,cluster_name',
+        'exams:id,event_id,exam_type,isActive'
+    ])
+    ->when($filterBy !== "All", function ($qq) use ($filterBy) {
+        $qq->where("type", $filterBy);
+    })
+    ->when($search, function ($q) use ($search) {
+        $q->where('name', 'like', "%{$search}%");
+    })
+    ->when($statusBy !== "All", function ($qqq) use ($statusBy) {
+        if ($statusBy === "Upcoming") {
+            $qqq->where("start_at", ">", now());
+        } elseif ($statusBy === "Finished") {
+            $qqq->where("end_at", "<", now());
+        } elseif ($statusBy === "Ongoing") {
+            $qqq->where("start_at", "<=", now())
+                ->where("end_at", ">=", now());
+        }
+    })
+    ->where('user_id', Auth::id())
+    ->orderBy('created_at', 'desc')
+    ->paginate(10)
+    ->withQueryString();
 
         return Inertia::render('Events', [
             'eventsList' => $events,
@@ -429,6 +439,7 @@ class EventController extends Controller
         ])->find($eventId);
 
         $hasExam = Exam::where('event_id', $eventId)->exists();
+        $exams= Exam::where('event_id', $eventId)->get();
 
 
         $eventParticipants = $event->eventParticipants()
@@ -464,6 +475,7 @@ class EventController extends Controller
 
                 "eventParticipants" => $eventParticipants,
                 "hasExam" => $hasExam,
+                "exams" => $exams,
             ]
         );
     }

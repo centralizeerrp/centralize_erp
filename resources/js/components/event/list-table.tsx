@@ -60,7 +60,7 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                     <TableBody>
                         {eventsList.map(
                             (item: EventListType, index: number) => {
-                                console.log(item.id);
+                                
                                 return (
                                     <TableRow key={index}>
                                         <TableCell className="px-4 py-6 font-medium">

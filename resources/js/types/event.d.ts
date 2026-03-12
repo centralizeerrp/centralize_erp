@@ -32,6 +32,8 @@ type EventType = {
     position: string;
     required_hours:number;
     exam_bank?
+    preExamisactive?: boolean;
+    postExamisactive?: boolean;
 };
 
 type EventListType = EventType & {
