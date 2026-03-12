@@ -1,14 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { ClipboardCheck, MoreHorizontalIcon } from 'lucide-react';
-
-import { useCallback, useEffect, useState } from 'react';
+import {
+    ClipboardCheck,
+    MoreHorizontalIcon,
+    Mail,
+    Phone,
+    UserRound,
+    Building2,
+} from 'lucide-react';
+import { useEffect } from 'react';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-
 import {
     Table,
     TableBody,
@@ -17,53 +21,32 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import AttendanceModal from '../attendance/attendance-modal';
-import { toast } from 'sonner';
-import { route } from 'ziggy-js';
-import { router } from '@inertiajs/react';
-import { DeleteConfirmation } from '../reusable/delete-modal';
 import { Empty, EmptyDescription, EmptyHeader } from '../ui/empty';
 import Lottie from 'lottie-react';
 import errorAnimation from '../../../lottie/NoResult.json';
-
 import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
-import AttendanceCodeModal from './attendance-code-modal';
+import { copyFiveColumns } from '@/hooks/utils/useCopyFiveColumns.utils';
+import { Badge } from '@/components/ui/badge';
+
+type ParticipatTableProps = {
+    eventParticipants: any;
+    handleEditClick: (participant: ParticipantType) => void;
+    eventType: EventTypeSelection;
+    openAttendance: (attendance: AttendanceType) => void;
+    deleteRequest: (participantId: number) => void;
+    openAttendanceCode: (attendanceCode: string) => void;
+};
 
 export const ParticipantTable = ({
     eventParticipants,
     handleEditClick,
     eventType,
-}: any) => {
-    // useStates for attendance isself
-    const [attendanceModal, toggleAttendanceModal] = useState<boolean>(false);
-    const [participantAttendance, setParticipantAttendance] = useState<any>();
-
-    // useStates for deletion of participants
-    const [participantId, setParticipantId] = useState<number>();
-    const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
-
-    const [attendanceCode, setAttendanceCode] = useState<string>();
-    const [attendanceCodeModal, toggleAttendanceCodeModal] =
-        useState<boolean>(false);
-
-    const handleDelete = useCallback(() => {
-        router.delete(
-            route('event-participant.destroy', {
-                eventParticipantId: Number(participantId),
-            }),
-            {
-                onSuccess: () => {
-                    toast.success('Event Deleted!');
-                    toggleDeleteModal(false);
-                },
-            },
-        );
-    }, [participantId]);
-
-    // Zustand
+    openAttendance,
+    openAttendanceCode,
+    deleteRequest,
+}: ParticipatTableProps) => {
     const setFacilitiesInUsed = useFacilitiesStore(
         (state) => state.setFacilitiesInUsed,
     );
@@ -71,9 +54,7 @@ export const ParticipantTable = ({
         (state) => state.facilitiesInUsed,
     );
 
-    // This is used for restricting deselect of facilities with already registered participants
     useEffect(() => {
-        // Load facilitiesInUsed on first render only!
         if (eventParticipants.length === 0 || facilitiesInUsed.length > 0)
             return;
 
@@ -81,60 +62,16 @@ export const ParticipantTable = ({
             (participant: any) => participant.facility_name,
         );
 
-        // Remove duplicates
         const filter: Set<string> = new Set(inUsed);
-        // Turn it into array then store it on zustand as global variable
         setFacilitiesInUsed(Array.from(filter));
-    }, [eventParticipants, facilitiesInUsed]);
-
-    const toFullName = (p: {
-        last_name: string;
-        first_name: string;
-        middle_initial: string;
-        suffix: string;
-    }) => {
-        const last = p?.last_name ?? '';
-        const first = p?.first_name ?? '';
-        const mi = p?.middle_initial ? ` ${p.middle_initial}.` : '';
-        const suf = p?.suffix ? ` ${p.suffix}` : '';
-        // example: "Dela Cruz, Juan P. Jr"
-        return `${last}, ${first}${mi}${suf}`.trim();
-    };
-
-    const copyFiveColumns = async (eventParticipant: any) => {
-        const p = eventParticipant?.participant;
-
-        const fullName = toFullName(p);
-        const pEmail = p?.email ?? '';
-        const pAge = p?.age ?? '';
-        const pGender = p?.gender ?? '';
-        const designation = p?.designation ?? '';
-        const mobile = p?.mobile_number ?? '';
-
-        // TSV => paste into 5 columns
-        const tsv = `${fullName}\t${pEmail}\t${pAge}\t${pGender}\t${designation}\t${mobile}`;
-
-        try {
-            await navigator.clipboard.writeText(tsv);
-            toast.success('Copied to clipboard (3 columns).');
-        } catch {
-            toast.error(
-                'Copy failed. (Your browser may block clipboard access)',
-            );
-        }
-    };
-
-    const onShowAttendanceCode = (attendanceCode: string) => {
-        setAttendanceCode(attendanceCode);
-        toggleAttendanceCodeModal((prev) => !prev);
-    };
+    }, [eventParticipants, facilitiesInUsed, setFacilitiesInUsed]);
 
     return (
         <>
             {eventParticipants.length > 0 ? (
-                <Table>
-                    <TableHeader>
-                        <TableRow>
+                <Table className="w-full">
+                    <TableHeader className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
+                        <TableRow className="hover:bg-transparent">
                             <TableHead>ID</TableHead>
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
@@ -146,9 +83,8 @@ export const ParticipantTable = ({
                             {eventType === 'Cluster' && (
                                 <TableHead>Facility</TableHead>
                             )}
-                            <TableHead>Total hours attended</TableHead>
+                            <TableHead>Total Hours</TableHead>
                             <TableHead>Attendance</TableHead>
-
                             <TableHead className="text-right">
                                 Actions
                             </TableHead>
@@ -156,74 +92,143 @@ export const ParticipantTable = ({
                     </TableHeader>
 
                     <TableBody>
-                        {eventParticipants?.map((item: any) => (
-                            <TableRow key={item.id}>
+                        {eventParticipants.map((item: any) => (
+                            <TableRow
+                                key={item.id}
+                                className="transition-colors hover:bg-accent/40"
+                            >
                                 <TableCell className="font-medium">
                                     {item.participant.id}
                                 </TableCell>
+
                                 <TableCell>
-                                    {item.participant.last_name},{' '}
-                                    {item.participant.first_name}{' '}
-                                    {item.participant.middle_initial}.
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <UserRound className="h-4 w-4 text-muted-foreground" />
+                                            <div
+                                                className="max-w-55 truncate font-medium"
+                                                title={`${item.participant.last_name}, ${item.participant.first_name} ${item.participant.middle_initial}.`}
+                                            >
+                                                {item.participant.last_name},{' '}
+                                                {item.participant.first_name}{' '}
+                                                {
+                                                    item.participant
+                                                        .middle_initial
+                                                }
+                                                .
+                                            </div>
+                                        </div>
+                                    </div>
                                 </TableCell>
-                                <TableCell>{item.participant.email}</TableCell>
-                                <TableCell>
+
+                                <TableCell className="text-sm text-muted-foreground">
+                                    <div
+                                        className="flex max-w-60 items-center gap-2 truncate"
+                                        title={item.participant.email}
+                                    >
+                                        <Mail className="h-4 w-4 text-muted-foreground" />
+                                        <span className="truncate">
+                                            {item.participant.email}
+                                        </span>
+                                    </div>
+                                </TableCell>
+
+                                <TableCell className="text-sm text-muted-foreground">
                                     {new Date(
                                         item.participant.birthday,
-                                    ).toLocaleDateString('en-US')}
+                                    ).toLocaleDateString('en-US', {
+                                        month: '2-digit',
+                                        day: '2-digit',
+                                        year: 'numeric',
+                                    })}
                                 </TableCell>
-                                <TableCell>{item.participant.age}</TableCell>
-                                <TableCell>{item.participant.gender}</TableCell>
+
                                 <TableCell>
-                                    {item.participant.designation}
+                                    <Badge variant="outline">
+                                        {item.participant.age}
+                                    </Badge>
                                 </TableCell>
+
                                 <TableCell>
-                                    {item.participant.mobile_number}
+                                    <Badge variant="secondary">
+                                        {item.participant.gender}
+                                    </Badge>
+                                </TableCell>
+
+                                <TableCell>
+                                    <div
+                                        className="max-w-40 truncate text-sm text-muted-foreground"
+                                        title={item.participant.designation}
+                                    >
+                                        {item.participant.designation}
+                                    </div>
+                                </TableCell>
+
+                                <TableCell className="text-sm text-muted-foreground">
+                                    <div className="flex items-center gap-2">
+                                        <Phone className="h-4 w-4 text-muted-foreground" />
+                                        <span>
+                                            {item.participant.mobile_number}
+                                        </span>
+                                    </div>
                                 </TableCell>
 
                                 {eventType === 'Cluster' && (
-                                    <TableCell
-                                        className="max-w-50 truncate"
-                                        title={item.facility_name}
-                                    >
-                                        {item.facility_name}
-                                        {item.attendance_code}
+                                    <TableCell>
+                                        <div
+                                            className="flex max-w-52 items-center gap-2 truncate text-sm text-muted-foreground"
+                                            title={item.facility_name}
+                                        >
+                                            <Building2 className="h-4 w-4 text-muted-foreground" />
+                                            <span className="truncate">
+                                                {item.facility_name}
+                                            </span>
+                                        </div>
                                     </TableCell>
                                 )}
 
-                                <TableCell className="flex flex-wrap gap-5">
-                                    {item.total_hours_attended}
+                                <TableCell>
+                                    <Badge variant="outline">
+                                        {item.total_hours_attended}
+                                    </Badge>
                                 </TableCell>
 
                                 <TableCell>
                                     <Popover>
                                         <PopoverTrigger asChild>
-                                            <Button variant="outline">
-                                                <ClipboardCheck></ClipboardCheck>
+                                            <Button variant="outline" size="sm">
+                                                <ClipboardCheck className="h-4 w-4" />
+                                                <span className="sr-only">
+                                                    View attendance
+                                                </span>
                                             </Button>
                                         </PopoverTrigger>
-                                        <PopoverContent className="flex w-80 flex-wrap gap-2">
-                                            {item.attendances.map(
-                                                (item: any, index: number) => (
-                                                    <Button
-                                                        style={{
-                                                            backgroundColor:
-                                                                item.hours_attended_color_sceheme,
-                                                        }}
-                                                        key={item.id}
-                                                        onClick={() => {
-                                                            setParticipantAttendance(
-                                                                item,
-                                                            );
-                                                            toggleAttendanceModal(
-                                                                true,
-                                                            );
-                                                        }}
-                                                    >
-                                                        {index + 1}
-                                                    </Button>
-                                                ),
-                                            )}
+
+                                        <PopoverContent className="w-80">
+                                            <div className="flex flex-wrap gap-2">
+                                                {item.attendances.map(
+                                                    (
+                                                        attendance: any,
+                                                        index: number,
+                                                    ) => (
+                                                        <Button
+                                                            key={attendance.id}
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                openAttendance(
+                                                                    attendance,
+                                                                )
+                                                            }
+                                                            style={{
+                                                                backgroundColor:
+                                                                    attendance.hours_attended_color_sceheme,
+                                                            }}
+                                                        >
+                                                            {index + 1}
+                                                        </Button>
+                                                    ),
+                                                )}
+                                            </div>
                                         </PopoverContent>
                                     </Popover>
                                 </TableCell>
@@ -236,7 +241,10 @@ export const ParticipantTable = ({
                                                 size="icon"
                                                 className="size-8"
                                             >
-                                                <MoreHorizontalIcon />
+                                                <MoreHorizontalIcon className="h-4 w-4" />
+                                                <span className="sr-only">
+                                                    Open menu
+                                                </span>
                                             </Button>
                                         </DropdownMenuTrigger>
 
@@ -252,10 +260,11 @@ export const ParticipantTable = ({
                                                     Copy
                                                 </Button>
                                             </DropdownMenuItem>
+
                                             <DropdownMenuItem asChild>
                                                 <Button
                                                     onClick={() =>
-                                                        onShowAttendanceCode(
+                                                        openAttendanceCode(
                                                             item.attendance_code,
                                                         )
                                                     }
@@ -265,6 +274,7 @@ export const ParticipantTable = ({
                                                     Attendance Code
                                                 </Button>
                                             </DropdownMenuItem>
+
                                             <DropdownMenuItem asChild>
                                                 <Button
                                                     className="w-full justify-start"
@@ -288,12 +298,9 @@ export const ParticipantTable = ({
                                                 <Button
                                                     className="w-full justify-start"
                                                     variant="destructive"
-                                                    onClick={() => {
-                                                        setParticipantId(
-                                                            item.id,
-                                                        );
-                                                        toggleDeleteModal(true);
-                                                    }}
+                                                    onClick={() =>
+                                                        deleteRequest(item.id)
+                                                    }
                                                 >
                                                     Delete
                                                 </Button>
@@ -306,49 +313,18 @@ export const ParticipantTable = ({
                     </TableBody>
                 </Table>
             ) : (
-                <Empty>
+                <Empty className="py-12">
                     <Lottie
-                        loop={true}
-                        className="h-auto w-[20%]"
+                        loop
+                        className="h-auto w-40"
                         animationData={errorAnimation}
                     />
-
                     <EmptyHeader>
                         <EmptyDescription>
-                            No result have been found
+                            No results have been found.
                         </EmptyDescription>
                     </EmptyHeader>
                 </Empty>
-            )}
-
-            {/* Deletion of participants */}
-            {participantId && (
-                <DeleteConfirmation
-                    toggleDeleteModal={toggleDeleteModal}
-                    onAction={() => handleDelete()}
-                    isDeleteShown={isDeleteShown}
-                />
-            )}
-
-            {/* Editing of attendance */}
-            {participantAttendance && (
-                <AttendanceModal
-                    participantAttendance={participantAttendance}
-                    attendanceModal={attendanceModal}
-                    toggleAttendanceModal={toggleAttendanceModal}
-                />
-            )}
-
-            {/* Showing of attendance code again */}
-            {attendanceCode && (
-                <AttendanceCodeModal
-                    attendanceCode={attendanceCode}
-                    attendanceCodeModal={attendanceCodeModal}
-                    toggleAttendanceCodeModal={() => {
-                        setAttendanceCode('');
-                        toggleAttendanceCodeModal((prev) => !prev);
-                    }}
-                ></AttendanceCodeModal>
             )}
         </>
     );

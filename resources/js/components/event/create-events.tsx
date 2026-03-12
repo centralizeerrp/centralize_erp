@@ -17,30 +17,26 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@radix-ui/react-label';
-import { ChangeEvent, Dispatch, SetStateAction, useMemo, useState } from 'react';
+import {
+    ChangeEvent,
+    Dispatch,
+    SetStateAction,
+    useMemo,
+    useState,
+} from 'react';
 import { Card, CardContent, CardDescription } from '../ui/card';
 
 import { renderOptions } from './render-options';
 import { eventType } from '@/constants/constant';
 import { AnimatePresence, motion } from 'motion/react';
-
-type EventType = {
-    name: string;
-    start_at: string;
-    end_at: string;
-    type: string;
-    exam_bank: string;
-    leader: string;
-    position: string;
-    [key: string]: any;
-};
+import { allowNumbersOnly } from '@/hooks/utils/textRestrictions';
 
 type CreateEventsType = {
     isCreateModalShown: boolean;
     toggleCreateModal: Dispatch<SetStateAction<boolean>>;
     onSubmit: (e: any) => void;
     event: any;
-    onChangeInput: any
+    onChangeInput: any;
     regions: RegionsType[];
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
@@ -189,7 +185,6 @@ export const CreateEvents = ({
                     </Select>
                 </div>
 
-             
                 {isExamBankAllowed && (
                     <div className="mt-2 flex flex-col space-y-2">
                         <Label htmlFor="exam_bank" className="place-self-start">
@@ -285,24 +280,29 @@ export const CreateEvents = ({
                     />
                 </div>
 
-                {event.type === 'Cluster' || event.type === 'Training' && (
+                {event.type === 'Cluster' ||
+                    (event.type === 'Training' && (
                         <div className="flex flex-col">
-                    <Label htmlFor="required_hours">Required Number of Hours</Label>
-                    <Input
-                        id="required_hours"
-                        type='number'
-                        name="required_hours"
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            onChangeInput('required_hours', e.target.value)
-                        }
-                        value={event.required_hours}
-                        required
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                        placeholder="ex. 8"
-                    />
-                </div>
-                )}
-                 
+                            <Label htmlFor="required_hours">
+                                Required Number of Hours
+                            </Label>
+                            <Input
+                                id="required_hours"
+                                type="number"
+                                name="required_hours"
+                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                    onChangeInput(
+                                        'required_hours',
+                                        allowNumbersOnly(e.target.value),
+                                    )
+                                }
+                                value={event.required_hours}
+                                required
+                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                placeholder="ex. 8"
+                            />
+                        </div>
+                    ))}
             </CardContent>
         </Card>,
     ];
@@ -376,7 +376,10 @@ export const CreateEvents = ({
                             </Button>
                         </div>
 
-                        <Button type="submit" disabled={step !== totalSteps - 1}>
+                        <Button
+                            type="submit"
+                            disabled={step !== totalSteps - 1}
+                        >
                             {eventAction === 'Updating'
                                 ? 'Update Event'
                                 : 'Create Event'}

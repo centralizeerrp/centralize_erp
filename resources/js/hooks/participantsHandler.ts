@@ -13,16 +13,12 @@ type ParticpantHandlerType = {
         id: string;
     };
     participantId?: string | undefined;
-    toggleEditModal?: Dispatch<SetStateAction<boolean>>;
-    setSelectedParticipant?: Dispatch<
-        SetStateAction<ParticipantType | undefined>
-    >;
+    closeEditModal: () => void;
 };
 export const participantHandler = ({
     event,
     participantId,
-    toggleEditModal,
-    setSelectedParticipant,
+    closeEditModal,
 }: ParticpantHandlerType) => {
     const participantForm = useForm<ParticipantType>();
     const onChangeVal = (
@@ -82,11 +78,10 @@ export const participantHandler = ({
                     toast.success('User Updated!!', {
                         position: 'top-center',
                     });
-                    if (toggleEditModal) toggleEditModal(false);
 
                     participantForm.reset();
-                    if (setSelectedParticipant)
-                        setSelectedParticipant(undefined);
+
+                    closeEditModal();
                 },
                 onError: (error) => {
                     console.log(error);

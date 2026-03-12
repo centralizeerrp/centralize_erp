@@ -8,7 +8,17 @@ import QRCode from 'react-qr-code';
 import success from '../../lottie/success.json';
 import { ClipboardCopy, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
-const EventQr = ({ participant, attendance_code }: any) => {
+
+type EventQrProps = {
+    participant: {
+        first_name: string;
+        last_name: string;
+        middle_initial?: string;
+    };
+    attendance_code: string;
+};
+
+const EventQr = ({ participant, attendance_code }: EventQrProps) => {
     const qrRef = useRef<HTMLDivElement>(null);
 
     const downloadPng = async () => {
@@ -24,6 +34,7 @@ const EventQr = ({ participant, attendance_code }: any) => {
         const svgUrl = URL.createObjectURL(svgBlob);
 
         const img = new Image();
+
         img.onload = () => {
             const size = 700;
             const canvas = document.createElement('canvas');
@@ -31,11 +42,13 @@ const EventQr = ({ participant, attendance_code }: any) => {
             canvas.height = size;
 
             const ctx = canvas.getContext('2d');
-            if (!ctx) return;
+            if (!ctx) {
+                URL.revokeObjectURL(svgUrl);
+                return;
+            }
 
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, size, size);
-
             ctx.drawImage(img, 0, 0, size, size);
 
             const pngUrl = canvas.toDataURL('image/png');
@@ -48,6 +61,11 @@ const EventQr = ({ participant, attendance_code }: any) => {
             URL.revokeObjectURL(svgUrl);
         };
 
+        img.onerror = () => {
+            URL.revokeObjectURL(svgUrl);
+            toast.error('Failed to download QR code.');
+        };
+
         img.src = svgUrl;
     };
 
@@ -55,53 +73,76 @@ const EventQr = ({ participant, attendance_code }: any) => {
         try {
             await navigator.clipboard.writeText(attendance_code);
             toast.success('Attendance code copied!');
-        } catch (e) {
-            console.error(e);
+        } catch (error) {
+            console.error(error);
+            toast.error('Failed to copy attendance code.');
         }
     };
+
     return (
-        <div className="flex min-h-screen w-screen items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950">
+        <div className="flex min-h-screen w-full items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950 p-4 sm:p-6">
             <motion.div
-                key={'show-register'}
+                key="show-register"
                 initial={{ opacity: 0.1, y: -10, scale: 0.8 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
+                className="w-full max-w-md sm:max-w-lg"
             >
-                <Card className="">
-                    <div className="flex flex-col items-center justify-center">
-                        <Lottie
-                            animationData={success}
-                            className="h-auto w-30"
-                        ></Lottie>
+                <Card className="w-full rounded-2xl shadow-xl">
+                    <CardContent className="p-5 sm:p-7">
+                        <div className="flex flex-col items-center text-center">
+                            <Lottie
+                                animationData={success}
+                                className="h-24 w-24 sm:h-28 sm:w-28"
+                            />
 
-                        <Label className="px-5 text-center text-3xl">
-                            You've been registered to the event!
-                        </Label>
-                        <p className="text-sm">
-                            Please save this QR code for your attendance
-                        </p>
-                    </div>
-                    <CardContent className="flex flex-col items-center">
-                        <Card
-                            className="flex flex-row items-center justify-end font-bold"
-                            ref={qrRef}
-                        >
-                            <CardContent>
-                                <QRCode value={attendance_code}></QRCode>
-                            </CardContent>
-                        </Card>
-                        <h1 className="my-2 text-lg">
-                            {participant.last_name}, {participant.first_name}{' '}
-                            {participant.middle_initial}
-                        </h1>
-                        <div className="flex flex-row gap-5">
-                            <Button onClick={downloadPng}>
-                                {' '}
-                                <Download></Download>
-                                Download QR
-                            </Button>
-                            <Button size="icon" onClick={copyToClipboard}>
-                                <ClipboardCopy></ClipboardCopy>
-                            </Button>
+                            <Label className="mt-2 text-center text-xl leading-snug font-semibold sm:text-2xl md:text-3xl">
+                                You&apos;ve been registered to the event!
+                            </Label>
+
+                            <p className="mt-2 max-w-sm text-sm text-muted-foreground sm:text-base">
+                                Please save this QR code for your attendance
+                            </p>
+                        </div>
+
+                        <div className="mt-6 flex flex-col items-center">
+                            <div
+                                ref={qrRef}
+                                className="rounded-xl bg-white p-4 shadow-sm sm:p-5"
+                            >
+                                <QRCode
+                                    value={attendance_code}
+                                    size={200}
+                                    className="h-40 w-40 sm:h-48 sm:w-48 md:h-56 md:w-56"
+                                />
+                            </div>
+
+                            <h1 className="mt-4 text-center text-base font-medium sm:text-lg">
+                                {participant.last_name},{' '}
+                                {participant.first_name}{' '}
+                                {participant.middle_initial ?? ''}
+                            </h1>
+
+                            <p className="mt-1 text-center text-sm break-all text-muted-foreground">
+                                {attendance_code}
+                            </p>
+
+                            <div className="mt-5 flex w-full flex-col gap-3 sm:flex-row">
+                                <Button
+                                    onClick={downloadPng}
+                                    className="w-full sm:flex-1"
+                                >
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Download QR
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    onClick={copyToClipboard}
+                                    className="w-full sm:w-10 sm:px-0"
+                                >
+                                    <ClipboardCopy className="h-4 w-4" />
+                                </Button>
+                            </div>
                         </div>
                     </CardContent>
                 </Card>

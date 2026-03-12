@@ -18,7 +18,7 @@ import {
 
 type DeleteEventType = {
     isDeleteShown: boolean;
-    toggleDeleteModal: Dispatch<SetStateAction<boolean>>;
+    toggleDeleteModal: () => void;
     onAction: () => void;
 };
 

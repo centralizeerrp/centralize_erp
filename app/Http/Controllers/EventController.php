@@ -97,7 +97,7 @@ class EventController extends Controller
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
 
             // for exams (NOT stored on events table)
-            'exam_bank' => 'required|string|in:private,lgu,specialized',
+            'exam_bank' => 'nullable|string|in:private,lgu,specialized',
         ]);
 
         return DB::transaction(function () use ($request, $fields) {
@@ -181,11 +181,15 @@ class EventController extends Controller
                 }
             }
 
-            Survey::create([
-                'event_id' => $event->id,
-                'title' => $event->name,
-            ]);
 
+
+            // ONly create survey for cluster or training
+            if ($event->type === 'Cluster' || $event->type === 'Training') {
+                Survey::create([
+                    'event_id' => $event->id,
+                    'title' => $event->name,
+                ]);
+            }
             return back();
         });
     }
@@ -217,7 +221,7 @@ class EventController extends Controller
             'address' => 'string|required',
             'required_hours' => 'nullable|integer',
 
-             // clusters
+            // clusters
 
 
             'clusters' => 'nullable|array',

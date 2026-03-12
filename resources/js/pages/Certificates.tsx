@@ -330,33 +330,36 @@ const Certificates = ({ events, filters }: Props) => {
             const isWahForUser = !!includeWAHSignatories[participant.id];
             const cpdValForUser = cpdValues[participant.id] || '0';
 
-      const eventData = eventInfo;
+            const eventData = eventInfo;
 
-      const doc = (
-        <MedTechCertPdfDocument
-          data={participant}
-          eventData={eventData}
-          region={eventData.event_region?.name}
-          province={eventData.event_province?.name}
-          municipality={eventData.event_municipality?.name}
-          barangay={eventData.event_barangay?.name}
-          isCPD={isCPD}
-          cpdCode={cpdValForUser}
-          totalHours={
-           eventData.required_hours
-          }
-          participantHoursAttended={participant.total_hours_attended}
-        isCompleted={
-            participant.total_hours_attended >= eventData?.required_hours
-        }
-          fac_id={eventData?.facility_id ?? participant?.facility_id ?? ""}
-          selectedTopics={topicsSource}
-          accreditationCode={accredCode}
-          includeWAHSignatories={isWahForUser}
-          logo={eventData?.logo ?? participant.cluster_logo?? undefined}
-          assetBaseUrl={window.location.origin}
-        />
-      );
+            const doc = (
+                <MedTechCertPdfDocument
+                    data={participant}
+                    eventData={eventData}
+                    region={eventData.event_region?.name}
+                    province={eventData.event_province?.name}
+                    municipality={eventData.event_municipality?.name}
+                    barangay={eventData.event_barangay?.name}
+                    isCPD={isCPD}
+                    cpdCode={cpdValForUser}
+                    totalHours={eventData.required_hours}
+                    participantHoursAttended={participant.total_hours_attended}
+                    isCompleted={
+                        participant.total_hours_attended >=
+                        eventData?.required_hours
+                    }
+                    fac_id={
+                        eventData?.facility_id ?? participant?.facility_id ?? ''
+                    }
+                    selectedTopics={topicsSource}
+                    accreditationCode={accredCode}
+                    includeWAHSignatories={isWahForUser}
+                    logo={
+                        eventData?.logo ?? participant.cluster_logo ?? undefined
+                    }
+                    assetBaseUrl={window.location.origin}
+                />
+            );
 
             const blob = await pdf(doc).toBlob();
             const filename = `Certificate-26-${eventData?.fac_id ?? 'FAC'}-${participant.id}.pdf`;
@@ -939,7 +942,8 @@ const Certificates = ({ events, filters }: Props) => {
                                                             )
                                                         }
                                                         className={
-                                                            participant.cpd == 1
+                                                            participant.cpd ==
+                                                            null
                                                                 ? `hidden`
                                                                 : `h-8 w-20 text-center font-bold`
                                                         }
@@ -947,7 +951,8 @@ const Certificates = ({ events, filters }: Props) => {
                                                     />
                                                     <p
                                                         className={
-                                                            participant.cpd == 1
+                                                            participant.cpd ==
+                                                            null
                                                                 ? `ml-2 text-xs text-muted-foreground text-red-800`
                                                                 : `hidden`
                                                         }

@@ -9,15 +9,20 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, User } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-
 import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Checkbox } from '@/components/ui/checkbox';
 import TermsAndConditions from '@/components/reusable/terms-and-conditions';
 import usePageHandler from '@/hooks/usePageHandler';
+import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
+import useBirthdayAge from '@/hooks/useBirthdayAge';
+import {
+    allowNameText,
+    allowNumbersOnly,
+} from '@/hooks/utils/textRestrictions';
 
 type RegisterClusterForms = {
     facility_name: string | undefined;
@@ -26,35 +31,8 @@ type RegisterClusterForms = {
         fieldName: keyof ParticipantType,
         value: string | number | boolean,
     ) => void;
-
     participantForm: InertiaFormProps<ParticipantType>;
 };
-
-function computeAgeFromBirthday(birthdayISO?: string): number | '' {
-    if (!birthdayISO) return '';
-    // expects YYYY-MM-DD
-    const parts = birthdayISO.split('-').map((p) => Number(p));
-    if (parts.length !== 3) return '';
-
-    const [y, m, d] = parts;
-    if (!y || !m || !d) return '';
-
-    const birthDate = new Date(y, m - 1, d);
-    if (Number.isNaN(birthDate.getTime())) return '';
-
-    const today = new Date();
-
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    const dayDiff = today.getDate() - birthDate.getDate();
-
-    // if birthday hasn't occurred yet this year, subtract 1
-    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-        age -= 1;
-    }
-
-    return age < 0 ? '' : age;
-}
 
 const RegisterRegularForms = ({
     facility_name,
@@ -69,46 +47,29 @@ const RegisterRegularForms = ({
         handleRegularSubmit,
         isFormRegularFormComplete,
     } = usePageHandler({
-        event_type: event_type,
-        participantForm: participantForm,
-        facility_name: facility_name,
+        event_type,
+        participantForm,
+        facility_name,
     });
 
     const [isTermsShown, toggleTerms] = useState<boolean>(false);
+    const [isPrivacyShown, togglePrivacy] = useState(false);
 
-    // Age is derived from birthday (source of truth)
-    const derivedAge = useMemo(() => {
-        console.log(
-            'Recomputing age from birthday:',
-            participantForm.data.birthday,
-        );
-        return computeAgeFromBirthday(participantForm.data.birthday);
-    }, [participantForm.data.birthday]);
-
-    // Ensure `age` is always computed + included in the payload (no visible input)
-    useEffect(() => {
-        if (derivedAge === '') return;
-
-        // only update if different to avoid extra renders
-        if (Number(participantForm.data.age) !== derivedAge) {
-            onChangeVal('age', derivedAge);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [derivedAge]);
-
-    console.log(participantForm.data);
+    const { derivedAge } = useBirthdayAge({
+        birthday: participantForm.data.birthday,
+        onChangeVal,
+    });
 
     return (
         <div
-            className="no-scrollbar -mx-4 flex flex-col gap-3 overflow-y-auto px-4"
+            className="no-scrollbar w-full space-y-5"
             onSubmitCapture={handleRegularSubmit}
         >
-            {/* Page 1 */}
             {page + 1 === 1 && (
-                <div>
-                    <div className="mt-5 flex grid-cols-2 flex-col gap-5 md:grid">
+                <div className="space-y-5">
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div className="flex flex-col">
-                            <Label htmlFor="name">
+                            <Label htmlFor="first_name">
                                 First Name
                                 <span className="text-red-500">*</span>
                             </Label>
@@ -118,14 +79,18 @@ const RegisterRegularForms = ({
                                 name="first_name"
                                 required
                                 onChange={(e) =>
-                                    onChangeVal('first_name', e.target.value)
+                                    onChangeVal(
+                                        'first_name',
+                                        allowNameText(e.target.value),
+                                    )
                                 }
                                 value={participantForm.data.first_name || ''}
-                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                             />
                         </div>
+
                         <div className="flex flex-col">
-                            <Label htmlFor="surname">
+                            <Label htmlFor="last_name">
                                 Last Name
                                 <span className="text-red-500">*</span>
                             </Label>
@@ -135,17 +100,20 @@ const RegisterRegularForms = ({
                                 name="last_name"
                                 required
                                 onChange={(e) =>
-                                    onChangeVal('last_name', e.target.value)
+                                    onChangeVal(
+                                        'last_name',
+                                        allowNameText(e.target.value),
+                                    )
                                 }
                                 value={participantForm.data.last_name || ''}
-                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                             />
                         </div>
                     </div>
 
-                    <div className="mt-5 grid grid-cols-4 flex-col gap-5">
-                        <div className="col-span-1">
-                            <Label htmlFor="truncate">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="flex flex-col">
+                            <Label htmlFor="middle_initial">
                                 Middle Initial{' '}
                                 <span className="text-red-500">*</span>
                             </Label>
@@ -160,19 +128,18 @@ const RegisterRegularForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'middle_initial',
-                                        e.target.value,
+                                        allowNameText(e.target.value),
                                     )
                                 }
                                 value={
                                     participantForm.data.middle_initial || ''
                                 }
-                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                             />
                         </div>
 
-                        <div className="col-span-1 flex flex-col">
+                        <div className="flex flex-col">
                             <Label htmlFor="suffix">Suffix</Label>
-
                             <Select
                                 name="suffix"
                                 value={participantForm.data.suffix || ''}
@@ -191,8 +158,7 @@ const RegisterRegularForms = ({
                             </Select>
                         </div>
 
-                        {/* Birthday (source of truth for computed age) */}
-                        <div className="col-span-2">
+                        <div className="flex flex-col sm:col-span-2 lg:col-span-2">
                             <Label htmlFor="birthday">
                                 Birthday <span className="text-red-500">*</span>
                             </Label>
@@ -205,9 +171,8 @@ const RegisterRegularForms = ({
                                 name="birthday"
                                 required
                                 value={participantForm.data.birthday || ''}
-                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                             />
-                            {/* Optional: show computed age as read-only text (not an input) */}
                             <p className="mt-1 text-xs text-muted-foreground">
                                 {derivedAge === ''
                                     ? 'Age will be calculated automatically.'
@@ -218,16 +183,14 @@ const RegisterRegularForms = ({
                 </div>
             )}
 
-            {/* page 2 */}
             {page + 1 === 2 && (
-                <div className="flex flex-col gap-5">
-                    <div className="grid grid-cols-2 gap-5">
+                <div className="space-y-5">
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div className="flex flex-col">
                             <Label htmlFor="designation">
                                 Designation{' '}
                                 <span className="text-red-500">*</span>
                             </Label>
-
                             <Select
                                 name="designation"
                                 value={participantForm.data.designation || ''}
@@ -250,7 +213,6 @@ const RegisterRegularForms = ({
 
                         <div className="flex flex-col">
                             <Label htmlFor="gender">Gender</Label>
-
                             <Select
                                 name="gender"
                                 value={participantForm.data.gender || ''}
@@ -270,9 +232,9 @@ const RegisterRegularForms = ({
                         </div>
                     </div>
 
-                    {event_type === 'Training' ? (
+                    {event_type === 'Training' && (
                         <div className="flex flex-col">
-                            <Label htmlFor="gender">
+                            <Label htmlFor="facility_name">
                                 Facility{' '}
                                 <span className="font-bold text-red-500">
                                     (Event under {event_type}. Cannot be edited)
@@ -282,16 +244,15 @@ const RegisterRegularForms = ({
                                 type="text"
                                 readOnly
                                 name="facility_name"
-                                className="mt-2 cursor-not-allowed rounded border px-2 py-2 shadow-2xs"
+                                className="mt-2 w-full cursor-not-allowed rounded border px-2 py-2 shadow-2xs"
                                 value={
                                     participantForm.data.facility_name ||
-                                    facility_name
+                                    facility_name ||
+                                    ''
                                 }
                                 id="facility_name"
-                            ></Input>
+                            />
                         </div>
-                    ) : (
-                        <></>
                     )}
 
                     <div className="flex flex-col">
@@ -306,41 +267,45 @@ const RegisterRegularForms = ({
                             id="email"
                             name="email"
                             required
-                            className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                         />
                     </div>
 
-                    <div className="col-span-2 flex flex-col">
+                    <div className="flex flex-col">
                         <Label htmlFor="mobile_number">
                             Mobile Number
                             <span className="text-red-500">*</span>
                         </Label>
                         <Input
                             pattern="^(09|9)[0-9]{9}$"
-                            placeholder="09129873456"
+                            placeholder="09"
                             id="mobile_number"
                             name="mobile_number"
                             onChange={(e) =>
-                                onChangeVal('mobile_number', e.target.value)
+                                onChangeVal(
+                                    'mobile_number',
+                                    allowNumbersOnly(e.target.value),
+                                )
                             }
                             inputMode="numeric"
                             required
+                            maxLength={11}
                             value={participantForm.data.mobile_number || ''}
-                            className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                            className="mt-2 w-full rounded border px-2 py-2 shadow-2xs"
                         />
-                    </div>
 
-                    <FieldGroup className="flex flex-row">
-                        <Switch
-                            checked={!!participantForm.data.cpd || false}
-                            onCheckedChange={(e) => onChangeVal('cpd', e)}
-                        ></Switch>
-                        <FieldLabel>CPD</FieldLabel>
-                    </FieldGroup>
+                        <FieldGroup className="mt-2 flex flex-row items-center gap-3">
+                            <FieldLabel>CPD</FieldLabel>
+                            <Switch
+                                checked={!!participantForm.data.cpd}
+                                onCheckedChange={(e) => onChangeVal('cpd', e)}
+                            />
+                        </FieldGroup>
+                    </div>
 
                     {participantForm.data.cpd && (
                         <FieldSet>
-                            <FieldGroup className="flex flex-row">
+                            <FieldGroup className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                 <Field>
                                     <FieldLabel htmlFor="prc_license">
                                         PRC License
@@ -356,13 +321,17 @@ const RegisterRegularForms = ({
                                         onChange={(e) =>
                                             onChangeVal(
                                                 'prc_license',
-                                                e.target.value,
+                                                allowNumbersOnly(
+                                                    e.target.value,
+                                                ),
                                             )
                                         }
-                                    ></Input>
+                                        className="w-full"
+                                    />
                                 </Field>
+
                                 <Field>
-                                    <FieldLabel htmlFor="prc_license">
+                                    <FieldLabel htmlFor="expiry_date">
                                         Expiry Date
                                     </FieldLabel>
                                     <Input
@@ -379,28 +348,53 @@ const RegisterRegularForms = ({
                                                 e.target.value,
                                             )
                                         }
-                                    ></Input>
+                                        className="w-full"
+                                    />
                                 </Field>
                             </FieldGroup>
                         </FieldSet>
                     )}
 
-                    <div className="mt-5 flex gap-2">
-                        <Checkbox id="terms" required />
-                        <Label htmlFor="terms">
-                            <button
-                                type="button"
-                                onClick={() => toggleTerms((prev) => !prev)}
+                    <div>
+                        <div className="mb-2 flex items-start gap-3">
+                            <Checkbox id="terms" required className="mt-1" />
+                            <Label
+                                htmlFor="terms"
+                                className="cursor-pointer text-sm leading-relaxed"
                             >
-                                Accept terms and conditions
-                            </button>
-                        </Label>
+                                <button
+                                    type="button"
+                                    className="text-left"
+                                    onClick={() => toggleTerms((prev) => !prev)}
+                                >
+                                    I agree to the Terms and Conditions
+                                </button>
+                            </Label>
+                        </div>
+
+                        <div className="flex items-start gap-3">
+                            <Checkbox id="privacy" required className="mt-1" />
+                            <Label
+                                htmlFor="privacy"
+                                className="cursor-pointer text-sm leading-relaxed"
+                            >
+                                <button
+                                    type="button"
+                                    className="text-left"
+                                    onClick={() =>
+                                        togglePrivacy((prev) => !prev)
+                                    }
+                                >
+                                    I have read the Privacy Policy
+                                </button>
+                            </Label>
+                        </div>
                     </div>
                 </div>
             )}
 
-            <div>
-                <div className="flex flex-row gap-5">
+            <div className="space-y-2 pt-2">
+                <div className="flex flex-col gap-3 sm:flex-row">
                     <Button
                         className="w-full"
                         type="button"
@@ -426,7 +420,7 @@ const RegisterRegularForms = ({
                     type="submit"
                     size="lg"
                     disabled={!isFormRegularFormComplete}
-                    className={`mt-2 w-full transition-all ${
+                    className={`w-full transition-all ${
                         isFormRegularFormComplete
                             ? 'opacity-100 ring-2 ring-primary/30'
                             : 'cursor-not-allowed opacity-50'
@@ -437,11 +431,18 @@ const RegisterRegularForms = ({
                 </Button>
             </div>
 
+            {isPrivacyShown && (
+                <DataPrivacyModal
+                    isDtsShown={isPrivacyShown}
+                    toggleDts={togglePrivacy}
+                />
+            )}
+
             {isTermsShown && (
                 <TermsAndConditions
                     isTermsShown={isTermsShown}
                     toggleTerms={toggleTerms}
-                ></TermsAndConditions>
+                />
             )}
         </div>
     );

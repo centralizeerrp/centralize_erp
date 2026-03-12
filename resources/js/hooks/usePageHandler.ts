@@ -1,6 +1,6 @@
 import { InertiaFormProps } from '@inertiajs/react';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 
 type usePageHandlerType = {
     participantForm: InertiaFormProps<ParticipantType>;
@@ -20,7 +20,6 @@ const usePageHandler = ({
         last_name: participantForm.data.last_name,
         middle_initial: participantForm.data.middle_initial,
         birthday: participantForm.data.birthday,
-        
     };
     // Checks if there are empty fields
     const isValid = (value: string | number | undefined | null) => {
@@ -41,7 +40,10 @@ const usePageHandler = ({
         if (!isPageOneValid) {
             console.log(pageOneMissing);
             toast.error(
-                `(${pageOneMissing.length}) required field/s are empty!`,
+                `(${pageOneMissing.length})  required field/s are empty!`,
+                {
+                    position: 'top-center',
+                },
             );
             return;
         }
@@ -70,6 +72,9 @@ const usePageHandler = ({
             e.preventDefault();
             toast.error(
                 `(${pageTwoClusterMissing.length}) required field/s are empty!`,
+                {
+                    position: 'top-center',
+                },
             );
         }
     };
@@ -97,7 +102,10 @@ const usePageHandler = ({
         if (!isFormRegularFormComplete) {
             e.preventDefault();
             toast.error(
-                `(${pageTwoRegularMissing.length}) required field/s are empty!`,
+                `(${pageTwoRegularMissing.length})  required field/s are empty!`,
+                {
+                    position: 'top-center',
+                },
             );
         }
     };

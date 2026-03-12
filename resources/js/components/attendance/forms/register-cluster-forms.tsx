@@ -17,6 +17,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
+import useBirthdayAge from '@/hooks/useBirthdayAge';
 
 type RegisterClusterFormsType = {
     clusters: ReturnedClusterType[] | undefined;
@@ -27,33 +29,6 @@ type RegisterClusterFormsType = {
     ) => void;
 };
 
-function computeAgeFromBirthday(birthdayISO?: string): number | null {
-    if (!birthdayISO) return null;
-
-    // expects YYYY-MM-DD
-    const parts = birthdayISO.split('-').map((p) => Number(p));
-    if (parts.length !== 3) return null;
-
-    const [y, m, d] = parts;
-    if (!y || !m || !d) return null;
-
-    const birthDate = new Date(y, m - 1, d);
-    if (Number.isNaN(birthDate.getTime())) return null;
-
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    const dayDiff = today.getDate() - birthDate.getDate();
-
-    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-        age -= 1;
-    }
-
-    if (age < 0) return null;
-    return age;
-}
-
 const RegisterClusterForms = ({
     clusters,
     participantForm,
@@ -61,8 +36,12 @@ const RegisterClusterForms = ({
 }: RegisterClusterFormsType) => {
     const [selectedCluster, setSelectedCluster] =
         useState<ReturnedClusterType>();
-    const [isTermsShown, toggleTerms] = useState(false);
 
+    // Data privacy and terms and Conditions
+    const [isTermsShown, toggleTerms] = useState(false);
+    const [isPrivacyShown, togglePrivacy] = useState(false);
+
+    // Use for editing, will select the cluster the user has selected before
     useEffect(() => {
         if (!participantForm.data.cluster_id) {
             setSelectedCluster(undefined);
@@ -76,6 +55,7 @@ const RegisterClusterForms = ({
         setSelectedCluster(foundCluster);
     }, [participantForm.data.cluster_id, clusters]);
 
+    // Page handler, use for checking necessary fields before submitting
     const {
         nextPage,
         prevPage,
@@ -88,19 +68,11 @@ const RegisterClusterForms = ({
         facility_name: '',
     });
 
-    // NEW: compute age from birthday and push into form (so it is submitted)
-    const derivedAge = useMemo(() => {
-        return computeAgeFromBirthday(participantForm.data.birthday);
-    }, [participantForm.data.birthday]);
-
-    useEffect(() => {
-        if (derivedAge === null) return;
-
-        if (participantForm.data.age !== derivedAge) {
-            onChangeVal('age', derivedAge);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [derivedAge]);
+    // Custom hook for computing age from birthday
+    const { derivedAge } = useBirthdayAge({
+        birthday: participantForm.data.birthday,
+        onChangeVal: onChangeVal,
+    });
 
     return (
         <div
@@ -268,7 +240,7 @@ const RegisterClusterForms = ({
                                 type="text"
                                 inputMode="numeric"
                                 pattern="^(09|9)[0-9]{9}$"
-                                placeholder="09129873456"
+                                placeholder="09"
                                 value={participantForm.data.mobile_number || ''}
                                 onChange={(e) =>
                                     onChangeVal('mobile_number', e.target.value)
@@ -440,7 +412,19 @@ const RegisterClusterForms = ({
                                 type="button"
                                 onClick={() => toggleTerms((prev) => !prev)}
                             >
-                                Accept terms and conditions
+                                I agree to the Terms and Conditions
+                            </button>
+                        </Label>
+                    </div>
+
+                    <div className="mt-5 flex gap-2">
+                        <Checkbox id="privacy" required />
+                        <Label htmlFor="privacy">
+                            <button
+                                type="button"
+                                onClick={() => togglePrivacy((prev) => !prev)}
+                            >
+                                I have read the Privacy Policy
                             </button>
                         </Label>
                     </div>
@@ -485,6 +469,12 @@ const RegisterClusterForms = ({
                 </Button>
             </div>
 
+            {isPrivacyShown && (
+                <DataPrivacyModal
+                    isDtsShown={isPrivacyShown}
+                    toggleDts={togglePrivacy}
+                ></DataPrivacyModal>
+            )}
             {isTermsShown && (
                 <TermsAndConditions
                     isTermsShown={isTermsShown}

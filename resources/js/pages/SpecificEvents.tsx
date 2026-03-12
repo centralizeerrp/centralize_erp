@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Head, Link, router } from '@inertiajs/react';
-import { Download, Plus, Search, User } from 'lucide-react';
+import { Download, Eye, Plus, Search, User } from 'lucide-react';
 
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'react-qr-code';
@@ -12,7 +12,12 @@ import { ParticipantTable } from '@/components/event/participant-table';
 import { TablePagination } from '@/components/reusable/table-pagination';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardFooter,
+    CardHeader,
+} from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -35,6 +40,10 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui/input-group';
+import ParticipantCard from '@/components/event/participant-card';
+import useParticipantActions from '@/hooks/utils/useParticiapantActions.utils';
+import AttendanceModal from '@/components/attendance/attendance-modal';
+import AttendanceCodeModal from '@/components/event/attendance-code-modal';
 
 const SpecificEvents = ({
     event,
@@ -43,22 +52,39 @@ const SpecificEvents = ({
     hasExam,
 }: any) => {
     console.log(eventParticipants);
-    const [isRegistrationModalShown, toggleRegistraionModal] =
-        useState<boolean>(false);
+
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
         useState<boolean>(false);
-
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
-
     const [isExamsModalOpen, setExamsModalOpen] = useState<boolean>(false);
 
-    const [selectedParticipant, setSelectedParticipant] =
-        useState<ParticipantType>();
+    const {
+        // Attendance
+        attendanceModal,
+        participantAttendance,
+        openAttendance,
+        closeAttendance,
 
-    const handleEditClick = (participant: ParticipantType) => {
-        setSelectedParticipant(participant);
-        toggleRegistraionModal(true);
-    };
+        // ParticipantDeletion
+        handleDeleteParticipant,
+        deleteRequest,
+        closeDeleteRequest,
+        isDeleteParticipantShown,
+
+        // AttendanceCode
+        openAttendanceCode,
+        closeAttendanceCode,
+        attendanceCode,
+        attendanceCodeModal,
+
+        // Edit of participant
+        handleEditClick,
+        closeEditModal,
+        isRegistrationModalShown,
+
+        toggleRegistraionModal,
+        selectedParticipant,
+    } = useParticipantActions();
 
     const {
         participantForm,
@@ -67,8 +93,7 @@ const SpecificEvents = ({
         onUpdateParticipant,
     } = participantHandler({
         event: event,
-        setSelectedParticipant: setSelectedParticipant,
-        toggleEditModal: toggleRegistraionModal,
+        closeEditModal: closeEditModal,
         participantId: selectedParticipant?.id,
     });
 
@@ -179,7 +204,7 @@ const SpecificEvents = ({
         <AppLayout>
             <Head title="Dashboard" />
 
-            <div className="flex flex-row items-center justify-between">
+            <div className="mt-5 flex flex-col-reverse items-center justify-between md:flex-row">
                 <Header
                     event={event}
                     involvedFacilities={() =>
@@ -220,7 +245,7 @@ const SpecificEvents = ({
 
             <div className="mx-3 mt-10">
                 <div className="flex flex-row justify-between">
-                    <InputGroup className="w-[30%]">
+                    <InputGroup className="mx-5 w-full md:w-[30%]">
                         <InputGroupInput
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -256,11 +281,54 @@ const SpecificEvents = ({
                 <Card className="h-fit">
                     <ParticipantTable
                         eventParticipants={eventParticipants.data}
-                        event_id={event.id}
                         handleEditClick={handleEditClick}
                         eventType={event.type}
+                        openAttendance={openAttendance}
+                        openAttendanceCode={openAttendanceCode}
+                        deleteRequest={deleteRequest}
                     />
                 </Card>
+
+                {/* CARD VERSION FOR MOBILE VIEW **NOT IN USED** */}
+                {/* <div className="space-y-3  md:hidden">
+                    {eventParticipants.data.map((ep: any) => {
+                        console.log(ep.attendances);
+                        return (
+                            <ParticipantCard
+                                facilityName={ep.facility_name}
+                                key={ep.id}
+                                id={ep.participant.id}
+                                eventParticipantid={ep.id}
+                                first_name={ep.participant.first_name}
+                                last_name={ep.participant.last_name}
+                                middle_initial={ep.participant.middle_initial}
+                                email={ep.participant.email}
+                                birthday={new Date(
+                                    ep.participant.birthday,
+                                ).toLocaleDateString('en-US')}
+                                age={ep.participant.age}
+                                gender={ep.participant.gender}
+                                designation={ep.participant.designation}
+                                mobileNumber={ep.participant.mobile_number}
+                                eventType={event.type}
+                                totalHoursAttended={ep.total_hours_attended}
+                                attendances={ep.attendances}
+                                openAttendance={openAttendance}
+                                openAttendanceCode={openAttendanceCode}
+                                deleteRequest={deleteRequest}
+                                attendanceCode={ep.attendance_code}
+                                onEdit={() => {
+                                    const tmp = {
+                                        ...ep.participant,
+                                        cluster_id: ep.cluster_id,
+                                        facility_name: ep.facility_name,
+                                    };
+                                    handleEditClick(tmp);
+                                }}
+                            ></ParticipantCard>
+                        );
+                    })}
+                </div> */}
 
                 {/* EXAMS MODAL */}
                 <Dialog
@@ -359,7 +427,7 @@ const SpecificEvents = ({
                 {/* CREATE NEW  OR EDIT PARTICIPANT */}
                 <Dialog
                     open={isRegistrationModalShown}
-                    onOpenChange={toggleRegistraionModal}
+                    onOpenChange={closeEditModal}
                 >
                     <DialogContent className="min-w-[50%]">
                         <form
@@ -416,11 +484,42 @@ const SpecificEvents = ({
                     }
                 />
 
+                {/* Deletion of participants */}
+                {isDeleteParticipantShown && (
+                    <DeleteConfirmation
+                        toggleDeleteModal={() => closeDeleteRequest()}
+                        onAction={() => handleDeleteParticipant()}
+                        isDeleteShown={isDeleteParticipantShown}
+                    />
+                )}
+
+                {/* Editing of attendance */}
+                {participantAttendance && (
+                    <AttendanceModal
+                        participantAttendance={participantAttendance}
+                        attendanceModal={attendanceModal}
+                        toggleAttendanceModal={() => closeAttendance()}
+                    />
+                )}
+
+                {/* Showing of attendance code again */}
+                {attendanceCode && (
+                    <AttendanceCodeModal
+                        attendanceCode={attendanceCode}
+                        attendanceCodeModal={attendanceCodeModal}
+                        toggleAttendanceCodeModal={() => {
+                            closeAttendanceCode();
+                        }}
+                    ></AttendanceCodeModal>
+                )}
+
                 {isDeleteShown && (
                     <DeleteConfirmation
                         onAction={() => handleDelete(Number(eventId))}
                         isDeleteShown={isDeleteShown}
-                        toggleDeleteModal={toggleDeleteModal}
+                        toggleDeleteModal={() =>
+                            toggleDeleteModal((prev) => !prev)
+                        }
                     />
                 )}
 
@@ -431,311 +530,3 @@ const SpecificEvents = ({
 };
 
 export default SpecificEvents;
-//    <div className="mx-10 mt-20 flex flex-col justify-between md:flex-row">
-//                 <div className="ml-5 flex flex-1 flex-col items-start justify-center">
-//                     <div className="flex flex-row">
-//                         <img
-//                             src={event.logo}
-//                             className="h-25 w-auto rounded-full"
-//                         ></img>
-//                         <h1 className="scroll-m-20 text-center text-8xl font-extrabold tracking-tight text-balance">
-//                             {event.name}
-//                         </h1>
-//                     </div>
-
-//                     <div className="flex flex-row gap-2">
-//                         <Badge className="mt-5">{event.type}</Badge>
-//                         <Badge variant="destructive" className="mt-5">
-//                             {event.status}
-//                         </Badge>
-//                     </div>
-
-//                     <div className="mt-5">
-//                         {event.type === 'Training' && (
-//                             <div className="mb-5 flex flex-row gap-5">
-//                                 <Building />
-//                                 <p>{event.facility}</p>
-//                             </div>
-//                         )}
-//                         <div className="mb-5 flex flex-row gap-5">
-//                             <CalendarCheck2 />
-//                             <p>Start Date: {event.start_at}</p>
-//                         </div>
-//                         <div className="mb-2 flex flex-row gap-5">
-//                             <CalendarX2 />
-//                             <p>End Date: {event.end_at}</p>
-//                         </div>
-//                     </div>
-
-//                     <div className="mt-5 flex flex-row gap-3">
-//                         {event.status === 'Upcoming' && (
-//                             <Button
-//                                 variant="default"
-//                                 size="lg"
-//                                 onClick={() => toggleEditEvent((prev) => !prev)}
-//                             >
-//                                 <Pencil />
-//                                 Edit
-//                             </Button>
-//                         )}
-//                         <Button
-//                             variant="destructive"
-//                             size="lg"
-//                             onClick={() => {
-//                                 toggleDeleteModal(true);
-//                                 setEventId(event.id);
-//                             }}
-//                         >
-//                             <Trash />
-//                             Delete
-//                         </Button>
-
-//                         {event.type === 'Cluster' && (
-//                             <Button
-//                                 size="lg"
-//                                 type="button"
-//                                 onClick={() =>
-//                                     toggleFacilitiesIncludedModal(
-//                                         (prev) => !prev,
-//                                     )
-//                                 }
-//                             >
-//                                 <Building />
-//                                 Involved Facilities
-//                             </Button>
-//                         )}
-//                     </div>
-//                 </div>
-//                 <div className="transition-scale w-[50%] duration-100 hover:scale-[1.01] md:w-[25%]">
-//                     <Card className="transition-bg col-span-1">
-//                         <CardContent>
-//                             <Link
-//                                 href={route('user-register-event.show', {
-//                                     eventId: event.id,
-//                                 })}
-//                             >
-//                                 <QRCode
-//                                     size={500}
-//                                     style={{
-//                                         height: 'auto',
-//                                         maxWidth: '100%',
-//                                         width: '100%',
-//                                     }}
-//                                     value={`${window.location.href}/register/${event.id}`}
-//                                     viewBox={`0 0 256 256`}
-//                                 />
-//                             </Link>
-//                         </CardContent>
-//                     </Card>
-//                 </div>
-//             </div>
-
-//  <Dialog open={isEditEventShown} onOpenChange={toggleEditEvent}>
-//                 <DialogContent className="min-w-[50%]">
-//                     <form>
-//                         <DialogHeader>
-//                             <DialogTitle>Edit Event</DialogTitle>
-//                             <DialogDescription>
-//                                 Edit the following event
-//                             </DialogDescription>
-//                         </DialogHeader>
-
-//                         <div className="no-scrollbar -mx-4 flex max-h-[50vh] flex-col gap-5 overflow-y-auto px-4">
-//                             <Card>
-//                                 <CardContent className="flex flex-col gap-5">
-//                                     <div className="flex flex-col">
-//                                         <Label htmlFor="ename">Name</Label>
-//                                         <Input
-//                                             value={
-//                                                 currentEvent.data.name || ''
-//                                             }
-//                                             onChange={(
-//                                                 e: ChangeEvent<HTMLInputElement>,
-//                                             ) =>
-//                                                 onChangeInput(
-//                                                     'name',
-//                                                     e.target.value,
-//                                                 )
-//                                             }
-//                                             id="name"
-//                                             name="name"
-//                                             required
-//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
-//                                         />
-//                                     </div>
-//                                     <div className="flex flex-col">
-//                                         <Label htmlFor="start_at">
-//                                             Start Date
-//                                         </Label>
-//                                         <Input
-//                                             value={
-//                                                 currentEvent.data
-//                                                     .start_at || ''
-//                                             }
-//                                             type="date"
-//                                             id="start_at"
-//                                             name="start_at"
-//                                             min={
-//                                                 currentEvent.data
-//                                                     .start_at || ''
-//                                             }
-//                                             onChange={(
-//                                                 e: ChangeEvent<HTMLInputElement>,
-//                                             ) =>
-//                                                 onChangeInput(
-//                                                     'start_at',
-//                                                     e.target.value,
-//                                                 )
-//                                             }
-//                                             required
-//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
-//                                         />
-//                                     </div>
-//                                     <div className="flex flex-col">
-//                                         <Label htmlFor="end_date">
-//                                             End Date
-//                                         </Label>
-//                                         <Input
-//                                             value={
-//                                                 currentEvent.data.end_at ||
-//                                                 ''
-//                                             }
-//                                             type="date"
-//                                             id="end_at"
-//                                             name="end_at"
-//                                             min={
-//                                                 currentEvent.data
-//                                                     .start_at || ''
-//                                             }
-//                                             onChange={(
-//                                                 e: ChangeEvent<HTMLInputElement>,
-//                                             ) =>
-//                                                 onChangeInput(
-//                                                     'end_at',
-//                                                     e.target.value,
-//                                                 )
-//                                             }
-//                                             required
-//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
-//                                         />
-//                                     </div>
-//                                     <div className="flex flex-col">
-//                                         <Label htmlFor="type">Type</Label>
-//                                         <Select
-//                                             value={
-//                                                 currentEvent.data.type || ''
-//                                             }
-//                                             required
-//                                             name="type"
-//                                             onValueChange={(event) =>
-//                                                 onChangeInput('type', event)
-//                                             }
-//                                             disabled={
-//                                                 !!currentEvent.data.type
-//                                             }
-//                                         >
-//                                             <SelectTrigger
-//                                                 className={`mt-2 rounded border px-2 py-2 text-left ${currentEvent.data.type ? 'cursor-not-allowed' : ''}`}
-//                                             >
-//                                                 Training
-//                                             </SelectTrigger>
-//                                             <SelectContent>
-//                                                 {eventType.map(
-//                                                     (type: string) => (
-//                                                         <option
-//                                                             key={type}
-//                                                             value={type}
-//                                                         >
-//                                                             {type}
-//                                                         </option>
-//                                                     ),
-//                                                 )}
-//                                             </SelectContent>
-//                                         </Select>
-//                                     </div>
-//                                 </CardContent>
-//                             </Card>
-
-//                             {/* Conditional Rendering, Training, Cluster Assembly, Workshop, Meeting   */}
-
-//                             {renderOptions({
-//                                 toRender: currentEvent.data.type,
-//                                 event: currentEvent.data,
-//                                 regions: regions.data ?? [],
-//                                 provinces: provinces.data ?? [],
-//                                 municipalities: municipalities.data ?? [],
-//                                 barangays: barangays.data ?? [],
-//                                 facilities: facilities.data ?? [],
-//                                 clusters: currentEvent.data.clusters,
-//                                 handleCluster: handleCluster,
-//                                 onChangeInput: onChangeInput,
-//                             }) ?? (
-//                                 <>
-//                                     <p>No event type selected.</p>
-//                                 </>
-//                             )}
-
-//                             <Card>
-//                                 <CardContent className="flex flex-col gap-5">
-//                                     <div className="flex flex-col">
-//                                         <Label htmlFor="leader">
-//                                             Name of Signatory
-//                                         </Label>
-//                                         <Input
-//                                             id="leader"
-//                                             name="leader"
-//                                             onChange={(
-//                                                 e: ChangeEvent<HTMLInputElement>,
-//                                             ) =>
-//                                                 onChangeInput(
-//                                                     'leader',
-//                                                     e.target.value,
-//                                                 )
-//                                             }
-//                                             value={
-//                                                 currentEvent.data.leader ||
-//                                                 ''
-//                                             }
-//                                             required
-//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
-//                                             placeholder="Hon. (Name of the Municipal Head)"
-//                                         />
-//                                     </div>
-//                                     <div className="flex flex-col">
-//                                         <Label htmlFor="position">
-//                                             Position/Designation
-//                                         </Label>
-//                                         <Input
-//                                             id="position"
-//                                             name="position"
-//                                             onChange={(
-//                                                 e: ChangeEvent<HTMLInputElement>,
-//                                             ) =>
-//                                                 onChangeInput(
-//                                                     'position',
-//                                                     e.target.value,
-//                                                 )
-//                                             }
-//                                             value={
-//                                                 currentEvent.data
-//                                                     .position || ''
-//                                             }
-//                                             required
-//                                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
-//                                             placeholder="ex. Mayor/Kagawad/Kapitan"
-//                                         />
-//                                     </div>
-//                                 </CardContent>
-//                             </Card>
-//                         </div>
-//                         <DialogFooter>
-//                             <DialogClose asChild>
-//                                 <Button variant="outline">Cancel</Button>
-//                             </DialogClose>
-//                             <button onClick={onUpdateEvent} type="submit">
-//                                 Update Event
-//                             </button>
-//                         </DialogFooter>
-//                     </form>
-//                 </DialogContent>
-//             </Dialog>

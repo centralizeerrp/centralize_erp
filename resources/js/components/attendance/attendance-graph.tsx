@@ -86,7 +86,7 @@ const AttendanceGraph = ({
 
     const options = {
         type: 'bar',
-        responsive: true,
+        resposive: true,
         scales: {
             y: {
                 beginAtZero: true,
@@ -106,7 +106,7 @@ const AttendanceGraph = ({
                 </CardTitle>
             </CardHeader>
             <CardContent>
-                <div className="flex h-130 w-full items-center justify-center">
+                <div className="flex justify-center">
                     <Bar data={data} options={options} />
                 </div>
             </CardContent>

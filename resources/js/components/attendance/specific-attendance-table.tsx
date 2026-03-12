@@ -1,6 +1,6 @@
 import { Dispatch, memo, SetStateAction } from 'react';
 import { Card, CardContent } from '../ui/card';
-import { Clock3 } from 'lucide-react';
+import { Clock3, UserRound, Building2, Eye } from 'lucide-react';
 import {
     Table,
     TableBody,
@@ -14,7 +14,6 @@ import { Button } from '../ui/button';
 
 type SpecificAttendanceTableType = {
     eventType: string;
-
     eventParticipants: (EventParticipantType & {
         participant: ParticipantType;
     })[];
@@ -30,36 +29,26 @@ const SpecificAttendanceTable = ({
     eventParticipants,
     setParticipantAttendance,
 }: SpecificAttendanceTableType) => {
-    // Set the selected participant's attendance and open the attendance modal
     const setParticipant = (attendance: AttendanceType) => {
         setParticipantAttendance(attendance);
         toggleAttendanceModal((prev) => !prev);
     };
+
     return (
         <Card className="overflow-hidden">
             <CardContent className="p-0">
                 <div className="w-full overflow-x-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-muted/40 hover:bg-muted/40">
-                                <TableHead className="w-24 font-semibold">
-                                    ID
-                                </TableHead>
-                                <TableHead className="min-w-60 font-semibold">
-                                    Name
-                                </TableHead>
+                    <Table className="w-full">
+                        <TableHeader className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
+                            <TableRow className="hover:bg-transparent">
+                                <TableHead>ID</TableHead>
+                                <TableHead>Name</TableHead>
                                 {eventType === 'Cluster' && (
-                                    <TableHead className="min-w-56 font-semibold">
-                                        Facility
-                                    </TableHead>
+                                    <TableHead>Facility</TableHead>
                                 )}
-                                <TableHead className="w-36 font-semibold">
-                                    Hours
-                                </TableHead>
-                                <TableHead className="w-36 font-semibold">
-                                    Status
-                                </TableHead>
-                                <TableHead className="w-28 text-center font-semibold">
+                                <TableHead>Hours</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead className="text-center">
                                     Details
                                 </TableHead>
                             </TableRow>
@@ -73,36 +62,50 @@ const SpecificAttendanceTable = ({
                                 return (
                                     <TableRow
                                         key={item.id}
-                                        className="transition-colors hover:bg-muted/20"
+                                        className="transition-colors hover:bg-accent/40"
                                     >
-                                        <TableCell className="font-medium text-muted-foreground">
-                                            #{item.participant.id}
+                                        <TableCell className="font-medium">
+                                            {item.participant.id}
                                         </TableCell>
 
                                         <TableCell>
-                                            <div className="flex flex-col">
-                                                <span className="font-medium">
-                                                    {item.participant.last_name}
-                                                    ,{' '}
-                                                    {
-                                                        item.participant
-                                                            .first_name
-                                                    }{' '}
-                                                    {
-                                                        item.participant
-                                                            .middle_initial
-                                                    }
-                                                    .
-                                                </span>
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2">
+                                                    <UserRound className="h-4 w-4 text-muted-foreground" />
+                                                    <div
+                                                        className="max-w-60 truncate font-medium"
+                                                        title={`${item.participant.last_name}, ${item.participant.first_name} ${item.participant.middle_initial}.`}
+                                                    >
+                                                        {
+                                                            item.participant
+                                                                .last_name
+                                                        }
+                                                        ,{' '}
+                                                        {
+                                                            item.participant
+                                                                .first_name
+                                                        }{' '}
+                                                        {
+                                                            item.participant
+                                                                .middle_initial
+                                                        }
+                                                        .
+                                                    </div>
+                                                </div>
                                             </div>
                                         </TableCell>
 
                                         {eventType === 'Cluster' && (
-                                            <TableCell
-                                                className="max-w-60 truncate text-muted-foreground"
-                                                title={item.facility_name}
-                                            >
-                                                {item.facility_name}
+                                            <TableCell>
+                                                <div
+                                                    className="flex max-w-56 items-center gap-2 truncate text-sm text-muted-foreground"
+                                                    title={item.facility_name}
+                                                >
+                                                    <Building2 className="h-4 w-4 text-muted-foreground" />
+                                                    <span className="truncate">
+                                                        {item.facility_name}
+                                                    </span>
+                                                </div>
                                             </TableCell>
                                         )}
 
@@ -140,16 +143,23 @@ const SpecificAttendanceTable = ({
                                                 variant="outline"
                                                 className="gap-2"
                                                 onClick={() => {
-                                                    setParticipant(attendance);
+                                                    if (attendance) {
+                                                        setParticipant(
+                                                            attendance,
+                                                        );
+                                                    }
                                                 }}
+                                                disabled={!attendance}
                                             >
                                                 <span
                                                     className="h-3 w-3 rounded-full"
                                                     style={{
                                                         backgroundColor:
-                                                            attendance?.hours_attended_color_sceheme,
+                                                            attendance?.hours_attended_color_sceheme ||
+                                                            '#d4d4d8',
                                                     }}
                                                 />
+                                                <Eye className="h-4 w-4" />
                                                 View
                                             </Button>
                                         </TableCell>

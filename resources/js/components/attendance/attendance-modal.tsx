@@ -20,7 +20,7 @@ type AttendanceModal = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     participantAttendance: any;
     attendanceModal: boolean;
-    toggleAttendanceModal: Dispatch<SetStateAction<boolean>>;
+    toggleAttendanceModal: () => void;
 };
 const AttendanceModal = ({
     participantAttendance,
@@ -60,7 +60,7 @@ const AttendanceModal = ({
                     toast.success('Updated Attendace!', {
                         position: 'top-right',
                     });
-                    toggleAttendanceModal(false);
+                    toggleAttendanceModal();
                 },
                 onError: (error) => {
                     toast.error('Error updating attendace', {

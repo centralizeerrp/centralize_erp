@@ -161,15 +161,17 @@ const SpecificAttendance = ({
     // Use effect for search
     useEffect(() => {
         // If search is the same from the one already loaded, return
-        if (((filters.search ?? '') || date === selectedDate) === search)
-            return;
+        const loadedSearch = filters.search ?? '';
+        const currentSearch = debounced ?? '';
+
+        if (loadedSearch === currentSearch) return;
         // If date is the same form already loaded, return
 
         router.get(
             route('attendance.show', { event: event.id }),
             {
                 // Send debounced as search
-                search: debounced,
+                search: currentSearch,
                 date,
                 // reset back to page 1
                 page: 1,
@@ -184,7 +186,7 @@ const SpecificAttendance = ({
                 only: ['eventParticipants', 'filters'],
             },
         );
-    }, [date, event, search, debounced]);
+    }, [debounced, date, event.id, filters.search]);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -213,7 +215,7 @@ const SpecificAttendance = ({
                 ></AttendanceControls>
 
                 {/* Search function */}
-                <InputGroup className="w-[30%]">
+                <InputGroup className="w-full md:w-[30%]">
                     <InputGroupInput
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -251,7 +253,9 @@ const SpecificAttendance = ({
                 <AttendanceModal
                     participantAttendance={participantAttendance}
                     attendanceModal={attendanceModal}
-                    toggleAttendanceModal={toggleAttendanceModal}
+                    toggleAttendanceModal={() =>
+                        toggleAttendanceModal((prev) => !prev)
+                    }
                 />
             )}
         </AppLayout>
