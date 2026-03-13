@@ -345,7 +345,7 @@ const SpecificEvents = ({
                         open={isExamsModalOpen}
                         onOpenChange={() => setExamsModalOpen(false)}
                     >
-                        <DialogContent className="max-h-[90vh] w-[95vw] max-w-4xl overflow-y-auto">
+                        <DialogContent className="max-h-[90vh] max-w-4xl min-w-7xl overflow-y-auto">
                             <DialogHeader>
                                 <DialogTitle>Event Exams</DialogTitle>
                                 <DialogDescription>
