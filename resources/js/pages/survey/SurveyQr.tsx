@@ -39,7 +39,7 @@ const EventQr = ({ eventId, surveyId }: any) => {
                                                 maxWidth: '100%',
                                                 width: '100%',
                                             }}
-                                            value={`${regex}:8000/event/${eventId}/survey/${surveyId}/qr}`}
+                                            value={`${regex}/event/${eventId}/survey/${surveyId}/qr}`}
                                             viewBox={`0 0 256 256`}
                                         />
                                     </Link>

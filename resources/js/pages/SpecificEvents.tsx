@@ -242,7 +242,9 @@ const SpecificEvents = ({
             { preserveScroll: true },
         );
     }, [showPostQr, dbPostIsActive, event.id]);
-
+    const regex = window.location.href.match(
+        /^(?:https?:\/\/)?(?:[^@\n]+@)?(?:www\.)?([^:\/\n?]+)/gim,
+    );
     return (
         <AppLayout>
             <Head title="Dashboard" />
@@ -265,7 +267,7 @@ const SpecificEvents = ({
                         />
                     </div>
 
-                    <div className="mx-auto w-full max-w-[280px] shrink-0 sm:max-w-[320px] lg:mx-0">
+                    <div className="mx-auto w-full max-w-70 shrink-0 sm:max-w-[320px] lg:mx-0">
                         <Card>
                             <CardContent className="p-4">
                                 <Link
@@ -280,7 +282,7 @@ const SpecificEvents = ({
                                             maxWidth: '100%',
                                             width: '100%',
                                         }}
-                                        value={`${event.id}`}
+                                        value={`${regex}/user-register/${eventId}`}
                                         viewBox="0 0 256 256"
                                     />
                                 </Link>
