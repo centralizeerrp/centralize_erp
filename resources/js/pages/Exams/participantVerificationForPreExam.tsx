@@ -84,10 +84,10 @@ export default function ParticipationVerification({
                             />
 
                             <div className="mb-4 text-center">
-                                <div className="text-lg font-semibold text-white">
+                                <div className="text-lg font-semibold">
                                     {examTitle}
                                 </div>
-                                <div className="text-sm text-white/70">
+                                <div className="text-sm ">
                                     Scan/upload your QR or enter your attendance
                                     code, then proceed.
                                 </div>

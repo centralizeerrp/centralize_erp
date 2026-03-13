@@ -168,9 +168,27 @@ class ExamAttemptController extends Controller
                 'submitted_at' => now(),
             ]);
 
-            return back()->with('success', 'Exam submitted successfully.');
+              return redirect()->route('examAttempts.showScore', [
+        'attemptId' => $attempt->id,
+    ]);
         });
     }
+
+    
+    // ExamAttemptController.php
+       public function score( $attemptId)
+        {
+            $attempt = ExamAttempt::with('exam')->findOrFail($attemptId);
+         
+            return Inertia::render('Exams/ExamSubmissionConfirmation', [
+                'score' => $attempt->score,
+                'examTitle' => $attempt->exam->title,
+            ]);
+        }
+
+
+
+
 
     public function setIsActive($eventId, $examType, $isActive)
     {
