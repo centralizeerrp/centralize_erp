@@ -282,7 +282,7 @@ const SpecificEvents = ({
                                             maxWidth: '100%',
                                             width: '100%',
                                         }}
-                                        value={`${regex}/user-register/${eventId}`}
+                                        value={`${regex}/user-register/${event.id}`}
                                         viewBox="0 0 256 256"
                                     />
                                 </Link>
