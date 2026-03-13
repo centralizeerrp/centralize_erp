@@ -1,18 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Card, CardContent, CardDescription } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
 import { useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { route } from 'ziggy-js';
 import toast from 'react-hot-toast';
-import { sub } from 'date-fns';
-import imgasd from '../../../../public/images/Likert/Strongly Disagree.png';
 import { AnimatePresence, motion } from 'motion/react';
 import { Star } from 'lucide-react';
+
 type qType = {
     category: string;
     created_at: string;
@@ -24,27 +23,37 @@ type qType = {
 };
 
 const AnswerSurvey = ({ questions, event, survey }: any) => {
-    console.log(questions);
     const surveyForm = useForm({
         answers: {} as Record<number, string | string[]>,
     });
+
     const imagePath = {
         'Strongly Disagree': '/images/Likert/Strongly Disagree.png',
         Disagree: '/images/Likert/Disagree.png',
         Neutral: '/images/Likert/Neutral.png',
-
         Agree: '/images/Likert/Agree.png',
         'Strongly Agree': '/images/Likert/Strongly Agree.png',
     };
+
+    const categories = Object.entries(questions);
+    const [step, setStep] = useState<number>(0);
+    const [category, categoryQuestions] = categories[step] as [string, qType[]];
+
+    const progress = ((step + 1) / categories.length) * 100;
+
     const submitSurvey = () => {
         const missing: number[] = [];
 
-        console.log(typeof surveyForm.data);
-
-        // since questions is structured as [key: value[]], use Object.values to get the values[] and ignore the key
-        Object.values(questions).forEach((question: any, index: number) => {
+        Object.values(questions).forEach((question: any) => {
             question.forEach((q: qType) => {
-                if (!surveyForm.data.answers[q.id]) {
+                const answer = surveyForm.data.answers[q.id];
+
+                if (
+                    answer === undefined ||
+                    answer === null ||
+                    answer === '' ||
+                    (Array.isArray(answer) && answer.length === 0)
+                ) {
                     missing.push(q.id);
                 }
             });
@@ -52,7 +61,6 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
 
         if (missing.length > 0) {
             toast.error(`${missing.length} question(s) are unanswered.`);
-            console.log(missing);
             return;
         }
 
@@ -69,30 +77,24 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
         );
     };
 
-    let counter = 1;
-
-    const categories = Object.entries(questions);
-
-    const [step, setStep] = useState<number>(0);
-
-    const [category, categoryQuestions] = categories[step] as [string, qType[]];
-
     const validateStep = () => {
         const missing: number[] = [];
 
-        console.log(typeof surveyForm.data);
-
-        // since questions is structured as [key: value[]], use Object.values to get the values[] and ignore the key
-
         categoryQuestions.forEach((q: qType) => {
-            if (!surveyForm.data.answers[q.id]) {
+            const answer = surveyForm.data.answers[q.id];
+
+            if (
+                answer === undefined ||
+                answer === null ||
+                answer === '' ||
+                (Array.isArray(answer) && answer.length === 0)
+            ) {
                 missing.push(q.id);
             }
         });
 
         if (missing.length > 0) {
             toast.error('Please answer all questions in this section.');
-
             return false;
         }
 
@@ -101,441 +103,351 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
 
     const nextStep = () => {
         if (!validateStep()) return;
-
         setStep((prev) => prev + 1);
     };
 
     const prevStep = () => {
         setStep((prev) => prev - 1);
     };
-    const progress = ((step + 1) / categories.length) * 100;
 
     return (
-        <div className="flex h-screen flex-col items-center">
-            <Card className="mt-5 w-[90%] md:w-[50%]">
-                <CardContent>
-                    <Label className="text-xl">POST EVALUATION FORM</Label>
-                    <CardDescription>
-                        We value your feedback. Please take a few minutes to
-                        share your experience with us to help us improve future
-                        events.
-                    </CardDescription>
-                    <div className="mt-2">
-                        <div className="mb-2 flex justify-between text-sm">
-                            <span>
-                                Section {step + 1} / {categories.length}
-                            </span>
-
-                            <span>{Math.round(progress)}%</span>
+        <div className="min-h-screen bg-background px-3 py-4 sm:px-4 md:px-6">
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+                <Card>
+                    <CardContent className="space-y-3 p-4 sm:p-6">
+                        <div>
+                            <Label className="text-lg font-semibold sm:text-xl">
+                                POST EVALUATION FORM
+                            </Label>
+                            <CardDescription className="mt-1 text-sm leading-relaxed">
+                                We value your feedback. Please take a few
+                                minutes to share your experience with us to help
+                                us improve future events.
+                            </CardDescription>
                         </div>
 
-                        <div className="h-2 w-full rounded bg-gray-200">
-                            <div
-                                className="h-2 rounded bg-blue-500 transition-all"
-                                style={{ width: `${progress}%` }}
-                            />
+                        <div>
+                            <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
+                                <span>
+                                    Section {step + 1} / {categories.length}
+                                </span>
+                                <span>{Math.round(progress)}%</span>
+                            </div>
+
+                            <div className="h-2 w-full rounded bg-gray-200">
+                                <div
+                                    className="h-2 rounded bg-blue-500 transition-all"
+                                    style={{ width: `${progress}%` }}
+                                />
+                            </div>
                         </div>
-                    </div>
-                </CardContent>
-            </Card>
+                    </CardContent>
+                </Card>
 
-            <Card className="my-5 w-[90%] md:w-[50%]">
-                <CardContent>
-                    <Card className="mb-2 text-center text-2xl font-extrabold">
-                        {category}
-                    </Card>
+                <Card>
+                    <CardContent className="p-4 sm:p-6">
+                        <Card className="mb-4">
+                            <CardContent className="p-3 text-center text-lg font-extrabold sm:text-2xl">
+                                {category}
+                            </CardContent>
+                        </Card>
 
-                    <AnimatePresence mode="wait">
-                        {categoryQuestions.map((question: any) => (
+                        <AnimatePresence mode="wait">
                             <motion.div
-                                key={question.id}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
+                                key={step}
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.2 }}
+                                className="space-y-6"
                             >
-                                <Label className="font-bold">
-                                    {counter++}. {question.question_name}
-                                </Label>
+                                {categoryQuestions.map(
+                                    (question: qType, index: number) => (
+                                        <div
+                                            key={question.id}
+                                            className="space-y-3 rounded-xl border p-3 sm:p-4"
+                                        >
+                                            <Label className="block text-sm leading-relaxed font-bold sm:text-base">
+                                                {index + 1}.{' '}
+                                                {question.question_name}
+                                            </Label>
 
-                                {question.type === 'rating' && (
-                                    <RadioGroup
-                                        value={String(
-                                            surveyForm.data.answers[
-                                                question.id
-                                            ] ?? '',
-                                        )}
-                                        className="my-5 flex flex-row justify-between gap-4"
-                                        onValueChange={(value) =>
-                                            surveyForm.setData('answers', {
-                                                ...surveyForm.data.answers,
-                                                [question.id]: value, // value is string
-                                            })
-                                        }
-                                    >
-                                        {question.survey_question_options.map(
-                                            (option: any) => {
-                                                const id = `question_${question.id}_${option.id}`;
+                                            {question.type === 'rating' && (
+                                                <RadioGroup
+                                                    value={String(
+                                                        surveyForm.data.answers[
+                                                            question.id
+                                                        ] ?? '',
+                                                    )}
+                                                    className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5"
+                                                    onValueChange={(value) =>
+                                                        surveyForm.setData(
+                                                            'answers',
+                                                            {
+                                                                ...surveyForm
+                                                                    .data
+                                                                    .answers,
+                                                                [question.id]:
+                                                                    value,
+                                                            },
+                                                        )
+                                                    }
+                                                >
+                                                    {question.survey_question_options.map(
+                                                        (option: any) => {
+                                                            const id = `question_${question.id}_${option.id}`;
 
-                                                const selectedValue = String(
-                                                    surveyForm.data.answers[
-                                                        question.id
-                                                    ] ?? '',
-                                                );
-                                                const optionValue = String(
-                                                    option.id,
-                                                );
-                                                const isSelected =
-                                                    selectedValue ===
-                                                    optionValue;
+                                                            const selectedValue =
+                                                                String(
+                                                                    surveyForm
+                                                                        .data
+                                                                        .answers[
+                                                                        question
+                                                                            .id
+                                                                    ] ?? '',
+                                                                );
 
-                                                const imgSrc =
-                                                    imagePath[
-                                                        option.label as keyof typeof imagePath
-                                                    ] ??
-                                                    '/images/Likert/Neutral.png';
+                                                            const optionValue =
+                                                                String(
+                                                                    option.id,
+                                                                );
 
-                                                return (
-                                                    <div
-                                                        key={option.id}
-                                                        className="flex flex-col items-center gap-2"
-                                                    >
-                                                        <RadioGroupItem
-                                                            id={id}
-                                                            value={option.id}
-                                                            className="sr-only"
-                                                        />
+                                                            const isSelected =
+                                                                selectedValue ===
+                                                                optionValue;
 
-                                                        <Label
-                                                            htmlFor={id}
-                                                            className={[
-                                                                'flex cursor-pointer flex-col items-center rounded-2xl p-3 transition',
-                                                                'hover:opacity-90',
-                                                                isSelected
-                                                                    ? 'scale-[1.03] bg-primary/10 ring-2 ring-primary'
-                                                                    : 'bg-transparent opacity-80 ring-1 ring-muted',
-                                                            ].join(' ')}
-                                                        >
-                                                            {!isNaN(
-                                                                Number(
-                                                                    option.label,
-                                                                ),
-                                                            ) ? (
-                                                                <Star
-                                                                    fill="yellow"
-                                                                    size={30}
-                                                                ></Star>
-                                                            ) : (
-                                                                <img
-                                                                    src={imgSrc}
-                                                                    alt={
+                                                            const imgSrc =
+                                                                imagePath[
+                                                                    option.label as keyof typeof imagePath
+                                                                ] ??
+                                                                '/images/Likert/Neutral.png';
+
+                                                            return (
+                                                                <div
+                                                                    key={
+                                                                        option.id
+                                                                    }
+                                                                    className="flex"
+                                                                >
+                                                                    <RadioGroupItem
+                                                                        id={id}
+                                                                        value={String(
+                                                                            option.id,
+                                                                        )}
+                                                                        className="sr-only"
+                                                                    />
+
+                                                                    <Label
+                                                                        htmlFor={
+                                                                            id
+                                                                        }
+                                                                        className={[
+                                                                            'flex min-h-[120px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl p-3 text-center transition',
+                                                                            'hover:opacity-90',
+                                                                            isSelected
+                                                                                ? 'scale-[1.02] bg-primary/10 ring-2 ring-primary'
+                                                                                : 'bg-transparent opacity-90 ring-1 ring-muted',
+                                                                        ].join(
+                                                                            ' ',
+                                                                        )}
+                                                                    >
+                                                                        {!isNaN(
+                                                                            Number(
+                                                                                option.label,
+                                                                            ),
+                                                                        ) ? (
+                                                                            <Star
+                                                                                fill="yellow"
+                                                                                size={
+                                                                                    28
+                                                                                }
+                                                                            />
+                                                                        ) : (
+                                                                            <img
+                                                                                src={
+                                                                                    imgSrc
+                                                                                }
+                                                                                alt={
+                                                                                    option.label
+                                                                                }
+                                                                                className="h-14 w-14 object-contain sm:h-16 sm:w-16"
+                                                                            />
+                                                                        )}
+
+                                                                        <span
+                                                                            className={[
+                                                                                'text-xs leading-tight select-none sm:text-sm',
+                                                                                isSelected
+                                                                                    ? 'font-semibold text-primary'
+                                                                                    : 'text-muted-foreground',
+                                                                            ].join(
+                                                                                ' ',
+                                                                            )}
+                                                                        >
+                                                                            {
+                                                                                option.label
+                                                                            }
+                                                                        </span>
+                                                                    </Label>
+                                                                </div>
+                                                            );
+                                                        },
+                                                    )}
+                                                </RadioGroup>
+                                            )}
+
+                                            {question.type === 'checkbox' && (
+                                                <div className="flex flex-col gap-3">
+                                                    {question.survey_question_options.map(
+                                                        (option: any) => (
+                                                            <div
+                                                                key={option.id}
+                                                                className="flex items-start gap-3 rounded-lg border p-3"
+                                                            >
+                                                                <Checkbox
+                                                                    checked={(
+                                                                        (surveyForm
+                                                                            .data
+                                                                            .answers[
+                                                                            question
+                                                                                .id
+                                                                        ] as string[]) ||
+                                                                        []
+                                                                    ).includes(
+                                                                        option.id,
+                                                                    )}
+                                                                    id={`question_${question.id}_${option.id}`}
+                                                                    onCheckedChange={(
+                                                                        checked,
+                                                                    ) => {
+                                                                        const existing =
+                                                                            (surveyForm
+                                                                                .data
+                                                                                .answers[
+                                                                                question
+                                                                                    .id
+                                                                            ] as string[]) ||
+                                                                            [];
+
+                                                                        if (
+                                                                            checked
+                                                                        ) {
+                                                                            surveyForm.setData(
+                                                                                'answers',
+                                                                                {
+                                                                                    ...surveyForm
+                                                                                        .data
+                                                                                        .answers,
+                                                                                    [question.id]:
+                                                                                        [
+                                                                                            ...existing,
+                                                                                            option.id,
+                                                                                        ],
+                                                                                },
+                                                                            );
+                                                                        } else {
+                                                                            surveyForm.setData(
+                                                                                'answers',
+                                                                                {
+                                                                                    ...surveyForm
+                                                                                        .data
+                                                                                        .answers,
+                                                                                    [question.id]:
+                                                                                        existing.filter(
+                                                                                            (
+                                                                                                v,
+                                                                                            ) =>
+                                                                                                v !==
+                                                                                                option.id,
+                                                                                        ),
+                                                                                },
+                                                                            );
+                                                                        }
+                                                                    }}
+                                                                />
+
+                                                                <Label
+                                                                    htmlFor={`question_${question.id}_${option.id}`}
+                                                                    className="text-sm leading-relaxed"
+                                                                >
+                                                                    {
                                                                         option.label
                                                                     }
-                                                                    className="h-20 w-20 object-contain"
-                                                                />
-                                                            )}
-                                                            <span
-                                                                className={[
-                                                                    'texgt-center text-xs select-none',
-                                                                    isSelected
-                                                                        ? 'font-semibold text-primary'
-                                                                        : 'text-muted-foreground',
-                                                                ].join(' ')}
-                                                            >
-                                                                {option.label}
-                                                            </span>
-                                                        </Label>
-                                                    </div>
-                                                );
-                                            },
-                                        )}
-                                    </RadioGroup>
-                                )}
-
-                                {question.type === 'checkbox' && (
-                                    <div className="my-4 flex flex-col gap-3">
-                                        {question.survey_question_options.map(
-                                            (option: any) => (
-                                                <div
-                                                    key={option.id}
-                                                    className="flex items-center gap-3"
-                                                >
-                                                    <Checkbox
-                                                        checked={(
-                                                            (surveyForm.data
-                                                                .answers[
-                                                                question.id
-                                                            ] as string[]) || []
-                                                        ).includes(option.id)}
-                                                        id={`question_${question.id}_${option.id}`}
-                                                        onCheckedChange={(
-                                                            checked,
-                                                        ) => {
-                                                            const existing =
-                                                                (surveyForm.data
-                                                                    .answers[
-                                                                    question.id
-                                                                ] as string[]) ||
-                                                                [];
-
-                                                            if (checked) {
-                                                                surveyForm.setData(
-                                                                    'answers',
-                                                                    {
-                                                                        ...surveyForm
-                                                                            .data
-                                                                            .answers,
-                                                                        [question.id]:
-                                                                            [
-                                                                                ...existing,
-                                                                                option.id,
-                                                                            ],
-                                                                    },
-                                                                );
-                                                            } else {
-                                                                surveyForm.setData(
-                                                                    'answers',
-                                                                    {
-                                                                        ...surveyForm
-                                                                            .data
-                                                                            .answers,
-                                                                        [question.id]:
-                                                                            existing.filter(
-                                                                                (
-                                                                                    v,
-                                                                                ) =>
-                                                                                    v !==
-                                                                                    option.id,
-                                                                            ),
-                                                                    },
-                                                                );
-                                                            }
-                                                        }}
-                                                    />
-
-                                                    <Label
-                                                        htmlFor={`question_${question.id}_${option.id}`}
-                                                    >
-                                                        {option.label}
-                                                    </Label>
+                                                                </Label>
+                                                            </div>
+                                                        ),
+                                                    )}
                                                 </div>
-                                            ),
-                                        )}
-                                    </div>
-                                )}
+                                            )}
 
-                                {question.type === 'text' && (
-                                    <Input
-                                        className="my-3"
-                                        onChange={(e) =>
-                                            surveyForm.setData('answers', {
-                                                ...surveyForm.data.answers,
-                                                [question.id]: e.target.value,
-                                            })
-                                        }
-                                    />
+                                            {question.type === 'text' && (
+                                                <Input
+                                                    className="mt-2"
+                                                    value={String(
+                                                        surveyForm.data.answers[
+                                                            question.id
+                                                        ] ?? '',
+                                                    )}
+                                                    onChange={(e) =>
+                                                        surveyForm.setData(
+                                                            'answers',
+                                                            {
+                                                                ...surveyForm
+                                                                    .data
+                                                                    .answers,
+                                                                [question.id]:
+                                                                    e.target
+                                                                        .value,
+                                                            },
+                                                        )
+                                                    }
+                                                    placeholder="Type your answer here"
+                                                />
+                                            )}
+                                        </div>
+                                    ),
                                 )}
                             </motion.div>
-                        ))}
-                    </AnimatePresence>
-                </CardContent>
-            </Card>
+                        </AnimatePresence>
+                    </CardContent>
+                </Card>
 
-            <div className="flex flex-row gap-5">
-                <Button
-                    disabled={step === 0}
-                    type="button"
-                    onClick={() => prevStep()}
-                >
-                    Previous
-                </Button>
+                <div className="sticky bottom-0 z-10 rounded-xl border bg-background/95 p-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+                        <Button
+                            disabled={step === 0}
+                            type="button"
+                            variant="outline"
+                            onClick={prevStep}
+                            className="w-full sm:w-auto"
+                        >
+                            Previous
+                        </Button>
 
-                <Button
-                    type="button"
-                    disabled={step >= categories.length - 1}
-                    onClick={() => nextStep()}
-                >
-                    Next
-                </Button>
+                        <div className="flex flex-col gap-3 sm:flex-row">
+                            <Button
+                                type="button"
+                                disabled={step >= categories.length - 1}
+                                onClick={nextStep}
+                                className="w-full sm:w-auto"
+                            >
+                                Next
+                            </Button>
 
-                {step === categories.length - 1 && (
-                    <Button
-                        className="w-contain"
-                        onClick={() => submitSurvey()}
-                    >
-                        SUBMIT
-                    </Button>
-                )}
+                            {step === categories.length - 1 && (
+                                <Button
+                                    className="w-full sm:w-auto"
+                                    onClick={submitSurvey}
+                                >
+                                    Submit
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );
 };
 
 export default AnswerSurvey;
-//    <div className="flex h-screen flex-col items-center">
-//             <Card className="mt-5 w-[50%]">
-//                 <CardContent>
-//                     <Label className="text-xl">POST EVALUATION FORM</Label>
-//                     <CardDescription>
-//                         We value your feedback. Please take a few minutes to
-//                         share your experience with us to help us improve future
-//                         events.
-//                     </CardDescription>
-//                 </CardContent>
-//             </Card>
-
-//             {Object.entries(questions).map(
-//                 // Category is the KEY while categoryQuestions are the array itself
-//                 ([category, categoryQuestions]: any, index) => (
-//                     <Card key={categoryQuestions.id} className="my-5 w-[50%]">
-//                         <CardContent>
-//                             <Card>
-//                                 <Label className="mx-auto text-xl font-bold">
-//                                     {category}
-//                                 </Label>
-//                             </Card>
-
-//                             <div className="mt-2">
-//                                 {categoryQuestions.map((question: any) => (
-//                                     <div key={question.id}>
-//                                         <Label className="font-bold">
-//                                             {counter++}.{' '}
-//                                             {question.question_name}
-//                                         </Label>
-
-//                                         {question.type === 'rating' && (
-//                                             <RadioGroup
-//                                                 className="my-5 w-fit"
-//                                                 onValueChange={(value) =>
-//                                                     surveyForm.setData(
-//                                                         'answers',
-//                                                         {
-//                                                             ...surveyForm.data
-//                                                                 .answers,
-//                                                             [question.id]:
-//                                                                 value,
-//                                                         },
-//                                                     )
-//                                                 }
-//                                             >
-//                                                 {question.survey_question_options.map(
-//                                                     (option: any) => (
-//                                                         <div
-//                                                             key={option.id}
-//                                                             className="flex items-center gap-3"
-//                                                         >
-//                                                             <RadioGroupItem
-//                                                                 value={
-//                                                                     option.id
-//                                                                 }
-//                                                                 id={`question_${question.id}_${option.id}`}
-//                                                             />
-//                                                             <Label
-//                                                                 htmlFor={`question_${question.id}_${option.id}`}
-//                                                             >
-//                                                                 {option.label}
-//                                                             </Label>
-//                                                         </div>
-//                                                     ),
-//                                                 )}
-//                                             </RadioGroup>
-//                                         )}
-
-//                                         {question.type === 'checkbox' && (
-//                                             <div className="my-4 flex flex-col gap-3">
-//                                                 {question.survey_question_options.map(
-//                                                     (option: any) => (
-//                                                         <div
-//                                                             key={option.id}
-//                                                             className="flex items-center gap-3"
-//                                                         >
-//                                                             <Checkbox
-//                                                                 id={`question_${question.id}_${option.id}`}
-//                                                                 onCheckedChange={(
-//                                                                     checked,
-//                                                                 ) => {
-//                                                                     const existing =
-//                                                                         (surveyForm
-//                                                                             .data
-//                                                                             .answers[
-//                                                                             question
-//                                                                                 .id
-//                                                                         ] as string[]) ||
-//                                                                         [];
-
-//                                                                     if (
-//                                                                         checked
-//                                                                     ) {
-//                                                                         surveyForm.setData(
-//                                                                             'answers',
-//                                                                             {
-//                                                                                 ...surveyForm
-//                                                                                     .data
-//                                                                                     .answers,
-//                                                                                 [question.id]:
-//                                                                                     [
-//                                                                                         ...existing,
-//                                                                                         option.id,
-//                                                                                     ],
-//                                                                             },
-//                                                                         );
-//                                                                     } else {
-//                                                                         surveyForm.setData(
-//                                                                             'answers',
-//                                                                             {
-//                                                                                 ...surveyForm
-//                                                                                     .data
-//                                                                                     .answers,
-//                                                                                 [question.id]:
-//                                                                                     existing.filter(
-//                                                                                         (
-//                                                                                             v,
-//                                                                                         ) =>
-//                                                                                             v !==
-//                                                                                             option.id,
-//                                                                                     ),
-//                                                                             },
-//                                                                         );
-//                                                                     }
-//                                                                 }}
-//                                                             />
-
-//                                                             <Label
-//                                                                 htmlFor={`question_${question.id}_${option.id}`}
-//                                                             >
-//                                                                 {option.label}
-//                                                             </Label>
-//                                                         </div>
-//                                                     ),
-//                                                 )}
-//                                             </div>
-//                                         )}
-
-//                                         {question.type === 'text' && (
-//                                             <Input
-//                                                 className="my-3"
-//                                                 onChange={(e) =>
-//                                                     surveyForm.setData(
-//                                                         'answers',
-//                                                         {
-//                                                             ...surveyForm.data
-//                                                                 .answers,
-//                                                             [question.id]:
-//                                                                 e.target.value,
-//                                                         },
-//                                                     )
-//                                                 }
-//                                             />
-//                                         )}
-//                                     </div>
-//                                 ))}
-//                             </div>
-//                         </CardContent>
-//                     </Card>
-//                 ),
-//             )}
-//             <Button className="w-contain" onClick={() => submitSurvey()}>
-//                 SUBMIT
-//             </Button>
-
-//             <div></div>
-//         </div>

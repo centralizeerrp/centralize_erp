@@ -149,7 +149,7 @@ Route::get('survey/export/{surveySubmissionId}', [SurveyResultController::class,
 
 //QRScanner 
 // Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');
-Route::get('registered-qr/{attendance_code}', [QrScannerController::class, 'show'])->name('registered.show')->middleware('auth');
+Route::get('registered-qr/{attendance_code}', [QrScannerController::class, 'show'])->name('registered.show');
 
 // Handle retrieving of option fields
 Route::get('get-regions', [RegionsController::class, 'getRegions'])->middleware('auth');
