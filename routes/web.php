@@ -16,7 +16,7 @@ use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
-   
+
 use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
@@ -44,7 +44,7 @@ Route::get('event/{event}', [EventController::class, 'show'])->middleware('auth'
 
 
 //Users
-Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
+// Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
 
 
 // Register
@@ -75,6 +75,9 @@ Route::get('event/{event}/survey/{survey}/finished', [SurveyController::class, "
 Route::get('event/{eventId}/survey/{surveyId}/qr', [SurveyController::class, "showQr"])->name('survey.showQr');
 Route::get('event/{event}/survey/{survey}/statistics', [SurveyController::class, "showStatistics"])->name('survey.statistics');
 
+
+
+
 // Exams
 Route::get('examsResults', [ExamResultController::class, 'index'])->name('exams.index')->middleware('auth');
 Route::get('event/exam/{eventId}/{eventParticipantId}/start', [ExamAttemptController::class, 'start'])->name('exam.start');
@@ -104,9 +107,18 @@ Route::get('facilities-management', [FacilityController::class, 'index'])->name(
 Route::post('create-facility', [FacilityController::class, 'store'])->middleware('auth');
 Route::delete('delete-facility/{facility}', [FacilityController::class, 'destroy'])->middleware('auth')->name('facilities.destroy');
 Route::patch('/update-facility/{id}', [FacilityController::class, 'update'])->name('facility.update');
+
+
+
+
 //EventParticipant
 Route::delete('eventParticipant/{eventParticipantId}', [EventParticipantController::class, 'destroy'])->middleware('auth')->name('event-participant.destroy');
 Route::get('events/{eventId}/search', [EventParticipantController::class, 'search'])->middleware('auth')->name('event.search');
+
+
+
+
+
 
 // calendar of event 
 // TODO :
@@ -118,11 +130,11 @@ Route::post('/activities', [ActivitiesController::class, 'store'])
     ->name('activities.store');
 Route::get('/api/activities', [ActivitiesController::class, 'getActivities']);
 Route::get('/api/search-users', [ActivitiesController::class, 'searchUsers']);
-Route::delete('/activities/{id}', [ActivitiesController::class, 'destroy']); 
+Route::delete('/activities/{id}', [ActivitiesController::class, 'destroy']);
 Route::put('/activities/{id}', [ActivitiesController::class, 'update'])
     ->middleware(['auth', 'verified'])
     ->name('activities.update');
-    
+
 // Certificates
 Route::get('certificates', [CertificatesController::class, 'index'])->name('certificates.index')->middleware('auth');
 Route::get('/certificates/get-participants/{eventId}', [CertificatesController::class, 'getParticipants']);
@@ -136,7 +148,7 @@ Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('
 Route::get('survey/export/{surveySubmissionId}', [SurveyResultController::class, 'export'])->name('survey.export')->middleware('auth');
 
 //QRScanner 
-Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');
+// Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');
 Route::get('registered-qr/{attendance_code}', [QrScannerController::class, 'show'])->name('registered.show')->middleware('auth');
 
 // Handle retrieving of option fields

@@ -99,6 +99,11 @@ const SpecificEvents = ({
         eventId,
         setEventId,
         exportXLXS,
+
+        pageOneMissing,
+        pageThreeMissing,
+        clusterMissing,
+        pageTwoMissing,
     } = useEventHandler();
 
     useEffect(() => {
@@ -520,6 +525,10 @@ const SpecificEvents = ({
                         facilities={facilities.data}
                         handleCluster={handleCluster}
                         clusters={currentEvent.data.clusters}
+                        pageOneMissing={pageOneMissing}
+                        pageThreeMissing={pageThreeMissing}
+                        clusterMissing={clusterMissing}
+                        pageTwoMissing={pageTwoMissing}
                     />
 
                     <InvolvedFacilitiesModal

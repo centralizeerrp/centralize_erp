@@ -37,7 +37,17 @@ const MiniBadge = ({ children }: { children: React.ReactNode }) => (
 );
 
 export default function Events({ eventsList, filters }: any) {
-    const { event, onChangeInput, handleCluster, onSubmit } = useEventHandler();
+    const {
+        event,
+        onChangeInput,
+        handleCluster,
+        onSubmit,
+
+        pageOneMissing,
+        pageThreeMissing,
+        pageTwoMissing,
+        clusterMissing,
+    } = useEventHandler();
 
     const { regions, provinces, municipalities, barangays, facilities } =
         usePSGC({
@@ -113,7 +123,7 @@ export default function Events({ eventsList, filters }: any) {
                     eventAction="Creating"
                     isCreateModalShown={isCreateModalShown}
                     toggleCreateModal={toggleCreateModal}
-                    onSubmit={(e: any) => onSubmit(e)}
+                    onSubmit={onSubmit}
                     event={event.data}
                     onChangeInput={onChangeInput}
                     regions={regions.data}
@@ -123,6 +133,10 @@ export default function Events({ eventsList, filters }: any) {
                     facilities={facilities.data}
                     handleCluster={handleCluster}
                     clusters={event.data.clusters}
+                    pageOneMissing={pageOneMissing}
+                    pageTwoMissing={pageTwoMissing}
+                    pageThreeMissing={pageThreeMissing}
+                    clusterMissing={clusterMissing}
                 />
 
                 <Card className="w-full">

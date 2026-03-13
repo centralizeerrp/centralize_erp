@@ -1,13 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { router, useForm } from '@inertiajs/react';
-import { useCallback, useState } from 'react';
-import toast from 'react-hot-toast';
+import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import { initialValue } from '@/constants/constant';
+import { getClusterMissing, missingFields } from './utils/missingFields.utils';
 
 const useEventHandler = () => {
     // Form itself
     const event = useForm<EventType>(initialValue);
+
+    const isValid = (value: unknown) => {
+        return !(
+            value === undefined ||
+            value === null ||
+            value === '' ||
+            value === 0
+        );
+    };
+
+    // T can be anything
+    const getRequiredFields = <T extends Record<string, unknown>>(
+        data: T,
+        fields: (keyof T)[],
+    ) => {
+        return fields.filter((field) => !isValid(data[field]));
+    };
 
     // Setters for delete function
     const [isDeleteShown, toggleDeleteModal] = useState<boolean>(false);
@@ -159,9 +177,55 @@ const useEventHandler = () => {
         [event],
     );
     // Handle submit form
-    const onSubmit = (e: any) => {
+    const onSubmit = (e: any, onSuccessClose?: () => void) => {
         e.preventDefault();
+        if (pageOneMissing.length > 0) {
+            toast.error(
+                `${pageOneMissing.length} required field(s) missing on page 1`,
+                {
+                    description: pageOneMissing.join(', '),
+                },
+            );
+            return;
+        }
 
+        if (
+            (event.data.type === 'Workshop' ||
+                event.data.type === 'Meeting' ||
+                event.data.type === 'Training') &&
+            pageTwoMissing.length > 0
+        ) {
+            toast.error(
+                `${pageTwoMissing.length} required field(s) missing on page 2`,
+                {
+                    description: pageTwoMissing.join(', '),
+                },
+            );
+            return;
+        }
+
+        if (event.data.type === 'Cluster') {
+            const firstInvalidCluster = clusterMissing.find(
+                (item) => item.missing.length > 0,
+            );
+
+            if (firstInvalidCluster) {
+                toast.error('Cluster details are incomplete', {
+                    description: `Cluster ${firstInvalidCluster.index + 1}: ${firstInvalidCluster.missing.join(', ')}`,
+                });
+                return;
+            }
+        }
+
+        if (pageThreeMissing.length > 0) {
+            toast.error(
+                `${pageThreeMissing.length} required field(s) missing on page 3`,
+                {
+                    description: pageThreeMissing.join(', '),
+                },
+            );
+            return;
+        }
         // Cleanup before sending
         event.transform((payload) => {
             if (payload.type === 'Cluster') {
@@ -190,6 +254,7 @@ const useEventHandler = () => {
             forceFormData: true,
             onSuccess: () => {
                 toast.success('Success Create Event!');
+                onSuccessClose?.();
                 event.reset();
             },
             onError: (e) => {
@@ -251,8 +316,29 @@ const useEventHandler = () => {
         window.location.href = `/event/export/${eventId}`;
     };
 
+    const pageOneMissing = useMemo(() => {
+        console.log(event.data);
+        return getRequiredFields(event.data, missingFields(event.data, 0));
+    }, [event.data]);
+
+    const pageTwoMissing = useMemo(() => {
+        return getRequiredFields(event.data, missingFields(event.data, 1));
+    }, [event.data]);
+
+    const pageThreeMissing = useMemo(() => {
+        return getRequiredFields(event.data, missingFields(event.data, 2));
+    }, [event.data]);
+
+    const clusterMissing = useMemo(() => {
+        return getClusterMissing(event.data.clusters ?? []);
+    }, [event.data.clusters]);
+
     // Exports ALL;
     return {
+        pageOneMissing,
+        pageThreeMissing,
+        clusterMissing,
+        pageTwoMissing,
         exportXLXS,
         event,
         onChangeInput,

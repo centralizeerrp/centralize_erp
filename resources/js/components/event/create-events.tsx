@@ -30,16 +30,18 @@ import { renderOptions } from './render-options';
 import { eventType } from '@/constants/constant';
 import { AnimatePresence, motion } from 'motion/react';
 import { allowNumbersOnly } from '@/hooks/utils/textRestrictions';
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import { Calendar } from '../ui/calendar';
-import { format } from 'date-fns';
+import { toast } from 'sonner';
 
 type CreateEventsType = {
+    pageOneMissing: (keyof EventType)[];
+    pageTwoMissing: (keyof EventType)[];
+    pageThreeMissing: (keyof EventType)[];
+    clusterMissing: { index: number; missing: (keyof ClusterType)[] }[];
     isCreateModalShown: boolean;
     toggleCreateModal: Dispatch<SetStateAction<boolean>>;
-    onSubmit: (e: any) => void;
+    onSubmit: (e: any, onSuccessClose?: () => void) => void;
     event: any;
-    onChangeInput: any;
+    onChangeInput: (fieldName: keyof EventType, value: any) => void;
     regions: RegionsType[];
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
@@ -55,6 +57,9 @@ type CreateEventsType = {
 };
 
 export const CreateEvents = ({
+    pageOneMissing,
+    pageTwoMissing,
+    clusterMissing,
     regions,
     provinces,
     municipalities,
@@ -79,13 +84,53 @@ export const CreateEvents = ({
     }, [event?.type]);
 
     const go = (dir: number) => {
-        setStep(([prev]) => {
-            const tmp = prev + dir;
-            if (tmp < 0 || tmp >= totalSteps) return [prev, 0];
-            return [tmp, dir];
-        });
-    };
+        const nextStep = step + dir;
+        if (nextStep < 0 || nextStep >= totalSteps) return;
 
+        if (dir > 0) {
+            if (step === 0 && pageOneMissing.length > 0) {
+                toast.error(
+                    `${pageOneMissing.length} required field(s) are missing!`,
+                    {
+                        description: pageOneMissing.join(', '),
+                    },
+                );
+                return;
+            }
+
+            if (
+                step === 1 &&
+                pageTwoMissing.length > 0 &&
+                (event.type === 'Workshop' ||
+                    event.type === 'Meeting' ||
+                    event.type === 'Training' ||
+                    event.type === 'Cluster')
+            ) {
+                toast.error(
+                    `${pageTwoMissing.length} required field(s) are missing!`,
+                    {
+                        description: pageTwoMissing.join(', '),
+                    },
+                );
+                return;
+            }
+
+            if (step === 1 && event.type === 'Cluster') {
+                const firstInvalidCluster = clusterMissing.find(
+                    (item) => item.missing.length > 0,
+                );
+
+                if (firstInvalidCluster) {
+                    toast.error('Some cluster fields are missing!', {
+                        description: `Cluster ${firstInvalidCluster.index + 1}: ${firstInvalidCluster.missing.join(', ')}`,
+                    });
+                    return;
+                }
+            }
+        }
+
+        setStep([nextStep, dir]);
+    };
     const stepsVariant = {
         enter: (dir: number) => ({
             x: dir > 0 ? 100 : -100,
@@ -99,7 +144,12 @@ export const CreateEvents = ({
     };
 
     const progress = ((step + 1) / totalSteps) * 100;
-
+    const handleOpenChange = (open: boolean) => {
+        toggleCreateModal(open);
+        if (!open) {
+            setStep([0, 1]);
+        }
+    };
     const steps = [
         // STEP 1
         <Card key="step-1" className="h-full">
@@ -303,11 +353,13 @@ export const CreateEvents = ({
         </Card>,
     ];
 
-    console.log('event from creation and upadting', event);
     return (
-        <Dialog open={isCreateModalShown} onOpenChange={toggleCreateModal}>
+        <Dialog open={isCreateModalShown} onOpenChange={handleOpenChange}>
             <DialogContent className="flex h-[85vh] min-w-[50%] flex-col">
-                <form onSubmit={onSubmit} className="flex flex-1 flex-col">
+                <form
+                    onSubmit={(e) => onSubmit(e, () => handleOpenChange(false))}
+                    className="flex flex-1 flex-col"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {eventAction === 'Updating'

@@ -55,11 +55,7 @@ const navigationItem: {
         icon: LayoutDashboard,
         href: '/dashboard',
     },
-    {
-        name: 'Users',
-        icon: Users,
-        href: '/users',
-    },
+
     {
         name: 'Attendance',
         icon: ListCheck,
@@ -85,11 +81,7 @@ const navigationItem: {
         icon: ShieldCheck,
         href: '/certificates',
     },
-    {
-        name: 'QR Scanner',
-        icon: QrCode,
-        href: '/qr-scanner',
-    },
+
     {
         name: 'Survey',
         icon: Paperclip,
