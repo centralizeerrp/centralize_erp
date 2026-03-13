@@ -81,23 +81,18 @@ Route::get('event/{event}/survey/{survey}/statistics', [SurveyController::class,
 // Exams
 Route::get('examsResults', [ExamResultController::class, 'index'])->name('exams.index')->middleware('auth');
 Route::get('event/exam/{eventId}/{eventParticipantId}/start', [ExamAttemptController::class, 'start'])->name('exam.start');
-Route::get('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'verifyParticipantEligibility'])
-    ->name('exam.verifyParticipantEligibility');
-Route::get('/exam-results/{eventId}/export', [ExamResultController::class, 'exportEvent'])
-    ->name('examResults.exportEvent');
-Route::post('/exam-results/{eventId}/{examType}/{isActive}', [ExamAttemptController::class, 'setIsActive'])
-    ->name('examAttempts.setIsActive');
+Route::get('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'verifyParticipantEligibility'])->name('exam.verifyParticipantEligibility');
+Route::get('/exam-results/{eventId}/export', [ExamResultController::class, 'exportEvent'])->name('examResults.exportEvent');
+Route::post('/exam-results/{eventId}/{examType}/{isActive}', [ExamAttemptController::class, 'setIsActive'])->name('examAttempts.setIsActive');
+Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])->name('exam.startAttempt');
+Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])->name('examAttempts.submit');
+Route::get('/exam-attempts/{attemptId}/score', [ExamAttemptController::class, 'score'])->name('examAttempts.showScore');
 
-Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])
-    ->name('exam.startAttempt');
-
-Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])
-    ->name('examAttempts.submit');
 // SurveyResult
 Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');
 Route::get('survey/{survey}/submission', [SurveyResultController::class, "index"])->middleware('auth')->name('submission.index');
 
-// Verification
+// Verification                                                                                             
 Route::get('event/{event}/survey/{survey}', [VerificationController::class, 'show'])->name('verification.show');
 Route::post('event/{event}/survey/{survey}/verify', [VerificationController::class, 'verify'])->name("verifySurvey.verify");
 
