@@ -5,6 +5,7 @@ import {
     Pencil,
     Trash,
     NotebookText,
+    CalendarDays,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,32 @@ type HeaderType = {
     involvedFacilities: () => void;
 };
 
+const MiniBadge = ({ children }: { children: React.ReactNode }) => (
+    <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+        {children}
+    </span>
+);
+
+const DetailItem = ({
+    icon,
+    label,
+    value,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    value: React.ReactNode;
+}) => (
+    <div className="rounded-xl border border-border bg-background px-4 py-3">
+        <div className="mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            {icon}
+            <span>{label}</span>
+        </div>
+        <div className="text-sm font-semibold text-foreground md:text-base">
+            {value}
+        </div>
+    </div>
+);
+
 export const Header = ({
     event,
     editEvent,
@@ -26,79 +53,88 @@ export const Header = ({
     exams,
     hasExam,
 }: HeaderType) => {
+    const startDate = new Date(event.start_at).toLocaleDateString('en-US', {
+        month: 'long',
+        day: '2-digit',
+        year: 'numeric',
+    });
+
+    const endDate = new Date(event.end_at).toLocaleDateString('en-US', {
+        month: 'long',
+        day: '2-digit',
+        year: 'numeric',
+    });
+
     return (
-        <div className="mx-5 mt-6 w-full px-4 md:mt-10 md:px-0">
-            <div className="flex flex-col gap-6">
-                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                    {event.type !== 'Cluster' && (
-                        <img
-                            src={event.logo}
-                            className="h-16 w-16 shrink-0 rounded-full object-cover md:h-24 md:w-24"
-                            alt={event.name}
-                        />
-                    )}
+        <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div className="min-w-0 space-y-4">
+                    <div className="flex items-start gap-4">
+                        {event.type !== 'Cluster' && event.logo && (
+                            <img
+                                src={event.logo}
+                                className="h-16 w-16 shrink-0 rounded-2xl border border-border object-cover md:h-20 md:w-20"
+                                alt={event.name}
+                            />
+                        )}
 
-                    <div className="min-w-0">
-                        <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
-                            {event.name}
-                        </h1>
+                        <div className="min-w-0 space-y-2">
+                            <div className="flex items-center gap-2">
+                                <CalendarDays className="h-5 w-5 text-primary" />
+                                <h1 className="text-2xl font-black wrap-break-word text-foreground md:text-3xl">
+                                    {event.name}
+                                </h1>
+                            </div>
 
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            <Badge>{event.type}</Badge>
-                            <Badge variant="destructive">{event.status}</Badge>
+                            <p className="text-sm text-muted-foreground">
+                                Review event details, manage actions, and track
+                                its schedule.
+                            </p>
+
+                            <div className="flex flex-wrap gap-2">
+                                <MiniBadge>{event.type}</MiniBadge>
+                                <MiniBadge>{event.status}</MiniBadge>
+                            </div>
                         </div>
-                    </div>
-                </div>
-
-                <div className="space-y-3 text-sm md:text-base">
-                    {event.type === 'Training' && (
-                        <div className="flex items-start gap-3">
-                            <Building className="mt-0.5 h-4 w-4 shrink-0 md:h-5 md:w-5" />
-                            <p className="wrap-break-word">{event.facility}</p>
-                        </div>
-                    )}
-
-                    <div className="flex items-start gap-3">
-                        <CalendarCheck2 className="mt-0.5 h-4 w-4 shrink-0 md:h-5 md:w-5" />
-                        <p>
-                            Start Date:{' '}
-                            {new Date(event.start_at).toLocaleDateString(
-                                'en-US',
-                                {
-                                    month: '2-digit',
-                                    day: '2-digit',
-                                    year: 'numeric',
-                                },
-                            )}
-                        </p>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                        <CalendarX2 className="mt-0.5 h-4 w-4 shrink-0 md:h-5 md:w-5" />
-                        <p>
-                            End Date:{' '}
-                            {new Date(event.end_at).toLocaleDateString(
-                                'en-US',
-                                {
-                                    month: '2-digit',
-                                    day: '2-digit',
-                                    year: 'numeric',
-                                },
-                            )}
-                        </p>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:flex-wrap">
                     {event.status === 'Upcoming' && (
                         <Button
-                            variant="default"
+                            variant="outline"
                             size="lg"
                             onClick={editEvent}
                             className="w-full xl:w-auto"
                         >
-                            <Pencil />
-                            Edit
+                            <Pencil className="h-4 w-4" />
+                            Edit Event
+                        </Button>
+                    )}
+
+                    {hasExam && (
+                        <Button
+                            variant="outline"
+                            size="lg"
+                            onClick={exams}
+                            disabled={event.status !== 'Ongoing'}
+                            className="w-full xl:w-auto"
+                        >
+                            <NotebookText className="h-4 w-4" />
+                            Exams
+                        </Button>
+                    )}
+
+                    {event.type === 'Cluster' && (
+                        <Button
+                            variant="outline"
+                            size="lg"
+                            type="button"
+                            onClick={involvedFacilities}
+                            className="w-full xl:w-auto"
+                        >
+                            <Building className="h-4 w-4" />
+                            Involved Facilities
                         </Button>
                     )}
 
@@ -108,33 +144,36 @@ export const Header = ({
                         onClick={deleteEvent}
                         className="w-full xl:w-auto"
                     >
-                        <Trash />
+                        <Trash className="h-4 w-4" />
                         Delete
                     </Button>
-
-                    {hasExam && (
-                        <Button
-                            size="lg"
-                            onClick={exams}
-                            disabled={event.status !== 'Ongoing'}
-                        >
-                            <NotebookText />
-                            Exams
-                        </Button>
-                    )}
-
-                    {event.type === 'Cluster' && (
-                        <Button
-                            size="lg"
-                            type="button"
-                            onClick={involvedFacilities}
-                            className="col-span-2 w-full xl:w-auto"
-                        >
-                            <Building />
-                            Involved Facilities
-                        </Button>
-                    )}
                 </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {event.type === 'Training' && event.facility && (
+                    <DetailItem
+                        icon={<Building className="h-4 w-4" />}
+                        label="Facility"
+                        value={
+                            <span className="break-words">
+                                {event.facility}
+                            </span>
+                        }
+                    />
+                )}
+
+                <DetailItem
+                    icon={<CalendarCheck2 className="h-4 w-4" />}
+                    label="Start Date"
+                    value={startDate}
+                />
+
+                <DetailItem
+                    icon={<CalendarX2 className="h-4 w-4" />}
+                    label="End Date"
+                    value={endDate}
+                />
             </div>
         </div>
     );

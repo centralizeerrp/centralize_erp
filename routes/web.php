@@ -40,7 +40,7 @@ Route::post('create-event', [EventController::class, 'store'])->middleware('auth
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
 Route::get('event/{event}', [EventController::class, 'show'])->middleware('auth')->name('event.show');
-
+Route::patch("event/toggle/{event}", [EventController::class, "toggleRegistration"])->middleware('auth')->name('event.toggle');
 
 
 //Users
@@ -53,6 +53,7 @@ Route::put('event/{eventId}/udpate/user/{participant}', action: [RegisterControl
 Route::get('user-register/{eventId}', [RegisterController::class, 'show'])->name('user-register-event.show');
 Route::post('event-register/{event}', [RegisterController::class, 'userRegister'])->name('user-registration-form.post');
 Route::post('create-participant/{event}', [RegisterController::class, 'userCreate'])->name('create-participant-form.post');
+
 
 //Attendance
 Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index')->middleware('auth');

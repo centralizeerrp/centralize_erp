@@ -193,7 +193,7 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                                             {actionType === 'Events' && (
                                                 <DropdownMenuItem asChild>
                                                     <Button
-                                                        variant="destructive"
+                                                        variant={'destructive'}
                                                         className="w-full justify-start"
                                                         onClick={() => {
                                                             toggleDeleteModal(

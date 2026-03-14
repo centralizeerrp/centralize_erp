@@ -301,8 +301,8 @@ const useEventHandler = () => {
 
     const handleDelete = (eventId: number) => {
         router.delete(route('event.destroy', { eventId: eventId }), {
-            onSuccess: () => {
-                toast.success('Event Deleted!');
+            onSuccess: (e) => {
+                toast.success('Event Deleted!' + e);
                 toggleDeleteModal(false);
             },
         });

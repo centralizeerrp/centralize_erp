@@ -27,13 +27,15 @@ const TermsAndConditions = ({
 }: TermsAndConditionsType) => {
     const rights = [
         'Request access to the images and/or videos in which you appear',
-        ' Withdraw your consent at any time by contacting us at Mobile: Globe +63917 529 7095 / Smart +63998 565 1432. Upon withdrawal, Wireless Access for Health will cease any future use of your photos/videos, but may continue to use materials already published',
-        ,
+        'Withdraw your consent at any time by contacting us at Mobile: Globe +63917 529 7095 / Smart +63998 565 1432. Upon withdrawal, Wireless Access for Health will cease any future use of your photos/videos, but may continue to use materials already published',
         'Request the removal of any images or videos from the Wireless Access for Health  website or social media accounts',
     ];
     return (
         <Dialog open={isTermsShown} onOpenChange={toggleTerms}>
-            <DialogContent className="flex h-[90vh] min-w-[50%] flex-col overflow-hidden rounded-2xl border p-0 shadow-2xl">
+            <DialogContent
+                forceMount
+                className="flex h-[90vh] min-w-[50%] flex-col overflow-hidden rounded-2xl border p-0 shadow-2xl"
+            >
                 <DialogHeader className="border-b px-6 py-5">
                     <Label className="mx-auto text-lg leading-snug font-bold md:text-xl">
                         WIRELESS ACCESS FOR HEALTH PHOTOGRAPHY AND VIDEO CONSENT

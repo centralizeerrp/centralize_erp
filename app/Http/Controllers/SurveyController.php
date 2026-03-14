@@ -63,7 +63,12 @@ class SurveyController extends Controller
         // Retrieve the eventparticipantId
         $eventParticipantId = session("event_participant_id");
 
-
+        if (!$eventParticipantId) {
+            return redirect()->route('survey.finished', [
+                'event' => $event->id,
+                'survey' => $survey->id,
+            ])->withErrors(['error' => 'This survey session is no longer valid.']);
+        }
         // Put in transac so all or nothing
         DB::transaction(function () use ($eventParticipantId, $request, $fields, $survey) {
             $surveySubmit =   SurveySubmission::create(["survey_id" => $survey->id, "event_participants_id" => $eventParticipantId, "submitted_at" => Carbon::now()]);

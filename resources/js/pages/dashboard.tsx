@@ -2,14 +2,26 @@ import { Head } from '@inertiajs/react';
 
 import AppLayout from '@/layouts/app-layout';
 import { BreadcrumbItem } from '@/types';
+import {
+    Activity,
+    ActivityIcon,
+    CalendarDays,
+    Clock3,
+    PlayCircle,
+    Users,
+} from 'lucide-react';
+import { useMemo } from 'react';
+
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { ChangeEvent, useRef } from 'react';
 
-import { toast } from 'sonner';
-
-import { Html5Qrcode } from 'html5-qrcode';
-import { useMutation } from '@tanstack/react-query';
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Dashboard',
@@ -17,145 +29,177 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-const Dashboard = ({ eventCount, participantCount, facilityCount }: any) => {
-    // Ref use for cleaning
-    const inputRef = useRef<HTMLInputElement | null>(null);
-    const qr = useMutation({
-        mutationKey: ['qr'],
-        mutationFn: async (e: ChangeEvent<HTMLInputElement>) => {
-            if (!e.target.files || e.target.files.length === 0) return;
-            const uploadedQR = e.target.files[0];
+type DashboardProps = {
+    countInfo: {
+        totalEvent: number;
+        upcomingEvent: number;
+        ongoingEvent: number;
+        totalParticipants: number;
+    };
+    recentActivities: {
+        id: string;
+        type: 'register' | 'update' | 'create';
+        message: string;
+        created_at: string;
+        time: string;
+    }[];
+};
 
-            // Create instance of qr reader
-            const htmlQrCode = new Html5Qrcode('qr-reader');
-            const decoded = await htmlQrCode.scanFile(uploadedQR);
-            return decoded;
-        },
-        onSuccess: (data) => {
-            toast.success(`QR Code scanned succesfully!: ${data}`, {
-                position: 'top-center',
-            });
-            if (inputRef.current) {
-                inputRef.current.value = '';
-            }
-        },
+const MiniBadge = ({ children }: { children: React.ReactNode }) => (
+    <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+        {children}
+    </span>
+);
 
-        onError: (e) => {
-            toast.error('Uploaded image not QR code, please try again.' + e, {
-                position: 'top-center',
-            });
-            if (inputRef.current) {
-                inputRef.current.value = '';
-            }
-        },
-    });
+const Dashboard = ({ countInfo, recentActivities }: DashboardProps) => {
+    const countCard = useMemo(() => {
+        return [
+            {
+                label: 'Total Events',
+                value: countInfo.totalEvent,
+                icon: CalendarDays,
+                iconWrapClass:
+                    'bg-gradient-to-r from-blue-500 to-sky-400 text-white',
+            },
+            {
+                label: 'Upcoming Events',
+                value: countInfo.upcomingEvent,
+                icon: Clock3,
+                iconWrapClass:
+                    'bg-gradient-to-r from-emerald-500 to-green-400 text-white',
+            },
+            {
+                label: 'Ongoing Events',
+                value: countInfo.ongoingEvent,
+                icon: PlayCircle,
+                iconWrapClass:
+                    'bg-gradient-to-r from-orange-500 to-amber-400 text-white',
+            },
+            {
+                label: 'Total Participants',
+                value: countInfo.totalParticipants,
+                icon: Users,
+                iconWrapClass:
+                    'bg-gradient-to-r from-violet-600 to-purple-400 text-white',
+            },
+        ];
+    }, [countInfo]);
 
     return (
-        <AppLayout>
+        <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
 
-            <div className="min-h-screen p-8">
-                <div className="mx-auto flex max-w-4xl flex-col gap-6">
-                    {/* Page Title */}
-                    <Label className="mb-8 text-3xl font-bold">
-                        Dashboard Overview
-                    </Label>
-
-                    <Input
-                        ref={inputRef}
-                        type="file"
-                        accept="image/*"
-                        id="qr-reader"
-                        onChange={qr.mutate}
-                    ></Input>
-                    {/* Total Events Card */}
-                    <div className="flex items-center justify-between rounded-2xl bg-white p-6 shadow-lg transition duration-300 hover:shadow-xl">
-                        {/* Left Content */}
-                        <div>
-                            <p className="text-sm tracking-wide text-gray-500 uppercase">
-                                Total Events
-                            </p>
-                            <h2 className="mt-2 text-4xl font-bold text-gray-900">
-                                {eventCount}
-                            </h2>
-                            <p className="mt-2 text-sm text-green-600">
-                                with {participantCount} participants
-                            </p>
+            <div className="flex flex-col gap-6 p-6 md:p-12">
+                <CardHeader className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                            <ActivityIcon className="h-6 w-6 text-primary" />
+                            <Label className="text-2xl font-black md:text-3xl">
+                                Dashboard
+                            </Label>
                         </div>
-
-                        {/* Right Icon */}
-                        <div className="rounded-full bg-blue-100 p-4">
-                            <svg
-                                className="h-8 w-8 text-blue-600"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M8 7V3m8 4V3m-9 8h10m-13 8h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                />
-                            </svg>
-                        </div>
+                        <CardDescription>
+                            Get a quick overview of events, participants, and
+                            recent activity.
+                        </CardDescription>
                     </div>
+                    <MiniBadge>
+                        {recentActivities.length} recent items
+                    </MiniBadge>
+                </CardHeader>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+                    {countCard.map((card) => {
+                        const Icon = card.icon;
 
-                    {/* Total Facilities Card */}
-                    <div className="flex items-center justify-between rounded-2xl bg-white p-6 shadow-lg transition duration-300 hover:shadow-xl">
-                        {/* Left Content */}
-                        <div>
-                            <p className="text-sm tracking-wide text-gray-500 uppercase">
-                                Total Participating Facilities
-                            </p>
-                            <h2 className="mt-2 text-4xl font-bold text-gray-900">
-                                {facilityCount}
-                            </h2>
-                            <p className="mt-2 text-sm text-green-600">
-                                with {participantCount} participants
-                            </p>
-                        </div>
+                        return (
+                            <Card key={card.label} className="overflow-hidden">
+                                <CardHeader className="border-b border-border bg-muted/20">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="space-y-1">
+                                            <CardTitle className="text-base">
+                                                {card.label}
+                                            </CardTitle>
+                                            <CardDescription>
+                                                Summary for{' '}
+                                                {card.label.toLowerCase()}.
+                                            </CardDescription>
+                                        </div>
 
-                        {/* Right Icon */}
-                        <div className="rounded-full bg-blue-100 p-4">
-                            <svg
-                                className="h-8 w-8 text-green-600"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                viewBox="0 0 24 24"
-                            >
-                                {/* Building */}
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M3 21V7a2 2 0 012-2h4V3h6v2h4a2 2 0 012 2v14"
-                                />
+                                        <div
+                                            className={`flex h-11 w-11 items-center justify-center rounded-xl shadow-sm ${card.iconWrapClass}`}
+                                        >
+                                            <Icon className="h-5 w-5" />
+                                        </div>
+                                    </div>
+                                </CardHeader>
 
-                                {/* Windows */}
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M7 10h2M7 14h2M15 10h2M15 14h2"
-                                />
-
-                                {/* Door */}
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M10 21v-4h4v4"
-                                />
-
-                                {/* Medical Cross */}
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M12 7v4m-2-2h4"
-                                />
-                            </svg>
-                        </div>
-                    </div>
+                                <CardContent className="p-5">
+                                    <div className="text-3xl font-black tracking-tight text-foreground">
+                                        {card.value}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        );
+                    })}
                 </div>
+
+                <Card className="w-full">
+                    <CardHeader className="border-b border-border bg-muted/20">
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="space-y-1">
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <Activity className="h-4 w-4 text-primary" />
+                                    Recent Activities
+                                </CardTitle>
+                                <CardDescription>
+                                    Track recently created, updated, and
+                                    registered activity in the system.
+                                </CardDescription>
+                            </div>
+
+                            <Badge variant="secondary">
+                                {recentActivities.length} items
+                            </Badge>
+                        </div>
+                    </CardHeader>
+
+                    <CardContent className="p-4 md:p-5">
+                        {recentActivities.length > 0 ? (
+                            <div className="space-y-3">
+                                {recentActivities.map((activity) => (
+                                    <div
+                                        key={activity.id}
+                                        className="flex flex-col gap-3 rounded-xl border bg-background p-4 transition hover:bg-accent/30 md:flex-row md:items-center md:justify-between"
+                                    >
+                                        <div className="space-y-1">
+                                            <p className="text-sm font-medium text-foreground">
+                                                {activity.message}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {activity.created_at}
+                                            </p>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <Clock3 className="h-4 w-4" />
+                                            <span>{activity.time}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border border-dashed p-8 text-center">
+                                <p className="text-sm font-medium text-foreground">
+                                    No recent activities yet
+                                </p>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    New event actions and participant activity
+                                    will appear here.
+                                </p>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
         </AppLayout>
     );

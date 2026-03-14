@@ -22,7 +22,7 @@ const Survey = ({ surveys }: any) => {
     return (
         <AppLayout>
             <Head title="Survey" />
-            <div className="space-y-6 p-6">
+            <div className="p-6 md:p-12">
                 <SurveyHeader></SurveyHeader>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {(surveys?.data ?? []).map((survey: any) => (

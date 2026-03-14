@@ -26,16 +26,17 @@ class AttendanceController extends Controller
             $qq->where("type", $filterBy);
         })->when($search, function ($q) use ($search) {
             $q->where('name', 'like', "%{$search}%");
-        })->when($statusBy !== "All", function ($qqq) use ($statusBy) {
+        })->when($statusBy !== "All", function ($q) use ($statusBy) {
             if ($statusBy === "Upcoming") {
-                $qqq->where("start_at", ">", now());
+                $q->whereDate('start_at', '>', today());
             } elseif ($statusBy === "Finished") {
-                $qqq->where("end_at", "<", now());
+                $q->whereDate('end_at', '<', today());
             } elseif ($statusBy === "Ongoing") {
-                $qqq->where("start_at", "<=", now())
-                    ->where("end_at", ">=", now());
+                $q->whereDate('start_at', '<=', today())
+                    ->whereDate('end_at', '>=', today());
             }
-        })->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+        })
+            ->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
 
         return Inertia::render('Attendance', [
             'eventsList' => $events,

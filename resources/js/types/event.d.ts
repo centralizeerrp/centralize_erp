@@ -35,6 +35,8 @@ type EventType = {
     preExamisactive?: boolean;
     postExamisactive?: boolean;
     required_hours?: number;
+
+    is_registration_active?: boolean;
 };
 
 type EventListType = EventType & {

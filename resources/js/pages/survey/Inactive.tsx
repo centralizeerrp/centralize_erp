@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 type InactiveProps = {
-    type: 'Survey' | 'Exam';
+    type: 'Survey' | 'Exam' | 'Event';
 };
 
 const Inactive = ({ type }: InactiveProps) => {

@@ -29,6 +29,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 const MiniBadge = ({ children }: { children: React.ReactNode }) => (
     <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
@@ -96,18 +97,18 @@ export default function Events({ eventsList, filters }: any) {
 
             <div className="flex flex-col gap-6 p-6 md:p-12">
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                    <div className="space-y-1">
+                    <CardHeader className="space-y-1">
                         <div className="flex items-center gap-2">
                             <CalendarDays className="h-6 w-6 text-primary" />
-                            <h1 className="text-2xl font-black text-foreground md:text-3xl">
+                            <Label className="text-2xl font-black md:text-3xl">
                                 Events
-                            </h1>
+                            </Label>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <CardDescription className="">
                             Manage events, review schedules, and track their
                             current status.
-                        </p>
-                    </div>
+                        </CardDescription>
+                    </CardHeader>
 
                     <Button
                         onClick={() => toggleCreateModal(true)}
@@ -125,6 +126,7 @@ export default function Events({ eventsList, filters }: any) {
                     toggleCreateModal={toggleCreateModal}
                     onSubmit={onSubmit}
                     event={event.data}
+                    eventProcessing={event.processing}
                     onChangeInput={onChangeInput}
                     regions={regions.data}
                     provinces={provinces.data}

@@ -27,32 +27,30 @@ class Event extends Model
         'leader',
         'position',
         'required_hours',
+        'is_registration_active'
 
     ];
-    protected function casts(): array
-    {
-        return [
-            'created_at' => 'datetime:m-d-Y',
-            'updated_at' => 'datetime:m-d-Y',
-        ];
-    }
+    protected $casts = [
+        'start_at' => 'date',
+        'end_at' => 'date',
+    ];
 
     protected $appends = ['status'];
 
     public function getStatusAttribute()
     {
-        $currentDate = now()->format('Y-m-d');
+        $today = today();
 
-        if ($currentDate < $this->start_at) {
-            $status = 'Upcoming';
-        } elseif ($currentDate > $this->end_at) {
-            $status = 'Finished';
-        } else {
-            $status = 'Ongoing';
+        if ($this->start_at > $today) {
+            return 'Upcoming';
         }
-        return $status;
-    }
 
+        if ($this->end_at < $today) {
+            return 'Finished';
+        }
+
+        return 'Ongoing';
+    }
 
 
     public function eventRegion()

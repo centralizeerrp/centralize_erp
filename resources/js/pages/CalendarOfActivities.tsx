@@ -55,6 +55,7 @@ import {
     DialogTrigger,
     DialogDescription,
 } from '@/components/ui/dialog';
+import { Head } from '@inertiajs/react';
 const CalendarOfActivities = ({ activitiess }: any) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editActivityId, setEditActivityId] = useState(null);
@@ -80,7 +81,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     const [statusFilter, setStatusFilter] = useState('all');
     const [isOpen, setIsOpen] = useState(false);
     const [participantsList, setParticipantsList] = useState([]);
-    const [errors, setErrors] = useState({
+    const [errors, setErrors] = useState<Record<string, string | undefined>>({
         event: undefined,
         email: undefined,
         startDate: undefined,
@@ -109,7 +110,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     const [suggestions, setSuggestions] = useState([]);
     const [showDropdown, setShowDropdown] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
-    const formatDate = (dateString) => {
+    const formatDate = (dateString: string) => {
         if (!dateString) return '';
 
         const date = new Date(dateString);
@@ -195,7 +196,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
 
     const validateForm = () => {
         let valid = true;
-        const newErrors = {};
+        const newErrors: Record<string, string> = {};
 
         if (!formData.event) {
             newErrors.event = 'Event name is required';
@@ -407,6 +408,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
 
     return (
         <AppLayout>
+            <Head title="Activities"></Head>
             <Card className="m-4 p-4 md:m-8 md:p-6 lg:m-12">
                 <CardHeader>
                     <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">

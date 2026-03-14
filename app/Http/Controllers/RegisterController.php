@@ -20,6 +20,10 @@ class RegisterController extends Controller
 
         $event = Event::with('clusters.facilities')->find($eventId);
 
+        if ($event->is_registration_active === 0) {
+            return Inertia::render('survey/Inactive', ["type" => "Event"]);
+        }
+
         return Inertia::render("UserRegistration", ['event' => $event]);
     }
     public function store(Request $request, Event $event)

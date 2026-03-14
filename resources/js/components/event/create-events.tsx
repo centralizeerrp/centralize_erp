@@ -31,6 +31,7 @@ import { eventType } from '@/constants/constant';
 import { AnimatePresence, motion } from 'motion/react';
 import { allowNumbersOnly } from '@/hooks/utils/textRestrictions';
 import { toast } from 'sonner';
+import { Spinner } from '../ui/spinner';
 
 type CreateEventsType = {
     pageOneMissing: (keyof EventType)[];
@@ -54,12 +55,14 @@ type CreateEventsType = {
     ) => void;
     clusters?: any;
     eventAction: 'Updating' | 'Creating';
+    eventProcessing: boolean;
 };
 
 export const CreateEvents = ({
     pageOneMissing,
     pageTwoMissing,
     clusterMissing,
+    eventProcessing,
     regions,
     provinces,
     municipalities,
@@ -411,7 +414,7 @@ export const CreateEvents = ({
                             <Button
                                 type="button"
                                 onClick={() => go(-1)}
-                                disabled={step === 0}
+                                disabled={step === 0 || eventProcessing}
                             >
                                 Prev
                             </Button>
@@ -419,7 +422,9 @@ export const CreateEvents = ({
                             <Button
                                 type="button"
                                 onClick={() => go(1)}
-                                disabled={step >= totalSteps - 1}
+                                disabled={
+                                    step >= totalSteps - 1 || eventProcessing
+                                }
                             >
                                 Next
                             </Button>
@@ -427,8 +432,11 @@ export const CreateEvents = ({
 
                         <Button
                             type="submit"
-                            disabled={step !== totalSteps - 1}
+                            disabled={
+                                step !== totalSteps - 1 || eventProcessing
+                            }
                         >
+                            {eventProcessing && <Spinner></Spinner>}
                             {eventAction === 'Updating'
                                 ? 'Update Event'
                                 : 'Create Event'}

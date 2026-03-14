@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-
+use App\Models\Event;
+use App\Models\Participant;
+use Carbon\Carbon;;
 class DashboardController extends Controller
 {
     /**
@@ -12,15 +14,73 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        $currentDate = now()->toDateString();
 
-        $eventCount = \App\Models\Event::count();
-        $participantCount = \App\Models\Participant::count();
-        $facilityCount = \App\Models\Facility::count();
+        $totalEvent = Event::count();
 
-        return  Inertia::render('dashboard', [
-            'eventCount' => $eventCount,
-            'participantCount' => $participantCount,
-            'facilityCount' => $facilityCount,
+        $upcomingEvent = Event::whereDate('start_at', '>', $currentDate)->count();
+
+        $ongoingEvent = Event::whereDate('start_at', '<=', $currentDate)
+            ->whereDate('end_at', '>=', $currentDate)
+            ->count();
+
+        $createdEvents = Event::latest()->take(5)->get()->map(function ($event) {
+            return [
+                "id" => 'Event-created-' . $event->id,
+                "type" => "create",
+                "message" => 'Event ' . $event->name . ' was created',
+                "created_at" => $event->created_at,
+                'time' => $event->created_at->diffForHumans(),
+            ];
+        });
+
+
+        $updatedEvents = Event::whereColumn('updated_at', '!=', 'created_at')
+            ->latest('updated_at')
+            ->take(5)
+            ->get()
+            ->map(function ($event) {
+                return [
+                    "id" => "Event-updated-" . $event->id,
+                    "type" => "update",
+                    "message" => "Event " . $event->name . " was updated",
+                    "created_at" => $event->updated_at,
+                    'time' => $event->updated_at->diffForHumans(),
+                ];
+            });
+
+        $registeredParticipants = Participant::latest()
+            ->take(5)
+            ->get()
+            ->map(function ($participant) {
+                return [
+                    "id" => "Participant-" . $participant->id,
+                    'type' => 'register',
+                    'message' => $participant->first_name . ' ' . $participant->last_name . ' registered.',
+                    "created_at" => $participant->created_at,
+                    'time' => $participant->created_at->diffForHumans(),
+
+                ];
+            });
+
+
+
+        $recentActivites = $createdEvents->concat($updatedEvents)->concat($registeredParticipants)->sortByDesc('created_at')
+            ->take(5)->values();
+
+
+        $totalParticipants = Participant::count();
+
+
+        return Inertia::render('dashboard', [
+            'countInfo' => [
+                'totalEvent' => $totalEvent,
+                'upcomingEvent' => $upcomingEvent,
+                'ongoingEvent' => $ongoingEvent,
+                'totalParticipants' => $totalParticipants,
+            ],
+
+            "recentActivities" => $recentActivites
         ]);
     }
 

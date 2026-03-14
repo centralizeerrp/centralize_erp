@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/app-layout';
 import { ListTable } from '@/components/event/list-table';
@@ -25,14 +25,14 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { CalendarCheck2, Search, SlidersHorizontal } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 
-const MiniBadge = ({ children }: { children: React.ReactNode }) => (
+const MiniBadge = ({ children }: { children: ReactNode }) => (
     <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
         {children}
     </span>
 );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function Attendance({ eventsList, filters }: any) {
     const [search, setSearch] = useState<string>(filters.search || '');
     const [filterBy, setFilterBy] = useState<string>(filters.filterBy || 'All');
@@ -46,7 +46,6 @@ export default function Attendance({ eventsList, filters }: any) {
         ) {
             return;
         }
-
         const timer = setTimeout(() => {
             router.get(
                 route('attendance.index'),
@@ -71,20 +70,20 @@ export default function Attendance({ eventsList, filters }: any) {
             <Head title="Attendance" />
 
             <div className="flex flex-col gap-6 p-6 md:p-12">
-                <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <CardHeader className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                     <div className="space-y-1">
                         <div className="flex items-center gap-2">
                             <CalendarCheck2 className="h-6 w-6 text-primary" />
-                            <h1 className="text-2xl font-black text-foreground md:text-3xl">
+                            <Label className="text-2xl font-black md:text-3xl">
                                 Attendance
-                            </h1>
+                            </Label>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <CardDescription>
                             Review attendance-eligible events and filter them by
                             type or status.
-                        </p>
+                        </CardDescription>
                     </div>
-                </div>
+                </CardHeader>
 
                 <Card className="w-full">
                     <CardHeader className="border-b border-border bg-muted/20">

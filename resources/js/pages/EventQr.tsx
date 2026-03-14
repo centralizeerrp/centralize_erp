@@ -7,7 +7,7 @@ import { useRef } from 'react';
 import QRCode from 'react-qr-code';
 import success from '../../lottie/success.json';
 import { ClipboardCopy, Download } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 
 type EventQrProps = {
     participant: {

@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/select';
 import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
 import useBirthdayAge from '@/hooks/useBirthdayAge';
+import { AnimatePresence } from 'motion/react';
 
 type RegisterClusterFormsType = {
     clusters: ReturnedClusterType[] | undefined;
@@ -469,18 +470,15 @@ const RegisterClusterForms = ({
                 </Button>
             </div>
 
-            {isPrivacyShown && (
-                <DataPrivacyModal
-                    isDtsShown={isPrivacyShown}
-                    toggleDts={togglePrivacy}
-                ></DataPrivacyModal>
-            )}
-            {isTermsShown && (
-                <TermsAndConditions
-                    isTermsShown={isTermsShown}
-                    toggleTerms={toggleTerms}
-                />
-            )}
+            <DataPrivacyModal
+                isDtsShown={isPrivacyShown}
+                toggleDts={togglePrivacy}
+            ></DataPrivacyModal>
+
+            <TermsAndConditions
+                isTermsShown={isTermsShown}
+                toggleTerms={toggleTerms}
+            />
         </div>
     );
 };

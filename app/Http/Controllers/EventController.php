@@ -42,14 +42,14 @@ class EventController extends Controller
             ->when($search, function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%");
             })
-            ->when($statusBy !== "All", function ($qqq) use ($statusBy) {
+            ->when($statusBy !== "All", function ($q) use ($statusBy) {
                 if ($statusBy === "Upcoming") {
-                    $qqq->where("start_at", ">", now());
+                    $q->whereDate('start_at', '>', today());
                 } elseif ($statusBy === "Finished") {
-                    $qqq->where("end_at", "<", now());
+                    $q->whereDate('end_at', '<', today());
                 } elseif ($statusBy === "Ongoing") {
-                    $qqq->where("start_at", "<=", now())
-                        ->where("end_at", ">=", now());
+                    $q->whereDate('start_at', '<=', today())
+                        ->whereDate('end_at', '>=', today());
                 }
             })
             ->where('user_id', Auth::id())
@@ -201,6 +201,16 @@ class EventController extends Controller
     }
 
 
+
+    public function toggleRegistration(Event $event, Request $request)
+    {
+
+        $event->update([
+            "is_registration_active" => $request->boolean('is_registration_active')
+        ]);
+        return back();
+    }
+
     public function update(Request $request, $eventId)
     {
 
@@ -229,8 +239,6 @@ class EventController extends Controller
 
 
             // clusters
-
-
             'clusters' => 'nullable|array',
             'clusters.*.id' => 'nullable|integer',
             'clusters.*.region' => 'string|required_with:clusters',
@@ -248,109 +256,107 @@ class EventController extends Controller
             'exam_bank' => 'required|string|in:private,lgu,specialized',
         ])['exam_bank'];
 
-        $exam = Exam::where('event_id', $event->id)->get();
-        if ($exam) {
-            foreach ($exam as $e) {
-                if ($e->exam_type === 'pre') {
-                    $e->title = strtoupper($examBank) . " Pre Exam";
-                } else {
-                    $e->title = strtoupper($examBank) . " Post Exam";
-                }
-                $e->bank = $examBank;
-                $e->save();
-            }
-        }
 
-
-
-        $newStartDate = $fields['start_at'];
-        $newEndDate = $fields['end_at'];
-        if ($oldStartDate !== $newStartDate || $oldEndDate !== $newEndDate) {
-            foreach ($event->eventParticipants as $participant) {
-                $pivot = EventParticipant::where('event_id', $event->id)
-                    ->where('participant_id', $participant->participant_id)
-                    ->first();
-                $this->updateDates(
-                    $pivot,
-                    $oldStartDate,
-                    $newEndDate
-                );
-            }
-        }
-
-
-        if (!empty($fields['facility_code'])) {
-            $facility = Facility::where('code', $fields['facility_code'])->first();
-            $fields['facility'] = $facility?->facility_name;
-        }
-
-
-        if ($request->hasFile('logo')) {
-            $fields['logo'] = $request->file('logo')->store('events-logo');
-        } else {
-            unset($fields['logo']);
-        }
-
-
-        if (($fields['type'] ?? null) === 'Cluster') {
-
-            // Retrieve current cluster ids
-            $existingClustersIds = $event->clusters()->pluck('id')->toArray();
-            // Retrieves submitted cluterids
-            $submittedClusterIds = collect($fields['clusters'] ?? [])
-                ->filter(fn($c) => isset($c['id']))
-                ->map(fn($c) => $c['id'])
-                ->all();
-            // Differentiate between the two
-            $toBeDeleted = array_diff($existingClustersIds, $submittedClusterIds);
-
-            Cluster::wherein('id', $toBeDeleted)->each(function ($cluster) {
-                $cluster->facilities()->detach();
-                $cluster->delete();
-            });
-
-            foreach (($fields['clusters'] ?? []) as $clusterData) {
-                if (!empty($clusterData['id'])) {
-
-                    $cluster = Cluster::findOrFail($clusterData['id']);
-                } else {
-
-                    $cluster = new Cluster();
-                    $cluster->event_id = $event->id;
-                }
-
-                $clusterFields = $clusterData;
-                unset($clusterFields['id'], $clusterFields['facilities']);
-
-                if (isset($clusterFields['logo']) && !is_string($clusterFields['logo'])) {
-                    $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo');
-                }
-
-                $cluster->fill($clusterFields);
-                $cluster->save();
-
-
-                if (isset($clusterData['facilities'])) {
-                    $facilityIds = collect($clusterData['facilities'])
-                        ->map(fn($f) => is_array($f) ? ($f['id'] ?? null) : ($f->id ?? $f))
-                        ->filter()
-                        ->map(fn($id) => (int) $id)
-                        ->unique()
-                        ->values()
-                        ->all();
-
-                    $cluster->facilities()->sync($facilityIds);
+        DB::transaction(function () use ($event, $oldStartDate, $oldEndDate, $fields, $examBank, $request) {
+            $exam = Exam::where('event_id', $event->id)->get();
+            if ($exam) {
+                foreach ($exam as $e) {
+                    if ($e->exam_type === 'pre') {
+                        $e->title = strtoupper($examBank) . " Pre Exam";
+                    } else {
+                        $e->title = strtoupper($examBank) . " Post Exam";
+                    }
+                    $e->bank = $examBank;
+                    $e->save();
                 }
             }
-        }
+            $newStartDate = $fields['start_at'];
+            $newEndDate = $fields['end_at'];
+            if ($oldStartDate !== $newStartDate || $oldEndDate !== $newEndDate) {
+                foreach ($event->eventParticipants as $participant) {
+                    $pivot = EventParticipant::where('event_id', $event->id)
+                        ->where('participant_id', $participant->participant_id)
+                        ->first();
+                    $this->updateDates(
+                        $pivot,
+                        $oldStartDate,
+                        $newEndDate
+                    );
+                }
+            }
+            if (!empty($fields['facility_code'])) {
+                $facility = Facility::where('code', $fields['facility_code'])->first();
+                $fields['facility'] = $facility?->facility_name;
+            }
 
 
-        unset($fields['clusters']);
-        $event->fill($fields);
+            if ($request->hasFile('logo')) {
+                $fields['logo'] = $request->file('logo')->store('events-logo');
+            } else {
+                unset($fields['logo']);
+            }
 
-        if ($event->isDirty()) {
-            $event->save();
-        }
+
+            if (($fields['type'] ?? null) === 'Cluster') {
+
+                // Retrieve current cluster ids
+                $existingClustersIds = $event->clusters()->pluck('id')->toArray();
+                // Retrieves submitted cluterids
+                $submittedClusterIds = collect($fields['clusters'] ?? [])
+                    ->filter(fn($c) => isset($c['id']))
+                    ->map(fn($c) => $c['id'])
+                    ->all();
+                // Differentiate between the two
+                $toBeDeleted = array_diff($existingClustersIds, $submittedClusterIds);
+
+                Cluster::wherein('id', $toBeDeleted)->each(function ($cluster) {
+                    $cluster->facilities()->detach();
+                    $cluster->delete();
+                });
+
+                foreach (($fields['clusters'] ?? []) as $clusterData) {
+                    if (!empty($clusterData['id'])) {
+
+                        $cluster = Cluster::findOrFail($clusterData['id']);
+                    } else {
+
+                        $cluster = new Cluster();
+                        $cluster->event_id = $event->id;
+                    }
+
+                    $clusterFields = $clusterData;
+                    unset($clusterFields['id'], $clusterFields['facilities']);
+
+                    if (isset($clusterFields['logo']) && !is_string($clusterFields['logo'])) {
+                        $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo');
+                    }
+
+                    $cluster->fill($clusterFields);
+                    $cluster->save();
+
+
+                    if (isset($clusterData['facilities'])) {
+                        $facilityIds = collect($clusterData['facilities'])
+                            ->map(fn($f) => is_array($f) ? ($f['id'] ?? null) : ($f->id ?? $f))
+                            ->filter()
+                            ->map(fn($id) => (int) $id)
+                            ->unique()
+                            ->values()
+                            ->all();
+
+                        $cluster->facilities()->sync($facilityIds);
+                    }
+                }
+            }
+
+
+            unset($fields['clusters']);
+            $event->fill($fields);
+
+            if ($event->isDirty()) {
+                $event->save();
+            }
+        });
         return redirect()->back()->with('success', 'Event updated successfully.');
     }
 
@@ -437,7 +443,7 @@ class EventController extends Controller
         $event = Event::with([
             'clusters.facilities',
             'exams'
-        ])->find($eventId);
+        ])->findOrFail($eventId);
 
         $hasExam = Exam::where('event_id', $eventId)->exists();
         $exams = Exam::where('event_id', $eventId)->get();
