@@ -18,9 +18,9 @@ class AttendanceController extends Controller
 
     public function index(Request $request)
     {
-        $search = $request->get("search");
-        $filterBy = $request->get("filterBy", "All");
-        $statusBy = $request->get("statusBy", "All");
+        $search = $request->input("search");
+        $filterBy = $request->input("filterBy", "All");
+        $statusBy = $request->input("statusBy", "All");
 
         $events = Event::with('clusters:id,event_id,cluster_name')->when($filterBy !== "All", function ($qq) use ($filterBy) {
             $qq->where("type", $filterBy);
@@ -73,25 +73,13 @@ class AttendanceController extends Controller
     {
 
 
-
-
-        $search = $request->get('search', "");
-
-
+        $search = $request->input('search', "");
         $selectedDate = $request->input('date', $event->start_at);
-
         $dateRange = collect(CarbonPeriod::create($event->start_at, $event->end_at))->map(fn($d) => $d->format('Y-m-d'))->values();
         $eventParticipants = $event->eventParticipants();
 
 
-        $present  = DB::table('attendance')->join('event_participants', "event_participants.id", "=", "attendance.event_participants_id")
-            ->where('event_participants.event_id', $event->id)
-            ->where('attendance.date_on', $selectedDate)
-            ->where('attendance.hasAttended', 1)->count();
-
-        $absent = DB::table('attendance')->join('event_participants', 'event_participants.id', '=', "attendance.event_participants_id")
-            ->where('event_participants.event_id', $event->id)
-            ->where('attendance.date_on', $selectedDate)->where('attendance.hasAttended', 0)->count();
+        $attendeeCount = DB::table('attendance as a')->join('event_participants as ep', "ep.id", "=", "a.event_participants_id")->where('ep.event_id', $event->id)->where('a.date_on', $selectedDate)->select(DB::raw('SUM(CASE WHEN a.hasAttended = 1 THEN 1 ELSE 0 END) AS present'), DB::raw('SUM(CASE WHEN a.hasAttended = 0 THEN 1 ELSE 0 END) AS absent'))->first();
 
         $numberOfPaticipant = $event->eventParticipants()->count();
         $eventParticipants  = $event->eventParticipants()->with(['participant', 'attendances' => fn($q) => $q->where('date_on', $selectedDate)])
@@ -122,10 +110,10 @@ class AttendanceController extends Controller
 
 
         return Inertia::render('SpecificAttendance', [
+            "attendeeCount" => $attendeeCount,
             "eventParticipants" => $eventParticipants,
             "numberOfParticipant" => $numberOfPaticipant,
-            "present" => $present,
-            "absent" => $absent,
+
             "selectedDate" => $selectedDate,
             "dateRange" => $dateRange,
             "event" => $event,

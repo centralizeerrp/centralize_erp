@@ -1,16 +1,23 @@
 import { Card, CardContent, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { motion } from 'motion/react';
 import QRCode from 'react-qr-code';
 import { route } from 'ziggy-js';
 
-const EventQr = ({ eventId, surveyId }: any) => {
+type EventQrType = {
+    eventId: number;
+    surveyId: number;
+    surveyName: string;
+};
+
+const EventQr = ({ eventId, surveyId, surveyName }: EventQrType) => {
     const regex = window.location.href.match(
         /^(?:https?:\/\/)?(?:[^@\n]+@)?(?:www\.)?([^:\/\n?]+)/gim,
     );
     return (
         <div className="flex min-h-screen w-screen items-center justify-center bg-linear-to-br from-black via-indigo-950 to-purple-950">
+            <Head title={surveyName}></Head>
             <motion.div
                 key={'show-register'}
                 initial={{ opacity: 0.1, y: -10, scale: 0.8 }}

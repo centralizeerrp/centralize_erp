@@ -3,6 +3,7 @@ import inactive from '../../../lottie/inactive.json';
 import Lottie from 'lottie-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Head } from '@inertiajs/react';
 
 type InactiveProps = {
     type: 'Survey' | 'Exam' | 'Event';
@@ -11,6 +12,8 @@ type InactiveProps = {
 const Inactive = ({ type }: InactiveProps) => {
     return (
         <div className="flex min-h-screen w-full items-center justify-center bg-background px-4">
+            <Head title="Not found :("></Head>
+
             <Card className="w-full max-w-xl border-none shadow-none">
                 <CardContent className="flex flex-col items-center justify-center space-y-4 py-10 text-center">
                     <Lottie

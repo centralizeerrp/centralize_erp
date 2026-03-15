@@ -90,8 +90,7 @@ type SpecificAttendanceType = {
     eventParticipants: paginatedType;
     numberOfParticipant: number;
     event: EventType;
-    present: number;
-    absent: number;
+
     dateRange: string[];
     selectedDate: string;
     clusters?: any[];
@@ -103,18 +102,22 @@ type SpecificAttendanceType = {
         absent: number;
         date_on: string;
     }[];
+    attendeeCount: {
+        present: number;
+        absent: number;
+    };
 };
 
 const SpecificAttendance = ({
     eventParticipants,
     numberOfParticipant,
     event,
-    present,
-    absent,
+
     dateRange,
     selectedDate,
     filters,
     presentAbsent,
+    attendeeCount,
 }: SpecificAttendanceType) => {
     const breadcrumbs: BreadcrumbItem[] = [
         {
@@ -142,12 +145,7 @@ const SpecificAttendance = ({
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: [
-                    'present',
-                    'absent',
-                    'eventParticipants',
-                    'selectedDate',
-                ],
+                only: ['attendeeCount', 'eventParticipants', 'selectedDate'],
             },
         );
     }, [date, selectedDate, event]);
@@ -200,8 +198,8 @@ const SpecificAttendance = ({
                 ></AttendanceHeader>
 
                 <AttendanceCards
-                    absent={absent}
-                    present={present}
+                    absent={attendeeCount.absent}
+                    present={attendeeCount.present}
                     numberOfParticipant={numberOfParticipant}
                     eventId={event.id}
                 ></AttendanceCards>
