@@ -200,19 +200,19 @@ console.log({ participantHoursAttended });
           <div className="flex w-full items-center justify-center gap-4 px-10 pt-6 z-10">
             <img
               src="/images/wahIcon.png"
-              className="h-32 w-32 object-contain"
+              className="h-32 w-32 object-contain rounded-full"
               alt="WAH"
             />
 
             <img
               src={`/storage/${logo}`}
-              className={`${logo ? "" : "hidden"} h-30 w-30 object-contain`}
+              className={`${logo ? "" : "hidden"} h-30 w-30 object-contain rounded-full`}
               alt="Municipality"
             />
 
             <img
               src="/images/tarlacProvLogo.png"
-              className="h-30 w-30 object-contain"
+              className="h-30 w-30 object-contain rounded-full"
               alt="Province"
             />
           </div>
