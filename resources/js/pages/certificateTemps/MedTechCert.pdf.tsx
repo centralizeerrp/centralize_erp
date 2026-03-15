@@ -92,17 +92,15 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
 
-  logoLeft: { width: 78, height: 78, objectFit: "contain", borderRadius: "50%" },
+  logoLeft: { width: 78, height: 78, objectFit: "contain" },
   logoCenter: {
     width: 70,
     height: 70,
     objectFit: "contain",
     marginLeft: 14,
     marginRight: 14,
-    borderRadius: "50%",
-
   },
-  logoRight: { width: 70, height: 70, objectFit: "contain" ,borderRadius: "50%"},
+  logoRight: { width: 70, height: 70, objectFit: "contain" },
 
   body: {
     marginTop: 8,
