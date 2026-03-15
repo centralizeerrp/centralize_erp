@@ -59,11 +59,12 @@ class SurveyResultController extends Controller
                 "question_id" => $item->id,
                 "category" => $item->category,
                 "question_name" => $item->question_name,
-                "type" => $item->type
+                "type" => $item->type,
+
 
             ];
         });
-        return Inertia::render("survey/SurveyXlxs", ["surveyParticipants" => $all, "questions" => $questions, "submissionId" => $submissionId]);
+        return Inertia::render("survey/SurveyXlxs", ["surveyParticipants" => $all, "questions" => $questions, "submissionId" => $submissionId,        "surveyName" => $survey->title]);
     }
     public function show(Survey $survey, SurveySubmission $submission)
     {

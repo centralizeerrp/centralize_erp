@@ -182,7 +182,7 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                                                 <Link
                                                     href={
                                                         actionType === 'Events'
-                                                            ? `event/${item.id}`
+                                                            ? `events/${item.id}`
                                                             : `attendance/${item.id}`
                                                     }
                                                 >

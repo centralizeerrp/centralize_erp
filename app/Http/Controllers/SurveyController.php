@@ -37,6 +37,8 @@ class SurveyController extends Controller
             ]);
         }
 
+
+
         $questions = Question::with('surveyQuestionOptions')->get()->groupBy('category');;
         return Inertia::render("survey/AnswerSurvey", ["questions" => $questions, "event" => $event->id, "survey" => $survey->id]);
     }
@@ -110,9 +112,13 @@ class SurveyController extends Controller
 
     public function showQr($eventId, $surveyId)
     {
+
+        $survey = Survey::findOrFail($surveyId);
+
         return Inertia::render("survey/SurveyQr", [
             "eventId" => $eventId,
-            "surveyId" => $surveyId
+            "surveyId" => $surveyId,
+            "surveyName" => $survey->title
         ]);
     }
 
@@ -206,7 +212,8 @@ class SurveyController extends Controller
             "stats" => $stats,
             "totalRespondents" => $totalRespondents,
             "participantsInfo" => $participantsInfo,
-            "groupTextAnswer" => $groupTextAnswer
+            "groupTextAnswer" => $groupTextAnswer,
+            "surveyName" => $survey->title
         ]);
     }
 }
