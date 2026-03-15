@@ -205,7 +205,7 @@ console.log({ participantHoursAttended });
             />
 
             <img
-              src={`/storage/${logo}`}
+              src={logo}
               className={`${logo ? "" : "hidden"} h-30 w-30 object-contain rounded-full`}
               alt="Municipality"
             />
