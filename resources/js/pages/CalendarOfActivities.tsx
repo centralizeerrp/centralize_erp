@@ -414,10 +414,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     return (
         <AppLayout>
             <Head title="Activities"></Head>
-            <Card className="m-4 p-4 md:m-8 md:p-6 lg:m-12">
-                <CardHeader>
-                    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                        <div className="space-y-2">
+                <div className="space-y-1 p-10">
                             <div className="flex items-center gap-3">
                                 <CalendarClock
                                     className="h-8 w-8 text-blue-500"
@@ -433,13 +430,17 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                     Manage activities, review activities and
                                     track their current status.
                                 </p>
-                                <div className="flex items-center gap-2 text-xs font-semibold text-green-600 dark:text-green-400">
+                               
+                            </div>
+                        </div>
+            <Card className=" mx-10">
+                <CardHeader>
+                    <div className="flex flex-col justify-between gap-4 md:flex-row justify">
+                     <div className="flex items-center gap-2 text-xs font-semibold text-green-600 dark:text-green-400">
                                     <span className="flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 dark:bg-green-900/30">
                                         Synced with Google Sheets & Calendar
                                     </span>
                                 </div>
-                            </div>
-                        </div>
 
                         <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
                             {' '}
