@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/dialog';
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import { TablePagination } from '@/components/reusable/table-pagination';
+import { Label } from '@/components/ui/label';
 
 const isWahCodeValid = (code: any) => {
     return /^WAH\d{15}$/.test(code);
@@ -169,18 +170,18 @@ const Facility = ({ facilities }: any) => {
             <div className="flex flex-col gap-6 p-6 md:p-12">
                 {/* Header */}
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                    <div className="space-y-1">
+                    <CardHeader className="space-y-1">
                         <div className="flex items-center gap-2">
                             <Building2 className="h-6 w-6 text-primary" />
-                            <h1 className="text-4xl font-black tracking-tighter text-foreground uppercase">
-                        Facility Management
-                    </h1>
+                            <Label className="text-2xl font-black md:text-3xl">
+                                Facility Management
+                            </Label>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <CardDescription className="">
                             Manage private facilities and their PSGC address
                             details.
-                        </p>
-                    </div>
+                        </CardDescription>
+                    </CardHeader>
 
                     <Button
                         onClick={() => setOpen(true)}

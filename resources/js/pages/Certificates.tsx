@@ -3,7 +3,12 @@ import axios from 'axios';
 import { Head } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+} from '@/components/ui/card';
 
 import {
     Select,
@@ -1119,21 +1124,18 @@ const Certificates = ({ events, filters }: Props) => {
             {/* Main Page Content */}
             <div className="flex flex-col p-10">
                 <div className="mb-8 flex items-end justify-between gap-4">
-                    <div className="flex flex-col">
-                        <div className="flex">
-                            <ShieldCheck className="h-9 w-9 text-primary" />
-                            <h1 className="text-4xl font-black tracking-tighter text-foreground uppercase">
+                    <CardHeader className="space-y-1">
+                        <div className="flex items-center gap-2">
+                            <ShieldCheck className="h-6 w-6 text-primary" />
+                            <Label className="text-2xl font-black md:text-3xl">
                                 Certificates
-                            </h1>
+                            </Label>
                         </div>
-                        <div className="text-sm text-muted-foreground">
-                            <p>
-                                {' '}
-                                Manage, Generate and Send certificates for event
-                                participants.
-                            </p>
-                        </div>
-                    </div>
+                        <CardDescription className="">
+                            Manage, Generate and Send certificates for event
+                            participants.
+                        </CardDescription>
+                    </CardHeader>
 
                     {/* Event search */}
                     <div className="w-full max-w-md">

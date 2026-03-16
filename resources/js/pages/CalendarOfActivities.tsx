@@ -57,6 +57,7 @@ import {
     DialogDescription,
 } from '@/components/ui/dialog';
 import { Head } from '@inertiajs/react';
+import { Label } from '@/components/ui/label';
 
 const CalendarOfActivities = ({ activitiess }: any) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -414,33 +415,26 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     return (
         <AppLayout>
             <Head title="Activities"></Head>
-                <div className="space-y-1 p-10">
-                            <div className="flex items-center gap-3">
-                                <CalendarClock
-                                    className="h-8 w-8 text-blue-500"
-                                    strokeWidth={2.5}
-                                />
-                                <h1 className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
-                                    Calendar of Activities
-                                </h1>
-                            </div>
-
-                            <div className="space-y-1">
-                                <p className="max-w-xl text-sm font-medium text-muted-foreground md:text-base">
-                                    Manage activities, review activities and
-                                    track their current status.
-                                </p>
-                               
-                            </div>
-                        </div>
-            <Card className=" mx-10">
+            <CardHeader className="m-10 space-y-1">
+                <div className="flex items-center gap-2">
+                    <CalendarClock className="h-6 w-6 text-primary" />
+                    <Label className="text-2xl font-black md:text-3xl">
+                        Calendar Of Actvities
+                    </Label>
+                </div>
+                <CardDescription className="">
+                    Manage activities, review activities, and track their
+                    current status.
+                </CardDescription>
+            </CardHeader>
+            <Card className="mx-10">
                 <CardHeader>
-                    <div className="flex flex-col justify-between gap-4 md:flex-row justify">
-                     <div className="flex items-center gap-2 text-xs font-semibold text-green-600 dark:text-green-400">
-                                    <span className="flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 dark:bg-green-900/30">
-                                        Synced with Google Sheets & Calendar
-                                    </span>
-                                </div>
+                    <div className="justify flex flex-col justify-between gap-4 md:flex-row">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-green-600 dark:text-green-400">
+                            <span className="flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 dark:bg-green-900/30">
+                                Synced with Google Sheets & Calendar
+                            </span>
+                        </div>
 
                         <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
                             {' '}
