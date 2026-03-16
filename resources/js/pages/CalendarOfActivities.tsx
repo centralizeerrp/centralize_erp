@@ -11,7 +11,8 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, CalendarClock } from 'lucide-react';
+
 import axios from 'axios';
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
@@ -56,6 +57,7 @@ import {
     DialogDescription,
 } from '@/components/ui/dialog';
 import { Head } from '@inertiajs/react';
+
 const CalendarOfActivities = ({ activitiess }: any) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editActivityId, setEditActivityId] = useState(null);
@@ -412,11 +414,28 @@ const CalendarOfActivities = ({ activitiess }: any) => {
             <Card className="m-4 p-4 md:m-8 md:p-6 lg:m-12">
                 <CardHeader>
                     <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                        <div>
-                            <CardTitle>Calendar of Activities</CardTitle>
-                            <CardDescription>
-                                Manage and track upcoming events.
-                            </CardDescription>
+                        <div className="space-y-2">
+                            <div className="flex items-center gap-3">
+                                <CalendarClock
+                                    className="h-8 w-8 text-blue-500"
+                                    strokeWidth={2.5}
+                                />
+                                <h1 className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
+                                    Calendar of Activities
+                                </h1>
+                            </div>
+
+                            <div className="space-y-1">
+                                <p className="max-w-xl text-sm font-medium text-muted-foreground md:text-base">
+                                    Manage activities, review activities and
+                                    track their current status.
+                                </p>
+                                <div className="flex items-center gap-2 text-xs font-semibold text-green-600 dark:text-green-400">
+                                    <span className="flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 dark:bg-green-900/30">
+                                        Synced with Google Sheets & Calendar
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
