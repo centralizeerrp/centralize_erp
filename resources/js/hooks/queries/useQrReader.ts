@@ -127,7 +127,7 @@ const useQrReader = ({
 
             await qrRef.current.start(
                 { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 240, height: 240 } },
+                { fps: 10, qrbox: { width: 300, height: 300 } },
                 async (decodedText) => {
                     const val = decodedText?.trim();
                     if (!val) return;
