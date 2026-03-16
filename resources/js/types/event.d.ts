@@ -58,6 +58,8 @@ type ReturnedClusterType = {
     facilities?: FacilityType[] | undefined;
     created_at: string;
     updated_at: string;
+    // ewan
+    logo?: string;
 };
 
 type FacilityType = {

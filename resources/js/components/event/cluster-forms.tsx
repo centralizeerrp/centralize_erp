@@ -56,7 +56,7 @@ export const ClusterForms = ({
             {clusters?.map((item, index: number) => {
                 return (
                     <ClusterRow
-                        key={index}
+                        key={item.id ?? `cluster-${index}`}
                         item={item}
                         handleCluster={handleCluster}
                         index={index}

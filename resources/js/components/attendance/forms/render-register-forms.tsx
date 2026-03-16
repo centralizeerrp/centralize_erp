@@ -13,6 +13,8 @@ export type RenderRegisterForms = {
         value: string | number | boolean,
     ) => void;
     participantForm: InertiaFormProps<ParticipantType>;
+
+    type?: 'Add' | 'Register';
 };
 
 // Determines what forms will be rendered
@@ -22,6 +24,7 @@ const RenderRegisterForms = ({
     facility_name,
     onChangeVal,
     participantForm,
+    type,
 }: RenderRegisterForms) => {
     // Cluster is only different since it requires different listing method
     const tmp: { [key: string]: string } = {
@@ -41,6 +44,7 @@ const RenderRegisterForms = ({
                 clusters={clusters}
                 participantForm={participantForm}
                 onChangeVal={onChangeVal}
+                type={type}
             ></RegisterClusterForms>
         ),
         // Regular forms
@@ -50,6 +54,7 @@ const RenderRegisterForms = ({
                 facility_name={facility_name}
                 onChangeVal={onChangeVal}
                 participantForm={participantForm}
+                type={type}
             ></RegisterRegularForms>
         ),
     };

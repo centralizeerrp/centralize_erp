@@ -37,7 +37,23 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
         });
     const [isShown, setShown] = useState<boolean>(false);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [imagePreview, setImagePreview] = useState<any>();
+    const [objectPreview, setObjectPreview] = useState<string>('');
+
+    useEffect(() => {
+        if (item.logo instanceof File) {
+            const url = URL.createObjectURL(item.logo);
+            setObjectPreview(url);
+
+            return () => URL.revokeObjectURL(url);
+        }
+
+        if (typeof item.logo === 'string') {
+            setObjectPreview(item.logo);
+            return;
+        }
+
+        setObjectPreview('');
+    }, [item.logo]);
 
     const handlePreviewImage = (
         e: ChangeEvent<HTMLInputElement>,
@@ -46,8 +62,6 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
         if (!e.target.files) return;
 
         const tmp = e.target.files[0];
-        const preview = URL.createObjectURL(tmp);
-        setImagePreview(preview);
 
         handleCluster('logo', tmp, index);
     };
@@ -316,11 +330,13 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                             />
                         </div>
 
-                        <img
-                            src={imagePreview ?? `/storage/${item.logo}`}
-                            alt="Logo Preview"
-                            className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
-                        />
+                        {objectPreview && (
+                            <img
+                                src={objectPreview}
+                                alt="Logo Preview"
+                                className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
+                            />
+                        )}
                     </div>
                 </div>
             </CardContent>

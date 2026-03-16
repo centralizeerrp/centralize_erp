@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import React from 'react';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '../ui/card';
@@ -26,7 +26,6 @@ type TrainingFormsType = {
     municipalities: MunicipalityType[];
     barangays: BarangayType[];
     facilities: FacilityType[];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onChangeInput: (name: keyof EventType, value: any) => void;
 };
 
@@ -39,24 +38,35 @@ const TrainingForms = ({
     facilities,
     onChangeInput,
 }: TrainingFormsType) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [imagePreview, setImagePreview] = useState<any>();
+    const [objectPreview, setObjectPreview] = useState<string>('');
+
+    useEffect(() => {
+        if (event.logo instanceof File) {
+            const url = URL.createObjectURL(event.logo);
+            setObjectPreview(url);
+
+            return () => URL.revokeObjectURL(url);
+        }
+
+        if (typeof event.logo === 'string') {
+            setObjectPreview(event.logo);
+            return;
+        }
+
+        setObjectPreview('');
+    }, [event.logo]);
 
     const handlePreviewImage = (e: ChangeEvent<HTMLInputElement>) => {
-        if (!e.target.files) return;
+        if (!e.target.files?.[0]) return;
 
-        const tmp = e.target.files[0];
-        const preview = URL.createObjectURL(tmp);
-        setImagePreview(preview);
-
-        onChangeInput('logo', tmp);
+        const file = e.target.files[0];
+        onChangeInput('logo', file);
     };
 
     return (
         <Card>
             <CardContent>
                 <div className="grid grid-cols-2 gap-2">
-                    {/* Region */}
                     <div className="w-full">
                         <Label htmlFor="region">Region</Label>
                         <Select
@@ -81,7 +91,6 @@ const TrainingForms = ({
                         </Select>
                     </div>
 
-                    {/* Province */}
                     <div className="w-full">
                         <Label htmlFor="province">Province</Label>
                         <Select
@@ -106,7 +115,6 @@ const TrainingForms = ({
                         </Select>
                     </div>
 
-                    {/* Municipality */}
                     <div className="w-full">
                         <Label htmlFor="municipality">Municipality</Label>
                         <Select
@@ -133,7 +141,6 @@ const TrainingForms = ({
                         </Select>
                     </div>
 
-                    {/* Barangay */}
                     <div className="w-full">
                         <Label htmlFor="barangay">Barangay</Label>
                         <Select
@@ -158,7 +165,6 @@ const TrainingForms = ({
                         </Select>
                     </div>
 
-                    {/* Facility */}
                     <div className="col-span-2">
                         <Select
                             value={event.facility_code || ''}
@@ -179,7 +185,6 @@ const TrainingForms = ({
                         </Select>
                     </div>
 
-                    {/* Address */}
                     <div className="col-span-2">
                         <Label htmlFor="address">Address</Label>
                         <Input
@@ -194,7 +199,6 @@ const TrainingForms = ({
                         />
                     </div>
 
-                    {/* Municipality Logo */}
                     <div className="flex flex-col">
                         <Label htmlFor="logo">Municipality Logo</Label>
                         <input
@@ -202,19 +206,17 @@ const TrainingForms = ({
                             accept="image/*"
                             id="logo"
                             name="logo"
-                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                                if (e.target.files && e.target.files[0])
-                                    handlePreviewImage(e);
-                            }}
+                            onChange={handlePreviewImage}
                             className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                            placeholder="Hon. (Name of the Municipal Head)"
                         />
 
-                        <img
-                            src={imagePreview ?? `${event.logo}`}
-                            alt="Logo Preview"
-                            className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
-                        />
+                        {objectPreview && (
+                            <img
+                                src={objectPreview}
+                                alt="Logo Preview"
+                                className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
+                            />
+                        )}
                     </div>
                 </div>
             </CardContent>

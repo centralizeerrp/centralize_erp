@@ -29,7 +29,7 @@ import { Card, CardContent, CardDescription } from '../ui/card';
 import { renderOptions } from './render-options';
 import { eventType } from '@/constants/constant';
 import { AnimatePresence, motion } from 'motion/react';
-import { allowNumbersOnly } from '@/hooks/utils/textRestrictions';
+import { allowNumbersOnly, removeEmojis } from '@/hooks/utils/textRestrictions';
 import { toast } from 'sonner';
 import { Spinner } from '../ui/spinner';
 
@@ -162,7 +162,7 @@ export const CreateEvents = ({
                     <Input
                         value={event.name}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                            onChangeInput('name', e.target.value);
+                            onChangeInput('name', removeEmojis(e.target.value));
                         }}
                         id="name"
                         name="name"
@@ -175,7 +175,11 @@ export const CreateEvents = ({
                 <div className="flex flex-col">
                     <Label htmlFor="start_at">Start Date</Label>
                     <Input
-                        value={event.start_at}
+                        value={
+                            event.start_at
+                                ? String(event.start_at).split('T')[0]
+                                : ''
+                        }
                         type="date"
                         id="start_at"
                         name="start_at"
@@ -191,7 +195,11 @@ export const CreateEvents = ({
                 <div className="flex flex-col">
                     <Label htmlFor="end_at">End Date</Label>
                     <Input
-                        value={event.end_at}
+                        value={
+                            event.end_at
+                                ? String(event.end_at).split('T')[0]
+                                : ''
+                        }
                         type="date"
                         id="end_at"
                         name="end_at"
@@ -200,7 +208,7 @@ export const CreateEvents = ({
                             onChangeInput('end_at', e.target.value)
                         }
                         required
-                        min={event.start_at || ''}
+                        min={String(event.start_at).split('T')[0] || ''}
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     />
                 </div>
@@ -305,7 +313,10 @@ export const CreateEvents = ({
                         id="leader"
                         name="leader"
                         onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            onChangeInput('leader', e.target.value)
+                            onChangeInput(
+                                'leader',
+                                removeEmojis(e.target.value),
+                            )
                         }
                         value={event.leader}
                         required
@@ -320,7 +331,10 @@ export const CreateEvents = ({
                         id="position"
                         name="position"
                         onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            onChangeInput('position', e.target.value)
+                            onChangeInput(
+                                'position',
+                                removeEmojis(e.target.value),
+                            )
                         }
                         value={event.position}
                         required
@@ -329,29 +343,26 @@ export const CreateEvents = ({
                     />
                 </div>
 
-                {event.type === 'Cluster' ||
-                    (event.type === 'Training' && (
-                        <div className="flex flex-col">
-                            <Label htmlFor="required_hours">
-                                Required Number of Hours
-                            </Label>
-                            <Input
-                                id="required_hours"
-                                type="number"
-                                name="required_hours"
-                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                    onChangeInput(
-                                        'required_hours',
-                                        allowNumbersOnly(e.target.value),
-                                    )
-                                }
-                                value={event.required_hours}
-                                required
-                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                                placeholder="ex. 8"
-                            />
-                        </div>
-                    ))}
+                <div className="flex flex-col">
+                    <Label htmlFor="required_hours">
+                        Required Number of Hours
+                    </Label>
+                    <Input
+                        id="required_hours"
+                        type="number"
+                        name="required_hours"
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onChangeInput(
+                                'required_hours',
+                                allowNumbersOnly(e.target.value),
+                            )
+                        }
+                        value={event.required_hours}
+                        required
+                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                        placeholder="ex. 8"
+                    />
+                </div>
             </CardContent>
         </Card>,
     ];

@@ -440,7 +440,7 @@ const SpecificEvents = ({
                                 Download XLSX
                             </Button>
 
-                            {event.status === 'Upcoming' && (
+                            {event.status !== 'Finished' && (
                                 <Button
                                     size="lg"
                                     className="w-full lg:w-auto"
@@ -641,6 +641,7 @@ const SpecificEvents = ({
                                 facility_name: event.facility,
                                 participantForm: participantForm,
                                 onChangeVal: onChangeVal,
+                                type: 'Add',
                             }) ?? <p />}
                         </form>
                     </DialogContent>

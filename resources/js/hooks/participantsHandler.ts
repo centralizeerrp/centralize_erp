@@ -40,6 +40,7 @@ export const participantHandler = ({
             route('create-participant-form.post', { event: event.id }),
             {
                 onSuccess: () => {
+                    participantForm.reset();
                     toast.success('User Registered!');
 
                     return;

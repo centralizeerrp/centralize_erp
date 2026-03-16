@@ -303,10 +303,25 @@ const Certificates = ({ events, filters }: Props) => {
             setTimeout(() => setIsMdwError(false), 3000);
             return;
         }
-        console.log('Generating for participant', participant.id, 'with CPD value', cpdValues[participant.id], 'with isCPD', participant.cpd); 
-    const cpdValForUser = cpdValues[participant.id] || '0';
-         if(participant.cpd == 1 && (cpdValForUser === undefined || cpdValForUser === ''|| cpdValForUser === '0' || cpdValForUser === '0.0')) {
-            toast.error('Please provide a CPD code for this participant before sending email.');
+        console.log(
+            'Generating for participant',
+            participant.id,
+            'with CPD value',
+            cpdValues[participant.id],
+            'with isCPD',
+            participant.cpd,
+        );
+        const cpdValForUser = cpdValues[participant.id] || '0';
+        if (
+            participant.cpd == 1 &&
+            (cpdValForUser === undefined ||
+                cpdValForUser === '' ||
+                cpdValForUser === '0' ||
+                cpdValForUser === '0.0')
+        ) {
+            toast.error(
+                'Please provide a CPD code for this participant before sending email.',
+            );
             return;
         }
 
@@ -314,10 +329,6 @@ const Certificates = ({ events, filters }: Props) => {
         const topicsParam = encodeURIComponent(JSON.stringify(topicsSource));
 
         const isWahForUser = !!includeWAHSignatories[participant.id];
-     
-
-        
-       
 
         window.open(
             `/certificates/${participant.id}/${eventInfo.id}?cpd=${isCPD}&cpd_code=${cpdValForUser}&topics=${topicsParam}&accred_code=${encodeURIComponent(accredCode)}${isWahForUser ? '&include_wah_signatories=true' : ''}`,
@@ -332,10 +343,17 @@ const Certificates = ({ events, filters }: Props) => {
             return;
         }
 
-   
-    const cpdValForUser = cpdValues[participant.id] || '0';
-         if(participant.cpd == 1 && (cpdValForUser === undefined || cpdValForUser === ''|| cpdValForUser === '0' || cpdValForUser === '0.0')) {
-            toast.error('Please provide a CPD code for this participant before sending email.');
+        const cpdValForUser = cpdValues[participant.id] || '0';
+        if (
+            participant.cpd == 1 &&
+            (cpdValForUser === undefined ||
+                cpdValForUser === '' ||
+                cpdValForUser === '0' ||
+                cpdValForUser === '0.0')
+        ) {
+            toast.error(
+                'Please provide a CPD code for this participant before sending email.',
+            );
             return;
         }
 
@@ -366,7 +384,7 @@ const Certificates = ({ events, filters }: Props) => {
                     province={eventData.event_province?.name}
                     municipality={eventData.event_municipality?.name}
                     barangay={eventData.event_barangay?.name}
-                    isCPD={participant.cpd ==1 ? true : false}
+                    isCPD={participant.cpd == 1 ? true : false}
                     cpdCode={cpdValForUser}
                     totalHours={eventData.required_hours}
                     participantHoursAttended={participant.total_hours_attended}
@@ -797,8 +815,6 @@ const Certificates = ({ events, filters }: Props) => {
                                 </div>
 
                                 <div className="flex flex-col gap-2">
-                          
-
                                     <div
                                         className={`${designationSort === 'all' ? 'hidden' : 'flex flex-col gap-2'}`}
                                     >
@@ -954,7 +970,9 @@ const Certificates = ({ events, filters }: Props) => {
                                                         }
                                                         className={
                                                             participant.cpd ==
-                                                            null || participant.cpd === '0'
+                                                                null ||
+                                                            participant.cpd ===
+                                                                0
                                                                 ? `hidden`
                                                                 : `h-8 w-20 text-center font-bold`
                                                         }
@@ -963,7 +981,9 @@ const Certificates = ({ events, filters }: Props) => {
                                                     <p
                                                         className={
                                                             participant.cpd ==
-                                                            null || participant.cpd === '0'
+                                                                null ||
+                                                            participant.cpd ===
+                                                                0
                                                                 ? `ml-2 text-xs text-muted-foreground text-red-800`
                                                                 : `hidden`
                                                         }

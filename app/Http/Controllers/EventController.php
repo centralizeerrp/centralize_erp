@@ -368,18 +368,18 @@ class EventController extends Controller
     {
 
         $event = Event::with('clusters.facilities')->findOrFail($eventId);
-
+        $disk = Storage::disk('wahems_storage');
 
         if ($event->type === "Cluster") {
             foreach ($event->clusters as $cluster) {
-                if ($cluster->logo && Storage::exists($cluster->logo)) {
-                    Storage::delete($cluster->logo);
+                if ($cluster->logo && $disk->exists($cluster->logo)) {
+                    $disk->delete($cluster->logo);
                 }
                 $cluster->facilities()->detach();
             }
         }
-        if ($event->logo && Storage::exists($event->logo)) {
-            Storage::delete($event->logo);
+        if ($event->logo && $disk->exists($event->logo)) {
+            $disk->delete($event->logo);
         }
         $event->delete();
 
@@ -437,7 +437,6 @@ class EventController extends Controller
 
     public function show(Request $request, $eventId)
     {
-        // Retrives all clusters with coresponding eventId and all the facilities under those cluster.
         $search = $request->get('search');
 
         $event = Event::with([
@@ -447,7 +446,6 @@ class EventController extends Controller
 
         $hasExam = Exam::where('event_id', $eventId)->exists();
         $exams = Exam::where('event_id', $eventId)->get();
-
 
         $eventParticipants = $event->eventParticipants()
             ->with(['participant', 'attendances'])
@@ -464,26 +462,39 @@ class EventController extends Controller
             ->paginate(5)
             ->withQueryString();
 
+        $eventArray = $event->toArray();
+
+        $eventArray['logo'] = $event->logo();
 
 
+        if ($event->type === "Cluster") {
+            $eventArray['clusters'] = $event->clusters->map(function ($cluster) {
+                $clusterArray = $cluster->toArray();
 
-        return Inertia::render(
-            // Diko alam bat ganto
-            "SpecificEvents",
-            [
-                "event" => [
-                    ...$event->toArray(),
-                    "logo" => $event->logo(),
+                if ($cluster->logo) {
+                    if (Str::startsWith($cluster->logo, ['http://', 'https://'])) {
+                        $clusterArray['logo'] = $cluster->logo;
+                    } else {
+                        /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
+                        $disk = Storage::disk('wahems_storage');
+                        $clusterArray['logo'] = $disk->url($cluster->logo);
+                    }
+                } else {
+                    $clusterArray['logo'] = null;
+                }
 
-                ],
-                "filters" => [
-                    "search" => $search,
-                ],
+                return $clusterArray;
+            })->values()->all();
+        }
 
-                "eventParticipants" => $eventParticipants,
-                "hasExam" => $hasExam,
-                "exams" => $exams,
-            ]
-        );
+        return Inertia::render("SpecificEvents", [
+            "event" => $eventArray,
+            "filters" => [
+                "search" => $search,
+            ],
+            "eventParticipants" => $eventParticipants,
+            "hasExam" => $hasExam,
+            "exams" => $exams,
+        ]);
     }
 }

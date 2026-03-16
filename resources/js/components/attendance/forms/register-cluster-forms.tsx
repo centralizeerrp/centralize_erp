@@ -20,6 +20,10 @@ import {
 import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
 import useBirthdayAge from '@/hooks/useBirthdayAge';
 import { AnimatePresence } from 'motion/react';
+import {
+    allowNameText,
+    allowNumbersOnly,
+} from '@/hooks/utils/textRestrictions';
 
 type RegisterClusterFormsType = {
     clusters: ReturnedClusterType[] | undefined;
@@ -28,12 +32,14 @@ type RegisterClusterFormsType = {
         fieldName: keyof ParticipantType,
         value: string | number | boolean,
     ) => void;
+    type?: 'Add' | 'Register';
 };
 
 const RegisterClusterForms = ({
     clusters,
     participantForm,
     onChangeVal,
+    type,
 }: RegisterClusterFormsType) => {
     const [selectedCluster, setSelectedCluster] =
         useState<ReturnedClusterType>();
@@ -94,7 +100,10 @@ const RegisterClusterForms = ({
                                 name="first_name"
                                 value={participantForm.data.first_name || ''}
                                 onChange={(e) =>
-                                    onChangeVal('first_name', e.target.value)
+                                    onChangeVal(
+                                        'first_name',
+                                        allowNameText(e.target.value),
+                                    )
                                 }
                                 required
                                 className="mt-2"
@@ -112,7 +121,10 @@ const RegisterClusterForms = ({
                                 name="last_name"
                                 value={participantForm.data.last_name || ''}
                                 onChange={(e) =>
-                                    onChangeVal('last_name', e.target.value)
+                                    onChangeVal(
+                                        'last_name',
+                                        allowNameText(e.target.value),
+                                    )
                                 }
                                 required
                                 className="mt-2"
@@ -139,7 +151,7 @@ const RegisterClusterForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'middle_initial',
-                                        e.target.value,
+                                        allowNameText(e.target.value),
                                     )
                                 }
                                 required
@@ -244,7 +256,10 @@ const RegisterClusterForms = ({
                                 placeholder="09"
                                 value={participantForm.data.mobile_number || ''}
                                 onChange={(e) =>
-                                    onChangeVal('mobile_number', e.target.value)
+                                    onChangeVal(
+                                        'mobile_number',
+                                        allowNumbersOnly(e.target.value),
+                                    )
                                 }
                                 required
                                 className="mt-2"
@@ -377,7 +392,9 @@ const RegisterClusterForms = ({
                                         onChange={(e) =>
                                             onChangeVal(
                                                 'prc_license',
-                                                e.target.value,
+                                                allowNumbersOnly(
+                                                    e.target.value,
+                                                ),
                                             )
                                         }
                                     />
@@ -406,29 +423,38 @@ const RegisterClusterForms = ({
                             </FieldGroup>
                         </FieldSet>
                     )}
-                    <div className="mt-5 flex gap-2">
-                        <Checkbox id="terms" required />
-                        <Label htmlFor="terms">
-                            <button
-                                type="button"
-                                onClick={() => toggleTerms((prev) => !prev)}
-                            >
-                                I agree to the Terms and Conditions
-                            </button>
-                        </Label>
-                    </div>
 
-                    <div className="mt-5 flex gap-2">
-                        <Checkbox id="privacy" required />
-                        <Label htmlFor="privacy">
-                            <button
-                                type="button"
-                                onClick={() => togglePrivacy((prev) => !prev)}
-                            >
-                                I have read the Privacy Policy
-                            </button>
-                        </Label>
-                    </div>
+                    {type === 'Register' && (
+                        <>
+                            {' '}
+                            <div className="mt-5 flex gap-2">
+                                <Checkbox id="terms" required />
+                                <Label htmlFor="terms">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            toggleTerms((prev) => !prev)
+                                        }
+                                    >
+                                        I agree to the Terms and Conditions
+                                    </button>
+                                </Label>
+                            </div>
+                            <div className="mt-5 flex gap-2">
+                                <Checkbox id="privacy" required />
+                                <Label htmlFor="privacy">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            togglePrivacy((prev) => !prev)
+                                        }
+                                    >
+                                        I have read the Privacy Policy
+                                    </button>
+                                </Label>
+                            </div>
+                        </>
+                    )}
                 </div>
             )}
 
@@ -474,7 +500,6 @@ const RegisterClusterForms = ({
                 isDtsShown={isPrivacyShown}
                 toggleDts={togglePrivacy}
             ></DataPrivacyModal>
-
             <TermsAndConditions
                 isTermsShown={isTermsShown}
                 toggleTerms={toggleTerms}

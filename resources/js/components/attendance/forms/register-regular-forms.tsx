@@ -32,6 +32,7 @@ type RegisterClusterForms = {
         value: string | number | boolean,
     ) => void;
     participantForm: InertiaFormProps<ParticipantType>;
+    type?: 'Add' | 'Register';
 };
 
 const RegisterRegularForms = ({
@@ -39,6 +40,7 @@ const RegisterRegularForms = ({
     event_type,
     participantForm,
     onChangeVal,
+    type,
 }: RegisterClusterForms) => {
     const {
         nextPage,
@@ -182,7 +184,6 @@ const RegisterRegularForms = ({
                     </div>
                 </div>
             )}
-
             {page + 1 === 2 && (
                 <div className="space-y-5">
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -355,44 +356,55 @@ const RegisterRegularForms = ({
                         </FieldSet>
                     )}
 
-                    <div>
-                        <div className="mb-2 flex items-start gap-3">
-                            <Checkbox id="terms" required className="mt-1" />
-                            <Label
-                                htmlFor="terms"
-                                className="cursor-pointer text-sm leading-relaxed"
-                            >
-                                <button
-                                    type="button"
-                                    className="text-left"
-                                    onClick={() => toggleTerms((prev) => !prev)}
+                    {type === 'Register' && (
+                        <div>
+                            <div className="mb-2 flex items-start gap-3">
+                                <Checkbox
+                                    id="terms"
+                                    required
+                                    className="mt-1"
+                                />
+                                <Label
+                                    htmlFor="terms"
+                                    className="cursor-pointer text-sm leading-relaxed"
                                 >
-                                    I agree to the Terms and Conditions
-                                </button>
-                            </Label>
-                        </div>
+                                    <button
+                                        type="button"
+                                        className="text-left"
+                                        onClick={() =>
+                                            toggleTerms((prev) => !prev)
+                                        }
+                                    >
+                                        I agree to the Terms and Conditions
+                                    </button>
+                                </Label>
+                            </div>
 
-                        <div className="flex items-start gap-3">
-                            <Checkbox id="privacy" required className="mt-1" />
-                            <Label
-                                htmlFor="privacy"
-                                className="cursor-pointer text-sm leading-relaxed"
-                            >
-                                <button
-                                    type="button"
-                                    className="text-left"
-                                    onClick={() =>
-                                        togglePrivacy((prev) => !prev)
-                                    }
+                            <div className="flex items-start gap-3">
+                                <Checkbox
+                                    id="privacy"
+                                    required
+                                    className="mt-1"
+                                />
+                                <Label
+                                    htmlFor="privacy"
+                                    className="cursor-pointer text-sm leading-relaxed"
                                 >
-                                    I have read the Privacy Policy
-                                </button>
-                            </Label>
+                                    <button
+                                        type="button"
+                                        className="text-left"
+                                        onClick={() =>
+                                            togglePrivacy((prev) => !prev)
+                                        }
+                                    >
+                                        I have read the Privacy Policy
+                                    </button>
+                                </Label>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
             )}
-
             <div className="space-y-2 pt-2">
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <Button
@@ -431,19 +443,14 @@ const RegisterRegularForms = ({
                 </Button>
             </div>
 
-            {isPrivacyShown && (
-                <DataPrivacyModal
-                    isDtsShown={isPrivacyShown}
-                    toggleDts={togglePrivacy}
-                />
-            )}
-
-            {isTermsShown && (
-                <TermsAndConditions
-                    isTermsShown={isTermsShown}
-                    toggleTerms={toggleTerms}
-                />
-            )}
+            <DataPrivacyModal
+                isDtsShown={isPrivacyShown}
+                toggleDts={togglePrivacy}
+            ></DataPrivacyModal>
+            <TermsAndConditions
+                isTermsShown={isTermsShown}
+                toggleTerms={toggleTerms}
+            />
         </div>
     );
 };

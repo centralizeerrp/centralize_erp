@@ -76,6 +76,7 @@ const UserRegistration = ({ event }: any) => {
                                         facility_name: event.facility,
                                         participantForm,
                                         onChangeVal,
+                                        type: 'Register',
                                     })}
                                 </form>
                             </CardContent>

@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import React from 'react';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '../ui/card';
@@ -36,14 +36,27 @@ const RegularForms = ({
     barangays,
     onChangeInput,
 }: TrainingFormsType) => {
-    const [imagePreview, setImagePreview] = useState<string>();
+    const [objectPreview, setObjectPreview] = useState<string>('');
 
+    useEffect(() => {
+        if (event.logo instanceof File) {
+            const url = URL.createObjectURL(event.logo);
+            setObjectPreview(url);
+
+            return () => URL.revokeObjectURL(url);
+        }
+
+        if (typeof event.logo === 'string') {
+            setObjectPreview(event.logo);
+            return;
+        }
+
+        setObjectPreview('');
+    }, [event.logo]);
     const handlePreviewImage = (e: ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files) return;
 
         const tmp = e.target.files[0];
-        const preview = URL.createObjectURL(tmp);
-        setImagePreview(preview);
 
         onChangeInput('logo', tmp);
     };
@@ -179,11 +192,13 @@ const RegularForms = ({
                             className="mt-2 w-full"
                         />
 
-                        <img
-                            src={imagePreview ?? `/storage/${event.logo}`}
-                            alt="Logo Preview"
-                            className="mt-3 h-20 w-20 rounded-md border object-cover"
-                        />
+                        {objectPreview && (
+                            <img
+                                src={objectPreview}
+                                alt="Logo Preview"
+                                className="mt-2 h-20 w-20 rounded border object-cover shadow-2xs"
+                            />
+                        )}
                     </div>
                 </div>
             </CardContent>
