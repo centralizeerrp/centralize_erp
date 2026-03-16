@@ -272,7 +272,7 @@ const Certificates = ({ events, filters }: Props) => {
             if (!response.ok)
                 throw new Error(`Server error: ${response.status}`);
             const data = await response.json();
-
+            console.log(data);
             setEventInfo((prev: any) => ({
                 ...prev,
                 ...data,
@@ -315,7 +315,6 @@ const Certificates = ({ events, filters }: Props) => {
             '_blank',
         );
     };
-
     const handleSendEmail = async (participant: any) => {
         if (!isComplete) {
             setIsMdwError(true);
@@ -332,6 +331,16 @@ const Certificates = ({ events, filters }: Props) => {
             const cpdValForUser = cpdValues[participant.id] || '0';
 
             const eventData = eventInfo;
+
+            const resolvedLogo =
+                eventData?.type === 'Cluster'
+                    ? participant?.cluster_logo
+                    : eventData?.logo;
+
+            const resolvedLogoBase64 =
+                eventData?.type === 'Cluster'
+                    ? participant?.cluster_logo_base64
+                    : eventData?.logoBase64;
 
             const doc = (
                 <MedTechCertPdfDocument
@@ -355,9 +364,8 @@ const Certificates = ({ events, filters }: Props) => {
                     selectedTopics={topicsSource}
                     accreditationCode={accredCode}
                     includeWAHSignatories={isWahForUser}
-                    logo={
-                        eventData?.logo ?? participant.cluster_logo ?? undefined
-                    }
+                    logo={resolvedLogo}
+                    logoBase64={resolvedLogoBase64}
                     assetBaseUrl={window.location.origin}
                 />
             );

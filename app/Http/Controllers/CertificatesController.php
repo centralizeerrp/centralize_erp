@@ -32,18 +32,18 @@ class CertificatesController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $events = Event::with([
-                'eventParticipants',
-                'eventRegion',       // event_region in React
-                'eventProvince',     // event_province in React
-                'eventMunicipality', // event_municipality in React
-                'eventBarangay'      // event_barangay in React
-            ])
-            ->whereDate('end_at', '<=', $today)
+            'eventParticipants',
+            'eventRegion',       // event_region in React
+            'eventProvince',     // event_province in React
+            'eventMunicipality', // event_municipality in React
+            'eventBarangay'      // event_barangay in React
+        ])
+            ->whereDate('end_at', '>=', $today)
             // NEW: search across ALL events (server-side), not just visible page
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
                     $qq->where('name', 'like', "%{$search}%")
-                       ->orWhere('type', 'like', "%{$search}%");
+                        ->orWhere('type', 'like', "%{$search}%");
                 });
             })
             ->orderBy('end_at', 'desc')
@@ -60,48 +60,67 @@ class CertificatesController extends Controller
         ]);
     }
 
-// The reason it "can’t add" / doesn’t show is because you only set
-// $participant->total_hours_attended inside the `else` of:
-// if ($participant->pivot && $participant->pivot->cluster_id)
-//
-// So for Cluster participants (the common case), you never assign it.
-//
-// Fix: compute/attach total_hours_attended for EVERY participant first,
-// then do your cluster-specific enrichment.
+    // The reason it "can’t add" / doesn’t show is because you only set
+    // $participant->total_hours_attended inside the `else` of:
+    // if ($participant->pivot && $participant->pivot->cluster_id)
+    //
+    // So for Cluster participants (the common case), you never assign it.
+    //
+    // Fix: compute/attach total_hours_attended for EVERY participant first,
+    // then do your cluster-specific enrichment.
 
-public function getParticipants($eventId)
-{
-    try {
-        $event = Event::findOrFail($eventId);
-        $eventFacID = $event->facilityCode->id ?? null;
+    public function getParticipants($eventId)
+    {
+        try {
+            $event = Event::findOrFail($eventId);
+            $eventFacID = $event->facilityCode->id ?? null;
 
-        $event->load('participants');
+            $event->load('participants');
 
-       $event->load('participants');
+            $mappedParticipants = $event->participants->map(function ($participant) use ($eventId, $event) {
+                $eventParticipant = EventParticipant::where('participant_id', $participant->id)
+                    ->where('event_id', $eventId)
+                    ->first();
 
-$mapped = $event->participants->map(function ($participant) use ($eventId) {
-    $participant->total_hours_attended =
-        $participant->pivot->total_hours_attended
-        ?? EventParticipant::where('participant_id', $participant->id)
-            ->where('event_id', $eventId)
-            ->value('total_hours_attended')
-        ?? 0;
+                $cluster = null;
+                $clusterLogo = null;
+                $clusterLogoBase64 = null;
 
-    return $participant;
-});
+                if ($event->type === 'Cluster' && $eventParticipant?->cluster_id) {
+                    $cluster = Cluster::find($eventParticipant->cluster_id);
 
-$event->setRelation('participants', $mapped);
+                    if ($cluster) {
+                        $clusterLogo = $cluster->logo();
+                        $clusterLogoBase64 = $cluster->getLogoBase64Attribute();
+                    }
+                }
 
-        if ($event->type !== "Cluster") {
-            $event->facility_id = $eventFacID;
+                return [
+                    ...$participant->toArray(),
+                    'total_hours_attended' => $eventParticipant?->total_hours_attended ?? 0,
+                    'cluster' => $cluster ? [
+                        ...$cluster->toArray(),
+                        'logo_url' => $clusterLogo,
+                        'logo_base64' => $clusterLogoBase64,
+                    ] : null,
+                    'cluster_logo' => $clusterLogo,
+                    'cluster_logo_base64' => $clusterLogoBase64,
+                ];
+            });
+
+            return response()->json([
+                ...$event->toArray(),
+                'facility_id' => $event->type !== 'Cluster' ? $eventFacID : null,
+                'logo' => $event->logo(),
+                'logoBase64' => $event->type !== 'Cluster'
+                    ? $event->getLogoBase64Attribute()
+                    : null,
+                'participants' => $mappedParticipants,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
-
-        return response()->json($event);
-
-    } catch (\Exception $e) {
-        return response()->json(['error' => $e->getMessage()], 500);
     }
-}
 
     public function showMedTechCertificate($participantId, $event_id, Request $request)
     {
@@ -117,7 +136,13 @@ $event->setRelation('participants', $mapped);
         $includeWAHSignatories = $request->query('include_wah_signatories') === 'true';
         $download = $request->query('download') === 'true';
 
-        $logo = Event::where('id', $event_id)->first()->logo ?? null;
+
+        // Link logo
+        $logotmp = Event::where('id', $event_id)->first();
+
+        $logo = $logotmp->logo() ?? null;
+        $logoBase64  = $logotmp->getLogoBase64Attribute();
+
 
         if ($event->type == 'Cluster') {
             $event_participant = EventParticipant::where('participant_id', $participantId)
@@ -125,9 +150,9 @@ $event->setRelation('participants', $mapped);
                 ->first();
 
             $cluster_id = $event_participant->cluster_id ?? null;
-
-            $logo = Cluster::where('id', $cluster_id)->first()->logo ?? null;
-
+            $logotmpCluster = Cluster::where('id', $cluster_id)->first();
+            $logo = $logotmpCluster->logo() ?? null;
+            $logoBase64  = $logotmpCluster->getLogoBase64Attribute();
             $facility_name = $event_participant->facility_name ?? 'Unknown Facility';
 
             $cluster_facility_id = ClustersFacility::where('cluster_id', $event_participant->cluster_id)
@@ -152,10 +177,10 @@ $event->setRelation('participants', $mapped);
             ->first()
             ->total_hours_attended ?? 0;
 
-            $totalHours= $event->required_hours??0;
+        $totalHours = $event->required_hours ?? 0;
 
-         
-        
+
+
         $isCompleted = $hoursAttended >= $totalHours;
 
         $participant = Participant::with(['events' => function ($query) use ($event_id) {
@@ -192,40 +217,13 @@ $event->setRelation('participants', $mapped);
             'includeWAHSignatories' => $includeWAHSignatories,
             'download' => $download,
             'logo' => $logo,
+            "logoBase64" => $logoBase64
         ];
 
-      
+
 
         // --- PDF DOWNLOAD LOGIC (Browsershot::html) ---
-        if ($download) {
-            $html = inertia()->render('certificateTemps/MedTechCert', [
-                'data' => $participant,
-                'eventData' => $eventData,
-                'region' => $region,
-                'province' => $province,
-                'municipality' => $municipality,
-                'barangay' => $barangay,
-                'isCPD' => $isCPD,
-                'cpdCode' => $cpdCode,
-                'totalHours' => $totalHours,
-                'isCompleted' => $isCompleted,
-                'participantHoursAttended' => $hoursAttended,
-                'fac_id' => $fac_id,
-                'selectedTopics' => $selectedTopics,
-                'accreditationCode' => $accreditationCode,
-                'includeWAHSignatories' => $includeWAHSignatories,
-                'logo' => $logo,
-            ])->toResponse(request())->getContent();
-        
-            return response()->streamDownload(function () use ($html) {
-                echo Browsershot::html($html)
-                    ->setChromePath('C:\Program Files (x86)\Google\Chrome\Application\chrome.exe')
-                    ->showBackground()
-                    ->format('Legal')
-                    ->landscape(false)
-                    ->pdf();
-            }, "Certificate_{$participant->id}.pdf");
-        }
+
 
         // --- PREVIEW (INERTIA) LOGIC ---
         return Inertia::render('certificateTemps/medTechCert', $payload);
