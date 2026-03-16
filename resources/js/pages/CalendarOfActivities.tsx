@@ -322,7 +322,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 }
             }
 
-            // Reset form & state
+            // Reset form & state after successful save
             setFormData({
                 event: '',
                 email: '',
