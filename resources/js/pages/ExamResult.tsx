@@ -20,6 +20,7 @@ import {
   NotebookIcon,
 } from 'lucide-react';
 import { route } from 'ziggy-js';
+import { TablePagination } from '@/components/reusable/table-pagination';
 
 type Choice = {
   id: number;
@@ -128,7 +129,7 @@ function ExamStatusBadge({
   );
 }
 
-export default function ExamResult({ events }: Props) {
+export default function ExamResult({ events }: any) {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
 
   // which attempt (pre OR post) is being viewed in answers dialog
@@ -284,7 +285,7 @@ export default function ExamResult({ events }: Props) {
 
         {/* Events list with icons */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {(events ?? []).map((ev) => {
+          {(events.data ?? []).map((ev:any) => {
             const { preActive, postActive } = getExamStatusForEvent(ev);
 
             return (
@@ -633,6 +634,10 @@ export default function ExamResult({ events }: Props) {
           </DialogContent>
         </Dialog>
       </div>
+
+      <TablePagination links={events.links}>
+      
+      </TablePagination>
     </AppLayout>
   );
 }

@@ -350,7 +350,7 @@ const Certificates = ({ events, filters }: Props) => {
                     province={eventData.event_province?.name}
                     municipality={eventData.event_municipality?.name}
                     barangay={eventData.event_barangay?.name}
-                    isCPD={isCPD}
+                    isCPD={participant.isCpd ==1 ? true : false}
                     cpdCode={cpdValForUser}
                     totalHours={eventData.required_hours}
                     participantHoursAttended={participant.total_hours_attended}
