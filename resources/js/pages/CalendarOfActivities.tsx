@@ -91,7 +91,10 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         status: undefined,
         participants: undefined,
     });
-    const [currentParticipant, setCurrentParticipant] = useState({
+    const [currentParticipant, setCurrentParticipant] = useState<{
+        name: string;
+        email: string;
+    }>({
         name: '',
         email: '',
     });
@@ -148,7 +151,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerms]);
 
-    const handleSelect = (user) => {
+    const handleSelect = (user: { name: string; email: string }) => {
         setCurrentParticipant({ name: user.name, email: user.email });
         setSearchTerms(user.name);
         setShowDropdown(false);

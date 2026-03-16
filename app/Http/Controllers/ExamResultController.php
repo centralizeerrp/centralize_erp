@@ -52,7 +52,7 @@ class ExamResultController extends Controller
             ])
             ->select(['id', 'name', 'start_at', 'end_at'])
             ->orderByDesc('id')
-            ->get();
+            ->paginate(6);
 
                 
         return Inertia::render('ExamResult', [

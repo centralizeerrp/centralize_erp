@@ -35,7 +35,7 @@ class Event extends Model
         'end_at' => 'date',
     ];
 
-    protected $appends = ['status'];
+    protected $appends = ['status',];
 
     public function getStatusAttribute()
     {
@@ -111,12 +111,38 @@ class Event extends Model
         if (! $this->logo) {
             return null;
         }
-        // Nag rred pag may inteliphesne kaya kinakbit ko to, diko alam ano gainagawa
+        // Nag rred pag may inteliphesne kaya kinakbit ko to, diko alam     no gainagawa
         /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
         $disk = Storage::disk('wahems_storage');
 
         return $disk->url($this->logo);
     }
+
+
+
+    public function getLogoBase64Attribute(): ?string
+    {
+        if (! $this->logo) {
+            return null;
+        }
+
+        try {
+            /** @var \Illuminate\Contracts\Filesystem\Filesystem|\Illuminate\Filesystem\FilesystemAdapter $disk */
+            $disk = Storage::disk('wahems_storage');
+
+            if (! $disk->exists($this->logo)) {
+                return null;
+            }
+
+            $file = $disk->get($this->logo);
+            $mimeType = $disk->mimeType($this->logo) ?? 'image/png';
+
+            return 'data:' . $mimeType . ';base64,' . base64_encode($file);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
 
     public function survey()
     {

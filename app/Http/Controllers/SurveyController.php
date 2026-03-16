@@ -18,7 +18,7 @@ class SurveyController extends Controller
     public function index()
     {
 
-        $surveys = Survey::has('event')->latest()->paginate(5);
+        $surveys = Survey::has('event')->latest()->paginate(6);
 
 
         return Inertia::render("Survey", [
