@@ -19,19 +19,28 @@ use App\Http\Controllers\VerificationController;
 
 use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 
 
 
-Route::get('/', function () {
-    return Inertia::render('Index');
-})->middleware('guest');
 
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('dashboard.index');
+    }
+    return Inertia::render('Index');
+})->middleware('guest')->name('login');
+
+
+Route::get('/login', function () {
+    return redirect('/');
+});
 
 // Dashboard
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('')->middleware('auth')->name('dashboard.index');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard.index');
 
 
 // Event
@@ -39,7 +48,7 @@ Route::get('events', [EventController::class, 'index'])->middleware('auth')->nam
 Route::post('create-event', [EventController::class, 'store'])->middleware('auth');
 Route::put('update-event/{eventId}', [EventController::class, 'update'])->middleware('auth')->name('event.update');
 Route::delete('event-delete/{eventId}', [EventController::class, 'destroy'])->middleware('auth')->name('event.destroy');
-Route::get('event/{event}', [EventController::class, 'show'])->middleware('auth')->name('event.show');
+Route::get('events/{event}', [EventController::class, 'show'])->middleware('auth')->name('event.show');
 Route::patch("event/toggle/{event}", [EventController::class, "toggleRegistration"])->middleware('auth')->name('event.toggle');
 
 

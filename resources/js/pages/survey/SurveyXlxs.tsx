@@ -10,7 +10,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Link, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Download } from 'lucide-react';
 import { route } from 'ziggy-js';
 
@@ -51,12 +51,14 @@ type surveyParticipantsType = {
     };
     questions: questionType[];
     submissionId: number;
+    surveyName: string;
 };
 
 const SurveyXlxs = ({
     surveyParticipants,
     questions,
     submissionId,
+    surveyName,
 }: surveyParticipantsType) => {
     console.log(submissionId);
 
@@ -70,6 +72,7 @@ const SurveyXlxs = ({
     };
     return (
         <div className="min-h-screen bg-muted/30 px-4 py-6 md:px-6">
+            <Head title={surveyName}></Head>
             <Button>
                 <Link href={route('survey.index')}>
                     <ArrowLeft></ArrowLeft>

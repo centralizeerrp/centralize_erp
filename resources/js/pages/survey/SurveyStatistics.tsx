@@ -26,7 +26,7 @@ import {
     ThumbsUp,
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
-import { Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
 import { ca } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -55,6 +55,7 @@ const SurveyStatistics = ({
     totalRespondents,
     participantsInfo,
     groupTextAnswer,
+    surveyName,
 }: any) => {
     const average = (stat: any) => {
         const weightedAverage = stat.reduce(
@@ -108,8 +109,10 @@ const SurveyStatistics = ({
             },
         },
     };
+    console.log(survey);
     return (
         <div className="flex min-h-screen flex-col items-center gap-6 pt-6">
+            <Head title={surveyName}></Head>
             {totalRespondents === 0 ? (
                 <>
                     <Empty>
