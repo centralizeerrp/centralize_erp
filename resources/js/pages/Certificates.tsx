@@ -303,12 +303,21 @@ const Certificates = ({ events, filters }: Props) => {
             setTimeout(() => setIsMdwError(false), 3000);
             return;
         }
+        console.log('Generating for participant', participant.id, 'with CPD value', cpdValues[participant.id], 'with isCPD', participant.cpd); 
+    const cpdValForUser = cpdValues[participant.id] || '0';
+         if(participant.cpd == 1 && (cpdValForUser === undefined || cpdValForUser === ''|| cpdValForUser === '0' || cpdValForUser === '0.0')) {
+            toast.error('Please provide a CPD code for this participant before sending email.');
+            return;
+        }
 
         const topicsSource = getTopicsForCertificate();
         const topicsParam = encodeURIComponent(JSON.stringify(topicsSource));
 
         const isWahForUser = !!includeWAHSignatories[participant.id];
-        const cpdValForUser = cpdValues[participant.id] || '0';
+     
+
+        
+       
 
         window.open(
             `/certificates/${participant.id}/${eventInfo.id}?cpd=${isCPD}&cpd_code=${cpdValForUser}&topics=${topicsParam}&accred_code=${encodeURIComponent(accredCode)}${isWahForUser ? '&include_wah_signatories=true' : ''}`,
@@ -320,6 +329,13 @@ const Certificates = ({ events, filters }: Props) => {
             setIsMdwError(true);
             toast.error('Valid 17-character MDW code required.');
             setTimeout(() => setIsMdwError(false), 3000);
+            return;
+        }
+
+   
+    const cpdValForUser = cpdValues[participant.id] || '0';
+         if(participant.cpd == 1 && (cpdValForUser === undefined || cpdValForUser === ''|| cpdValForUser === '0' || cpdValForUser === '0.0')) {
+            toast.error('Please provide a CPD code for this participant before sending email.');
             return;
         }
 
@@ -350,7 +366,7 @@ const Certificates = ({ events, filters }: Props) => {
                     province={eventData.event_province?.name}
                     municipality={eventData.event_municipality?.name}
                     barangay={eventData.event_barangay?.name}
-                    isCPD={participant.isCpd ==1 ? true : false}
+                    isCPD={participant.cpd ==1 ? true : false}
                     cpdCode={cpdValForUser}
                     totalHours={eventData.required_hours}
                     participantHoursAttended={participant.total_hours_attended}
