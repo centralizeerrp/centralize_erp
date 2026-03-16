@@ -123,7 +123,7 @@ const Certificates = ({ events, filters }: Props) => {
     const [sendingId, setSendingId] = useState<number | null>(null);
 
     // Global Configuration
-    const [isCPD, setIsCPD] = useState(false);
+    const [isCPD, setIsCPD] = useState(true);
     const [accredCode, setAccredCode] = useState('');
     const [clusteSort, setClusteSort] = useState('all');
 
@@ -781,21 +781,7 @@ const Certificates = ({ events, filters }: Props) => {
                                 </div>
 
                                 <div className="flex flex-col gap-2">
-                                    <Label className="ml-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                                        CPD Units
-                                    </Label>
-
-                                    <Switch
-                                        checked={isCPD}
-                                        onCheckedChange={(val) => {
-                                            setIsCPD(val);
-                                            if (!val)
-                                                setDesignationBasedCpdEnabled(
-                                                    false,
-                                                );
-                                        }}
-                                        className="data-[state=checked]:bg-primary"
-                                    />
+                          
 
                                     <div
                                         className={`${designationSort === 'all' ? 'hidden' : 'flex flex-col gap-2'}`}
@@ -952,7 +938,7 @@ const Certificates = ({ events, filters }: Props) => {
                                                         }
                                                         className={
                                                             participant.cpd ==
-                                                            null
+                                                            null || participant.cpd === '0'
                                                                 ? `hidden`
                                                                 : `h-8 w-20 text-center font-bold`
                                                         }
@@ -961,7 +947,7 @@ const Certificates = ({ events, filters }: Props) => {
                                                     <p
                                                         className={
                                                             participant.cpd ==
-                                                            null
+                                                            null || participant.cpd === '0'
                                                                 ? `ml-2 text-xs text-muted-foreground text-red-800`
                                                                 : `hidden`
                                                         }
