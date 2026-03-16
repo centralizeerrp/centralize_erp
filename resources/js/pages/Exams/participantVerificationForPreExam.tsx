@@ -94,57 +94,55 @@ export default function ParticipationVerification({
                             </div>
 
                             {/* CAMERA QR SCANNER */}
-                            <div className="w-full">
-                                <div
-                                    id="participation-verification-reader"
-                                    className={[
-                                        'w-full overflow-hidden rounded-md bg-black/30 transition-[height,margin] duration-200',
-                                        scanning
-                                            ? 'mb-4 h-[280px]'
-                                            : 'mb-0 h-0',
-                                    ].join(' ')}
-                                />
+                           <div className="w-full">
+    <div
+        id="participation-verification-reader"
+        className={[
+            'w-full overflow-hidden rounded-md bg-black/30 transition-[height,margin] duration-200',
+            scanning
+                ? 'mb-4 aspect-square'
+                : 'mb-0 h-0',
+        ].join(' ')}
+    />
 
-                                <div className="mb-4 flex gap-2">
-                                    {!scanning ? (
-                                        <Button
-                                            type="button"
-                                            onClick={startScanner}
-                                            className="w-1/2"
-                                        >
-                                            Scan QR
-                                        </Button>
-                                    ) : (
-                                        <Button
-                                            type="button"
-                                            variant="secondary"
-                                            onClick={stopScanner}
-                                            className="w-1/2"
-                                        >
-                                            Stop
-                                        </Button>
-                                    )}
+    <div className="mb-4 flex gap-2">
+        {!scanning ? (
+            <Button
+                type="button"
+                onClick={startScanner}
+                className="w-1/2"
+            >
+                Scan QR
+            </Button>
+        ) : (
+            <Button
+                type="button"
+                variant="secondary"
+                onClick={stopScanner}
+                className="w-1/2"
+            >
+                Stop
+            </Button>
+        )}
 
-                                    <Button
-                                        type="button"
-                                        variant="secondary"
-                                        className="w-1/2"
-                                        onClick={() =>
-                                            inputRef.current?.click()
-                                        }
-                                    >
-                                        Upload QR
-                                    </Button>
+        <Button
+            type="button"
+            variant="secondary"
+            className="w-1/2"
+            onClick={() => inputRef.current?.click()}
+        >
+            Upload QR
+        </Button>
 
-                                    <input
-                                        ref={inputRef}
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={qr.mutate}
-                                    />
-                                </div>
-                            </div>
+        <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={qr.mutate}
+        />
+    </div>
+</div>
 
                             {/* MANUAL CODE INPUT */}
                             <Field className="w-full max-w-sm">
