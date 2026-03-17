@@ -1401,7 +1401,10 @@ const AdminDashboard = () => {
                             </button>
 
                             <button
-                              onClick={() => setIsEmailSelfModalOpen(true)}
+                              onClick={() => {
+                                setSelectedUser(user);
+                                setIsEmailSelfModalOpen(true);
+                              }}
                               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all"
                             >
                               <Mail size={12} /> Self Evaluation
