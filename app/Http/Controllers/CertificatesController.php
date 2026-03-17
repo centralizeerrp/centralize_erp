@@ -74,8 +74,14 @@ class CertificatesController extends Controller
         try {
             $event = Event::findOrFail($eventId);
             $eventFacID = $event->facilityCode->id ?? null;
+            
 
             $event->load('participants');
+
+            if($event->type === 'Cluster') {
+                $event->load('clusters');
+            }
+           
 
             $mappedParticipants = $event->participants->map(function ($participant) use ($eventId, $event) {
                 $eventParticipant = EventParticipant::where('participant_id', $participant->id)
@@ -88,7 +94,7 @@ class CertificatesController extends Controller
 
                 if ($event->type === 'Cluster' && $eventParticipant?->cluster_id) {
                     $cluster = Cluster::find($eventParticipant->cluster_id);
-
+                 
                     if ($cluster) {
                         $clusterLogo = $cluster->logo();
                         $clusterLogoBase64 = $cluster->getLogoBase64Attribute();
@@ -111,7 +117,7 @@ class CertificatesController extends Controller
             return response()->json([
                 ...$event->toArray(),
                 'facility_id' => $event->type !== 'Cluster' ? $eventFacID : null,
-                'logo' => $event->logo(),
+                'logo' => $event->type !== 'Cluster' ? $event->logo() : null    ,
                 'logoBase64' => $event->type !== 'Cluster'
                     ? $event->getLogoBase64Attribute()
                     : null,
@@ -150,10 +156,26 @@ class CertificatesController extends Controller
                 ->first();
 
             $cluster_id = $event_participant->cluster_id ?? null;
+            $cluster= Cluster::where('id', $cluster_id)->first();
             $logotmpCluster = Cluster::where('id', $cluster_id)->first();
             $logo = $logotmpCluster->logo() ?? null;
+       
             $logoBase64  = $logotmpCluster->getLogoBase64Attribute();
             $facility_name = $event_participant->facility_name ?? 'Unknown Facility';
+         
+
+            $isSignatoryRequired = $cluster->require_signatory == true;
+
+            if($isSignatoryRequired){
+                $signatories = Cluster::where('id', $cluster_id)->first()->signatory ?? null;
+                $position= Cluster::where('id', $cluster_id)->first()->position ?? null;
+            } else {
+                $signatories = $event->signatory ?? null;
+                $position = $event->position ?? null;
+            }
+
+          
+            
 
             $cluster_facility_id = ClustersFacility::where('cluster_id', $event_participant->cluster_id)
                 ->get()
@@ -168,6 +190,7 @@ class CertificatesController extends Controller
                 }
             }
         }
+
 
         $isCPD = Participant::where('id', $participantId)->where('cpd', true)->exists();
         $cpdCode = $request->query('cpd_code', '');
@@ -217,14 +240,17 @@ class CertificatesController extends Controller
             'includeWAHSignatories' => $includeWAHSignatories,
             'download' => $download,
             'logo' => $logo,
-            "logoBase64" => $logoBase64
+            "logoBase64" => $logoBase64,
+            'signatories' => $signatories ?? $event->signatory,
+            'position' => $position ?? $event->position,
         ];
 
 
+            
 
         // --- PDF DOWNLOAD LOGIC (Browsershot::html) ---
 
-
+        
         // --- PREVIEW (INERTIA) LOGIC ---
         return Inertia::render('certificateTemps/medTechCert', $payload);
     }

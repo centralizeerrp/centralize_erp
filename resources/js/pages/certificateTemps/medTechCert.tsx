@@ -33,6 +33,8 @@ const MedTechCert = ({
     includeWAHSignatories,
     logo,
     logoBase64,
+    signatories,
+    position,
 }: any) => {
     const yearSuffix = new Date().getFullYear().toString().slice(-2);
     const certificateRef = useRef<HTMLDivElement | null>(null);
@@ -401,14 +403,14 @@ const MedTechCert = ({
                                         alt="Signature"
                                     />
                                     <p className="text-md w-full border-b-2 border-[#2e2a5e] pb-1 text-center font-black whitespace-nowrap text-[#2e2a5e] uppercase">
-                                        {eventData.leader ?? 'Oscar F. Picaso'}
+                                        {signatories ?? 'Oscar F. Picaso'}
                                     </p>
 
                                     <p className="mt-1 text-center text-[10px] leading-tight font-bold uppercase">
-                                        {eventData.position ?? 'President'}
+                                        {position ?? 'President'}
                                     </p>
 
-                                    {!eventData.position && (
+                                    {!signatories && (
                                         <img
                                             src="/images/EsigV2.png"
                                             alt=""
@@ -416,7 +418,7 @@ const MedTechCert = ({
                                         />
                                     )}
 
-                                    {!eventData.position && (
+                                    {!signatories && (
                                         <p className="text-center text-[10px] leading-tight font-bold">
                                             Wireless Access for Health
                                         </p>
