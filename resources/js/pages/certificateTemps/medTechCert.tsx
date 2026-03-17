@@ -214,12 +214,12 @@ const MedTechCert = ({
                             className="h-32 w-32 rounded-full object-contain"
                             alt="WAH"
                         />
-
-                        <img
+                    {logoBase64 && (  <img
                             src={logoBase64}
                             className={`${logo ? '' : 'hidden'} h-30 w-30 rounded-full object-contain`}
                             alt="Municipality"
-                        />
+                        />)}
+                      
 
                         <img
                             src="/images/tarlacProvLogo.png"

@@ -489,14 +489,6 @@ const yearSuffix = new Date().getFullYear().toString().slice(-2);
                             </>
                         ) : (
                             <>
-                                <View
-                                    style={{
-                                        width: 90,
-                                        height: 90,
-                                        marginLeft: 14,
-                                        marginRight: 14,
-                                    }}
-                                />
                             </>
                         )}
 
