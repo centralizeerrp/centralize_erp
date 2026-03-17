@@ -276,7 +276,7 @@ const useEventHandler = () => {
     };
 
     const onUpdateEvent = (e: any) => {
-        console.log(event.data);
+        // console.log(event.data);
         e.preventDefault();
 
         event.transform((payload) => {

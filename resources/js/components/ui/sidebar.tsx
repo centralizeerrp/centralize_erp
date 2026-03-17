@@ -269,7 +269,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      {isMobile || state === "collapsed" ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
+      {isMobile || state === "collapsed" ? <PanelLeftOpenIcon color="white"/> : <PanelLeftCloseIcon color="white"/>}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )

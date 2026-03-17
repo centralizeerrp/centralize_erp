@@ -77,6 +77,7 @@ export const CreateEvents = ({
     clusters,
     eventAction,
 }: CreateEventsType) => {
+    console.log(event);
     const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
 
     const totalSteps = 3;
@@ -113,6 +114,9 @@ export const CreateEvents = ({
                     `${pageTwoMissing.length} required field(s) are missing!`,
                     {
                         description: pageTwoMissing.join(', '),
+                        classNames: {
+                            description: 'text-red-500',
+                        },
                     },
                 );
                 return;
@@ -375,7 +379,10 @@ export const CreateEvents = ({
 
     return (
         <Dialog open={isCreateModalShown} onOpenChange={handleOpenChange}>
-            <DialogContent className="flex h-[85vh] min-w-[50%] flex-col">
+            <DialogContent
+                className="flex h-[85vh] min-w-[50%] flex-col"
+                // onInteractOutside={(e) => e.preventDefault()}
+            >
                 <form
                     onSubmit={(e) => onSubmit(e, () => handleOpenChange(false))}
                     className="flex flex-1 flex-col"
