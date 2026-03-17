@@ -120,7 +120,7 @@ const AdminDashboard = () => {
     const templateParams = {
       name: selectedUser.name,
       email: selectedUser.email,
-      title: "Self-Assessment",
+      title: "Self-Assessment Request",
       message:
         "Happy WAHnniversary! Please take a moment to fill out your self-assessment form for this year. Your insights and reflections are incredibly valuable for us to gauge your professional development and achievements.",
     };
