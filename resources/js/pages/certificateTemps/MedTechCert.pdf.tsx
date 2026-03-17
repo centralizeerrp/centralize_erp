@@ -470,7 +470,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
         : `This further certifies that the awardees successfully participated in (${
               participantHoursAttended ?? ''
           } hours) of the ${displayEventType} and hands-on training on the modules outlined above.`;
-
+const yearSuffix = new Date().getFullYear().toString().slice(-2);
     return (
         <Document>
             <Page size="A4" style={styles.page}>
@@ -518,8 +518,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                             CERTIFICATE OF {certTypeText}
                         </Text>
 
-                        <Text style={[styles.certNo, styles.purple]}>
-                            (Certificate #26-{fac_id}-{data.id})
+                      <Text style={[styles.certNo, styles.purple]}>
+                        (Certificate #{yearSuffix}-{fac_id}-{data.id})
                         </Text>
 
                         <Text style={[styles.toLabel, styles.purple]}>To</Text>

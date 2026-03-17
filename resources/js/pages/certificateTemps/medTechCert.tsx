@@ -34,6 +34,7 @@ const MedTechCert = ({
     logo,
     logoBase64,
 }: any) => {
+    const yearSuffix = new Date().getFullYear().toString().slice(-2);
     const certificateRef = useRef<HTMLDivElement | null>(null);
     console.log({ participantHoursAttended });
     const [downloading, setDownloading] = useState(false);
@@ -247,9 +248,9 @@ const MedTechCert = ({
                             {isCompleted ? 'COMPLETION' : 'PARTICIPATION'}
                         </h1>
 
-                        <p className="text-sm text-[#2e2a5e] italic">
-                            (Certificate #26-{fac_id}-{data.id})
-                        </p>
+                         <p className="text-sm text-[#2e2a5e] italic">
+                                (Certificate #{yearSuffix}-{fac_id}-{data.id})
+                            </p>
 
                         <p className="mt-4 text-lg font-bold tracking-widest text-[#2e2a5e] uppercase">
                             To
