@@ -255,7 +255,7 @@ const MedTechCert = ({
                             To
                         </p>
 
-                        <h2 className="mt-2 inline-block border-b-2 border-black px-4 py-1 font-serif text-4xl font-bold text-black">
+                        <h2 className="font-greatvibes mt-2 inline-block border-b-2 border-black px-4 py-1 font-serif text-4xl font-bold text-black">
                             {data.first_name}{' '}
                             {data.middle_initial
                                 ? `${data.middle_initial}.`
