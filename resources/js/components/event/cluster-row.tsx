@@ -16,6 +16,8 @@ import { Input } from '../ui/input';
 import { AnimatePresence, motion } from 'motion/react';
 import { Checkbox } from '../ui/checkbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { FieldGroup, FieldLabel } from '../ui/field';
+import { Switch } from '../ui/switch';
 type ClusterRowType = {
     item: ClusterType;
     handleCluster: (
@@ -301,17 +303,60 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                             placeholder="Ex. Region I Cluster"
                         ></Input>
                     </div>
-                    <div className="col-span-2">
-                        <Label htmlFor="address">Address</Label>
-                        <Input
-                            name="address"
-                            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                handleCluster('address', e.target.value, index)
-                            }
-                            value={item.address}
-                            placeholder="Block/Street/Address"
-                        ></Input>
-                    </div>
+                    <FieldGroup className="mt-2 flex flex-row items-center gap-3">
+                        <FieldLabel>Custom Signatory</FieldLabel>
+                        <Switch
+                            checked={!!item.require_signatory}
+                            onCheckedChange={(e) => {
+                                if (!e) {
+                                    handleCluster('signatory', null, index);
+                                    handleCluster('position', null, index);
+                                }
+                                handleCluster('require_signatory', e, index);
+                            }}
+                        />
+                    </FieldGroup>
+                    {item.require_signatory && (
+                        <>
+                            <div className="col-span-2">
+                                <Label htmlFor="address">Signatory</Label>
+                                <Input
+                                    name="address"
+                                    onChange={(
+                                        e: ChangeEvent<HTMLInputElement>,
+                                    ) =>
+                                        handleCluster(
+                                            'signatory',
+                                            e.target.value,
+                                            index,
+                                        )
+                                    }
+                                    value={item.signatory ? item.signatory : ''}
+                                    placeholder=""
+                                    required
+                                ></Input>
+                            </div>
+                            <div className="col-span-2">
+                                <Label htmlFor="address">Position</Label>
+                                <Input
+                                    name="address"
+                                    onChange={(
+                                        e: ChangeEvent<HTMLInputElement>,
+                                    ) =>
+                                        handleCluster(
+                                            'position',
+                                            e.target.value,
+                                            index,
+                                        )
+                                    }
+                                    value={item.position ? item.position : ''}
+                                    placeholder=""
+                                    required
+                                ></Input>
+                            </div>
+                        </>
+                    )}
+
                     <div className="row mt-1 flex w-full gap-10">
                         <div className="flex flex-col">
                             <Label htmlFor="logo">Municipality Logo</Label>

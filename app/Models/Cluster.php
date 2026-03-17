@@ -19,7 +19,9 @@ class Cluster extends Model
         'barangay',
         'logo',
         'cluster_name',
-        'address'
+        'signatory',
+        'position',
+        'require_signatory'
     ];
     public function Event(): BelongsTo
     {

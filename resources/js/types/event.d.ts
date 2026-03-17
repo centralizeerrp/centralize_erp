@@ -11,7 +11,9 @@ type ClusterType = {
     cluster_name: string;
     facilities?: any[];
     logo: File | null;
-    address: string;
+    signatory: string | null;
+    position: string | null;
+    require_signatory: boolean;
 };
 
 type EventType = {

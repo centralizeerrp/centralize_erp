@@ -8,7 +8,7 @@ export const missingFields = <T extends EventType>(
             : [];
 
     const required_hours =
-        eventData.type === 'Training' ? ['required_hours' as keyof T] : [];
+        eventData.type !== 'Meeting' ? ['required_hours' as keyof T] : [];
 
     if (step === 0) {
         return ['name', 'start_at', 'end_at', 'type', ...exam_type];
@@ -48,7 +48,12 @@ export const missingFields = <T extends EventType>(
     }
 
     if (step === 2) {
-        return ['leader', 'position', ...required_hours];
+        if (eventData.type !== 'Cluster') {
+            return ['leader', 'position', ...required_hours];
+        }
+        if (eventData.type === 'Cluster') {
+            return ['required_hours'];
+        }
     }
     return [];
 };
@@ -64,8 +69,11 @@ export const validateCluster = (
         'cluster_name',
         'facilities',
         'logo',
-        'address',
     ];
+
+    if (cluster.require_signatory) {
+        required.push('signatory', 'position');
+    }
 
     return required.filter((field) => {
         const value = cluster[field];

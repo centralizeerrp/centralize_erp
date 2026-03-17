@@ -84,8 +84,8 @@ class EventController extends Controller
             'start_at' => 'required|string',
             'end_at' => 'required|string',
             'type' => 'required|string',
-            'leader' => 'required|string',
-            'position' => 'required|string',
+            'leader' => 'nullable|string|required_unless:type,Cluster',
+            'position' => 'nullable|string|required_unless:type,Cluster',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'region' => 'string|required',
             'province' => 'string|required',
@@ -102,8 +102,11 @@ class EventController extends Controller
             'clusters.*.barangay' => 'string|required_with:clusters',
             'clusters.*.logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048|required_with:clusters',
             'clusters.*.cluster_name' => 'string|required_with:clusters',
-            'clusters.*.address' => 'string|required_with:clusters',
+
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
+            'clusters.*.require_signatory' => ['required', 'boolean'],
+            'clusters.*.signatory' => 'nullable|string|required_if:clusters.*.require_signatory,1',
+            'clusters.*.position' => 'nullable|string|required_if:clusters.*.require_signatory,1',
 
             // for exams (NOT stored on events table)
             'exam_bank' => 'nullable|string|in:private,lgu,specialized',
@@ -226,9 +229,9 @@ class EventController extends Controller
             'start_at' => 'required|string',
             'end_at' => 'required|string',
             'type' => 'required|string',
-            'leader' => 'required|string',
-            'position' => 'required|string',
-            'logo' => 'nullable',
+            'leader' => 'nullable|string|required_unless:type,Cluster',
+            'position' => 'nullable|string|required_unless:type,Cluster',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'region' => 'string|required',
             'province' => 'string|required',
             'municipality' => 'string|required',
@@ -236,19 +239,19 @@ class EventController extends Controller
             'address' => 'string|required',
             'required_hours' => 'nullable|integer',
 
-
             // clusters
             'clusters' => 'nullable|array',
-            'clusters.*.id' => 'nullable|integer',
             'clusters.*.region' => 'string|required_with:clusters',
             'clusters.*.province' => 'string|required_with:clusters',
             'clusters.*.municipality' => 'string|required_with:clusters',
             'clusters.*.barangay' => 'string|required_with:clusters',
-
             'clusters.*.logo' => 'nullable',
             'clusters.*.cluster_name' => 'string|required_with:clusters',
-            'clusters.*.address' => 'string|required_with:clusters',
+
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
+            'clusters.*.require_signatory' => ['required', 'boolean'],
+            'clusters.*.signatory' => 'nullable|string|required_if:clusters.*.require_signatory,1',
+            'clusters.*.position' => 'nullable|string|required_if:clusters.*.require_signatory,1',
         ]);
 
         $examBank = $request->validate([

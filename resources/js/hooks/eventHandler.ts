@@ -94,7 +94,9 @@ const useEventHandler = () => {
                         cluster_name: '',
                         logo: null,
                         facilities: [],
-                        address: '',
+                        signatory: null,
+                        position: null,
+                        require_signatory: false,
                     },
                 ]);
                 return;
@@ -168,7 +170,16 @@ const useEventHandler = () => {
                         facilities: [...currentCluster, numericValue],
                     };
                 }
+                if (fieldName === 'require_signatory') {
+                    const enabled = Boolean(value);
 
+                    return {
+                        ...cluster,
+                        require_signatory: enabled,
+                        signatory: enabled ? cluster.signatory : null,
+                        position: enabled ? cluster.position : null,
+                    };
+                }
                 return { ...cluster, [fieldName]: value };
             });
 

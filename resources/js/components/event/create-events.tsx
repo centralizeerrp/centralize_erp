@@ -307,41 +307,47 @@ export const CreateEvents = ({
         // STEP 3
         <Card key="step-3">
             <CardContent className="flex flex-col gap-5">
-                <div className="flex flex-col">
-                    <Label htmlFor="leader">Name of Signatory</Label>
-                    <Input
-                        id="leader"
-                        name="leader"
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            onChangeInput(
-                                'leader',
-                                removeEmojis(e.target.value),
-                            )
-                        }
-                        value={event.leader}
-                        required
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                        placeholder="Hon. (Name of the Municipal Head)"
-                    />
-                </div>
+                {event.type !== 'Cluster' && (
+                    <>
+                        <div className="flex flex-col">
+                            <Label htmlFor="leader">Name of Signatory</Label>
+                            <Input
+                                id="leader"
+                                name="leader"
+                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                    onChangeInput(
+                                        'leader',
+                                        removeEmojis(e.target.value),
+                                    )
+                                }
+                                value={event.leader}
+                                required
+                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                placeholder="Hon. (Name of the Municipal Head)"
+                            />
+                        </div>
 
-                <div className="flex flex-col">
-                    <Label htmlFor="position">Position/Designation</Label>
-                    <Input
-                        id="position"
-                        name="position"
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            onChangeInput(
-                                'position',
-                                removeEmojis(e.target.value),
-                            )
-                        }
-                        value={event.position}
-                        required
-                        className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                        placeholder="ex. Mayor/Kagawad/Kapitan"
-                    />
-                </div>
+                        <div className="flex flex-col">
+                            <Label htmlFor="position">
+                                Position/Designation
+                            </Label>
+                            <Input
+                                id="position"
+                                name="position"
+                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                    onChangeInput(
+                                        'position',
+                                        removeEmojis(e.target.value),
+                                    )
+                                }
+                                value={event.position}
+                                required
+                                className="mt-2 rounded border px-2 py-2 shadow-2xs"
+                                placeholder="ex. Mayor/Kagawad/Kapitan"
+                            />
+                        </div>
+                    </>
+                )}
 
                 <div className="flex flex-col">
                     <Label htmlFor="required_hours">
