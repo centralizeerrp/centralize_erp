@@ -44,6 +44,8 @@ type Props = {
 
     assetBaseUrl?: string;
     logoBase64: any;
+    signatory: any;
+    position: any;
 };
 
 // ---------- helpers to prevent "codes" showing in email PDFs ----------
@@ -294,9 +296,9 @@ const styles = StyleSheet.create({
     },
     sigImageSecondary: {
         position: 'absolute',
-        top: -10,
-        height: 54,
-        width: 180,
+        top: -20,
+        height: 64,
+        width: 190,
         objectFit: 'contain',
     },
 
@@ -410,6 +412,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     assetBaseUrl,
     logo,
     logoBase64,
+    signatory,
+    position
 }) => {
     const startDate = new Date(eventData.start_at);
     const endDate = new Date(eventData.end_at);
@@ -605,19 +609,19 @@ const yearSuffix = new Date().getFullYear().toString().slice(-2);
                                 ]}
                             >
                                 <View style={styles.signatoryBox}>
-                                    {!eventData.leader && (
+                                    {!signatory && (
                                         <Image
-                                            style={styles.sigImagePrimary}
+                                            style={styles.sigImageSecondary}
                                             src={esig}
                                         />
                                     )}
                                     <Text style={styles.sigName}>
-                                        {eventData.leader ?? 'Oscar F. Picaso'}
+                                        {signatory ?? 'Oscar F. Picaso'}
                                     </Text>
                                     <Text style={styles.sigTitle}>
-                                        {eventData.position ?? 'President'}
+                                        {signatory ? position : 'President'}
                                     </Text>
-                                    {!eventData.position && (
+                                    {!signatory && (
                                         <Text style={styles.sigOrg}>
                                             Wireless Access for Health
                                         </Text>

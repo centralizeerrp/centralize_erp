@@ -79,6 +79,9 @@ const MedTechCert = ({
             logo={logo}
             logoBase64={logoBase64}
             assetBaseUrl={window.location.origin}
+            signatory={signatories}
+            position={position}
+
         />
     );
 
@@ -395,26 +398,20 @@ const MedTechCert = ({
                                 }`}
                             >
                                 <div className="relative flex w-[250px] flex-col items-center">
-                                    <img
-                                        src="/images/EsigV2.png"
-                                        className={`${
-                                            eventData.leader ? 'hidden' : ''
-                                        } absolute -top-12 z-20 h-20 w-auto scale-[1.3] saturate-[10]`}
-                                        alt="Signature"
-                                    />
+                                
                                     <p className="text-md w-full border-b-2 border-[#2e2a5e] pb-1 text-center font-black whitespace-nowrap text-[#2e2a5e] uppercase">
                                         {signatories ?? 'Oscar F. Picaso'}
                                     </p>
 
                                     <p className="mt-1 text-center text-[10px] leading-tight font-bold uppercase">
-                                        {position ?? 'President'}
+                                        {signatories ? position : 'President'}
                                     </p>
 
                                     {!signatories && (
                                         <img
                                             src="/images/EsigV2.png"
                                             alt=""
-                                            className="absolute bottom-7 h-12 scale-[3.0]"
+                                            className="absolute bottom-7 h-12 scale-[2]"
                                         />
                                     )}
 
@@ -436,7 +433,7 @@ const MedTechCert = ({
                                         <img
                                             src="/images/EsigV2.png"
                                             alt=""
-                                            className="absolute bottom-7 h-12 scale-[2]"
+                                            className="absolute bottom-7 h-12 scale-[2] saturate-[10]"
                                         />
                                         <p className="text-center text-[10px] leading-tight font-bold">
                                             Wireless Access for Health

@@ -84,9 +84,16 @@ class CertificatesController extends Controller
            
 
             $mappedParticipants = $event->participants->map(function ($participant) use ($eventId, $event) {
-                $eventParticipant = EventParticipant::where('participant_id', $participant->id)
+               
+                    if($event->type === 'Cluster'){
+                         $eventParticipant = EventParticipant::with(['cluster'])->where('participant_id', $participant->id)
+                            ->where('event_id', $eventId)
+                            ->first();
+                    }else{
+                         $eventParticipant = EventParticipant::where('participant_id', $participant->id)
                     ->where('event_id', $eventId)
                     ->first();
+                    }
 
                 $cluster = null;
                 $clusterLogo = null;

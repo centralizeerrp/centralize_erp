@@ -65,6 +65,7 @@ import Lottie from 'lottie-react';
 import errorAnimation from '../../lottie/NoResult.json';
 import { route } from 'ziggy-js';
 import { TablePagination } from '@/components/reusable/table-pagination';
+import event from '@/routes/event';
 
 // --- TypeScript Types ---
 type EHRModule = string;
@@ -371,6 +372,23 @@ const Certificates = ({ events, filters }: Props) => {
 
             const eventData = eventInfo;
 
+            let asignatories=null;
+            let position = null;
+
+            if(eventData.type === 'Cluster'){
+                if(participant?.cluster?.require_signatory == 1){
+                     asignatories = participant?.cluster.signatory;
+                     position = participant?.cluster.position;
+                }else{
+                    asignatories= null;
+                    position = null;
+                }
+               
+            }else{
+                asignatories = eventData.signatory;
+                position = eventData.position;
+            }
+
             const resolvedLogo =
                 eventData?.type === 'Cluster'
                     ? participant?.cluster_logo
@@ -406,6 +424,9 @@ const Certificates = ({ events, filters }: Props) => {
                     logo={resolvedLogo}
                     logoBase64={resolvedLogoBase64}
                     assetBaseUrl={window.location.origin}
+                    signatory={asignatories}
+                    position={position}
+
                 />
             );
 
@@ -482,6 +503,8 @@ const Certificates = ({ events, filters }: Props) => {
         .sort();
 
     const list = events?.data ?? [];
+
+    console.log(eventInfo)
 
     return (
         <AppLayout>
@@ -997,7 +1020,12 @@ const Certificates = ({ events, filters }: Props) => {
                                                     </p>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <div className="flex items-center space-x-2">
+
+                                                    {eventInfo.type === 'Cluster' && (!participant.cluster.signatory || participant.cluster.signatory === null || participant.cluster.signatory === '') ?
+                                                        <>  
+                                                            <p className='text-red-500'>No signatory available</p>
+                                                        </>
+                                                    :<div className="flex items-center space-x-2">
                                                         <Switch
                                                             checked={
                                                                 !!includeWAHSignatories[
@@ -1022,7 +1050,8 @@ const Certificates = ({ events, filters }: Props) => {
                                                         <Label className="text-[10px] font-black text-muted-foreground uppercase">
                                                             Include
                                                         </Label>
-                                                    </div>
+                                                    </div>}
+                                                    
                                                 </TableCell>
 
                                                 <TableCell className="px-6 text-right">
