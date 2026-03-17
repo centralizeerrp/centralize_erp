@@ -645,7 +645,7 @@ const yearSuffix = new Date().getFullYear().toString().slice(-2);
                                         </Text>
                                     </View>
 
-                                    //peputness
+                                    
                                 )}
                             </View>
                         </View>
