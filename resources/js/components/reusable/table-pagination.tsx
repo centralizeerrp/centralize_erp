@@ -15,7 +15,6 @@ export const TablePagination = ({ links }: TablePaginationType) => {
         <Pagination className="mt-5">
             <PaginationContent>
                 {links.map((link, index) => {
-                    // Clean label (remove HTML entities)
                     const label = link.label
                         .replace(/&laquo;/g, '«')
                         .replace(/&raquo;/g, '»');
