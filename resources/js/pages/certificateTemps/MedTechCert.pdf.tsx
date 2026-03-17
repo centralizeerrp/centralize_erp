@@ -6,6 +6,7 @@ import {
     Text,
     Image,
     StyleSheet,
+    Font
 } from '@react-pdf/renderer';
 
 type Props = {
@@ -65,6 +66,23 @@ const SAFE = SAFE_MM * MM_TO_PT;
 // Internal padding inside the safe area
 const PADDING = 24;
 
+Font.register({
+    family: "Allura",
+    fonts: [
+        { src: "/fonts/Allura-Regular.ttf" },
+    
+    ]
+});
+
+Font.register({
+    family: "Great Vibes",
+    fonts: [
+        { src: "/fonts/GreatVibes-Regular.ttf", fontWeight: "bold" },
+    
+    ]
+});
+
+
 const styles = StyleSheet.create({
     page: {
         position: 'relative',
@@ -91,6 +109,7 @@ const styles = StyleSheet.create({
         paddingRight: SAFE + PADDING,
         paddingBottom: SAFE + PADDING,
         fontFamily: 'Times-Roman',
+        fontWeight: 800,
     },
 
     headerLogosRow: {
@@ -146,10 +165,11 @@ const styles = StyleSheet.create({
 
     participantName: {
         marginTop: 8,
-        fontSize: 26,
-        fontWeight: 700,
+        fontSize: 30,
+        fontFamily: 'Great Vibes',
+        fontWeight: 900,
         color: '#000',
-        paddingBottom: 3,
+        paddingBottom: 1,
         borderBottomWidth: 2,
         borderBottomColor: '#000',
         alignSelf: 'center',
@@ -220,15 +240,16 @@ const styles = StyleSheet.create({
     // ----------------------------------------
 
     // Place CPD box inside printable area
-    cpdBox: {
-        position: 'absolute',
-        left: 60,
-        bottom: 150,
-        padding: 6,
-    },
+ cpdBox: {
+    position: "absolute",
+    bottom: 50,
+    left: "52%",
+    transform: "translateX(-50%)",
+    padding: 6,
+},
     cpdText: { fontSize: 9.5, fontWeight: 900, color: '#2e2a5e' },
 
-    footerBlock: { marginTop: 10, alignItems: 'center' },
+    footerBlock: { marginTop: 30, alignItems: 'center' },
     hoursLine: {
         fontSize: 9.5,
         fontWeight: 700,

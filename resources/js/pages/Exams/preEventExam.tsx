@@ -99,15 +99,16 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
             </Label>
 
             <RadioGroup
-              className="mt-4 space-y-3"
+              className="mt-4 space-y-2"
               value={answers[q.id]?.toString() ?? ''}
               onValueChange={(value) =>
                 setAnswers((prev) => ({ ...prev, [q.id]: Number(value) }))
               }
             >
               {(q.choices ?? []).map((c) => (
-                <div key={c.id} className="flex items-center gap-3">
+                <div key={c.id} className="flex items-center gap-3 hover:bg-gray-100 p-2 rounded-md">
                   <RadioGroupItem
+                  className='border-3 border-purple-600'
                     value={c.id.toString()}
                     id={`q_${q.id}_c_${c.id}`}
                   />

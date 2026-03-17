@@ -353,7 +353,7 @@ const MedTechCert = ({
                             </ol>
                         )}
 
-                        <div className="flex flex-col items-center">
+                        <div className="flex flex-col items-center mt-5">
                             {isCompleted ? (
                                 <p className="px-10 text-[11px] leading-snug font-bold">
                                     This further certifies that the awardee
@@ -445,7 +445,7 @@ const MedTechCert = ({
                     </div>
 
                     {isCPD && (
-                        <p className="absolute bottom-60 border-2 border-black p-2 text-left font-black text-[#2e2a5e]">
+                        <p className="absolute bottom-50 left-[40%] border-2 border-black p-2 text-left font-black text-[#2e2a5e]">
                             CPD UNITS: {cpdCode}
                         </p>
                     )}

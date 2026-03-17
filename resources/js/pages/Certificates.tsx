@@ -823,7 +823,7 @@ const Certificates = ({ events, filters }: Props) => {
                                     <div
                                         className={`${designationSort === 'all' ? 'hidden' : 'flex flex-col gap-2'}`}
                                     >
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
                                             <Label
                                                 className="text-muted-foreground"
                                                 htmlFor="designationBasedCpdToggle"
@@ -839,11 +839,11 @@ const Certificates = ({ events, filters }: Props) => {
                                                     setDesignationBasedCpdEnabled
                                                 }
                                                 disabled={!isCPD}
-                                                className="data-[state=checked]:bg-emerald-600"
+                                                className="data-[state=checked]:bg-[#46017d] cursor:pointer border-2 border-gray-400"
                                             />
                                         </div>
 
-                                        <div className="flex items-center gap-2">
+                                        <div className={`${designationBasedCpdEnabled ? `flex items-center gap-2 h-[2rem]` : ' h-0'} transition-all transition-duration-300 overflow-hidden`}>
                                             <Label
                                                 className="text-muted-foreground"
                                                 htmlFor="groupCpd"
