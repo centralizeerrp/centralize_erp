@@ -4,6 +4,7 @@ import type { HTMLAttributes } from 'react';
 import type { Appearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
+import { Head } from '@inertiajs/react';
 
 export default function AppearanceToggleTab({
     className = '',
@@ -25,6 +26,7 @@ export default function AppearanceToggleTab({
             )}
             {...props}
         >
+            <Head title="Appearance"></Head>
             {tabs.map(({ value, icon: Icon, label }) => (
                 <button
                     key={value}

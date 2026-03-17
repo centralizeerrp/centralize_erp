@@ -111,13 +111,7 @@ export const ParticipantTable = ({
                                                 className="max-w-55 truncate font-medium"
                                                 title={`${item.participant.last_name}, ${item.participant.first_name} ${item.participant.middle_initial}.`}
                                             >
-                                                {item.participant.last_name},{' '}
-                                                {item.participant.first_name}{' '}
-                                                {
-                                                    item.participant
-                                                        .middle_initial
-                                                }
-                                                .
+                                                {item.participant.full_name}
                                             </div>
                                         </div>
                                     </div>

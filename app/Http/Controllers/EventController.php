@@ -438,12 +438,10 @@ class EventController extends Controller
     public function show(Request $request, $eventId)
     {
         $search = $request->get('search');
-
         $event = Event::with([
             'clusters.facilities',
             'exams'
         ])->findOrFail($eventId);
-
         $hasExam = Exam::where('event_id', $eventId)->exists();
         $exams = Exam::where('event_id', $eventId)->get();
 

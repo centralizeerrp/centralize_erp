@@ -418,7 +418,7 @@ const DataPrivacyModal = ({ isDtsShown, toggleDts }: DataPrivacyModalProps) => {
                                                     <ItemTitle>
                                                         {item.label}
                                                     </ItemTitle>
-                                                    <ItemDescription className="break-words">
+                                                    <ItemDescription className="wrap-break-word">
                                                         {item.value}
                                                     </ItemDescription>
                                                 </ItemContent>
@@ -434,7 +434,7 @@ const DataPrivacyModal = ({ isDtsShown, toggleDts }: DataPrivacyModalProps) => {
                                 <img
                                     src="/images/corseal.png"
                                     alt="COR Seal"
-                                    className="h-auto w-full max-w-[220px] object-contain sm:max-w-[280px]"
+                                    className="h-auto w-full max-w-55 object-contain sm:max-w-70"
                                 />
                             </CardContent>
                         </Card>

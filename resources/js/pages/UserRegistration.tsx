@@ -10,7 +10,7 @@ const UserRegistration = ({ event }: any) => {
 
     const onChangeVal = (
         fieldName: keyof ParticipantType,
-        value: string | number | boolean,
+        value: string | number | boolean | null,
     ) => {
         participantForm.setData(fieldName, value);
     };

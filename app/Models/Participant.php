@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+
 
 class Participant extends Model
 {
@@ -25,6 +25,24 @@ class Participant extends Model
     ];
 
 
+
+    protected $appends = ["full_name"];
+
+
+    // append full_name to be all uppercase
+    public function getFullNameAttribute()
+    {
+        return strtoupper(
+            trim(
+                $this->last_name .
+                    ($this->suffix ? ' ' . $this->suffix : '') .
+                    ', ' .
+                    $this->first_name .
+                    ($this->middle_initial ? ' ' . $this->middle_initial : '')
+            )
+        );
+    }
+
     public function eventParticipant(): HasMany
     {
         return $this->hasMany(EventParticipant::class);
@@ -42,10 +60,4 @@ class Participant extends Model
             ->withPivot('registration_id')
             ->withTimestamps();
     }
-
-    // Diko pa alam ano ginagawa neto, dito muna sha
-    // public function attendances()
-    // {
-    //     return $this->hasManyThrough(Attendance::class, EventParticipant::class, 'participant_id', 'id');
-    // }
 }

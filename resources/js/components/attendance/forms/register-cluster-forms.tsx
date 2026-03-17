@@ -1,7 +1,7 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import { Label } from '@/components/ui/label';
-import { designations, gender, suffix } from '@/constants/constant';
+import { designations, gender, newSuffix, suffix } from '@/constants/constant';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, User } from 'lucide-react';
 import usePageHandler from '@/hooks/usePageHandler';
@@ -30,7 +30,7 @@ type RegisterClusterFormsType = {
     participantForm: InertiaFormProps<ParticipantType>;
     onChangeVal: (
         fieldName: keyof ParticipantType,
-        value: string | number | boolean,
+        value: string | number | boolean | null,
     ) => void;
     type?: 'Add' | 'Register';
 };
@@ -102,7 +102,9 @@ const RegisterClusterForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'first_name',
-                                        allowNameText(e.target.value),
+                                        allowNameText(
+                                            e.target.value.toUpperCase(),
+                                        ),
                                     )
                                 }
                                 required
@@ -123,7 +125,9 @@ const RegisterClusterForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'last_name',
-                                        allowNameText(e.target.value),
+                                        allowNameText(
+                                            e.target.value.toUpperCase(),
+                                        ),
                                     )
                                 }
                                 required
@@ -151,7 +155,9 @@ const RegisterClusterForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'middle_initial',
-                                        allowNameText(e.target.value),
+                                        allowNameText(
+                                            e.target.value.toUpperCase(),
+                                        ),
                                     )
                                 }
                                 required
@@ -162,18 +168,29 @@ const RegisterClusterForms = ({
                         <div className="flex flex-col md:col-span-1">
                             <Label htmlFor="suffix">Suffix</Label>
                             <Select
-                                value={participantForm.data.suffix || ''}
+                                value={
+                                    participantForm.data.suffix ?? '__NONE__'
+                                }
                                 onValueChange={(value) =>
-                                    onChangeVal('suffix', value)
+                                    onChangeVal(
+                                        'suffix',
+                                        value === '__NONE__' ? null : value,
+                                    )
                                 }
                             >
                                 <SelectTrigger className="mt-2 w-full">
-                                    <SelectValue placeholder="Not Applicable" />
+                                    <SelectValue
+                                        placeholder="Not Applicable"
+                                        className="placeholder:truncate"
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {suffix.map((item, index) => (
-                                        <SelectItem key={index} value={item}>
-                                            {item}
+                                    {newSuffix.map((item, index) => (
+                                        <SelectItem
+                                            key={index}
+                                            value={item.value}
+                                        >
+                                            {item.label}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -253,6 +270,7 @@ const RegisterClusterForms = ({
                                 type="text"
                                 inputMode="numeric"
                                 pattern="^(09|9)[0-9]{9}$"
+                                maxLength={11}
                                 placeholder="09"
                                 value={participantForm.data.mobile_number || ''}
                                 onChange={(e) =>
@@ -385,6 +403,7 @@ const RegisterClusterForms = ({
                                         id="prc_license"
                                         name="prc_license"
                                         placeholder="123456"
+                                        maxLength={7}
                                         value={
                                             participantForm.data.prc_license ||
                                             ''

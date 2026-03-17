@@ -1,6 +1,6 @@
 import { type InertiaFormProps } from '@inertiajs/react';
 import { Label } from '@/components/ui/label';
-import { designations, gender, suffix } from '@/constants/constant';
+import { designations, gender, newSuffix } from '@/constants/constant';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -29,7 +29,7 @@ type RegisterClusterForms = {
     event_type: EventTypeSelection;
     onChangeVal: (
         fieldName: keyof ParticipantType,
-        value: string | number | boolean,
+        value: string | number | boolean | null,
     ) => void;
     participantForm: InertiaFormProps<ParticipantType>;
     type?: 'Add' | 'Register';
@@ -83,7 +83,9 @@ const RegisterRegularForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'first_name',
-                                        allowNameText(e.target.value),
+                                        allowNameText(
+                                            e.target.value.toUpperCase(),
+                                        ),
                                     )
                                 }
                                 value={participantForm.data.first_name || ''}
@@ -104,7 +106,9 @@ const RegisterRegularForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'last_name',
-                                        allowNameText(e.target.value),
+                                        allowNameText(
+                                            e.target.value.toUpperCase(),
+                                        ),
                                     )
                                 }
                                 value={participantForm.data.last_name || ''}
@@ -117,7 +121,6 @@ const RegisterRegularForms = ({
                         <div className="flex flex-col">
                             <Label htmlFor="middle_initial">
                                 Middle Initial{' '}
-                                <span className="text-red-500">*</span>
                             </Label>
                             <Input
                                 type="text"
@@ -130,7 +133,9 @@ const RegisterRegularForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'middle_initial',
-                                        allowNameText(e.target.value),
+                                        allowNameText(
+                                            e.target.value.toUpperCase(),
+                                        ),
                                     )
                                 }
                                 value={
@@ -144,16 +149,26 @@ const RegisterRegularForms = ({
                             <Label htmlFor="suffix">Suffix</Label>
                             <Select
                                 name="suffix"
-                                value={participantForm.data.suffix || ''}
-                                onValueChange={(e) => onChangeVal('suffix', e)}
+                                value={
+                                    participantForm.data.suffix ?? '__NONE__'
+                                }
+                                onValueChange={(e) =>
+                                    onChangeVal(
+                                        'suffix',
+                                        e === '__NONE__' ? null : e,
+                                    )
+                                }
                             >
                                 <SelectTrigger className="mt-2 w-full truncate">
                                     <SelectValue placeholder="Select Suffix" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {suffix.map((item, index) => (
-                                        <SelectItem key={index} value={item}>
-                                            {item}
+                                    {newSuffix.map((item, index) => (
+                                        <SelectItem
+                                            key={index}
+                                            value={item.value}
+                                        >
+                                            {item.label}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -316,7 +331,7 @@ const RegisterRegularForms = ({
                                             participantForm.data.prc_license ||
                                             ''
                                         }
-                                        placeholder="123456"
+                                        maxLength={7}
                                         id="prc_license"
                                         name="prc_license"
                                         onChange={(e) =>

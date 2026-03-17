@@ -60,13 +60,13 @@ const usePageHandler = ({
         () => ({
             first_name: participantForm.data.first_name,
             last_name: participantForm.data.last_name,
-            middle_initial: participantForm.data.middle_initial,
+
             birthday: participantForm.data.birthday,
         }),
         [
             participantForm.data.first_name,
             participantForm.data.last_name,
-            participantForm.data.middle_initial,
+
             participantForm.data.birthday,
         ],
     );

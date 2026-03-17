@@ -102,11 +102,10 @@ const AttendanceModal = ({
                         min={0}
                         max={8}
                         required
-                        placeholder="Number of hours attended (Max: 8)"
+                        placeholder="Number of hours attended"
                         type="number"
                         value={updateAttendance.data.hours_attended || ''}
                         onChange={(e) => {
-                            if (Number(e.target.value) > 8) return;
                             updateAttendance.setData(
                                 'hours_attended',
                                 Number(e.target.value),

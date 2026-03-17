@@ -58,7 +58,20 @@ export const suffix = [
     'VIII',
 ] as const;
 
-export const gender = ['Male', 'Female', 'Others'] as const;
+export const newSuffix = [
+    { label: 'N/A', value: '__NONE__' },
+    { label: 'Sr.', value: 'Sr.' },
+    { label: 'Jr.', value: 'Jr.' },
+    { label: 'II', value: 'II' },
+    { label: 'III', value: 'III' },
+    { label: 'IV', value: 'IV' },
+    { label: 'V', value: 'V' },
+    { label: 'VI', value: 'VI' },
+    { label: 'VII', value: 'VII' },
+    { label: 'VIII', value: 'VIII' },
+];
+
+export const gender = ['Male', 'Female'] as const;
 
 export const designations = [
     'Barangay Health Worker',
@@ -96,7 +109,7 @@ export const personalDataCollectedWithIcons: {
     { label: 'Middle Initial', icon: Type },
     { label: 'Last Name', icon: User },
     { label: 'Suffix', icon: BadgeInfo },
-    { label: 'Age', icon: Calendar },
+    { label: 'Birthday', icon: Calendar },
     { label: 'Gender', icon: VenusAndMars },
     { label: 'Mobile Number', icon: Phone },
     { label: 'Email Address', icon: Mail },
