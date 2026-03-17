@@ -1,6 +1,7 @@
 /* eslint-disable no-empty */
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import emailjs from "@emailjs/browser";
 import wah from "../../Icons/WAHICON.png";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -15,6 +16,9 @@ import {
   ChevronDown,
   ShieldCheck,
   Archive,
+  Mail,
+  Send,
+  Calendar,
 } from "lucide-react";
 import { db } from "../../lib/firebase";
 import {
@@ -51,6 +55,168 @@ const AdminDashboard = () => {
   const [isAddNotes, setIsAddNotes] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [noteText, setNoteText] = useState("");
+
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isEmailSelfModalOpen, setIsEmailSelfModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
+
+  const fetchEmployeeEmails = async () => {
+    try {
+      const employeesRef = collection(db, "employees");
+      const q = query(employeesRef, where("role", "==", "Employee"));
+      const querySnapshot = await getDocs(q);
+      const employeeEmails = querySnapshot.docs.map((doc) => doc.data().email);
+      console.log("Found Employee Emails:", employeeEmails);
+      return employeeEmails;
+    } catch (error) {
+      console.error("Error fetching employee emails:", error);
+      return [];
+    }
+  };
+
+  const fetchSupervisorEmails = async () => {
+    try {
+      const employeesRef = collection(db, "employees");
+      const q = query(employeesRef, where("role", "==", "Supervisor"));
+      const querySnapshot = await getDocs(q);
+      const employeeEmails = querySnapshot.docs.map((doc) => doc.data().email);
+      console.log("Found Supervisor Emails:", employeeEmails);
+      return employeeEmails;
+    } catch (error) {
+      console.error("Error fetching employee emails:", error);
+      return [];
+    }
+  };
+
+  const [employeeEmails, setEmployeeEmails] = useState([]);
+  const [supervisorEmails, setSupervisorEmails] = useState([]);
+
+  useEffect(() => {
+    const loadEmails = async () => {
+      const ems = await fetchEmployeeEmails();
+      const sups = await fetchSupervisorEmails();
+      setEmployeeEmails(ems);
+      setSupervisorEmails(sups);
+    };
+    loadEmails();
+  }, []);
+
+  const [evalData, setEvalData] = useState({
+    rankAndFile1: "",
+    rankAndFile2: "",
+    supervisor: "",
+    deadline: "",
+  });
+
+  const handleSendSelfAssessment = () => {
+    if (!selectedUser?.email) {
+      addToast("No recipient selected.", "error");
+      return;
+    }
+
+    setIsSendingEmail(true);
+
+    const templateParams = {
+      name: selectedUser.name,
+      email: selectedUser.email,
+      title: "Self-Assessment Request",
+      message:
+        "Happy WAHnniversary! Please take a moment to fill out your self-assessment form for this year. Your insights and reflections are incredibly valuable for us to gauge your professional development and achievements.",
+    };
+
+    emailjs
+      .send(
+        "service_uamxqep",
+        "template_u91qv2o",
+        templateParams,
+        "PFAxu0YrX0eV67LD3",
+      )
+      .then(() => {
+        addToast("Self-assessment email sent!", "success");
+        setIsEmailSelfModalOpen(false);
+      })
+      .catch((error) => {
+        console.error("Email Error:", error);
+        addToast("Failed to send request.", "error");
+      })
+      .finally(() => {
+        setIsSendingEmail(false);
+      });
+  };
+
+  const handleSendEmail = () => {
+    if (
+      !evalData.rankAndFile1 ||
+      !evalData.rankAndFile2 ||
+      !evalData.supervisor ||
+      !evalData.deadline
+    ) {
+      addToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const recipients = [
+      { label: "Rank & File 1", email: evalData.rankAndFile1 },
+      { label: "Rank & File 2", email: evalData.rankAndFile2 },
+      { label: "Supervisor", email: evalData.supervisor },
+    ];
+
+    for (const item of recipients) {
+      if (!isValidEmail(item.email)) {
+        addToast(`"${item.email}" is not a valid email address.`, "error");
+        return;
+      }
+    }
+
+    setIsSendingEmail(true);
+
+    const formattedDeadline = new Date(evalData.deadline).toLocaleDateString(
+      "en-US",
+      {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      },
+    );
+
+    const emailRequests = recipients.map((person) => {
+      const templateParams = {
+        email: person.email,
+        name: "info@wah.ph",
+        employeename: selectedUser?.name || "the employee",
+        deadline: formattedDeadline,
+        title: "WAH Evaluation",
+      };
+
+      return emailjs.send(
+        "service_uamxqep",
+        "template_9c57p59",
+        templateParams,
+        "PFAxu0YrX0eV67LD3",
+      );
+    });
+
+    Promise.all(emailRequests)
+      .then(() => {
+        addToast("All evaluation emails sent successfully!", "success");
+        setIsEmailModalOpen(false);
+        setEvalData({
+          rankAndFile1: "",
+          rankAndFile2: "",
+          supervisor: "",
+          deadline: "",
+        });
+      })
+      .catch((error) => {
+        console.error("Email send error:", error);
+        addToast("One or more emails failed to send.", "error");
+      })
+      .finally(() => {
+        setIsSendingEmail(false);
+      });
+  };
 
   const openNotesModal = (record) => {
     setSelectedRecord(record);
@@ -732,6 +898,7 @@ const AdminDashboard = () => {
     dateHired: "",
     position: "",
     role: "",
+    email: "",
   });
 
   const generatedPassword = useMemo(() => {
@@ -801,6 +968,7 @@ const AdminDashboard = () => {
         role: regData.role,
         password: securedPassword,
         isActive: true,
+        email: regData.email,
         dateHired: regData.dateHired,
         createdAt: serverTimestamp(),
       };
@@ -819,6 +987,7 @@ const AdminDashboard = () => {
         dateHired: "",
         position: "",
         role: "Employee",
+        email: "",
       });
       setIsCreateAccountOpen(false);
     } catch (err) {
@@ -838,6 +1007,7 @@ const AdminDashboard = () => {
     if (!regData.dateHired) errors.dateHired = "Date hired is required";
     if (!regData.department) errors.department = "Department is required";
     if (!regData.position) errors.position = "Position is required";
+    if (!regData.email) errors.email = "Email is required";
     if (!regData.username) errors.username = "Username is required";
     if (!regData.role) errors.role = "Role is required";
 
@@ -1207,17 +1377,36 @@ const AdminDashboard = () => {
                           </div>
                         </td>
                         <td className="px-6 py-4 text-center">
-                          <button
-                            onClick={() => handleDownloadPDF(user.name)}
-                            disabled={!isFullyEvaluated}
-                            className={`px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all ${
-                              !isFullyEvaluated
-                                ? "bg-gray-400 cursor-not-allowed opacity-50 text-white"
-                                : "bg-red-600 hover:bg-red-700 text-white"
-                            }`}
-                          >
-                            <Download size={12} /> PDF
-                          </button>
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => handleDownloadPDF(user.name)}
+                              disabled={!isFullyEvaluated}
+                              className={`px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all ${
+                                !isFullyEvaluated
+                                  ? "bg-gray-400 cursor-not-allowed opacity-50 text-white"
+                                  : "bg-red-600 hover:bg-red-700 text-white"
+                              }`}
+                            >
+                              <Download size={12} /> PDF
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setSelectedUser(user);
+                                setIsEmailModalOpen(true);
+                              }}
+                              className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all"
+                            >
+                              <Mail size={12} /> Email
+                            </button>
+
+                            <button
+                              onClick={() => setIsEmailSelfModalOpen(true)}
+                              className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all"
+                            >
+                              <Mail size={12} /> Self Evaluation
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1377,6 +1566,95 @@ const AdminDashboard = () => {
           </div>
         </div>
       </main>
+
+      {isEmailSelfModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm bg-slate-900/60 transition-all duration-300">
+          <div className="bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] w-full max-w-md overflow-hidden transform transition-all">
+            {/* Header with Dark Purple Theme */}
+            <div className="px-6 py-7 border-b border-purple-900/10 flex justify-between items-center bg-[#512D6D]">
+              <div>
+                <h3 className="text-xl font-black text-white tracking-tight leading-tight">
+                  Self-Evaluation
+                </h3>
+                <p className="text-[10px] text-purple-200 font-bold uppercase tracking-[0.15em]">
+                  Recipient: {selectedUser?.name || "Selected Personnel"}
+                </p>
+              </div>
+              <button
+                onClick={() => setIsEmailSelfModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+              >
+                <X size={20} strokeWidth={3} />
+              </button>
+            </div>
+
+            <div className="p-7 space-y-6">
+              {/* Email Display (Read-only) */}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-black text-[#512D6D] uppercase tracking-widest ml-1">
+                  Email to be sent <span className="text-red-500">*</span>
+                </label>
+                <div className="relative group">
+                  <Mail
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={16}
+                  />
+                  <input
+                    type="text"
+                    readOnly
+                    value={selectedUser?.email || "No email provided"}
+                    className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm text-gray-500 font-bold outline-none cursor-not-allowed italic shadow-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Message Preview Box */}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-black text-[#512D6D] uppercase tracking-widest ml-1">
+                  Message Preview
+                </label>
+                <div className="p-4 bg-gray-50/80 rounded-2xl border border-gray-200 text-xs text-gray-600 leading-relaxed shadow-inner">
+                  <p className="font-bold text-[#512D6D] mb-1">
+                    Happy WAHnniversary!
+                  </p>
+                  Please take a moment to fill out your self-assessment form for
+                  this year. Your insights and reflections are incredibly
+                  valuable for us...
+                </div>
+              </div>
+            </div>
+
+            {/* Footer Buttons */}
+            <div className="px-7 py-6 bg-gray-50/50 border-t border-gray-100 flex gap-4">
+              <button
+                onClick={() => setIsEmailSelfModalOpen(false)}
+                className="flex-1 px-4 py-3 text-gray-500 font-black text-xs uppercase tracking-widest hover:bg-gray-200 rounded-2xl transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSendSelfAssessment}
+                disabled={isSendingEmail}
+                className={`flex-1 px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 
+            ${
+              isSendingEmail
+                ? "bg-gray-400 cursor-not-allowed text-white"
+                : "bg-[#282C35] text-white hover:bg-black"
+            }`}
+              >
+                {isSendingEmail ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  "Send Email"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isAddNotes && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
@@ -1691,6 +1969,35 @@ const AdminDashboard = () => {
               <div className="space-y-1">
                 <label
                   className={`text-[10px] font-black uppercase ml-1 ${
+                    formErrors.email ? "text-red-500" : "text-gray-400"
+                  }`}
+                >
+                  Email<span className="text-red-500 ml-1">*</span>
+                </label>
+
+                <input
+                  maxLength={50}
+                  type="email"
+                  placeholder="Email"
+                  value={regData.email}
+                  onChange={(e) => {
+                    setRegData({ ...regData, email: e.target.value });
+
+                    if (formErrors.email) {
+                      setFormErrors({ ...formErrors, email: null });
+                    }
+                  }}
+                  className={`w-full border p-2 rounded-xl outline-none text-sm font-mono font-bold transition-all ${
+                    formErrors.email
+                      ? "border-red-500  focus:border-red-600"
+                      : "border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  }`}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  className={`text-[10px] font-black uppercase ml-1 ${
                     formErrors.username ? "text-red-500" : "text-gray-400"
                   }`}
                 >
@@ -1869,6 +2176,167 @@ const AdminDashboard = () => {
           </div>
         ))}
       </div>
+
+      {isEmailModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm bg-slate-900/60 transition-all duration-300">
+          <datalist id="employee-suggestions">
+            {employeeEmails.map((email, index) => (
+              <option key={index} value={email} />
+            ))}
+          </datalist>
+
+          <datalist id="supervisor-suggestions">
+            {supervisorEmails.map((email, index) => (
+              <option key={index} value={email} />
+            ))}
+          </datalist>
+          <div className="bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] w-full max-w-md overflow-hidden transform transition-all">
+            <div className="px-6 py-7 border-b border-purple-900/10 flex justify-between items-center bg-[#512D6D]">
+              <div>
+                <h3 className="text-xl font-black text-white tracking-tight leading-tight">
+                  Evaluation
+                </h3>
+                <p className="text-[10px] text-purple-200 font-bold uppercase tracking-[0.15em]">
+                  Selected Employee:{" "}
+                  {selectedUser?.name || "Selected Personnel"}
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setIsEmailModalOpen(false);
+                  setEvalData({
+                    rankAndFile1: "",
+                    rankAndFile2: "",
+                    supervisor: "",
+                    deadline: "",
+                  });
+                }}
+                className="p-1.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+              >
+                <X size={20} strokeWidth={3} />
+              </button>
+            </div>
+
+            <div className="p-7 space-y-6">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-black text-[#512D6D] uppercase tracking-widest ml-1">
+                  Rank & File <span className="text-red-500">*</span>
+                </label>
+                <div className="relative group mb-3">
+                  <Mail
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={16}
+                  />
+                  <input
+                    type="email"
+                    list="employee-suggestions"
+                    placeholder="Employee email 1"
+                    value={evalData.rankAndFile1}
+                    onChange={(e) =>
+                      setEvalData({ ...evalData, rankAndFile1: e.target.value })
+                    }
+                    className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 font-bold focus:ring-4 focus:ring-purple-500/5 focus:border-[#512D6D] outline-none transition-all shadow-sm"
+                  />
+                </div>
+
+                <div className="relative group">
+                  <Mail
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={16}
+                  />
+                  <input
+                    type="email"
+                    list="employee-suggestions"
+                    placeholder="Employee email 2"
+                    value={evalData.rankAndFile2}
+                    onChange={(e) =>
+                      setEvalData({ ...evalData, rankAndFile2: e.target.value })
+                    }
+                    className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 font-bold focus:ring-4 focus:ring-purple-500/5 focus:border-[#512D6D] outline-none transition-all shadow-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-black text-[#512D6D] uppercase tracking-widest ml-1">
+                  Supervisory <span className="text-red-500">*</span>
+                </label>
+                <div className="relative group">
+                  <Mail
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={16}
+                  />
+                  <input
+                    type="email"
+                    list="supervisor-suggestions"
+                    placeholder="Supervisor email"
+                    value={evalData.supervisor}
+                    onChange={(e) =>
+                      setEvalData({ ...evalData, supervisor: e.target.value })
+                    }
+                    className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 font-bold focus:ring-4 focus:ring-purple-500/5 focus:border-[#512D6D] outline-none transition-all shadow-sm"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-black text-[#512D6D] uppercase tracking-widest ml-1">
+                  Deadline Date <span className="text-red-500">*</span>
+                </label>
+                <div className="relative group">
+                  <Calendar
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#512D6D] transition-colors"
+                    size={16}
+                  />
+                  <input
+                    type="date"
+                    value={evalData.deadline}
+                    onChange={(e) =>
+                      setEvalData({ ...evalData, deadline: e.target.value })
+                    }
+                    className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 font-bold focus:ring-4 focus:ring-purple-500/5 focus:border-[#512D6D] outline-none transition-all shadow-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="px-7 py-6 bg-gray-50/50 border-t border-gray-100 flex gap-4">
+              <button
+                onClick={() => {
+                  setIsEmailModalOpen(false);
+                  setEvalData({
+                    rankAndFile1: "",
+                    rankAndFile2: "",
+                    supervisor: "",
+                    deadline: "",
+                  });
+                }}
+                className="flex-1 px-4 py-3 text-gray-500 font-black text-xs uppercase tracking-widest hover:bg-gray-200 rounded-2xl transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSendEmail}
+                disabled={isSendingEmail}
+                className={`flex-1 px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 
+    ${
+      isSendingEmail
+        ? "bg-gray-400 cursor-not-allowed text-white"
+        : "bg-[#282C35] text-white hover:bg-black"
+    }`}
+              >
+                {isSendingEmail ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  "Send Email"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isRegisterConfirmOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">

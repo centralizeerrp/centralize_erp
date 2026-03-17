@@ -111,6 +111,7 @@ const AccountManagement = () => {
         isActive: true,
         dateHired: regData.dateHired,
         createdAt: serverTimestamp(),
+        email: regData.email,
       };
 
       await addDoc(collection(db, "employees"), docData);
@@ -127,6 +128,7 @@ const AccountManagement = () => {
         dateHired: "",
         position: "",
         role: "Employee",
+        email: "",
       });
       setIsCreateAccountOpen(false);
     } catch (err) {
@@ -161,6 +163,7 @@ const AccountManagement = () => {
         position: editingUser.position,
         role: editingUser.role,
         username: editingUser.username,
+        email: editingUser.email,
       };
       if (isChangingPassword && editingUser.password.trim() !== "") {
         if (editingUser.password.length < 6) {
@@ -199,6 +202,7 @@ const AccountManagement = () => {
     dateHired: "",
     position: "",
     role: "",
+    email: "",
   });
 
   const generatedPassword = useMemo(() => {
@@ -216,6 +220,7 @@ const AccountManagement = () => {
     if (!regData.dateHired) errors.dateHired = "Date hired is required";
     if (!regData.department) errors.department = "Department is required";
     if (!regData.position) errors.position = "Position is required";
+    if (!regData.email) errors.email = "Email is required";
     if (!regData.username) errors.username = "Username is required";
     if (!regData.role) errors.role = "Role is required";
 
@@ -680,7 +685,6 @@ const AccountManagement = () => {
                     maxLength="1"
                     value={regData.middleInitial}
                     onChange={(e) => {
-                      // Regex: Replace anything that is NOT a letter with an empty string
                       const value = e.target.value.replace(/[^a-zA-Z]/g, "");
                       setRegData({
                         ...regData,
@@ -854,6 +858,35 @@ const AccountManagement = () => {
               <div className="space-y-1">
                 <label
                   className={`text-[10px] font-black uppercase ml-1 ${
+                    formErrors.email ? "text-red-500" : "text-gray-400"
+                  }`}
+                >
+                  Email<span className="text-red-500 ml-1">*</span>
+                </label>
+
+                <input
+                  maxLength={50}
+                  type="email"
+                  placeholder="Email"
+                  value={regData.email}
+                  onChange={(e) => {
+                    setRegData({ ...regData, email: e.target.value });
+
+                    if (formErrors.email) {
+                      setFormErrors({ ...formErrors, email: null });
+                    }
+                  }}
+                  className={`w-full border p-2 rounded-xl outline-none text-sm font-mono font-bold transition-all ${
+                    formErrors.email
+                      ? "border-red-500  focus:border-red-600"
+                      : "border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  }`}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  className={`text-[10px] font-black uppercase ml-1 ${
                     formErrors.username ? "text-red-500" : "text-gray-400"
                   }`}
                 >
@@ -968,7 +1001,6 @@ const AccountManagement = () => {
           </div>
         </div>
       )}
-      {/* SAVE CONFIRMATION MODAL */}
       {isSaveModalOpen && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white rounded-[2rem] w-full max-w-sm overflow-hidden shadow-2xl animate-in zoom-in duration-200">
@@ -1072,7 +1104,24 @@ const AccountManagement = () => {
                 />
               </div>
 
-              {/* READ ONLY SECTION */}
+              <div className="col-span-2 space-y-1">
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-1">
+                  Email
+                </label>
+                <input
+                  placeholder="Email"
+                  type="email"
+                  value={editingUser.email || ""}
+                  onChange={(e) =>
+                    setEditingUser({
+                      ...editingUser,
+                      email: e.target.value,
+                    })
+                  }
+                  className="w-full bg-white border-2 border-black-100 p-2.5 rounded-xl font-mono font-bold focus:border-black-500 focus:bg-white outline-none transition-all"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1 ">
                   <label className="text-[10px] font-black text-gray-400 uppercase ml-1">
