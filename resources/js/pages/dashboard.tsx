@@ -2,7 +2,13 @@ import { Head } from '@inertiajs/react';
 
 import AppLayout from '@/layouts/app-layout';
 
-import { CalendarDays, Clock3, PlayCircle, Users } from 'lucide-react';
+import {
+    Activity,
+    CalendarDays,
+    Clock3,
+    PlayCircle,
+    Users,
+} from 'lucide-react';
 
 import { Header } from '@/components/reusable/header';
 import { StatCard } from '@/components/dashboard/stat-card';
@@ -51,6 +57,7 @@ const Dashboard = ({ countInfo, recentActivities }: DashboardProps) => {
                     label="Dashboard"
                     description=" Get a quick overview of events, participants, and
                             recent activity."
+                    mainIcon={Activity}
                 ></Header>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">

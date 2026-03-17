@@ -23,7 +23,7 @@ import Lottie from 'lottie-react';
 import errorAnimation from '../../../lottie/NoResult.json';
 
 interface ListTableProps {
-    eventsList: EventListType[];
+    eventsList: SearchEventItemType[];
     actionType: 'Attendance' | 'Events';
 }
 
@@ -69,7 +69,7 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                     </TableHeader>
 
                     <TableBody>
-                        {eventsList.map((item: EventListType) => (
+                        {eventsList.map((item) => (
                             <TableRow
                                 key={item.id}
                                 className="transition-colors hover:bg-accent/40"
@@ -120,7 +120,9 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                                 <TableCell>
                                     <div
                                         className="max-w-60 truncate text-sm text-muted-foreground"
-                                        title={item.facility}
+                                        title={
+                                            item.facility ? item.facility : ''
+                                        }
                                     >
                                         {item.type === 'Cluster' ? (
                                             <div className="space-y-1">

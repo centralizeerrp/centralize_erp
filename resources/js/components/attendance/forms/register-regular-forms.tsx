@@ -83,9 +83,7 @@ const RegisterRegularForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'first_name',
-                                        allowNameText(
-                                            e.target.value.toUpperCase(),
-                                        ),
+                                        allowNameText(e.target.value),
                                     )
                                 }
                                 value={participantForm.data.first_name || ''}
@@ -106,9 +104,7 @@ const RegisterRegularForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'last_name',
-                                        allowNameText(
-                                            e.target.value.toUpperCase(),
-                                        ),
+                                        allowNameText(e.target.value),
                                     )
                                 }
                                 value={participantForm.data.last_name || ''}

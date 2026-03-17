@@ -32,9 +32,8 @@ class EventController extends Controller
         $filterBy = $request->get("filterBy", "All");
         $statusBy = $request->get("statusBy", "All");
 
-        $events = Event::with([
+        $events = Event::select(['id', 'name', 'start_at', 'end_at', 'type', 'facility'])->with([
             'clusters:id,event_id,cluster_name',
-            'exams:id,event_id,exam_type,isActive'
         ])
             ->when($filterBy !== "All", function ($qq) use ($filterBy) {
                 $qq->where("type", $filterBy);

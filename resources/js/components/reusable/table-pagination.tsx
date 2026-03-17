@@ -7,11 +7,7 @@ import {
 } from '@/components/ui/pagination';
 
 type TablePaginationType = {
-    links: {
-        url: string | null;
-        active: boolean;
-        label: string;
-    }[];
+    links: PaginationLink[];
 };
 
 export const TablePagination = ({ links }: TablePaginationType) => {

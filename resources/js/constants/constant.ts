@@ -152,3 +152,24 @@ export const dataProtectionOfficerDetails = [
         value: '2nd Floor Diwa ng Tarlac Building, San Vicente, Tarlac City, 2300',
     },
 ] as const;
+
+export const EVENT_TYPE_OPTIONS = [
+    'All',
+    'Training',
+    'Workshop',
+    'Meeting',
+    'Cluster',
+] as const;
+
+export const STATUS_OPTIONS = [
+    'All',
+    'Upcoming',
+    'Finished',
+    'Ongoing',
+] as const;
+
+export const defaultFilters: FilterType = {
+    search: '',
+    filterBy: 'All',
+    statusBy: 'All',
+};

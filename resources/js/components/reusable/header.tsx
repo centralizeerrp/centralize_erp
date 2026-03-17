@@ -5,11 +5,12 @@ import { MiniBadge } from './mini-badge';
 import { ForwardRefExoticComponent } from 'react';
 
 type HeaderProps = {
-    length: number;
+    length?: number;
     label: string;
     description: string;
     subHeader: boolean;
     subHeaderIcon?: ForwardRefExoticComponent<LucideProps>;
+    mainIcon?: ForwardRefExoticComponent<LucideProps>;
 };
 
 export const Header = ({
@@ -18,14 +19,16 @@ export const Header = ({
     description,
     subHeader,
     subHeaderIcon,
+    mainIcon,
 }: HeaderProps) => {
     const SubIcon = subHeaderIcon;
+    const MainIcon = mainIcon;
     return (
         <CardHeader className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                    {!subHeader && (
-                        <ActivityIcon className="h-6 w-6 text-primary" />
+                    {!subHeader && MainIcon && (
+                        <MainIcon className="h-6 w-6 text-primary" />
                     )}
 
                     {subHeader && SubIcon ? (
@@ -41,7 +44,10 @@ export const Header = ({
                 </div>
                 <CardDescription>{description}</CardDescription>
             </div>
-            <MiniBadge>{length} recent items</MiniBadge>
+
+            {typeof length === 'number' && length > 0 && (
+                <MiniBadge>{length} recent items</MiniBadge>
+            )}
         </CardHeader>
     );
 };

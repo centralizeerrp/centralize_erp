@@ -102,9 +102,7 @@ const RegisterClusterForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'first_name',
-                                        allowNameText(
-                                            e.target.value.toUpperCase(),
-                                        ),
+                                        allowNameText(e.target.value),
                                     )
                                 }
                                 required
@@ -125,9 +123,7 @@ const RegisterClusterForms = ({
                                 onChange={(e) =>
                                     onChangeVal(
                                         'last_name',
-                                        allowNameText(
-                                            e.target.value.toUpperCase(),
-                                        ),
+                                        allowNameText(e.target.value),
                                     )
                                 }
                                 required
