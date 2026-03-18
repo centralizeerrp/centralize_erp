@@ -32,6 +32,7 @@ import {
   doc,
   updateDoc,
   serverTimestamp,
+  writeBatch,
 } from "firebase/firestore";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -60,6 +61,30 @@ const AdminDashboard = () => {
   const [isEmailSelfModalOpen, setIsEmailSelfModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [isSendingEmail, setIsSendingEmail] = useState(false);
+
+  const [isRequestsModalOpen, setIsRequestsModalOpen] = useState(false);
+  const [evaluationRequests, setEvaluationRequests] = useState([]);
+
+  useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        const querySnapshot = await getDocs(
+          collection(db, "evaluation_requests"),
+        );
+        const docs = querySnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setEvaluationRequests(docs);
+      } catch (error) {
+        console.error("Error fetching evaluation requests:", error);
+      }
+    };
+
+    fetchRequests();
+  }, [isRequestsModalOpen]); // Re-fetch when the modal opens to get fresh data
+
+  const [statusFilter, setStatusFilter] = useState("All");
 
   const fetchEmployeeEmails = async () => {
     try {
@@ -145,7 +170,7 @@ const AdminDashboard = () => {
       });
   };
 
-  const handleSendEmail = () => {
+  const handleSendEmail = async () => {
     if (
       !evalData.rankAndFile1 ||
       !evalData.rankAndFile2 ||
@@ -198,24 +223,37 @@ const AdminDashboard = () => {
       );
     });
 
-    Promise.all(emailRequests)
-      .then(() => {
-        addToast("All evaluation emails sent successfully!", "success");
-        setIsEmailModalOpen(false);
-        setEvalData({
-          rankAndFile1: "",
-          rankAndFile2: "",
-          supervisor: "",
-          deadline: "",
-        });
-      })
-      .catch((error) => {
-        console.error("Email send error:", error);
-        addToast("One or more emails failed to send.", "error");
-      })
-      .finally(() => {
-        setIsSendingEmail(false);
+    try {
+      await Promise.all(emailRequests);
+
+      await addDoc(collection(db, "evaluation_requests"), {
+        employeeId: selectedUser?.employeeId || "N/A",
+        employeeName: selectedUser?.name || "N/A",
+        evaluators: {
+          rankAndFile1: evalData.rankAndFile1,
+          rankAndFile2: evalData.rankAndFile2,
+          supervisor: evalData.supervisor,
+        },
+        deadline: evalData.deadline,
+        status: "Sent",
+        createdAt: serverTimestamp(),
       });
+
+      addToast("Emails sent and record saved successfully!", "success");
+
+      setIsEmailModalOpen(false);
+      setEvalData({
+        rankAndFile1: "",
+        rankAndFile2: "",
+        supervisor: "",
+        deadline: "",
+      });
+    } catch (error) {
+      console.error("Operation failed:", error);
+      addToast("An error occurred. Please check logs.", "error");
+    } finally {
+      setIsSendingEmail(false);
+    }
   };
 
   const openNotesModal = (record) => {
@@ -404,22 +442,33 @@ const AdminDashboard = () => {
 
         if (!sourceCollection || !targetCollection) return;
 
-        const archiveData = {
+        const { id, ...dataToSave } = {
           ...record,
           archivedAt: serverTimestamp(),
           originalCollection: sourceCollection,
         };
 
-        const { id, ...dataToSave } = archiveData;
-
         await addDoc(collection(db, targetCollection), dataToSave);
         await deleteDoc(doc(db, sourceCollection, record.id));
+
+        const requestsRef = collection(db, "evaluation_requests");
+        const q = query(
+          requestsRef,
+          where("employeeName", "==", record.evaluated || record.name),
+        );
+
+        const querySnapshot = await getDocs(q);
+        const deleteRequestPromises = querySnapshot.docs.map((requestDoc) =>
+          deleteDoc(doc(db, "evaluation_requests", requestDoc.id)),
+        );
+
+        await Promise.all(deleteRequestPromises);
       });
 
       await Promise.all(archivePromises);
 
       addToast(
-        `Successfully archived ${filteredData.length} records`,
+        `Successfully archived ${filteredData.length} records and cleared pending requests.`,
         "success",
       );
 
@@ -1042,20 +1091,39 @@ const AdminDashboard = () => {
     }
   };
   const filteredUsers = useMemo(() => {
+    const currentMonth = new Date().getMonth();
+
     return users.filter((u) => {
+      // 1. Basic Exclusions
       if (u.role === "Admin") return false;
 
+      // 2. Search & Role Logic
       const fullName = (u.name || "").toLowerCase();
       const empId = (u.employeeId || "").toLowerCase();
       const search = overallSearchQuery.toLowerCase();
 
+      const matchesSearch = fullName.includes(search) || empId.includes(search);
       const matchesRole =
         overallRoleFilter === "All" || u.role === overallRoleFilter;
-      const matchesSearch = fullName.includes(search) || empId.includes(search);
 
-      return matchesRole && matchesSearch;
+      let matchesStatus = true;
+      if (statusFilter === "Due") {
+        const hireDate = u.dateHired ? new Date(u.dateHired) : null;
+        const isAnniversaryMonth =
+          hireDate && hireDate.getMonth() === currentMonth;
+
+        const evalCount = evaluations.filter(
+          (ev) =>
+            ev.evaluated?.trim().toLowerCase() ===
+              u.name?.trim().toLowerCase() && ev.category !== "Self Evaluation",
+        ).length;
+
+        matchesStatus = isAnniversaryMonth && evalCount < 3;
+      }
+
+      return matchesSearch && matchesRole && matchesStatus;
     });
-  }, [users, overallSearchQuery, overallRoleFilter]);
+  }, [users, overallSearchQuery, overallRoleFilter, statusFilter, evaluations]);
 
   const calculateWeightedScore = (employeeName, allEvaluations) => {
     const relevantEvals = allEvaluations.filter(
@@ -1260,11 +1328,39 @@ const AdminDashboard = () => {
         </div>
         <div className="bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="p-6 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4">
-            <h3 className="text-xl font-bold text-gray-800">
-              Overall Evaluation Score
-            </h3>
+            <div className="flex flex-col gap-1">
+              <h3 className="text-xl font-bold text-gray-800">
+                Overall Evaluation Score
+              </h3>
+            </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              <div className="flex p-1 bg-gray-50 rounded-xl border border-gray-200 mr-2">
+                <button
+                  onClick={() => setStatusFilter("All")}
+                  className={`px-3 py-1.5 text-[10px] font-black uppercase transition-all rounded-lg ${
+                    statusFilter === "All"
+                      ? "bg-white shadow-sm text-purple-600"
+                      : "text-gray-400 hover:text-gray-600"
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  onClick={() => setStatusFilter("Due")}
+                  className={`px-3 py-1.5 text-[10px] font-black uppercase transition-all rounded-lg flex items-center gap-2 ${
+                    statusFilter === "Due"
+                      ? "bg-white shadow-sm text-red-600"
+                      : "text-gray-400 hover:text-gray-600"
+                  }`}
+                >
+                  {statusFilter === "Due" && (
+                    <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                  )}
+                  Due This Month
+                </button>
+              </div>
+
               <div className="relative">
                 <Search
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
@@ -1272,17 +1368,17 @@ const AdminDashboard = () => {
                 />
                 <input
                   type="text"
-                  placeholder="Search name..."
+                  placeholder="Search name or ID..."
                   value={overallSearchQuery}
                   onChange={(e) => setOverallSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 py-2 border border-gray-200 rounded-full text-sm outline-none w-48 focus:ring-2 focus:ring-purple-100"
+                  className="pl-9 pr-4 py-2 border border-gray-200 rounded-full text-sm outline-none w-48 focus:ring-2 focus:ring-purple-100 transition-all"
                 />
               </div>
 
               <select
                 value={overallRoleFilter}
                 onChange={(e) => setOverallRoleFilter(e.target.value)}
-                className="border border-gray-200 rounded-xl px-3 py-2 text-[10px] font-black uppercase bg-white outline-none cursor-pointer"
+                className="border border-gray-200 rounded-xl px-3 py-2 text-[10px] font-black uppercase bg-white outline-none cursor-pointer hover:border-gray-300 transition-colors"
               >
                 <option value="All">All Roles</option>
                 <option value="Supervisor">Supervisor</option>
@@ -1302,7 +1398,10 @@ const AdminDashboard = () => {
                     Designation and Role
                   </th>
                   <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                    Employee ID
+                    Employee Id
+                  </th>
+                  <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest ">
+                    Status
                   </th>
                   <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">
                     Score
@@ -1345,6 +1444,13 @@ const AdminDashboard = () => {
                       evaluations,
                     );
 
+                    const currentMonth = new Date().getMonth();
+                    const hireDate = user.dateHired
+                      ? new Date(user.dateHired)
+                      : null;
+                    const isAnniversaryMonth =
+                      hireDate && hireDate.getMonth() === currentMonth;
+
                     return (
                       <tr
                         key={user.id}
@@ -1364,19 +1470,59 @@ const AdminDashboard = () => {
                         <td className="px-6 py-4 text-sm font-mono font-bold text-gray-500">
                           {user.employeeId}
                         </td>
-                        <td className="px-6 py-4 text-center">
-                          <div className="flex flex-col items-center">
-                            <span
-                              className={`text-sm font-bold ${isFullyEvaluated ? "text-purple-700" : "text-red-500"}`}
-                            >
-                              {isFullyEvaluated ? finalScore : "Pending"}
-                            </span>
-                            <span className="text-[9px] font-black text-gray-400 uppercase tracking-tighter">
-                              {evalCount}/3 Completed
-                            </span>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center">
+                            {isFullyEvaluated ? (
+                              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-green-50 border border-green-200 w-fit whitespace-nowrap">
+                                <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                                <span className="text-[10px] font-bold text-green-700 uppercase tracking-tight">
+                                  Completed
+                                </span>
+                              </div>
+                            ) : isAnniversaryMonth ? (
+                              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-50 border border-red-200 w-fit whitespace-nowrap">
+                                <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                                <span className="text-[10px] font-bold text-red-700 uppercase tracking-tight">
+                                  Due This Month
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-gray-50 border border-gray-200 w-fit whitespace-nowrap">
+                                <div className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+                                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-tight">
+                                  Upcoming
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </td>
                         <td className="px-6 py-4 text-center">
+                          <button
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setIsRequestsModalOpen(true);
+                            }}
+                            className="flex flex-col items-center group cursor-pointer w-full"
+                          >
+                            <span
+                              className={`text-sm font-bold transition-colors ${
+                                isFullyEvaluated
+                                  ? "text-purple-700 group-hover:text-purple-900"
+                                  : "text-red-500 group-hover:text-red-700"
+                              }`}
+                            >
+                              {isFullyEvaluated ? finalScore : "Pending"}
+                            </span>
+                            <span className="text-[9px] font-black text-gray-400 uppercase tracking-tighter group-hover:text-gray-600">
+                              {evalCount}/3 Completed
+                            </span>
+
+                            <span className="text-[8px] text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                              View Details
+                            </span>
+                          </button>
+                        </td>
+                        <td className="px-5 py-4 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
                               onClick={() => handleDownloadPDF(user.name)}
@@ -1407,7 +1553,7 @@ const AdminDashboard = () => {
                               }}
                               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full font-bold text-xs flex items-center gap-2 shadow-md transition-all"
                             >
-                              <Mail size={12} /> Self Evaluation
+                              <Mail size={12} /> Self
                             </button>
                           </div>
                         </td>
@@ -2374,6 +2520,87 @@ const AdminDashboard = () => {
                   Cancel
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isRequestsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-purple-50/50">
+              <div>
+                <h3 className="text-xl font-bold text-gray-800">
+                  Evaluation Requests
+                </h3>
+                <p className="text-xs text-gray-500">
+                  History for {selectedUser?.name}
+                </p>
+              </div>
+              <button
+                onClick={() => setIsRequestsModalOpen(false)}
+                className="p-2 hover:bg-white rounded-full transition-colors"
+              >
+                <X size={20} className="text-gray-400" />
+              </button>
+            </div>
+
+            <div className="p-6 max-h-[60vh] overflow-y-auto">
+              {/* Filter the requests collection from your state/DB */}
+              {evaluationRequests
+                .filter((req) => req.employeeId === selectedUser?.employeeId)
+                .map((req, index) => (
+                  <div
+                    key={index}
+                    className="mb-4 p-4 rounded-2xl border border-gray-100 bg-gray-50/50"
+                  >
+                    <div className="flex justify-between items-start mb-3">
+                      <span className="text-[10px] font-black uppercase text-purple-600 bg-purple-100 px-2 py-1 rounded-md">
+                        Sent on{" "}
+                        {new Date(
+                          req.createdAt?.seconds * 1000,
+                        ).toLocaleDateString()}
+                      </span>
+                      <span className="text-[10px] font-black uppercase text-red-600">
+                        Due: {req.deadline}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-gray-600 flex items-center gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                        Supervisor:{" "}
+                        <span className="font-bold text-gray-800">
+                          {req.evaluators.supervisor}
+                        </span>
+                      </p>
+                      <p className="text-xs font-medium text-gray-600 flex items-center gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                        Rank & File 1:{" "}
+                        <span className="font-bold text-gray-800">
+                          {req.evaluators.rankAndFile1}
+                        </span>
+                      </p>
+                      <p className="text-xs font-medium text-gray-600 flex items-center gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                        Rank & File 2:{" "}
+                        <span className="font-bold text-gray-800">
+                          {req.evaluators.rankAndFile2}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                ))}
+
+              {evaluationRequests.filter(
+                (req) => req.employeeId === selectedUser?.employeeId,
+              ).length === 0 && (
+                <div className="text-center py-10">
+                  <p className="text-gray-400 text-sm">
+                    No evaluation requests found for this user.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
