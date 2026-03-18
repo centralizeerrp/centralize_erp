@@ -32,22 +32,17 @@ import {
 } from '@/components/ui/card';
 
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import { TablePagination } from '@/components/reusable/table-pagination';
 import { Label } from '@/components/ui/label';
+
+import { FacilityDialog } from '../components/reusable/FacilityDialog';
 
 const isWahCodeValid = (code: any) => {
     return /^WAH\d{15}$/.test(code);
 };
 
-// Simple local badge (since you don't have a Badge component)
 const MiniBadge = ({ children }: { children: React.ReactNode }) => (
     <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
         {children}
@@ -166,7 +161,6 @@ const Facility = ({ facilities }: any) => {
     return (
         <AppLayout>
             <Head title="Facility Management" />
-
             <div className="flex flex-col gap-6 p-6 md:p-12">
                 {/* Header */}
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -193,619 +187,55 @@ const Facility = ({ facilities }: any) => {
                     </Button>
                 </div>
 
-                {/* CREATE FACILITY */}
-                <Dialog open={open} onOpenChange={setOpen}>
-                    <DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-2xl">
-                        <div className="flex max-h-[85vh] flex-col pb-10">
-                            <DialogHeader className="shrink-0">
-                                <DialogTitle className="flex items-center gap-2">
-                                    <Plus className="h-4 w-4 text-primary" />
-                                    Add Private Facility
-                                </DialogTitle>
-                                <DialogDescription>
-                                    Add a private facility to the database.
-                                </DialogDescription>
-                            </DialogHeader>
+                {/* CREATE FACILITY DIALOG */}
+                <FacilityDialog
+                    open={open}
+                    onOpenChange={setOpen}
+                    title="Add Private Facility"
+                    description="Add a private facility to the database."
+                    icon={<Plus className="h-4 w-4 text-primary" />}
+                    processing={processing}
+                    isEdit={false}
+                    errors={errors}
+                    data={data}
+                    setData={setData}
+                    onCancel={() => setOpen(false)}
+                    onSubmit={submitForm}
+                    submitLabel="Submit"
+                    regions={regions?.data ? { data: regions.data } : { data: [] }}
+                    provinces={provinces?.data ? { data: provinces.data } : { data: [] }}
+                    municipalities={municipalities?.data ? { data: municipalities.data } : { data: [] }}
+                    barangays={barangays?.data ? { data: barangays.data } : { data: [] }}
+                    setRegion={setRegion}
+                    setProvince={setProvince}
+                    setMunicipality={setMunicipality}
+                    setBarangay={setBarangay}
+                />
 
-                            <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
-                                <form
-                                    onSubmit={submitForm}
-                                    className="flex flex-col gap-5"
-                                >
-                                    <Card>
-                                        <CardHeader className="pb-3">
-                                            <CardTitle className="text-base">
-                                                Facility Details
-                                            </CardTitle>
-                                            <CardDescription>
-                                                Basic facility identifiers.
-                                            </CardDescription>
-                                        </CardHeader>
-                                        <CardContent className="space-y-3">
-                                            {errors.facility_name && (
-                                                <div className="text-sm text-destructive">
-                                                    {errors.facility_name}
-                                                </div>
-                                            )}
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Facility Name
-                                                </label>
-                                                <Input
-                                                    required
-                                                    type="text"
-                                                    placeholder="Facility Name"
-                                                    name="facility_name"
-                                                    id="facility_name"
-                                                    value={data.facility_name}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'facility_name',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-                                                    <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-                                                    18 Digit WAH Code
-                                                </label>
-                                                <Input
-                                                    required
-                                                    id="wah_code"
-                                                    type="text"
-                                                    maxLength={18}
-                                                    placeholder="WAHxxxxxxxxxxxxxxx"
-                                                    name="wah_code"
-                                                    value={data.wah_code}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'wah_code',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                                {data.wah_code.length > 0 &&
-                                                    data.wah_code.length <
-                                                        18 && (
-                                                        <span className="text-xs text-amber-500 italic">
-                                                            Must be exactly 18
-                                                            characters (Current:{' '}
-                                                            {
-                                                                data.wah_code
-                                                                    .length
-                                                            }
-                                                            )
-                                                        </span>
-                                                    )}
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    WAH Short Code
-                                                </label>
-                                                <Input
-                                                    required
-                                                    maxLength={5}
-                                                    id="short_code"
-                                                    type="text"
-                                                    placeholder="Wxxx1"
-                                                    name="short_code"
-                                                    value={data.short_code}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'short_code',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-
-                                    <Card>
-                                        <CardHeader className="pb-3">
-                                            <CardTitle className="flex items-center gap-2 text-base">
-                                                <MapPin className="h-4 w-4 text-primary" />
-                                                Address (PSGC)
-                                            </CardTitle>
-                                            <CardDescription>
-                                                Select the official PSGC
-                                                location fields.
-                                            </CardDescription>
-                                        </CardHeader>
-
-                                        <CardContent className="space-y-3">
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Region
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="region"
-                                                    onChange={(e) => {
-                                                        setRegion(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'region_code',
-                                                            e.target.value,
-                                                        );
-                                                        setProvince('');
-                                                        setMunicipality('');
-                                                        setBarangay('');
-                                                    }}
-                                                    defaultValue=""
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Region
-                                                    </option>
-                                                    {regions?.data?.map(
-                                                        (r: any) => (
-                                                            <option
-                                                                key={
-                                                                    r.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    r.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {r.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Province
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="province"
-                                                    onChange={(e) => {
-                                                        setProvince(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'province_code',
-                                                            e.target.value,
-                                                        );
-                                                        setMunicipality('');
-                                                        setBarangay('');
-                                                    }}
-                                                    defaultValue=""
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Province
-                                                    </option>
-                                                    {provinces?.data?.map(
-                                                        (p: any) => (
-                                                            <option
-                                                                key={
-                                                                    p.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    p.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {p.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Municipality
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="municipality"
-                                                    onChange={(e) => {
-                                                        setMunicipality(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'municipality_code',
-                                                            e.target.value,
-                                                        );
-                                                        setBarangay('');
-                                                    }}
-                                                    defaultValue=""
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Municipality
-                                                    </option>
-                                                    {municipalities?.data?.map(
-                                                        (m: any) => (
-                                                            <option
-                                                                key={
-                                                                    m.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    m.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {m.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Barangay
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="barangay"
-                                                    onChange={(e) => {
-                                                        setBarangay(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'barangay_code',
-                                                            e.target.value,
-                                                        );
-                                                    }}
-                                                    defaultValue=""
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Barangay
-                                                    </option>
-                                                    {barangays?.data?.map(
-                                                        (b: any) => (
-                                                            <option
-                                                                key={
-                                                                    b.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    b.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {b.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-
-                                    <div className="flex justify-end gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() => setOpen(false)}
-                                            disabled={processing}
-                                        >
-                                            Cancel
-                                        </Button>
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="gap-2"
-                                        >
-                                            {processing
-                                                ? 'Submitting...'
-                                                : 'Submit'}
-                                        </Button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </DialogContent>
-                </Dialog>
-
-                {/* EDIT FACILITY */}
-                <Dialog open={openEdit} onOpenChange={setOpenEdit}>
-                    <DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-2xl">
-                        <div className="flex max-h-[85vh] flex-col pb-10">
-                            <DialogHeader className="shrink-0">
-                                <DialogTitle className="flex items-center gap-2">
-                                    <Pencil className="h-4 w-4 text-primary" />
-                                    Edit Private Facility
-                                </DialogTitle>
-                                <DialogDescription>
-                                    Update facility details.
-                                </DialogDescription>
-                            </DialogHeader>
-
-                            <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
-                                <form
-                                    onSubmit={updateForm}
-                                    className="flex flex-col gap-5"
-                                >
-                                    <Card>
-                                        <CardHeader className="pb-3">
-                                            <CardTitle className="text-base">
-                                                Facility Details
-                                            </CardTitle>
-                                            <CardDescription>
-                                                Update facility identifiers.
-                                            </CardDescription>
-                                        </CardHeader>
-
-                                        <CardContent className="space-y-3">
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Facility Name
-                                                </label>
-                                                <Input
-                                                    required
-                                                    type="text"
-                                                    value={data.facility_name}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'facility_name',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    18 Digit WAH Code
-                                                </label>
-                                                <Input
-                                                    required
-                                                    value={data.wah_code}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'wah_code',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    maxLength={18}
-                                                />
-                                                {data.wah_code.length > 0 &&
-                                                    data.wah_code.length <
-                                                        18 && (
-                                                        <span className="text-xs text-amber-500 italic">
-                                                            Must be exactly 18
-                                                            characters (Current:{' '}
-                                                            {
-                                                                data.wah_code
-                                                                    .length
-                                                            }
-                                                            )
-                                                        </span>
-                                                    )}
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    WAH Short Code
-                                                </label>
-                                                <Input
-                                                    required
-                                                    value={data.short_code}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'short_code',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    maxLength={5}
-                                                />
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-
-                                    <Card>
-                                        <CardHeader className="pb-3">
-                                            <CardTitle className="flex items-center gap-2 text-base">
-                                                <MapPin className="h-4 w-4 text-primary" />
-                                                Address (PSGC)
-                                            </CardTitle>
-                                            <CardDescription>
-                                                Update PSGC fields.
-                                            </CardDescription>
-                                        </CardHeader>
-
-                                        <CardContent className="space-y-3">
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Region
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="region"
-                                                    value={data.region_code}
-                                                    onChange={(e) => {
-                                                        setRegion(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'region_code',
-                                                            e.target.value,
-                                                        );
-                                                        setProvince('');
-                                                        setMunicipality('');
-                                                        setBarangay('');
-                                                    }}
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Region
-                                                    </option>
-                                                    {regions?.data?.map(
-                                                        (r: any) => (
-                                                            <option
-                                                                key={
-                                                                    r.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    r.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {r.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Province
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="province"
-                                                    value={data.province_code}
-                                                    onChange={(e) => {
-                                                        setProvince(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'province_code',
-                                                            e.target.value,
-                                                        );
-                                                        setMunicipality('');
-                                                        setBarangay('');
-                                                    }}
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Province
-                                                    </option>
-                                                    {provinces?.data?.map(
-                                                        (p: any) => (
-                                                            <option
-                                                                key={
-                                                                    p.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    p.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {p.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Municipality
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="municipality"
-                                                    value={
-                                                        data.municipality_code
-                                                    }
-                                                    onChange={(e) => {
-                                                        setMunicipality(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'municipality_code',
-                                                            e.target.value,
-                                                        );
-                                                        setBarangay('');
-                                                    }}
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Municipality
-                                                    </option>
-                                                    {municipalities?.data?.map(
-                                                        (m: any) => (
-                                                            <option
-                                                                key={
-                                                                    m.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    m.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {m.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <label className="text-xs font-bold text-muted-foreground">
-                                                    Barangay
-                                                </label>
-                                                <select
-                                                    required
-                                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                                    id="barangay"
-                                                    value={data.barangay_code}
-                                                    onChange={(e) => {
-                                                        setBarangay(
-                                                            e.target.value,
-                                                        );
-                                                        setData(
-                                                            'barangay_code',
-                                                            e.target.value,
-                                                        );
-                                                    }}
-                                                >
-                                                    <option value="" disabled>
-                                                        Select Barangay
-                                                    </option>
-                                                    {barangays?.data?.map(
-                                                        (b: any) => (
-                                                            <option
-                                                                key={
-                                                                    b.psgc_10_digit_code
-                                                                }
-                                                                value={
-                                                                    b.psgc_10_digit_code
-                                                                }
-                                                            >
-                                                                {b.name}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-
-                                    <div className="flex justify-end gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() => setOpenEdit(false)}
-                                            disabled={processing}
-                                        >
-                                            Cancel
-                                        </Button>
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="gap-2"
-                                        >
-                                            {processing
-                                                ? 'Updating...'
-                                                : 'Update Facility'}
-                                        </Button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                {/* EDIT FACILITY DIALOG */}
+                <FacilityDialog
+                    open={openEdit}
+                    onOpenChange={setOpenEdit}
+                    title="Edit Private Facility"
+                    description="Update facility details."
+                    icon={<Pencil className="h-4 w-4 text-primary" />}
+                    processing={processing}
+                    isEdit={true}
+                    errors={errors}
+                    data={data}
+                    setData={setData}
+                    onCancel={() => setOpenEdit(false)}
+                    onSubmit={updateForm}
+                    submitLabel="Update Facility"
+                    regions={regions?.data ? { data: regions.data } : { data: [] }}
+                    provinces={provinces?.data ? { data: provinces.data } : { data: [] }}
+                    municipalities={municipalities?.data ? { data: municipalities.data } : { data: [] }}
+                    barangays={barangays?.data ? { data: barangays.data } : { data: [] }}
+                    setRegion={setRegion}
+                    setProvince={setProvince}
+                    setMunicipality={setMunicipality}
+                    setBarangay={setBarangay}
+                />
 
                 {/* Table Card */}
                 <Card className="w-full overflow-hidden">
@@ -819,7 +249,6 @@ const Facility = ({ facilities }: any) => {
                                     Review and manage saved facilities.
                                 </CardDescription>
                             </div>
-
                             <MiniBadge>
                                 {facilities?.data?.length ?? 0} shown
                             </MiniBadge>
@@ -893,7 +322,9 @@ const Facility = ({ facilities }: any) => {
                                                 <div className="inline-flex items-center gap-2">
                                                     <Button
                                                         onClick={() =>
-                                                            handleEdit(facility)
+                                                            handleEdit(
+                                                                facility,
+                                                            )
                                                         }
                                                         variant="outline"
                                                         size="icon"
