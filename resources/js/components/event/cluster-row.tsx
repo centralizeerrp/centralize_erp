@@ -1,5 +1,11 @@
 import { Cross, Info, Trash, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import React, {
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type ChangeEvent,
+} from 'react';
 import { Label } from '@/components/ui/label';
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import { Button } from '../ui/button';
@@ -105,8 +111,14 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
         (state) => state.facilitiesInUsed,
     );
 
-    const selectedFacilityIds = (item.facilities ?? []).map((f: any) =>
-        typeof f === 'number' ? f : Number(f.id),
+    const selectedFacilityIds = useMemo(
+        () =>
+            new Set(
+                (item.facilities ?? []).map((f: any) =>
+                    typeof f === 'number' ? f : Number(f.id),
+                ),
+            ),
+        [item.facilities],
     );
 
     return (
@@ -281,7 +293,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                         <div className="flex flex-wrap gap-2">
                             {(facilities.data ?? [])
                                 .filter((facility: FacilityType) =>
-                                    selectedFacilityIds.includes(
+                                    selectedFacilityIds.has(
                                         Number(facility.id),
                                     ),
                                 )
@@ -385,7 +397,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                                                             facility: FacilityType,
                                                         ) => {
                                                             const isSelected =
-                                                                selectedFacilityIds.includes(
+                                                                selectedFacilityIds.has(
                                                                     Number(
                                                                         facility.id,
                                                                     ),
@@ -627,4 +639,4 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
     );
 };
 
-export default ClusterRow;
+export default React.memo(ClusterRow);

@@ -104,7 +104,7 @@ class EventController extends Controller
             'clusters.*.cluster_name' => 'string|required_with:clusters',
 
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
-            'clusters.*.require_signatory' => ['nullable', 'required', 'boolean'],
+            'clusters.*.require_signatory' => ['nullable', 'boolean'],
             'clusters.*.signatory' => 'nullable|string|required_if:clusters.*.require_signatory,1',
             'clusters.*.position' => 'nullable|string|required_if:clusters.*.require_signatory,1',
 
