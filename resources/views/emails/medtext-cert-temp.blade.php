@@ -4,7 +4,7 @@
     <p>Hi {{ $participant->first_name }},</p>
 
     <p>
-      Attached is your Certificate of Completion for:
+      Attached is your Certificate for:
       <strong>{{ $event->name }}</strong>.
     </p>
 
