@@ -1,9 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Input } from '@/components/ui/input';
 import { useForm } from '@inertiajs/react';
-import { useState } from 'react';
 import {
     Pencil,
     Trash,
@@ -32,6 +31,7 @@ import {
 } from '@/components/ui/card';
 
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 import { usePSGC } from '@/hooks/queries/usePSGC';
 import { TablePagination } from '@/components/reusable/table-pagination';
@@ -76,19 +76,15 @@ const Facility = ({ facilities }: any) => {
     const [open, setOpen] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
 
-    const handleDelete = (id: number) => {
-        if (confirm('Are you sure you want to delete this facility?')) {
-            router.delete(`/delete-facility/${id}`, {
-                onError: (errors) => {
-                    if (errors.delete) toast.error(errors.delete);
-                    else toast.error('An unexpected error occurred.');
-                },
-                onSuccess: () => {
-                    toast.success('Facility deleted successfully!');
-                },
-            });
-        }
-    };
+    // Delete confirmation modal state
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+
+    // For uniqueness checks
+    const allFacilityCodes = React.useMemo(
+        () => (facilities?.data ?? []).map((f: any) => f.code).filter(Boolean),
+        [facilities]
+    );
 
     const handleEdit = (facility: any) => {
         setRegion(facility.region_code);
@@ -120,6 +116,12 @@ const Facility = ({ facilities }: any) => {
             return;
         }
 
+        // Uniqueness check for CREATE
+        if (allFacilityCodes.includes(data.wah_code)) {
+            toast.error("WAH Code already exists in another facility.");
+            return;
+        }
+
         post('/create-facility', {
             onSuccess: () => {
                 toast.success('Facility created successfully!');
@@ -144,6 +146,15 @@ const Facility = ({ facilities }: any) => {
             return;
         }
 
+        // Uniqueness check for EDIT (ignore current facility)
+        const duplicate = (facilities?.data ?? []).some(
+            (f: any) => f.code === data.wah_code && f.id !== data.id
+        );
+        if (duplicate) {
+            toast.error("WAH Code already exists in another facility.");
+            return;
+        }
+
         patch(`/update-facility/${data.id}`, {
             onSuccess: () => {
                 toast.success('Facility updated successfully!');
@@ -158,6 +169,25 @@ const Facility = ({ facilities }: any) => {
         });
     }
 
+    // MODAL for delete confirmation
+    const handleModalDelete = () => {
+        if (!deleteId) return;
+        setDeleteLoading(true);
+        router.delete(`/delete-facility/${deleteId}`, {
+            onError: (errors) => {
+                setDeleteLoading(false);
+                setDeleteId(null);
+                if (errors.delete) toast.error(errors.delete);
+                else toast.error('An unexpected error occurred.');
+            },
+            onSuccess: () => {
+                setDeleteLoading(false);
+                setDeleteId(null);
+                toast.success('Facility deleted successfully!');
+            },
+        });
+    };
+
     return (
         <AppLayout>
             <Head title="Facility Management" />
@@ -171,7 +201,7 @@ const Facility = ({ facilities }: any) => {
                                 Facility Management
                             </Label>
                         </div>
-                        <CardDescription className="">
+                        <CardDescription>
                             Manage private facilities and their PSGC address
                             details.
                         </CardDescription>
@@ -236,6 +266,37 @@ const Facility = ({ facilities }: any) => {
                     setMunicipality={setMunicipality}
                     setBarangay={setBarangay}
                 />
+
+                {/* DELETE CONFIRMATION MODAL */}
+                <Dialog open={deleteId !== null} onOpenChange={v => { if (!v) setDeleteId(null); }}>
+                    <DialogContent className="max-w-sm">
+                        <DialogHeader>
+                            <DialogTitle>
+                                <Trash className="inline-block mr-2 text-destructive" />
+                                Delete Facility
+                            </DialogTitle>
+                            <DialogDescription>
+                                Are you sure you want to delete this facility? This action cannot be undone.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="flex justify-end gap-2 mt-6">
+                            <Button
+                                variant="outline"
+                                disabled={deleteLoading}
+                                onClick={() => setDeleteId(null)}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                disabled={deleteLoading}
+                                onClick={handleModalDelete}
+                            >
+                                {deleteLoading ? "Deleting..." : "Delete"}
+                            </Button>
+                        </div>
+                    </DialogContent>
+                </Dialog>
 
                 {/* Table Card */}
                 <Card className="w-full overflow-hidden">
@@ -337,11 +398,7 @@ const Facility = ({ facilities }: any) => {
                                                         variant="destructive"
                                                         size="icon"
                                                         className="rounded-full"
-                                                        onClick={() =>
-                                                            handleDelete(
-                                                                facility.id,
-                                                            )
-                                                        }
+                                                        onClick={() => setDeleteId(facility.id)}
                                                         aria-label="Delete"
                                                     >
                                                         <Trash className="h-4 w-4" />
