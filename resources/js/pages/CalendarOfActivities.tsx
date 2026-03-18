@@ -419,7 +419,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 <div className="flex items-center gap-2">
                     <CalendarClock className="h-6 w-6 text-primary" />
                     <Label className="text-2xl font-black md:text-3xl">
-                        Calendar Of Actvities
+                        Calendar Of Activities
                     </Label>
                 </div>
                 <CardDescription className="">
