@@ -11,6 +11,7 @@ import {
 type ClusterLocationInputFieldsProps<T> = {
     id: number | string | null | undefined;
     label: string;
+    disabled?: boolean;
     value: string | number | null;
     // <Select />  will always return value hence this
     valueChange: (value: string | number | boolean) => void;
@@ -24,11 +25,13 @@ const ClusterLocationInputFields = <T extends StandardType>({
     value,
     valueChange,
     options,
+    disabled = false,
 }: ClusterLocationInputFieldsProps<T>) => {
     return (
         <div className="space-y-2">
             <Label htmlFor={String(id)}>{label}</Label>
             <Select
+                disabled={disabled}
                 name={label}
                 value={String(value) || ''}
                 onValueChange={valueChange}

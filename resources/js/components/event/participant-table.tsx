@@ -29,6 +29,7 @@ import errorAnimation from '../../../lottie/NoResult.json';
 import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
 import { copyFiveColumns } from '@/hooks/utils/useCopyFiveColumns.utils';
 import { Badge } from '@/components/ui/badge';
+import event from '@/routes/event';
 
 type ParticipatTableProps = {
     eventParticipants: any;
@@ -49,6 +50,7 @@ export const ParticipantTable = ({
     deleteRequest,
     event_status,
 }: ParticipatTableProps) => {
+    console.log(eventParticipants);
     const setFacilitiesInUsed = useFacilitiesStore(
         (state) => state.setFacilitiesInUsed,
     );
@@ -56,17 +58,39 @@ export const ParticipantTable = ({
         (state) => state.facilitiesInUsed,
     );
 
+    const setClustersInUsed = useFacilitiesStore(
+        (state) => state.setClustersInUsed,
+    );
+
+    const clustersInUsed = useFacilitiesStore((state) => state.clustersInUsed);
+
     useEffect(() => {
-        if (eventParticipants.length === 0 || facilitiesInUsed.length > 0)
+        if (
+            eventParticipants.length === 0 ||
+            facilitiesInUsed.length > 0 ||
+            clustersInUsed.length > 0
+        )
             return;
 
-        const inUsed = eventParticipants.map(
+        const participantFacilities = eventParticipants.map(
             (participant: any) => participant.facility_name,
         );
 
-        const filter: Set<string> = new Set(inUsed);
-        setFacilitiesInUsed(Array.from(filter));
-    }, [eventParticipants, facilitiesInUsed, setFacilitiesInUsed]);
+        const filterFacilities: Set<string> = new Set(participantFacilities);
+        setFacilitiesInUsed(Array.from(filterFacilities));
+
+        const participantCluster = eventParticipants.map(
+            (participant: any) => participant.cluster_id,
+        );
+        const filterClusters: Set<number> = new Set(participantCluster);
+        setClustersInUsed(Array.from(filterClusters));
+    }, [
+        eventParticipants,
+        facilitiesInUsed,
+        clustersInUsed,
+        setClustersInUsed,
+        setFacilitiesInUsed,
+    ]);
 
     return (
         <>

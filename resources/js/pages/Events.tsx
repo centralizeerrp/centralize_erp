@@ -95,7 +95,7 @@ export default function Events({ eventsList, filters }: EventsProps) {
                     provinces={provinces.data}
                     municipalities={municipalities.data}
                     barangays={barangays.data}
-                    facilities={facilities.data}
+                    facilities={facilities.data ?? []}
                     handleCluster={handleCluster}
                     clusters={event.data.clusters}
                     pageOneMissing={pageOneMissing}
