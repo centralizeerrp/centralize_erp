@@ -59,6 +59,19 @@ class FacilityController extends Controller
             'barangay_code' => 'required|string',
         ]);
 
+        $theSameCodeExists = Facility::where('code', $request->wah_code)->exists();
+        $theSamgeShortCodeExists = Facility::where('short_code', $request->short_code)->exists();
+        if ($theSameCodeExists) {
+            throw ValidationException::withMessages([
+                'wah_code' => 'The WAH code already exists.'
+            ]);
+        }
+        if ($theSamgeShortCodeExists) {
+            throw ValidationException::withMessages([
+                'short_code' => 'The short code already exists.'
+            ]);
+        }
+
         Facility::create([
             'facility_name' => $request->facility_name,
             'code' => $request->wah_code,

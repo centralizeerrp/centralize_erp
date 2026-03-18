@@ -1,38 +1,49 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+} from '@/components/ui/dialog';
+import {
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardContent,
+} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ShieldCheck, MapPin } from 'lucide-react';
 import React from 'react';
 
 type SelectOption = {
-  psdc_10_digit_code: string;
-  name: string;
+    psgc_10_digit_code: string;
+    name: string;
 };
 
 interface FacilityDialogProps {
-  open: boolean;
-  onOpenChange: (val: boolean) => void;
-  processing: boolean;
-  title: React.ReactNode;
-  description: string;
-  icon?: React.ReactNode;
-   
+    open: boolean;
+    onOpenChange: (val: boolean) => void;
+    processing: boolean;
+    title: React.ReactNode;
+    description: string;
+    icon?: React.ReactNode;
     isEdit?: boolean;
-  data: any;
-  setData: (key: string, value: string) => void;
-  errors?: Record<string, string>;
-  regions?: { data: SelectOption[] };
-  provinces?: { data: SelectOption[] };
-  municipalities?: { data: SelectOption[] };
-  barangays?: { data: SelectOption[] };
-  setRegion: (region: string) => void;
-  setProvince: (province: string) => void;
-  setMunicipality: (municipality: string) => void;
-  setBarangay: (barangay: string) => void;
-  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
-  onCancel: () => void;
-  submitLabel?: string;
+    data: any;
+    setData: (key: string, value: string) => void;
+    errors?: Record<string, string>;
+    regions?: { data: SelectOption[] };
+    provinces?: { data: SelectOption[] };
+    municipalities?: { data: SelectOption[] };
+    barangays?: { data: SelectOption[] };
+    setRegion: (region: string) => void;
+    setProvince: (province: string) => void;
+    setMunicipality: (municipality: string) => void;
+    setBarangay: (barangay: string) => void;
+    onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+    onCancel: () => void;
+    submitLabel?: string;
 }
 
 export function FacilityDialog({
@@ -83,11 +94,7 @@ export function FacilityDialog({
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
-                                    {errors.facility_name && (
-                                        <div className="text-sm text-destructive">
-                                            {errors.facility_name}
-                                        </div>
-                                    )}
+
                                     <div className="grid gap-2">
                                         <label className="text-xs font-bold text-muted-foreground">
                                             Facility Name
@@ -103,7 +110,13 @@ export function FacilityDialog({
                                                 setData('facility_name', e.target.value)
                                             }
                                         />
+                                        {errors.facility_name && (
+                                            <div className="text-xs text-destructive pt-1">
+                                                {errors.facility_name}
+                                            </div>
+                                        )}
                                     </div>
+
                                     <div className="grid gap-2">
                                         <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
                                             <ShieldCheck className="h-4 w-4 text-muted-foreground" />
@@ -128,24 +141,33 @@ export function FacilityDialog({
                                                     {data.wah_code.length})
                                                 </span>
                                             )}
+                                        {errors.wah_code && (
+                                            <div className="text-xs text-destructive pt-1">
+                                                {errors.wah_code}
+                                            </div>
+                                        )}
                                     </div>
+
                                     <div className="grid gap-2">
-                                        <label className="text-xs font-bold text-muted-foreground">
-                                            WAH Short Code
-                                        </label>
-                                        <Input
-                                            required
-                                            id="short_code"
-                                            name="short_code"
-                                            type="text"
-                                            maxLength={5}
-                                            placeholder="Wxxx1"
-                                            value={data.short_code}
-                                            onChange={(e) =>
-                                                setData('short_code', e.target.value)
-                                            }
-                                        />
-                                    </div>
+    <label className="text-xs font-bold text-muted-foreground">
+        WAH Short Code
+    </label>
+    <Input
+        required
+        id="short_code"
+        name="short_code"
+        type="text"
+        maxLength={5}
+        placeholder="Wxxx1"
+        value={data.short_code}
+        onChange={(e) =>
+            setData('short_code', e.target.value)
+        }
+    />
+    {errors.short_code && (
+        <div className="text-xs text-destructive pt-1">{errors.short_code}</div>
+    )}
+</div>
                                 </CardContent>
                             </Card>
                             <Card>
@@ -176,13 +198,20 @@ export function FacilityDialog({
                                                 setBarangay('');
                                             }}
                                         >
-                                            <option value="" disabled>Select Region</option>
+                                            <option value="" disabled>
+                                                Select Region
+                                            </option>
                                             {regions?.data?.map((r: any) => (
                                                 <option key={r.psgc_10_digit_code} value={r.psgc_10_digit_code}>
                                                     {r.name}
                                                 </option>
                                             ))}
                                         </select>
+                                        {errors.region_code && (
+                                            <div className="text-xs text-destructive pt-1">
+                                                {errors.region_code}
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="grid gap-2">
                                         <label className="text-xs font-bold text-muted-foreground">
@@ -200,13 +229,20 @@ export function FacilityDialog({
                                                 setBarangay('');
                                             }}
                                         >
-                                            <option value="" disabled>Select Province</option>
+                                            <option value="" disabled>
+                                                Select Province
+                                            </option>
                                             {provinces?.data?.map((p: any) => (
                                                 <option key={p.psgc_10_digit_code} value={p.psgc_10_digit_code}>
                                                     {p.name}
                                                 </option>
                                             ))}
                                         </select>
+                                        {errors.province_code && (
+                                            <div className="text-xs text-destructive pt-1">
+                                                {errors.province_code}
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="grid gap-2">
                                         <label className="text-xs font-bold text-muted-foreground">
@@ -223,13 +259,20 @@ export function FacilityDialog({
                                                 setBarangay('');
                                             }}
                                         >
-                                            <option value="" disabled>Select Municipality</option>
+                                            <option value="" disabled>
+                                                Select Municipality
+                                            </option>
                                             {municipalities?.data?.map((m: any) => (
                                                 <option key={m.psgc_10_digit_code} value={m.psgc_10_digit_code}>
                                                     {m.name}
                                                 </option>
                                             ))}
                                         </select>
+                                        {errors.municipality_code && (
+                                            <div className="text-xs text-destructive pt-1">
+                                                {errors.municipality_code}
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="grid gap-2">
                                         <label className="text-xs font-bold text-muted-foreground">
@@ -245,13 +288,20 @@ export function FacilityDialog({
                                                 setData('barangay_code', e.target.value);
                                             }}
                                         >
-                                            <option value="" disabled>Select Barangay</option>
+                                            <option value="" disabled>
+                                                Select Barangay
+                                            </option>
                                             {barangays?.data?.map((b: any) => (
                                                 <option key={b.psgc_10_digit_code} value={b.psgc_10_digit_code}>
                                                     {b.name}
                                                 </option>
                                             ))}
                                         </select>
+                                        {errors.barangay_code && (
+                                            <div className="text-xs text-destructive pt-1">
+                                                {errors.barangay_code}
+                                            </div>
+                                        )}
                                     </div>
                                 </CardContent>
                             </Card>
