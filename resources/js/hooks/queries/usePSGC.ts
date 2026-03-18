@@ -61,7 +61,7 @@ export const usePSGC = ({
             const { data } = await axios.get(
                 `/get-facilities/${encodeURIComponent(municipality!)}`,
             );
-            return data.facilities;
+            return data.facilities as FacilityType[];
         },
 
         enabled: !!municipality && !!region && !!province && !!barangay,

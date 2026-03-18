@@ -185,7 +185,7 @@ const useEventHandler = () => {
 
             event.setData('clusters', newCluster);
         },
-        [event],
+        [event.data.clusters, event.setData],
     );
     // Handle submit form
     const onSubmit = (e: any, onSuccessClose?: () => void) => {
