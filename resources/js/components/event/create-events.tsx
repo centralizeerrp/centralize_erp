@@ -82,7 +82,6 @@ export const CreateEvents = ({
 
     const totalSteps = 3;
 
-    // ✅ FIX: use `event.type` (not an undefined `type`)
     const isExamBankAllowed = useMemo(() => {
         return event?.type === 'Cluster' || event?.type === 'Training';
     }, [event?.type]);
