@@ -114,6 +114,14 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
         (state) => state.facilitiesInUsed,
     );
 
+    const clustersInUsedRaw = useFacilitiesStore(
+        (state) => state.clustersInUsed,
+    );
+    const clustersInUsed = useMemo(
+        () => new Set(clustersInUsedRaw),
+        [clustersInUsedRaw],
+    );
+
     const facilitiesInUsed = useMemo(
         () => new Set(facilitiesInUsedRaw),
         [facilitiesInUsedRaw],
@@ -131,11 +139,10 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
     const facilityList = facilities.data ?? [];
     const selectedCount = item.facilities?.length ?? 0;
 
-    const isLocationLoading =
-        regions.isLoading ||
-        provinces.isLoading ||
-        municipalities.isLoading ||
-        barangays.isLoading;
+    const isClusterUsed = useMemo(() => {
+        return clustersInUsed.has(Number(item.id));
+    }, [item.id, clustersInUsed]);
+
     return (
         <Card className="my-2 overflow-visible">
             <CardContent className="space-y-6">
@@ -147,6 +154,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                     <Button
                         type="button"
                         variant="destructive"
+                        disabled={isClusterUsed}
                         size="icon"
                         onClick={() => handleCluster('delete', null, index)}
                     >
@@ -156,6 +164,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <ClusterLocationInputFields
+                        disabled={isClusterUsed}
                         id={item.id}
                         label="Region"
                         value={item.region ?? ''}
@@ -168,6 +177,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                     <ClusterLocationInputFields
                         id={item.id}
                         label="Province"
+                        disabled={isClusterUsed}
                         value={item.province ?? ''}
                         valueChange={(value) =>
                             handleCluster('province', value, index)
@@ -176,6 +186,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                     />
 
                     <ClusterLocationInputFields
+                        disabled={isClusterUsed}
                         id={item.id}
                         label="    Municipality "
                         value={item.municipality ?? ''}

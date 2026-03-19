@@ -43,7 +43,7 @@ const FacilityBadge = ({
                             variant="ghost"
                             size="sm"
                             type="button"
-                            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition hover:bg-background/80 hover:text-foreground"
+                            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition hover:bg-background/80 hover:text-foreground disabled:bg-red-500"
                             disabled={facilitiesInUsed.has(
                                 facility.facility_name,
                             )}
