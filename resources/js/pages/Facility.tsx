@@ -132,7 +132,17 @@ const Facility = ({ facilities }: any) => {
                 setBarangay('');
                 setOpen(false);
             },
-            onError: () => toast.error('Please fix the errors in the form.'),
+            onError: (err) => {
+                // Show all validation errors if possible
+                if (err && typeof err === 'object') {
+                    Object.values(err).forEach((msg: string | string[]) => {
+                        if (Array.isArray(msg)) msg.forEach(m => toast.error(m));
+                        else toast.error(msg as string);
+                    });
+                } else {
+                    toast.error('Please fix the errors in the form.');
+                }
+            }
         });
     }
 
@@ -165,7 +175,25 @@ const Facility = ({ facilities }: any) => {
                 setBarangay('');
                 setOpenEdit(false);
             },
-            onError: () => toast.error('Failed to update facility.'),
+            onError: (err) => {
+                // Check if the backend returns wah_code, short_code, delete (custom) or other errors
+                if (err && typeof err === 'object') {
+                    if (err.wah_code)
+                        return toast.error(err.wah_code);
+                    if (err.short_code)
+                        return toast.error(err.short_code);
+                    if (err.delete)
+                        return toast.error(err.delete);
+                    if (Object.values(err).length > 0) {
+                        Object.values(err).forEach((msg: string | string[]) => {
+                            if (Array.isArray(msg)) msg.forEach(m => toast.error(m));
+                            else toast.error(msg as string);
+                        });
+                        return;
+                    }
+                }
+                toast.error('Failed to update facility.');
+            }
         });
     }
 
@@ -177,8 +205,10 @@ const Facility = ({ facilities }: any) => {
             onError: (errors) => {
                 setDeleteLoading(false);
                 setDeleteId(null);
-                if (errors.delete) toast.error(errors.delete);
-                else toast.error('An unexpected error occurred.');
+                if (errors && typeof errors === 'object' && errors.delete)
+                    toast.error(errors.delete);
+                else
+                    toast.error('An unexpected error occurred.');
             },
             onSuccess: () => {
                 setDeleteLoading(false);

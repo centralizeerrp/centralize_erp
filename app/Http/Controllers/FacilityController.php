@@ -104,9 +104,8 @@ class FacilityController extends Controller
     /**
      * Update the specified resource in storage.
      */
-   public function update(Request $request, $id)
+public function update(Request $request, $id)
 {
-    // 1. Validate the data
     $validated = $request->validate([
         'facility_name'     => 'required|string|max:255',
         'wah_code'          => 'required|string',
@@ -119,11 +118,33 @@ class FacilityController extends Controller
 
     $facility = Facility::findOrFail($id);
 
-    // 2. Find and Update
-    $facility = Facility::findOrFail($id);
-    
-    // Use the actual column names from your DB (e.g., 'code' vs 'wah_code')
-    $facilityIncoming=([
+    // Check for any connection with Event, block ALL updates if so
+    $isReferenced = \App\Models\Event::where('facility_code', $facility->code)->exists();
+    if ($isReferenced) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'facility_name' => 'Cannot update facility. This facility is referenced by one or more events.'
+        ]);
+    }
+
+    // Uniqueness checks
+    $theSameCodeExists = Facility::where('code', $validated['wah_code'])
+        ->where('id', '!=', $id)
+        ->exists();
+    $theSameShortCodeExists = Facility::where('short_code', $validated['short_code'])
+        ->where('id', '!=', $id)
+        ->exists();
+    if ($theSameCodeExists) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'wah_code' => 'The WAH code already exists.'
+        ]);
+    }
+    if ($theSameShortCodeExists) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'short_code' => 'The short code already exists.'
+        ]);
+    }
+
+    $facility->update([
         'facility_name'     => $validated['facility_name'],
         'code'              => $validated['wah_code'],
         'short_code'        => $validated['short_code'],
@@ -132,11 +153,7 @@ class FacilityController extends Controller
         'municipality_code' => $validated['municipality_code'],
         'barangay_code'     => $validated['barangay_code'],
     ]);
-$facility->fill($facilityIncoming);
-if($facility->isDirty()) {
-    $facility->save();  }
 
-    // 3. Redirect back to refresh the list
     return redirect()->back()->with('success', 'Facility updated successfully');
 }
     /**
