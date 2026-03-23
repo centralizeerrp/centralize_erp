@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import emailjs from "@emailjs/browser";
 import wah from "../../Icons/WAHICON.png";
+import { WAH_LOGO_BASE_64 } from "../../Icons/wahLogo";
+
 import { Link, useNavigate } from "react-router-dom";
 import {
   Download,
@@ -270,7 +272,14 @@ const AdminDashboard = () => {
     const pageWidth = doc.internal.pageSize.getWidth();
 
     try {
-      doc.addImage(wah, "PNG", pageWidth - margin - 15, 10, 15, 15);
+      doc.addImage(
+        WAH_LOGO_BASE_64,
+        "PNG",
+        pageWidth - margin - 15,
+        10,
+        15,
+        15,
+      );
     } catch (e) {
       console.error("Logo error:", e);
     }
@@ -536,7 +545,14 @@ const AdminDashboard = () => {
     });
 
     try {
-      doc.addImage(wah, "PNG", pageWidth - margin - 15, 10, 15, 15);
+      doc.addImage(
+        WAH_LOGO_BASE_64,
+        "PNG",
+        pageWidth - margin - 15,
+        10,
+        15,
+        15,
+      );
     } catch (e) {}
 
     doc.setFontSize(14);
@@ -548,7 +564,14 @@ const AdminDashboard = () => {
     );
 
     try {
-      doc.addImage(wah, "PNG", pageWidth - margin - 15, 10, 15, 15);
+      doc.addImage(
+        WAH_LOGO_BASE_64,
+        "PNG",
+        pageWidth - margin - 15,
+        10,
+        15,
+        15,
+      );
     } catch (e) {}
     doc.setFontSize(14);
     doc.setTextColor(purple[0], purple[1], purple[2]);
