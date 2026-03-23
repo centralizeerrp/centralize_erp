@@ -42,7 +42,9 @@ const AttendanceCard = ({
                         <CheckCircle2 className="h-5 w-5 text-green-600" />
                     </div>
                     <div>
-                        <div className="text-2xl font-semibold">{present}</div>
+                        <div className="text-2xl font-semibold">
+                            {present ?? 0}
+                        </div>
                         <div className="text-sm text-muted-foreground">
                             Present Today
                         </div>
@@ -56,7 +58,9 @@ const AttendanceCard = ({
                         <XCircle className="h-5 w-5 text-red-600" />
                     </div>
                     <div>
-                        <div className="text-2xl font-semibold">{absent}</div>
+                        <div className="text-2xl font-semibold">
+                            {absent ?? 0}
+                        </div>
                         <div className="text-sm text-muted-foreground">
                             Absent Today
                         </div>

@@ -25,7 +25,7 @@ class Attendance extends Model
 
             $hours >= 1 && $hours <= 3 => '#ef4444', // red
             $hours >= 4 && $hours <= 5 => '#f59e0b', // amber
-            $hours >= 6 && $hours <= 8 => '#22c55e', // green
+            $hours >= 6 => '#22c55e', // green
             default => 'gray', // gray
         };
     }

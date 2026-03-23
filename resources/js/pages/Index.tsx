@@ -10,6 +10,7 @@ import { store as register } from '@/routes/register';
 import {
     InputGroup,
     InputGroupAddon,
+    InputGroupButton,
     InputGroupInput,
 } from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
@@ -20,16 +21,28 @@ type Props = {
     canRegister: boolean;
 };
 import { motion } from 'motion/react';
-import { Lock, LockIcon, Mail, Moon, Sun, User } from 'lucide-react';
+import {
+    Eye,
+    EyeClosed,
+    Lock,
+    LockIcon,
+    Mail,
+    Moon,
+    Sun,
+    User,
+} from 'lucide-react';
 import { useAppearance } from '@/hooks/use-appearance';
 
 import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
+import { removeEmojis } from '@/hooks/utils/textRestrictions';
 
 export default function Login({ status }: Props) {
     const { appearance, updateAppearance } = useAppearance();
     const isDark = appearance === 'dark';
 
     const [isDtsShown, toggleDts] = useState<boolean>(false);
+
+    const [isPasswordShow, togglePassword] = useState<boolean>(false);
 
     return (
         <>
@@ -121,15 +134,43 @@ export default function Login({ status }: Props) {
                                             <InputGroup>
                                                 <InputGroupInput
                                                     id="password"
-                                                    type="password"
+                                                    type={
+                                                        isPasswordShow
+                                                            ? 'password'
+                                                            : 'text'
+                                                    }
                                                     name="password"
                                                     required
                                                     tabIndex={2}
+                                                    onInput={(e) =>
+                                                        removeEmojis(
+                                                            e.currentTarget
+                                                                .value,
+                                                        )
+                                                    }
                                                     autoComplete="current-password"
                                                     placeholder="Password"
                                                 />
                                                 <InputGroupAddon>
                                                     <LockIcon />
+                                                </InputGroupAddon>
+
+                                                <InputGroupAddon align="inline-end">
+                                                    <InputGroupButton
+                                                        variant="ghost"
+                                                        className="mx-auto"
+                                                        onClick={() =>
+                                                            togglePassword(
+                                                                (prev) => !prev,
+                                                            )
+                                                        }
+                                                    >
+                                                        {isPasswordShow ? (
+                                                            <EyeClosed />
+                                                        ) : (
+                                                            <Eye></Eye>
+                                                        )}
+                                                    </InputGroupButton>
                                                 </InputGroupAddon>
                                             </InputGroup>
                                         </div>

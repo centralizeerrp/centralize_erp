@@ -19,8 +19,7 @@ const EmptyPlaceHolder = () => {
                     />
                     <EmptyHeader>
                         <EmptyDescription>
-                            No attendance records were found for the selected
-                            date.
+                            No attendance records were found
                         </EmptyDescription>
                     </EmptyHeader>
                 </Empty>

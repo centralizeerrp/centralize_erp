@@ -125,7 +125,6 @@ const SpecificAttendance = ({
             href: 'Attendance',
         },
     ];
-
     const [date, setDate] = useState<string>(selectedDate || '');
     const [viewMode, setViewMode] = useState<ViewModeType>('Participant');
     const [attendanceModal, toggleAttendanceModal] = useState<boolean>(false);

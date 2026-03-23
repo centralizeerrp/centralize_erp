@@ -58,13 +58,13 @@ class RegisterController extends Controller
 
             $existingParticipant = Participant::where('email', $fields['email'])->where('first_name', $fields['first_name'])->where('last_name', $fields['last_name'])->first();
 
-
             // If user already exist, use that id instead.        
             if ($existingParticipant) {
                 // Check wether user is already registered on the event.
 
                 // Hindi nag papakita for some reason
                 $eventParticipant = EventParticipant::where('event_id', $event->id)->where('participant_id', $existingParticipant->id)->first();
+
                 if ($eventParticipant) {
                     // If yes, return back with error message
                     return null;
@@ -78,7 +78,7 @@ class RegisterController extends Controller
                 $participantId = $newParticipant->id;
             }
 
-            // random code for event. idk ginaya kolang?
+
             $uniqueCode = Str::random(10);
 
             // If the attendance code has been duplicated, create a new one. Loop until new
@@ -111,9 +111,6 @@ class RegisterController extends Controller
             }
 
             // Handles generation of events, will loop through until reaches the end of the event. ie 10-02-2026 - 10-04-2026, will add 3 new rows to attendance table
-
-
-
             while ($date_on <= $end_at) {
 
                 Attendance::create([

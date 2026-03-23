@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import {
@@ -12,116 +12,165 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-
 import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
+import { allowNumbersOnly } from '@/hooks/utils/textRestrictions';
 
-type AttendanceModal = {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    participantAttendance: any;
+type AttendanceModalProps = {
+    participantAttendance: {
+        id: number;
+        hasAttended: number | boolean;
+        hours_attended: number | null;
+        date_on?: string;
+    };
     attendanceModal: boolean;
     toggleAttendanceModal: () => void;
 };
+
 const AttendanceModal = ({
     participantAttendance,
     attendanceModal,
     toggleAttendanceModal,
-}: AttendanceModal) => {
-    console.log(participantAttendance);
-
+}: AttendanceModalProps) => {
     const updateAttendance = useForm({
         hasAttended: false,
         hours_attended: 0,
     });
+
     useEffect(() => {
+        if (!participantAttendance) return;
+
+        const attended =
+            participantAttendance.hasAttended === 1 ||
+            participantAttendance.hasAttended === true;
+
         updateAttendance.setData({
-            hasAttended: participantAttendance.hasAttended === 1,
-            hours_attended: participantAttendance.hours_attended ?? 0,
+            hasAttended: attended,
+            hours_attended: attended
+                ? (participantAttendance.hours_attended ?? 0)
+                : 0,
         });
     }, [participantAttendance]);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [attendanceChecked, setAttendanceChecked] = useState<any>(false);
 
-    const handleSubmitAttendance = (e: any) => {
+    const handleSubmitAttendance = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        updateAttendance.transform((dataset) => {
-            return {
-                hasAttended: dataset.hasAttended ? 1 : 0,
-                hours_attended: dataset.hours_attended,
-            };
-        });
+        const payload = {
+            hasAttended: updateAttendance.data.hasAttended ? 1 : 0,
+            hours_attended: updateAttendance.data.hasAttended
+                ? Number(updateAttendance.data.hours_attended)
+                : 0,
+        };
+
+        updateAttendance.transform(() => payload);
+
         updateAttendance.put(
             route('attendance.update', {
                 attendance: participantAttendance.id,
             }),
             {
+                preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Updated Attendace!', {
+                    toast.success('Attendance updated!', {
                         position: 'top-right',
                     });
                     toggleAttendanceModal();
+                    updateAttendance.reset();
                 },
-                onError: (error) => {
-                    toast.error('Error updating attendace', {
+                onError: (errors) => {
+                    toast.error('Error updating attendance.', {
                         position: 'top-right',
                     });
-                    console.log(error);
+                    console.log(errors);
                 },
             },
         );
     };
 
+    const isHoursInvalid =
+        updateAttendance.data.hasAttended &&
+        Number(updateAttendance.data.hours_attended) <= 0;
+    const originalHasAttended =
+        participantAttendance.hasAttended === 1 ||
+        participantAttendance.hasAttended === true;
+
+    const originalHoursAttended = participantAttendance.hours_attended ?? 0;
+
+    const hasNoChanges =
+        originalHasAttended === updateAttendance.data.hasAttended &&
+        originalHoursAttended === Number(updateAttendance.data.hours_attended);
     return (
         <Dialog open={attendanceModal} onOpenChange={toggleAttendanceModal}>
-            <form>
-                <DialogContent className="sm:max-w-sm">
+            <DialogContent className="sm:max-w-sm">
+                <form onSubmit={handleSubmitAttendance}>
                     <DialogHeader>
                         <DialogTitle>Edit Attendance</DialogTitle>
                         <DialogDescription>
-                            {participantAttendance.date_on}
+                            {participantAttendance?.date_on ??
+                                'No date available'}
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="flex flex-row items-center gap-5">
+
+                    <div className="mt-4 flex flex-row items-center gap-5">
                         <Checkbox
                             checked={updateAttendance.data.hasAttended}
                             onCheckedChange={(checked) => {
-                                updateAttendance.setData(
-                                    'hasAttended',
-                                    !!checked,
-                                );
+                                const attended = !!checked;
 
-                                setAttendanceChecked(checked);
+                                updateAttendance.setData((prev) => ({
+                                    ...prev,
+                                    hasAttended: attended,
+                                    hours_attended: attended
+                                        ? prev.hours_attended || 1
+                                        : 0,
+                                }));
                             }}
-                            required
-                        ></Checkbox>
+                        />
                         <h1>Has this participant attended?</h1>
                     </div>
 
                     <Input
-                        min={0}
-                        max={8}
-                        required
+                        className="mt-4"
+                        step="1"
                         placeholder="Number of hours attended"
-                        type="number"
-                        value={updateAttendance.data.hours_attended || ''}
+                        value={updateAttendance.data.hours_attended}
+                        disabled={!updateAttendance.data.hasAttended}
                         onChange={(e) => {
                             updateAttendance.setData(
                                 'hours_attended',
-                                Number(e.target.value),
+                                Number(allowNumbersOnly(e.target.value)),
                             );
                         }}
-                    ></Input>
-                    <DialogFooter>
+                    />
+
+                    {updateAttendance.errors.hours_attended && (
+                        <p className="mt-2 text-sm text-red-500">
+                            {updateAttendance.errors.hours_attended}
+                        </p>
+                    )}
+
+                    <DialogFooter className="mt-4">
                         <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
+                            <Button type="button" variant="outline">
+                                Cancel
+                            </Button>
                         </DialogClose>
-                        <Button type="submit" onClick={handleSubmitAttendance}>
-                            Save changes
+                        <Button
+                            type="submit"
+                            className="bg-chart-2 text-white transition hover:bg-chart-2/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:hover:bg-muted"
+                            disabled={
+                                updateAttendance.processing ||
+                                isHoursInvalid ||
+                                hasNoChanges
+                            }
+                        >
+                            {updateAttendance.processing
+                                ? 'Saving...'
+                                : 'Save changes'}
                         </Button>
                     </DialogFooter>
-                </DialogContent>
-            </form>
+                </form>
+            </DialogContent>
         </Dialog>
     );
 };
