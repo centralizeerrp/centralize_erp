@@ -371,7 +371,7 @@ const AdminDashboard = () => {
       doc.text("HR Notes :", margin, currentY + 5);
 
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(redColor[0], redColor[1], redColor[2]);
+      doc.setTextColor(0, 0, 0);
       const splitNotes = doc.splitTextToSize(
         data.hrNotes,
         pageWidth - margin * 2 - 10,
@@ -618,7 +618,17 @@ const AdminDashboard = () => {
     doc.setTextColor(0);
 
     doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 0, 0); // Ensuring it's black
     doc.text("Rating scale:", margin, doc.lastAutoTable.finalY + 8);
+
+    // Calculate the horizontal start for the right column
+    const rightColumnX = pageWidth / 2 + 5;
+    doc.text(
+      "Salary Increase Guide:",
+      rightColumnX,
+      doc.lastAutoTable.finalY + 8,
+    );
+
     const scales = [
       "5 Excellent (consistently exceeds standards)",
       "4 Outstanding (frequently exceeds standards)",
@@ -626,9 +636,25 @@ const AdminDashboard = () => {
       "2 Needs improvement (frequently fails to meet standards)",
       "1 Unacceptable (fails to meet standards)",
     ];
+
+    const salaryRules = [
+      "• 3.40 and below: No Salary Increase",
+      "• 3.50 – 4.00: PHP 1,000 Salary Increase",
+      "• 4.10 – 4.50: PHP 2,000 Salary Increase",
+      "• 4.60 – 5.00: PHP 3,000 Salary Increase",
+    ];
+
+    doc.setFont("helvetica", "normal");
+    const startY = doc.lastAutoTable.finalY + 14;
+
+    // Draw the Left Column (Scales)
     scales.forEach((text, i) => {
-      doc.setFont("helvetica", "normal");
-      doc.text(text, margin + 2, doc.lastAutoTable.finalY + 14 + i * 6.5);
+      doc.text(text, margin + 2, startY + i * 6.5);
+    });
+
+    // Draw the Right Column (Salary Guide)
+    salaryRules.forEach((text, i) => {
+      doc.text(text, rightColumnX, startY + i * 6.5);
     });
 
     let legendY = doc.lastAutoTable.finalY + 48;
