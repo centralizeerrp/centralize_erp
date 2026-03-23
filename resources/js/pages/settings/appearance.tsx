@@ -7,16 +7,9 @@ import type { BreadcrumbItem } from '@/types';
 import { edit as editAppearance } from '@/routes/appearance';
 import dashboard from '@/routes/dashboard';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Appearance settings',
-        href: editAppearance().url,
-    },
-];
-
 export default function Appearance() {
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AppLayout>
             <SettingsLayout>
                 <div className="space-y-6">
                     <Heading
