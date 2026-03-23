@@ -42,7 +42,7 @@ export default function Login({ status }: Props) {
 
     const [isDtsShown, toggleDts] = useState<boolean>(false);
 
-    const [isPasswordShow, togglePassword] = useState<boolean>(false);
+    const [isPasswordShow, togglePassword] = useState<boolean>(true);
 
     return (
         <>
@@ -224,9 +224,9 @@ export default function Login({ status }: Props) {
                             <h1 className="flex items-center justify-center text-3xl font-extrabold">
                                 WAHEMS
                             </h1>
-                            <p>
-                                Event management system for Wirless Access for
-                                Health
+                            <p className="opacity-75">
+                                Wireless Access for Health Event Management
+                                System
                             </p>
                         </div>
                     </div>
