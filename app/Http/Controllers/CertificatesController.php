@@ -74,9 +74,12 @@ class CertificatesController extends Controller
         try {
             $event = Event::findOrFail($eventId);
             $eventFacID = $event->facilityCode->id ?? null;
-            
+           
 
             $event->load('participants');
+
+           $howManyCPD= $event->participants()->where('cpd', true)->count();
+            $doesHaveCPD = $howManyCPD > 0;
 
             if($event->type === 'Cluster') {
                 $event->load('clusters');
@@ -129,6 +132,7 @@ class CertificatesController extends Controller
                     ? $event->getLogoBase64Attribute()
                     : null,
                 'participants' => $mappedParticipants,
+                'doesHaveCPD' => $doesHaveCPD,
             ]);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

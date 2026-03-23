@@ -244,7 +244,8 @@ const Certificates = ({ events, filters }: Props) => {
         });
     };
 
-    const handleRowClick = async (event: any) => {
+    const 
+    handleRowClick = async (event: any) => {
         setOpen(true);
         setLoading(true);
         setClusteSort('all');
@@ -278,7 +279,7 @@ const Certificates = ({ events, filters }: Props) => {
             if (!response.ok)
                 throw new Error(`Server error: ${response.status}`);
             const data = await response.json();
-            console.log(data);
+            console.log("eto yung madafakin Data:", data);
             setEventInfo((prev: any) => ({
                 ...prev,
                 ...data,
@@ -290,6 +291,8 @@ const Certificates = ({ events, filters }: Props) => {
                     : [],
                 clusters: data.clusters || [],
             }));
+
+           
 
             for (const participant of data.participants || []) {
                 setDesignation((prev) => [...prev, participant.designation]);
@@ -303,7 +306,8 @@ const Certificates = ({ events, filters }: Props) => {
     };
 
     const handleGenerate = (participant: any) => {
-        if (!isComplete) {
+
+       if (eventInfo.doesHaveCPD && !isComplete) {
             setIsMdwError(true);
             toast.error('Valid 17-character MDW code required.');
             setTimeout(() => setIsMdwError(false), 3000);
@@ -342,7 +346,7 @@ const Certificates = ({ events, filters }: Props) => {
         );
     };
     const handleSendEmail = async (participant: any) => {
-        if (!isComplete) {
+        if (eventInfo.doesHaveCPD && !isComplete) {
             setIsMdwError(true);
             toast.error('Valid 17-character MDW code required.');
             setTimeout(() => setIsMdwError(false), 3000);
@@ -530,77 +534,83 @@ const Certificates = ({ events, filters }: Props) => {
                                     <Label className="ml-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
                                         Accreditation Code
                                     </Label>
+                                   {eventInfo.doesHaveCPD ? (
+    <Field
+        className={`flex h-10 flex-row items-center overflow-hidden rounded-md border-2 bg-background transition-all ${
+            isMdwError
+                ? 'animate-pulse border-destructive'
+                : isInvalid
+                  ? 'border-destructive/50'
+                  : 'border-input focus-within:border-primary'
+        }`}
+    >
+        <div className="flex h-full items-center justify-center border-r border-border bg-muted px-3">
+            <p className="text-xs font-black whitespace-nowrap text-muted-foreground">
+                MDW-
+            </p>
+        </div>
 
-                                    <Field
-                                        className={`flex h-10 flex-row items-center overflow-hidden rounded-md border-2 bg-background transition-all ${
-                                            isMdwError
-                                                ? 'animate-pulse border-destructive'
-                                                : isInvalid
-                                                  ? 'border-destructive/50'
-                                                  : 'border-input focus-within:border-primary'
-                                        }`}
-                                    >
-                                        <div className="flex h-full items-center justify-center border-r border-border bg-muted px-3">
-                                            <p className="text-xs font-black whitespace-nowrap text-muted-foreground">
-                                                MDW-
-                                            </p>
-                                        </div>
+        <Input
+            id="Accred-code"
+            type="text"
+            placeholder="2026-xxx-xxxx"
+            className="flex-1.5 h-full border-0 bg-transparent px-3 font-mono text-sm tracking-widest focus-visible:ring-0 focus-visible:ring-offset-0"
+            maxLength={13}
+            onChange={(e) => {
+                const digits =
+                    e.target.value.replace(
+                        /\D/g,
+                        '',
+                    );
+                let pattern = '';
+                if (digits.length > 0) {
+                    pattern += digits.substring(
+                        0,
+                        4,
+                    );
+                    if (digits.length > 4)
+                        pattern +=
+                            '-' +
+                            digits.substring(
+                                4,
+                                7,
+                            );
+                    if (digits.length > 7)
+                        pattern +=
+                            '-' +
+                            digits.substring(
+                                7,
+                                11,
+                            );
+                }
+                setAccredCode(
+                    pattern
+                        ? `MDW-${pattern}`
+                        : '',
+                );
+            }}
+            value={accredCode}
+            disabled={!eventInfo.doesHaveCPD}
+        />
 
-                                        <Input
-                                            id="Accred-code"
-                                            type="text"
-                                            placeholder="2026-000-0000"
-                                            className="flex-1.5 h-full border-0 bg-transparent px-3 font-mono text-sm tracking-widest focus-visible:ring-0 focus-visible:ring-offset-0"
-                                            maxLength={13}
-                                            onChange={(e) => {
-                                                const digits =
-                                                    e.target.value.replace(
-                                                        /\D/g,
-                                                        '',
-                                                    );
-                                                let pattern = '';
-                                                if (digits.length > 0) {
-                                                    pattern += digits.substring(
-                                                        0,
-                                                        4,
-                                                    );
-                                                    if (digits.length > 4)
-                                                        pattern +=
-                                                            '-' +
-                                                            digits.substring(
-                                                                4,
-                                                                7,
-                                                            );
-                                                    if (digits.length > 7)
-                                                        pattern +=
-                                                            '-' +
-                                                            digits.substring(
-                                                                7,
-                                                                11,
-                                                            );
-                                                }
-                                                setAccredCode(
-                                                    pattern
-                                                        ? `MDW-${pattern}`
-                                                        : '',
-                                                );
-                                            }}
-                                        />
+        <div className="flex h-full items-center px-3">
+            {isComplete && (
+                <span className="text-sm font-bold text-emerald-500">
+                    ✔
+                </span>
+            )}
+        </div>
+    </Field>
+                                        ) : (
+                                            <h1 className='ml-1 text-[10px] font-bold text-destructive italic'>No Licensed Participants</h1>
+                                        )}
+                                                                        
 
-                                        <div className="flex h-full items-center px-3">
-                                            {isComplete && (
-                                                <span className="text-sm font-bold text-emerald-500">
-                                                    ✔
-                                                </span>
-                                            )}
-                                        </div>
-                                    </Field>
-
-                                    {isMdwError && (
-                                        <span className="ml-1 text-[10px] font-bold text-destructive italic">
-                                            Valid 17-character MDW code required
-                                        </span>
-                                    )}
+                                                                    {isMdwError && eventInfo.doesHaveCPD && (
+                                            <span className="ml-1 text-[10px] font-bold text-destructive italic">
+                                                Valid 17-character MDW code required
+                                            </span>
+                                        )}
                                 </div>
 
                                 {/* Topics */}
