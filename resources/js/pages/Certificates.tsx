@@ -550,48 +550,30 @@ const Certificates = ({ events, filters }: Props) => {
             </p>
         </div>
 
-        <Input
-            id="Accred-code"
-            type="text"
-            placeholder="2026-xxx-xxxx"
-            className="flex-1.5 h-full border-0 bg-transparent px-3 font-mono text-sm tracking-widest focus-visible:ring-0 focus-visible:ring-offset-0"
-            maxLength={13}
-            onChange={(e) => {
-                const digits =
-                    e.target.value.replace(
-                        /\D/g,
-                        '',
-                    );
-                let pattern = '';
-                if (digits.length > 0) {
-                    pattern += digits.substring(
-                        0,
-                        4,
-                    );
-                    if (digits.length > 4)
-                        pattern +=
-                            '-' +
-                            digits.substring(
-                                4,
-                                7,
-                            );
-                    if (digits.length > 7)
-                        pattern +=
-                            '-' +
-                            digits.substring(
-                                7,
-                                11,
-                            );
-                }
-                setAccredCode(
-                    pattern
-                        ? `MDW-${pattern}`
-                        : '',
-                );
-            }}
-            value={accredCode}
-            disabled={!eventInfo.doesHaveCPD}
-        />
+       <Input
+    id="Accred-code"
+    type="text"
+    placeholder="2026-xxx-xxxx"
+    className="flex-1.5 h-full border-0 bg-transparent px-3 font-mono text-sm tracking-widest focus-visible:ring-0 focus-visible:ring-offset-0"
+    maxLength={17}
+    onChange={(e) => {
+        // Remove any accidental "MDW-" prefix and non-digits
+        const input = e.target.value.replace(/^MDW-/, '');
+        const digits = input.replace(/\D/g, '');
+
+        let pattern = '';
+        if (digits.length > 0) {
+            pattern += digits.substring(0, 4);
+            if (digits.length > 4)
+                pattern += '-' + digits.substring(4, 7);
+            if (digits.length > 7)
+                pattern += '-' + digits.substring(7, 11);
+        }
+        setAccredCode(pattern ? `MDW-${pattern}` : '');
+    }}
+    value={accredCode}
+    disabled={!eventInfo.doesHaveCPD}
+/>
 
         <div className="flex h-full items-center px-3">
             {isComplete && (
