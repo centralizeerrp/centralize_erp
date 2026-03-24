@@ -252,12 +252,12 @@ class CertificatesController extends Controller
             'download' => $download,
             'logo' => $logo,
             "logoBase64" => $logoBase64,
-            'signatories' => $signatories ?? $event->signatory,
+            'signatories' => $signatories ?? $event->leader,
             'position' => $position ?? $event->position,
         ];
 
 
-            
+      
 
         // --- PDF DOWNLOAD LOGIC (Browsershot::html) ---
 
