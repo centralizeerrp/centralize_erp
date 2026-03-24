@@ -252,7 +252,7 @@ const Certificates = ({ events, filters }: Props) => {
         setDropdownShown(false);
         setDesignation([]);
         setDesignationSort('all');
-
+        setAccredCode('');
         setSearchTerm('');
         setDesignationBasedCpdEnabled(false);
         setDesignationBasedCpdValue('0');
