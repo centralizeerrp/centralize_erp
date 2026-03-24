@@ -39,6 +39,7 @@ class CertificatesController extends Controller
             'eventBarangay'      // event_barangay in React
         ])
             ->whereDate('end_at', '>=', $today)
+          
             // NEW: search across ALL events (server-side), not just visible page
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
@@ -46,7 +47,7 @@ class CertificatesController extends Controller
                         ->orWhere('type', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('end_at', 'desc')
+            ->orderBy('end_at', 'asc')
             ->paginate(10)
             // NEW: keep search term while paginating
             ->withQueryString();
