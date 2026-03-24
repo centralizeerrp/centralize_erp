@@ -264,17 +264,22 @@ class EventController extends Controller
         DB::transaction(function () use ($event, $oldStartDate, $oldEndDate, $fields, $examBank, $request) {
 
             $exam = Exam::where('event_id', $event->id)->get();
-            if ($exam) {
-                foreach ($exam as $e) {
-                    if ($e->exam_type === 'pre') {
-                        $e->title = strtoupper($examBank) . " Pre Exam";
-                    } else {
-                        $e->title = strtoupper($examBank) . " Post Exam";
-                    }
-                    $e->bank = $examBank;
-                    $e->save();
-                }
-            }
+     
+if ($exam) {
+    foreach ($exam as $e) {
+        if ($e->exam_type === 'pre') {
+            $e->title = strtoupper($examBank) . " Pre Exam";
+        } else {
+            $e->title = strtoupper($examBank) . " Post Exam";
+        }
+        $e->bank = $examBank;
+        $e->save();
+
+        // ADD THIS:
+        $questionIds = ExamBankQuestion::where('bank', $examBank)->pluck('id')->all();
+        $e->examQuestionBank()->sync($questionIds);
+    }
+}
             $newStartDate = $fields['start_at'];
             $newEndDate = $fields['end_at'];
             if ($oldStartDate !== $newStartDate || $oldEndDate !== $newEndDate) {
