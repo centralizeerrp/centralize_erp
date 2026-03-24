@@ -38,7 +38,7 @@ class CertificatesController extends Controller
             'eventMunicipality', // event_municipality in React
             'eventBarangay'      // event_barangay in React
         ])
-            ->whereDate('end_at', '<=', $today)
+            ->whereDate('end_at', '>=', $today)
             // NEW: search across ALL events (server-side), not just visible page
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
