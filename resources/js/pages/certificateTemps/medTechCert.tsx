@@ -308,7 +308,7 @@ const MedTechCert = ({
                                     })}
                                 </>
                             )}{' '}
-                            &nbsp; at &nbsp; {eventData.facility}, {barangay},{' '}
+                            &nbsp; at &nbsp; {eventData.facility??eventData.address}, {barangay},{' '}
                             {municipality}, {province}.
                         </p>
 

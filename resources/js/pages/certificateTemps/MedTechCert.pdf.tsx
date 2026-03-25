@@ -442,7 +442,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     // (not printed currently, but normalized if needed later)
     void regionName;
 
-    const facilityLine = `${eventData.facility ? eventData.facility + ', ' : ''}${barangayName}, ${municipalityName}, ${provinceName}.`;
+    const facilityLine = `${eventData.facility ? eventData.facility + ', ' : eventData.address}${barangayName}, ${municipalityName}, ${provinceName}.`;
 
     const borderImg = withBase(assetBaseUrl, '/images/certBorder.png');
     const wahIcon = withBase(assetBaseUrl, '/images/wahIcon.png');
