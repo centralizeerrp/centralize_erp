@@ -47,7 +47,7 @@ class CertificatesController extends Controller
                         ->orWhere('type', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('end_at', 'asc')
+            ->orderBy('end_at', 'desc')
             ->paginate(10)
             // NEW: keep search term while paginating
             ->withQueryString();
