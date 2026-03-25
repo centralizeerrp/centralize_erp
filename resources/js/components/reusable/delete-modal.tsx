@@ -34,7 +34,7 @@ export function DeleteConfirmation({
                     <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
                         <Trash2Icon />
                     </AlertDialogMedia>
-                    <AlertDialogTitle>Delete Event?</AlertDialogTitle>
+                    <AlertDialogTitle>Delete Record?</AlertDialogTitle>
                     <AlertDialogDescription className="text-justify">
                         You are about to permanently delete this record Please
                         note that this action is irreversible and may remove

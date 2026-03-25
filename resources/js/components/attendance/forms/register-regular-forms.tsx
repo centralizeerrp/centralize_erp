@@ -23,6 +23,7 @@ import {
     allowNameText,
     allowNumbersOnly,
 } from '@/hooks/utils/textRestrictions';
+import { Spinner } from '@/components/ui/spinner';
 
 type RegisterClusterForms = {
     facility_name: string | undefined;
@@ -339,6 +340,7 @@ const RegisterRegularForms = ({
                                             )
                                         }
                                         className="w-full"
+                                        required
                                     />
                                 </Field>
 
@@ -361,6 +363,7 @@ const RegisterRegularForms = ({
                                             )
                                         }
                                         className="w-full"
+                                        required
                                     />
                                 </Field>
                             </FieldGroup>
@@ -442,13 +445,16 @@ const RegisterRegularForms = ({
                 <Button
                     type="submit"
                     size="lg"
-                    disabled={!isFormRegularFormComplete}
+                    disabled={
+                        !isFormRegularFormComplete || participantForm.processing
+                    }
                     className={`w-full transition-all ${
                         isFormRegularFormComplete
                             ? 'opacity-100 ring-2 ring-primary/30'
                             : 'cursor-not-allowed opacity-50'
                     }`}
                 >
+                    {participantForm.processing && <Spinner></Spinner>}
                     <User />
                     Register
                 </Button>

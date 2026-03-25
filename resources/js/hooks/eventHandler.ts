@@ -103,7 +103,7 @@ const useEventHandler = () => {
             }
 
             if (fieldName === 'delete') {
-                if (index === 0) {
+                if (event.data.clusters?.length === 1) {
                     toast.error('Cannot delete first Cluster!');
                     return;
                 }

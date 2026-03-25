@@ -6,7 +6,7 @@ import {
     UserRound,
     Building2,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { SetStateAction, useEffect, useState } from 'react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -30,6 +30,7 @@ import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
 import { copyFiveColumns } from '@/hooks/utils/useCopyFiveColumns.utils';
 import { Badge } from '@/components/ui/badge';
 import event from '@/routes/event';
+import { DeleteParticipantConfirmation } from './delete-participant-confirmation';
 
 type ParticipatTableProps = {
     eventParticipants: any;
@@ -47,10 +48,14 @@ export const ParticipantTable = ({
     eventType,
     openAttendance,
     openAttendanceCode,
-    deleteRequest,
+
     event_status,
 }: ParticipatTableProps) => {
     console.log(eventParticipants);
+    const [eventParticipantDeleteModal, toggleEventParticipantDeleteModal] =
+        useState<boolean>(false);
+    const [eventParticipantID, setEventParticipantId] = useState<number>(0);
+
     const setFacilitiesInUsed = useFacilitiesStore(
         (state) => state.setFacilitiesInUsed,
     );
@@ -219,9 +224,7 @@ export const ParticipantTable = ({
                                             <Button
                                                 variant="outline"
                                                 disabled={
-                                                    event_status ===
-                                                        'Upcoming' ||
-                                                    event_status === 'Finished'
+                                                    event_status === 'Upcoming'
                                                 }
                                                 className="disabled:cursor-not-allowed!"
                                             >
@@ -323,9 +326,14 @@ export const ParticipantTable = ({
                                                 <Button
                                                     className="w-full justify-start"
                                                     variant="destructive"
-                                                    onClick={() =>
-                                                        deleteRequest(item.id)
-                                                    }
+                                                    onClick={() => {
+                                                        toggleEventParticipantDeleteModal(
+                                                            (prev) => !prev,
+                                                        );
+                                                        setEventParticipantId(
+                                                            item.id,
+                                                        );
+                                                    }}
                                                 >
                                                     Delete
                                                 </Button>
@@ -350,6 +358,13 @@ export const ParticipantTable = ({
                         </EmptyDescription>
                     </EmptyHeader>
                 </Empty>
+            )}
+            {eventParticipantDeleteModal && (
+                <DeleteParticipantConfirmation
+                    participantId={eventParticipantID}
+                    isDeleteShown={eventParticipantDeleteModal}
+                    toggleDeleteModal={toggleEventParticipantDeleteModal}
+                ></DeleteParticipantConfirmation>
             )}
         </>
     );

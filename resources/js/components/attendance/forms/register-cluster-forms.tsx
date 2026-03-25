@@ -24,6 +24,7 @@ import {
     allowNameText,
     allowNumbersOnly,
 } from '@/hooks/utils/textRestrictions';
+import { Spinner } from '@/components/ui/spinner';
 
 type RegisterClusterFormsType = {
     clusters: ReturnedClusterType[] | undefined;
@@ -396,6 +397,7 @@ const RegisterClusterForms = ({
                                         PRC License
                                     </FieldLabel>
                                     <Input
+                                        required
                                         id="prc_license"
                                         name="prc_license"
                                         placeholder="123456"
@@ -420,6 +422,7 @@ const RegisterClusterForms = ({
                                         Expiry Date
                                     </FieldLabel>
                                     <Input
+                                        required
                                         id="expiry_date"
                                         name="expiry_date"
                                         type="date"
@@ -499,13 +502,16 @@ const RegisterClusterForms = ({
                 <Button
                     type="submit"
                     size="lg"
-                    disabled={!isFormClusterFormComplete}
+                    disabled={
+                        !isFormClusterFormComplete || participantForm.processing
+                    }
                     className={`mt-2 w-full transition-all ${
                         isFormClusterFormComplete
                             ? 'opacity-100 ring-2 ring-primary/30'
                             : 'cursor-not-allowed opacity-50'
                     }`}
                 >
+                    {participantForm.processing && <Spinner></Spinner>}
                     <User />
                     Register
                 </Button>

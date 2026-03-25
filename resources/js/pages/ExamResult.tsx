@@ -28,6 +28,9 @@ import {
 import { route } from 'ziggy-js';
 import { TablePagination } from '@/components/reusable/table-pagination';
 import { Label } from '@/components/ui/label';
+import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
+import Lottie from 'lottie-react';
+import errorAnimation from '../../lottie/NoResult.json';
 
 type Choice = {
     id: number;
@@ -307,92 +310,110 @@ export default function ExamResult({ events }: any) {
 
                 {/* Events list with icons */}
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {(events.data ?? []).map((ev: any) => {
-                        const { preActive, postActive } =
-                            getExamStatusForEvent(ev);
+                    {events.data.length > 0 ? (
+                        (events.data ?? []).map((ev: any) => {
+                            const { preActive, postActive } =
+                                getExamStatusForEvent(ev);
 
-                        return (
-                            <Card
-                                key={ev.id}
-                                className="group transition-shadow hover:shadow-sm"
-                            >
-                                <CardHeader className="pb-3">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="flex items-start gap-3">
-                                            <div className="mt-0.5 rounded-md border bg-muted/40 p-2">
-                                                <ClipboardList className="h-5 w-5 text-muted-foreground" />
-                                            </div>
-
-                                            <div className="min-w-0">
-                                                <CardTitle className="truncate text-base">
-                                                    {ev.name}
-                                                </CardTitle>
-
-                                                <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                                                    <CalendarRange className="h-4 w-4" />
-                                                    <span className="truncate">
-                                                        {new Date(
-                                                            ev.start_at,
-                                                        ).toLocaleDateString(
-                                                            'en-US',
-                                                            {
-                                                                month: '2-digit',
-                                                                day: '2-digit',
-                                                                year: 'numeric',
-                                                            },
-                                                        )}{' '}
-                                                        -{' '}
-                                                        {new Date(
-                                                            ev.end_at,
-                                                        ).toLocaleDateString(
-                                                            'en-US',
-                                                            {
-                                                                month: '2-digit',
-                                                                day: '2-digit',
-                                                                year: 'numeric',
-                                                            },
-                                                        )}
-                                                    </span>
+                            return (
+                                <Card
+                                    key={ev.id}
+                                    className="group transition-shadow hover:shadow-sm"
+                                >
+                                    <CardHeader className="pb-3">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex items-start gap-3">
+                                                <div className="mt-0.5 rounded-md border bg-muted/40 p-2">
+                                                    <ClipboardList className="h-5 w-5 text-muted-foreground" />
                                                 </div>
 
-                                                <div className="mt-2 flex flex-wrap gap-2">
-                                                    <Badge
-                                                        variant="secondary"
-                                                        className="gap-1"
-                                                    >
-                                                        <FileBarChart2 className="h-3.5 w-3.5" />
-                                                        Records
-                                                    </Badge>
+                                                <div className="min-w-0">
+                                                    <CardTitle className="truncate text-base">
+                                                        {ev.name}
+                                                    </CardTitle>
 
-                                                    <ExamStatusBadge
-                                                        label="Pre"
-                                                        active={preActive}
-                                                    />
-                                                    <ExamStatusBadge
-                                                        label="Post"
-                                                        active={postActive}
-                                                    />
+                                                    <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                                                        <CalendarRange className="h-4 w-4" />
+                                                        <span className="truncate">
+                                                            {new Date(
+                                                                ev.start_at,
+                                                            ).toLocaleDateString(
+                                                                'en-US',
+                                                                {
+                                                                    month: '2-digit',
+                                                                    day: '2-digit',
+                                                                    year: 'numeric',
+                                                                },
+                                                            )}{' '}
+                                                            -{' '}
+                                                            {new Date(
+                                                                ev.end_at,
+                                                            ).toLocaleDateString(
+                                                                'en-US',
+                                                                {
+                                                                    month: '2-digit',
+                                                                    day: '2-digit',
+                                                                    year: 'numeric',
+                                                                },
+                                                            )}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="mt-2 flex flex-wrap gap-2">
+                                                        <Badge
+                                                            variant="secondary"
+                                                            className="gap-1"
+                                                        >
+                                                            <FileBarChart2 className="h-3.5 w-3.5" />
+                                                            Records
+                                                        </Badge>
+
+                                                        <ExamStatusBadge
+                                                            label="Pre"
+                                                            active={preActive}
+                                                        />
+                                                        <ExamStatusBadge
+                                                            label="Post"
+                                                            active={postActive}
+                                                        />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </CardHeader>
+                                    </CardHeader>
 
-                                <CardContent className="flex items-center justify-between">
-                                    <div className="text-xs text-muted-foreground">
-                                        Click to view participants & analytics
-                                    </div>
+                                    <CardContent className="flex items-center justify-between">
+                                        <div className="text-xs text-muted-foreground">
+                                            Click to view participants &
+                                            analytics
+                                        </div>
 
-                                    <Button
-                                        onClick={() => openEvent(ev)}
-                                        className="gap-2"
-                                    >
-                                        View
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                        );
-                    })}
+                                        <Button
+                                            onClick={() => openEvent(ev)}
+                                            className="gap-2"
+                                        >
+                                            View
+                                        </Button>
+                                    </CardContent>
+                                </Card>
+                            );
+                        })
+                    ) : (
+                        <div className="col-span-full flex justify-center">
+                            <Empty className="py-12 text-center">
+                                <Lottie
+                                    loop
+                                    className="mx-auto h-auto w-40"
+                                    animationData={errorAnimation}
+                                />
+                                <EmptyHeader>
+                                    <EmptyDescription>
+                                        No results have been found.
+                                    </EmptyDescription>
+                                </EmptyHeader>
+                            </Empty>
+                        </div>
+                    )}
                 </div>
 
                 {/* Event dialog: participants list + summary + analytics */}

@@ -121,7 +121,7 @@ class EventParticipantController extends Controller
     public function destroy($eventParticipantId)
     {
 
-        $eventParticipant = EventParticipant::with('participant')->findOrFail($eventParticipantId);
+        $eventParticipant = EventParticipant::findOrFail($eventParticipantId);
         $eventParticipant->delete();
         return redirect()->back();
     }

@@ -42,7 +42,7 @@ export const participantHandler = ({
                 onSuccess: () => {
                     participantForm.reset();
                     toast.success('User Registered!');
-
+                    closeEditModal();
                     return;
                 },
                 onError: (error) => {
@@ -83,6 +83,7 @@ export const participantHandler = ({
                     participantForm.reset();
 
                     closeEditModal();
+                    window.location.reload();
                 },
                 onError: (error) => {
                     console.log(error);
