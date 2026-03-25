@@ -389,7 +389,7 @@ const Certificates = ({ events, filters }: Props) => {
                 }
                
             }else{
-                asignatories = eventData.signatory;
+                asignatories = eventData.leader;
                 position = eventData.position;
             }
 
