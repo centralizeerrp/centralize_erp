@@ -153,8 +153,17 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     }, [searchTerms]);
 
     const handleSelect = (user: { name: string; email: string }) => {
-        setCurrentParticipant({ name: user.name, email: user.email });
         setSearchTerms(user.name);
+        setCurrentParticipant({ name: user.name, email: user.email });
+
+        if (errors.email || errors.participants) {
+            setErrors((prev) => ({
+                ...prev,
+                email: undefined,
+                participants: undefined,
+            }));
+        }
+
         setShowDropdown(false);
     };
 
@@ -867,11 +876,11 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                             }
                                                         />
 
-                                                        {showDropdown &&
-                                                            suggestions.length >
-                                                                0 && (
-                                                                <div className="absolute bottom-full z-50 mb-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-xl">
-                                                                    {suggestions.map(
+                                                        {showDropdown && (
+                                                            <div className="absolute bottom-full z-50 mb-1 max-h-60 w-full animate-in overflow-y-auto rounded-md border border-gray-200 bg-white shadow-xl fade-in slide-in-from-bottom-2">
+                                                                {suggestions.length >
+                                                                0 ? (
+                                                                    suggestions.map(
                                                                         (
                                                                             user,
                                                                             index,
@@ -880,7 +889,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                                 key={
                                                                                     index
                                                                                 }
-                                                                                className="cursor-pointer border-b px-4 py-2 last:border-0 hover:bg-blue-50"
+                                                                                className="cursor-pointer border-b px-4 py-2 transition-colors last:border-0 hover:bg-slate-50"
                                                                                 onClick={() =>
                                                                                     handleSelect(
                                                                                         user,
@@ -899,9 +908,15 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                                 </p>
                                                                             </div>
                                                                         ),
-                                                                    )}
-                                                                </div>
-                                                            )}
+                                                                    )
+                                                                ) : (
+                                                                    <div className="px-4 py-3 text-sm text-gray-500 italic">
+                                                                        No users
+                                                                        found...
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                     <Input
                                                         placeholder="Email"
