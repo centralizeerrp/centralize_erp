@@ -102,7 +102,7 @@ $end = new \DateTime($validated['endDate']);
 
 $end->modify('+1 day');
 
-   $staticEmails = ['healthpartners@wah.com', 'wah.pilipanas@gmail.com'];
+   $staticEmails = ['healthpartners@wah.ph', 'wah.pilipinas@gmail.com'];
 
 $attendees = collect($validated['participants'])->map(function($p) use ($validated, $staticEmails) {
     $emails = [

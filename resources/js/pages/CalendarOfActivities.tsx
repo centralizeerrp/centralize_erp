@@ -1092,20 +1092,21 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                         key={
                                                                             p.email
                                                                         }
-                                                                        className="flex items-center justify-between border-b pb-2 last:border-0"
+                                                                        className="flex items-center justify-between border-b border-gray-200 pb-2 last:border-0 dark:border-gray-700"
                                                                     >
                                                                         <div>
-                                                                            <p className="text-sm font-medium">
+                                                                            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                                                                 {
                                                                                     p.name
                                                                                 }
                                                                             </p>
-                                                                            <p className="text-xs text-muted-foreground">
+                                                                            <p className="text-xs text-gray-600 dark:text-gray-400">
                                                                                 {
                                                                                     p.email
                                                                                 }
                                                                             </p>
                                                                         </div>
+
                                                                         <Button
                                                                             variant="ghost"
                                                                             size="sm"
@@ -1114,7 +1115,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                                             <a
                                                                                 href={`mailto:${p.email}`}
                                                                             >
-                                                                                <Mail className="h-4 w-4" />
+                                                                                <Mail className="h-4 w-4 text-gray-700 dark:text-gray-300" />
                                                                             </a>
                                                                         </Button>
                                                                     </div>
