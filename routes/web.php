@@ -14,6 +14,7 @@ use App\Http\Controllers\RegionsController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\SurveyResultController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
 
@@ -54,6 +55,9 @@ Route::patch("event/toggle/{event}", [EventController::class, "toggleRegistratio
 
 //Users
 // Route::get('users', [UsersController::class, 'index'])->middleware('auth')->name('users.index');
+
+// Typical convention
+Route::post('/register', [UsersController::class, 'userRegister'])->name('register.form');
 
 
 // Register
@@ -148,9 +152,15 @@ Route::post('/certificates/email-upload', [CertificatesController::class, 'email
     ->middleware('auth')
     ->name('certificates.email-upload');
 
+// Admin
+Route::get('admin', [AdminController::class, 'index'])->name('admin.index')->middleware('auth');
+Route::get('admin/get-role', [AdminController::class, 'getRole'])->name('admin.getRole')->middleware('auth');
+Route::get('admin/get-requests', [AdminController::class, 'getRequets'])->name('admin.getRequests')->middleware('auth');
+
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');
 Route::get('survey/export/{surveySubmissionId}', [SurveyResultController::class, 'export'])->name('survey.export')->middleware('auth');
+Route::post('admin/set-status/{userId}/{status}', [AdminController::class, 'setStatus'])->name('admin.setStatus')->middleware('auth');
 
 //QRScanner 
 // Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');

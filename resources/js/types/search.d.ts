@@ -25,8 +25,12 @@ type SearchEventItemType = {
     facility: string | null;
     id: number;
     name: string;
+    creator: {
+        name: string;
+    } | null;
     type: EventTypeSelection;
     status: 'Upcoming' | 'Ongoing' | 'Finished';
+    user_id: number;
     start_at: string;
 };
 

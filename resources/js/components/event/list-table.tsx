@@ -57,6 +57,7 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                         <TableRow className="hover:bg-transparent">
                             <TableHead>ID</TableHead>
                             <TableHead>Name</TableHead>
+                            <TableHead>Creator</TableHead>
                             <TableHead>Start Date</TableHead>
                             <TableHead>End Date</TableHead>
                             <TableHead>Type</TableHead>
@@ -87,6 +88,9 @@ export function ListTable({ eventsList, actionType }: ListTableProps) {
                                             {item.name}
                                         </div>
                                     </div>
+                                </TableCell>
+                                <TableCell>
+                                    {item.creator?.name}
                                 </TableCell>
 
                                 <TableCell className="text-sm text-muted-foreground">

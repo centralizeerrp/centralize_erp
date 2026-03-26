@@ -32,6 +32,7 @@ type EventType = {
     address: string;
     leader: string;
     position: string;
+    user_id: number;
 
     exam_bank?: any;
     preExamisactive?: boolean;
