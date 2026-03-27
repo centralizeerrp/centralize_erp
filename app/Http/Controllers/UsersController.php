@@ -30,10 +30,9 @@ public function userRegister(Request $request)
         'role'=> 'Staff', // default role, adjust as needed
     ]);
 
-    // 3. Optional: auto login
-    auth()->guard()->login($user);
+ 
 
     // 4. Redirect (Inertia expects redirect, not JSON)
-    return redirect()->route('dashboard.index'); // change to your route
+ 
 }
 }
