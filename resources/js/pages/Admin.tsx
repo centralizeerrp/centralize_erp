@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AppLayout from "@/layouts/app-layout";
 import { User } from "@/types/auth";
-import Empty from "@/components/reusable/empty";
-import { EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import {Building2, ShieldPlus} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -28,8 +27,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Trash2, MoreHorizontal } from "lucide-react";
-import { Link, usePage } from "@inertiajs/react";
+import { MoreHorizontal } from "lucide-react";
+import { Head, usePage } from "@inertiajs/react";
 import NotFound from "./NotFound";
 import {
   Card,
@@ -38,18 +37,21 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-import { MiniBadge } from "@/components/reusable/mini-badge";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
-// Example role options
-const roles = ["user", "admin"];
+import { Empty, EmptyDescription, EmptyHeader } from '../../js/components/ui/empty';
+import Lottie from 'lottie-react';
+import errorAnimation from '../../lottie/NoResult.json';
+
+const roles = ["Staff", "Admin"]; // static roles list
 
 type Props = {
   userList: User[];
 };
 
 const Admin: React.FC<Props> = ({ userList }) => {
+  const [userListState, setUserListState] = useState<User[]>(userList);
   const [isRoleModalOpen, setRoleModalOpen] = useState(false);
   const [roleUser, setRoleUser] = useState<User | null>(null);
   const [selectedRole, setSelectedRole] = useState<string>("");
@@ -57,7 +59,12 @@ const Admin: React.FC<Props> = ({ userList }) => {
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [pendingRequests, setPendingRequests] = useState<User[]>([]);
   const [openDialog, setOpenDialog] = useState(false);
-  // New approve/reject modal state
+  const [dropDownButtonPressed, setDropDownButtonPressed] = useState(false);
+
+  // <<<< MODAL STATE FOR REVOKE ACCESS >>>>
+  const [userToRevoke, setUserToRevoke] = useState<User | null>(null);
+  const [revokeLoading, setRevokeLoading] = useState(false);
+
   const [approveModalUser, setApproveModalUser] = useState<User | null>(null);
   const [rejectModalUser, setRejectModalUser] = useState<User | null>(null);
   const [approveLoadingId, setApproveLoadingId] = useState<number | null>(null);
@@ -73,8 +80,20 @@ const Admin: React.FC<Props> = ({ userList }) => {
     }
   };
 
+  const fetchUserList = async () => {
+    try {
+      const response = await axios.get("/admin/get-user-list");
+      setUserListState(response.data.userList);
+    }
+    catch (error) {
+      toast.error("Error fetching user list.");
+      console.error("Error fetching user list:", error);
+    }
+  }
+
   useEffect(() => {
     fetchRequests();
+    fetchUserList();
   }, []);
 
   // Approve/Reject Handlers
@@ -89,6 +108,7 @@ const Admin: React.FC<Props> = ({ userList }) => {
       toast.error(`Failed to approve user ${user.name}`);
       console.error("Error approving user:", error);
     } finally {
+      fetchUserList();
       setApproveLoadingId(null);
     }
   };
@@ -96,7 +116,7 @@ const Admin: React.FC<Props> = ({ userList }) => {
   const handleRejectUser = async (user: User) => {
     setRejectLoadingId(user.id);
     try {
-      await axios.post(`/admin/set-status/${user.id}/revoked`);
+      await axios.post(`/admin/set-status/${user.id}/Rejected`);
       toast.success(`User ${user.name} rejected`);
       setRejectModalUser(null);
       fetchRequests();
@@ -104,26 +124,47 @@ const Admin: React.FC<Props> = ({ userList }) => {
       toast.error(`Failed to reject user ${user.name}`);
       console.error("Error rejecting user:", error);
     } finally {
+      fetchUserList();
       setRejectLoadingId(null);
     }
   };
 
   // Role & delete logic
-  const handleRoleChange = () => {
-    if (roleUser && selectedRole) {
-      // Example: Inertia.patch(route('users.updateRole', { id: roleUser.id }), { role: selectedRole })
-      toast.success(`Changed role for ${roleUser.name}`);
+  const handleRoleChange = async (userId: any, role: string, roleUser: User) => {
+    try {
+      setDropDownButtonPressed(true);
+      await axios.post(`/admin/set-role/${userId}/${role}`);
+      fetchUserList();
+      toast.success(`Changed role for ${roleUser.name} to ${role}`);
+      setDropDownButtonPressed(false);
+    }
+    catch (error) {
+      toast.error(`Failed to change role for ${roleUser.name}`);
+      console.error("Error changing role:", error);
+      setDropDownButtonPressed(false);
     }
     setRoleModalOpen(false);
   };
 
-  const handleDelete = () => {
-    if (userToDelete) {
-      // Example: Inertia.delete(route('users.destroy', { id: userToDelete.id }))
-      toast.success(`Deleted user ${userToDelete.name}`);
+
+
+  // <<<< HANDLE REVOKE ACCESS logic with MODAL >>>>
+  const handleRevokeAccess = async () => {
+    if (!userToRevoke) return;
+    setRevokeLoading(true);
+    try {
+      await axios.post(`/admin/revoke-access/${userToRevoke.id}`);
+      await fetchUserList();
+      await fetchRequests();
+      toast.success(`Access revoked for ${userToRevoke.name}`);
+    } catch (error) {
+      toast.error(`Failed to revoke access`);
+      console.error("Error revoking access:", error);
     }
-    setDeleteConfirmOpen(false);
+    setRevokeLoading(false);
+    setUserToRevoke(null);
   };
+
 
   const { auth } = usePage().props as any;
   const role = auth?.user?.role;
@@ -133,7 +174,43 @@ const Admin: React.FC<Props> = ({ userList }) => {
 
   return (
     <AppLayout>
-      <Toaster position="top-right" />
+    <Head>
+      <title>Admin Dashboard</title>
+    </Head>
+
+
+      {/* Revoke Access Confirmation Modal */}
+      <Dialog open={!!userToRevoke} onOpenChange={() => setUserToRevoke(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Revoke Access</DialogTitle>
+            <DialogDescription>
+              Are you <b>sure</b> you want to revoke system access for{" "}
+              <span className="font-semibold">{userToRevoke?.name}</span> (
+              {userToRevoke?.email})? <br />
+              This user will not be able to sign in until re-approved.
+              <br />
+              <span className="text-red-500 font-semibold">This action cannot be easily undone.</span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={revokeLoading}
+              onClick={handleRevokeAccess}
+            >
+              {revokeLoading ? "Revoking..." : "Confirm Revoke"}
+            </Button>
+            <DialogClose asChild>
+              <Button variant="outline" type="button" disabled={revokeLoading}>
+                Cancel
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Approve Confirmation Modal */}
       <Dialog
         open={!!approveModalUser}
@@ -254,7 +331,18 @@ const Admin: React.FC<Props> = ({ userList }) => {
                 </TableBody>
               </Table>
             ) : (
-              <p>No pending registration requests.</p>
+               <Empty className="py-12 w-full">
+                    <Lottie
+                        loop
+                        className="h-auto w-40"
+                        animationData={errorAnimation}
+                    />
+                    <EmptyHeader>
+                        <EmptyDescription>
+                            No results have been found.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                </Empty>
             )}
           </div>
           <DialogFooter className="sm:justify-start">
@@ -265,125 +353,179 @@ const Admin: React.FC<Props> = ({ userList }) => {
         </DialogContent>
       </Dialog>
 
-      <div className="p-8">
-        <h2 className="mb-2 text-2xl font-bold">Admin</h2>
-        {userList.length > 0 ? (
-          <Card className="w-full overflow-hidden">
-            <CardHeader className="border-b border-border bg-muted/20">
-              <div className="flex items-start justify-between">
-                <div>
-                  <CardTitle className="text-base">User Management</CardTitle>
-                  <CardDescription>
-                    Manage your users and their roles.
-                  </CardDescription>
-                </div>
-                <div className="place-self-center">
-                  <Button
-                    onClick={() => setOpenDialog(!openDialog)}
-                    variant={"outline"}
-                  >
-                    Requests
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
+      <div className="p-8 space-y-1">
+<CardHeader className="space-y-1">
+  <div className="flex flex-col md:flex-row w-full justify-between items-start md:items-center gap-4">
+    {/* Left section: Icon, Title, Description */}
+    <div className="flex-1 min-w-0">
+      <div className="flex items-center gap-2">
+        <ShieldPlus className="h-6 w-6 text-primary flex-shrink-0" />
+        <Label className="text-2xl font-black md:text-3xl truncate">
+          Admin Dashboard
+        </Label>
+      </div>
+      <CardDescription className="mt-1">
+        Manage your users and their roles.
+      </CardDescription>
+    </div>
+    {/* Right section: Button w/Notification Badge */}
+    <div className="relative inline-block">
+      <Button
+        onClick={() => setOpenDialog(!openDialog)}
+        className="w-full md:w-auto" // Button stretches on mobile
+      >
+       Requests
+      </Button>
+      {/* Notification Badge */}
 
-            <CardContent>
-              <div className="max-h-[70vh] overflow-auto px-5">
-                <Table className="w-full">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead className="pr-4 text-right">Action</TableHead>
+      {
+        pendingRequests.length > 0 && (
+             <span
+        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full text-xs font-bold px-2 py-0.5 min-w-[1.5em] text-center pointer-events-none"
+        style={{ lineHeight: 1 }}
+      >
+        {pendingRequests.length}
+      </span>
+        )
+      }
+   
+    </div>
+  </div>
+</CardHeader>
+       
+        <Card className="w-full overflow-hidden">
+    
+    
+
+          <CardContent>
+            <div className="max-h-[70vh] overflow-auto px-5">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ID</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead className="pr-4 text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+
+            {userListState.length > 0 ?     <TableBody>
+                  {userListState.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell>{user.id}</TableCell>
+                      <TableCell>{user.name}</TableCell>
+                      <TableCell>{user.email}</TableCell>
+                      <TableCell className="pr-4 text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              disabled={dropDownButtonPressed}
+                              onClick={() => {
+                                setRoleUser(user);
+                                setSelectedRole(user.role as string);
+                                setRoleModalOpen(true);
+                              }}
+                            >
+                              Change Role
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-red-500"
+                              disabled={dropDownButtonPressed}
+                              onClick={() => setUserToRevoke(user)}
+                            >
+                              Revoke Access
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {userList.map((user) => (
-                      <TableRow key={user.id}>
-                        <TableCell>{user.id}</TableCell>
-                        <TableCell>{user.name}</TableCell>
-                        <TableCell>{user.email}</TableCell>
-                        <TableCell className="pr-4 text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setRoleUser(user);
-                                  setSelectedRole(user.role as string);
-                                  setRoleModalOpen(true);
-                                }}
-                              >
-                                Change Role
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                className="text-red-500"
-                                onClick={() => {
-                                  setUserToDelete(user);
-                                  setDeleteConfirmOpen(true);
-                                }}
-                              >
-                                Delete
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="text-red-500">
-                                Revoke Access
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <></>
-        )}
+                  ))}
+                </TableBody> : (
+              <></>
+            )}
+            
+               
+                
+
+              </Table>
+
+               {userListState.length === 0 && (
+                  <Empty className="py-12 w-full">
+                    <Lottie
+                        loop
+                        className="h-auto w-40"
+                        animationData={errorAnimation}
+                    />
+                    <EmptyHeader>
+                        <EmptyDescription>
+                            No results have been found.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                </Empty>
+               )}
+                 
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Change Role Modal */}
         <Dialog open={isRoleModalOpen} onOpenChange={setRoleModalOpen}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                Change Role for
+                Change Role for{" "}
                 <span className="font-semibold">{roleUser?.name}</span>
               </DialogTitle>
             </DialogHeader>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                handleRoleChange();
+                handleRoleChange(roleUser?.id, selectedRole, roleUser as User);
               }}
             >
               <Label htmlFor="role" className="mb-2 block">
                 Role
               </Label>
-              <select
-                id="role"
-                value={selectedRole}
-                onChange={(
-                  e: React.ChangeEvent<HTMLSelectElement>
-                ) => setSelectedRole(e.target.value)}
-                className="w-full mb-4 p-2 border rounded"
-                required
-              >
-                <option value="" disabled>
-                  Select a role
-                </option>
-                {roles.map((roleOption) => (
-                  <option key={roleOption} value={roleOption}>
-                    {roleOption.charAt(0).toUpperCase() + roleOption.slice(1)}
-                  </option>
-                ))}
-              </select>
+           <select
+  id="role"
+  value={selectedRole}
+  onChange={e => setSelectedRole(e.target.value)}
+  className="
+    w-full mb-4 p-2 rounded border
+    bg-[var(--color-background)]
+    text-[var(--color-foreground)]
+    dark:bg-[var(--color-background)]
+    dark:text-[var(--color-foreground)]
+    focus:ring focus:ring-primary-500
+    transition-all
+  "
+  style={{
+    background: "var(--color-background)",
+    color: "var(--color-foreground)",
+    borderColor: "var(--color-border)",
+  }}
+  required
+>
+  <option value="" disabled>
+    Select a role
+  </option>
+  {roles.map(roleOption => (
+    <option
+      key={roleOption}
+      value={roleOption}
+      style={{      
+        background: "var(--color-background)",
+      }}
+    >
+      {roleOption}
+    </option>
+  ))}
+</select>
               <DialogFooter className="flex gap-2">
                 <Button type="submit" variant="default">
                   Save
@@ -399,27 +541,7 @@ const Admin: React.FC<Props> = ({ userList }) => {
         </Dialog>
 
         {/* Delete User Confirmation Modal */}
-        <Dialog open={isDeleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Delete User</DialogTitle>
-            </DialogHeader>
-            <p>
-              Are you sure you want to delete user{" "}
-              <span className="font-semibold">{userToDelete?.name}</span>?
-            </p>
-            <DialogFooter className="flex gap-2">
-              <Button variant="destructive" onClick={handleDelete}>
-                Delete
-              </Button>
-              <DialogClose asChild>
-                <Button variant="outline" type="button">
-                  Cancel
-                </Button>
-              </DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+      
       </div>
     </AppLayout>
   );

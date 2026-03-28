@@ -154,13 +154,16 @@ Route::post('/certificates/email-upload', [CertificatesController::class, 'email
 
 // Admin
 Route::get('admin', [AdminController::class, 'index'])->name('admin.index')->middleware('auth');
+Route::get('admin/get-user-list', [AdminController::class, 'getUserList'])->name('admin.getUserList')->middleware('auth');
 Route::get('admin/get-role', [AdminController::class, 'getRole'])->name('admin.getRole')->middleware('auth');
 Route::get('admin/get-requests', [AdminController::class, 'getRequets'])->name('admin.getRequests')->middleware('auth');
+Route::post('admin/set-role/{userId}/{role}', [AdminController::class, 'setRole'])->name('admin.setRole')->middleware('auth');
 
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');
 Route::get('survey/export/{surveySubmissionId}', [SurveyResultController::class, 'export'])->name('survey.export')->middleware('auth');
 Route::post('admin/set-status/{userId}/{status}', [AdminController::class, 'setStatus'])->name('admin.setStatus')->middleware('auth');
+Route::post('admin/revoke-access/{userId}', [AdminController::class, 'revokeAccess'])->name('admin.revokeAccess')->middleware('auth');
 
 //QRScanner 
 // Route::get('qr-scanner', [QrScannerController::class, 'index'])->name('qr-scanner.index')->middleware('auth');

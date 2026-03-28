@@ -72,6 +72,12 @@ export default function Login({ status }: Props) {
                 title: 'Account Pending',
                 message: 'Your registration is still being reviewed. Access will be granted once an admin approves your account.'
             });
+        }else if (errors.status_code === 'Revoked') {
+            setStatusModal({
+                isOpen: true,
+                title: 'Access Revoked',
+                message: 'Your account access has been revoked. Please contact admin for assistance.'
+            });
         }
     };
 
@@ -250,7 +256,7 @@ export default function Login({ status }: Props) {
                     </div>
                 </Card>
             </div>
-            {/* Ensure you have <Toaster /> in your App.tsx or Layout.tsx! */}
+            
         </>
     );
 }

@@ -155,6 +155,6 @@ class Event extends Model
 
     public function creator()
 {
-    return $this->belongsTo(User::class, 'user_id'); // user_id in events table
+    return $this->belongsTo(User::class, 'user_id')->withTrashed(); // user_id in events table
 }
 }

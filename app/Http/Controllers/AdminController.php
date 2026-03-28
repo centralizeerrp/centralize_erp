@@ -5,97 +5,90 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
     /**
      * Display a listing of the resource.
-     */
-    public function index()
-    {
+     */public function index()
+{
+    $currentUserId = auth()->id(); // or Auth::id()
+    $userList = User::where('status', 'Approved')
+        ->where('id', '!=', $currentUserId)
+        ->where('id','!=',9)
+        ->get();
 
-    $userList = User::where('role', 'Staff')
-    ->where('status','Approved')
-    ->get();
-        return inertia('Admin', ['userList' => $userList]);
-    }
+    return inertia('Admin', ['userList' => $userList]);
+}
 
+public function getUserList(){
+     $currentUserId = auth()->id(); // or Auth::id()
+    $userList = User::where('status', 'Approved')
+        ->where('id', '!=', $currentUserId)
+        ->where('id','!=',9)
+        ->get();
+        return response()->json(['userList' => $userList]);
+}
     public function getRole()
     {
 
     $userId = auth()->id();
         $user = User::where('id', $userId)->firstOrFail();
+
+    
         return response()->json(['role' => $user->role]);
+    }
+
+
+
+    public function setRole($userId, $role){
+        $user = User::findOrFail($userId);
+        $user->role = $role;
+        $user->save();  
+
     }
 
     public function getRequets()
     {
-        $requests = User::where('status', 'Pending')
+        $requests = User::where('status','!=', 'Approved')
+        
         ->where('id','>',27)
         ->get();
         return response()->json(['requests' => $requests]);
     }
 
- public function setStatus($userId, $status)
+public function setStatus($userId, $status)
 {
     $user = User::findOrFail($userId);
 
-    if (strtolower($status) == "revoked") {
-        $user->delete(); // uses soft delete if trait enabled
+    $status = strtolower($status);
+
+    if ($status === "rejected") {
+        DB::transaction(function () use ($user) {
+            $user->email = 'deleted_' . time() . '_' . $user->email;
+            $user->save();
+            $user->delete();
+        });
+
         return response()->json(['message' => 'User revoked and deleted successfully']);
-    } else {
-        $user->status = $status;
-        $user->save();  
     }
+
+    $user->status = $status;
+    $user->save();
 
     return response()->json(['message' => 'User status updated successfully']);
 }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
+public function revokeAccess($userId)
+{
+    $user = User::findOrFail($userId);
+    $user->status='Revoked';
+    $user->role='Staff';
+    $user->save();
+     // uses soft delete if trait enabled
+    return response()->json(['message' => 'User access revoked and deleted successfully']); 
+}
 }
