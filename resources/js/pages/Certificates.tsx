@@ -50,7 +50,7 @@ import { pdf } from '@react-pdf/renderer';
 import toast from 'react-hot-toast';
 
 // Reference-style imports (for table actions dropdown)
-import { MoreHorizontalIcon, ShieldCheck } from 'lucide-react';
+import { MoreHorizontalIcon, ShieldCheck, Download } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
     DropdownMenu,
@@ -130,13 +130,7 @@ const Certificates = ({ events, filters }: Props) => {
 
     // Global Configuration
     const [isCPD, setIsCPD] = useState(true);
-    const [accredCode, setAccredCode] = useState('');
     const [clusteSort, setClusteSort] = useState('all');
-
-    // MDW Validation Logic
-    const isInvalid = accredCode.length > 4 && accredCode.length < 17;
-    const isComplete = accredCode.length === 17;
-    const [isMdwError, setIsMdwError] = useState(false);
 
     // Topics Logic
     const [isDropdownShown, setDropdownShown] = useState(false);
@@ -150,8 +144,15 @@ const Certificates = ({ events, filters }: Props) => {
     >({});
     const [cpdValues, setCpdValues] = useState<Record<number, string>>({});
 
+    // --- INDIVIDUAL PARTICIPANT ACCRED CODE (NEW) ---
+    const [accredValues, setAccredValues] = useState<Record<number, string>>({});
+
     const [designation, setDesignation] = useState<string[]>([]);
     const [designationSort, setDesignationSort] = useState('all');
+
+    // Bulk-accreditation application state
+    const [designationBasedAccredEnabled, setDesignationBasedAccredEnabled] = useState(false);
+    const [designationBasedAccredValue, setDesignationBasedAccredValue] = useState('');
 
     // Search (participants)
     const [searchTerm, setSearchTerm] = useState('');
@@ -244,6 +245,20 @@ const Certificates = ({ events, filters }: Props) => {
         });
     };
 
+    // ---- NEW: Bulk set accred code function ----
+    const bulkSetAccredForParticipants = (participants: any[], value: string) => {
+        setAccredValues((prev) => {
+            const next = { ...prev };
+            for (const p of participants) {
+                // Only assign to CPD participants
+                if (p.cpd && p.cpd !== 0) {
+                    next[p.id] = value;
+                }
+            }
+            return next;
+        });
+    };
+
     const 
     handleRowClick = async (event: any) => {
         setOpen(true);
@@ -252,10 +267,12 @@ const Certificates = ({ events, filters }: Props) => {
         setDropdownShown(false);
         setDesignation([]);
         setDesignationSort('all');
-        setAccredCode('');
         setSearchTerm('');
         setDesignationBasedCpdEnabled(false);
         setDesignationBasedCpdValue('0');
+        setAccredValues({});
+        setDesignationBasedAccredEnabled(false);
+        setDesignationBasedAccredValue('');
 
         setEventInfo((prev: any) => ({
             ...prev,
@@ -279,7 +296,6 @@ const Certificates = ({ events, filters }: Props) => {
             if (!response.ok)
                 throw new Error(`Server error: ${response.status}`);
             const data = await response.json();
-            console.log("eto yung madafakin Data:", data);
             setEventInfo((prev: any) => ({
                 ...prev,
                 ...data,
@@ -291,8 +307,6 @@ const Certificates = ({ events, filters }: Props) => {
                     : [],
                 clusters: data.clusters || [],
             }));
-
-           
 
             for (const participant of data.participants || []) {
                 setDesignation((prev) => [...prev, participant.designation]);
@@ -307,21 +321,9 @@ const Certificates = ({ events, filters }: Props) => {
 
     const handleGenerate = (participant: any) => {
 
-       if (eventInfo.doesHaveCPD && !isComplete) {
-            setIsMdwError(true);
-            toast.error('Valid 17-character MDW code required.');
-            setTimeout(() => setIsMdwError(false), 3000);
-            return;
-        }
-        console.log(
-            'Generating for participant',
-            participant.id,
-            'with CPD value',
-            cpdValues[participant.id],
-            'with isCPD',
-            participant.cpd,
-        );
         const cpdValForUser = cpdValues[participant.id] || '0';
+        const accredValForUser = accredValues[participant.id] || '';
+
         if (
             participant.cpd == 1 &&
             (cpdValForUser === undefined ||
@@ -332,6 +334,11 @@ const Certificates = ({ events, filters }: Props) => {
             toast.error(
                 'Please provide a CPD code for this participant before sending email.',
             );
+            return;
+        }
+        // Require accred code for CPD
+        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length !== 17)) {
+            toast.error('Valid 17-character MDW Accred code required for this participant.');
             return;
         }
 
@@ -341,19 +348,15 @@ const Certificates = ({ events, filters }: Props) => {
         const isWahForUser = !!includeWAHSignatories[participant.id];
 
         window.open(
-            `/certificates/${participant.id}/${eventInfo.id}?cpd=${isCPD}&cpd_code=${cpdValForUser}&topics=${topicsParam}&accred_code=${encodeURIComponent(accredCode)}${isWahForUser ? '&include_wah_signatories=true' : ''}`,
+            `/certificates/${participant.id}/${eventInfo.id}?cpd=${isCPD}&cpd_code=${cpdValForUser}&topics=${topicsParam}&accred_code=${encodeURIComponent(accredValForUser)}${isWahForUser ? '&include_wah_signatories=true' : ''}`,
             '_blank',
         );
     };
-    const handleSendEmail = async (participant: any) => {
-        if (eventInfo.doesHaveCPD && !isComplete) {
-            setIsMdwError(true);
-            toast.error('Valid 17-character MDW code required.');
-            setTimeout(() => setIsMdwError(false), 3000);
-            return;
-        }
 
+    const handleSendEmail = async (participant: any) => {
         const cpdValForUser = cpdValues[participant.id] || '0';
+        const accredValForUser = accredValues[participant.id] || '';
+
         if (
             participant.cpd == 1 &&
             (cpdValForUser === undefined ||
@@ -367,12 +370,17 @@ const Certificates = ({ events, filters }: Props) => {
             return;
         }
 
+        // Require accred code for CPD
+        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length !== 17)) {
+            toast.error('Valid 17-character MDW Accred code required for this participant.');
+            return;
+        }
+
         try {
             setSendingId(participant.id);
 
             const topicsSource = getTopicsForCertificate();
             const isWahForUser = !!includeWAHSignatories[participant.id];
-            const cpdValForUser = cpdValues[participant.id] || '0';
 
             const eventData = eventInfo;
 
@@ -387,7 +395,6 @@ const Certificates = ({ events, filters }: Props) => {
                     asignatories= null;
                     position = null;
                 }
-               
             }else{
                 asignatories = eventData.leader;
                 position = eventData.position;
@@ -423,14 +430,13 @@ const Certificates = ({ events, filters }: Props) => {
                         eventData?.facility_id ?? participant?.facility_id ?? ''
                     }
                     selectedTopics={topicsSource}
-                    accreditationCode={accredCode}
+                    accreditationCode={accredValForUser}
                     includeWAHSignatories={isWahForUser}
                     logo={resolvedLogo}
                     logoBase64={resolvedLogoBase64}
                     assetBaseUrl={window.location.origin}
                     signatory={asignatories}
                     position={position}
-
                 />
             );
 
@@ -465,6 +471,10 @@ const Certificates = ({ events, filters }: Props) => {
         }
     };
 
+    // Batch download certificates for all filtered participants
+// Batch download certificates for all filtered participants, INCLUDING TOPICS
+
+
     const filteredParticipants = useMemo(() => {
         const term = searchTerm.trim().toLowerCase();
 
@@ -496,8 +506,13 @@ const Certificates = ({ events, filters }: Props) => {
         searchTerm,
     ]);
 
+
+
     useEffect(() => {
         setDesignationBasedCpdValue('0');
+    }, [designationSort]);
+    useEffect(() => {
+        setDesignationBasedAccredValue('');
     }, [designationSort]);
 
     const uniqueDesignations = Array.from(
@@ -507,8 +522,6 @@ const Certificates = ({ events, filters }: Props) => {
         .sort();
 
     const list = events?.data ?? [];
-
-    console.log(eventInfo)
 
     return (
         <AppLayout>
@@ -530,69 +543,79 @@ const Certificates = ({ events, filters }: Props) => {
                         <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 text-left">
                             {/* Column 1 */}
                             <div className="space-y-4">
-                                <div className="flex flex-col gap-1">
-                                    <Label className="ml-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                                        Accreditation Code
-                                    </Label>
-                                   {eventInfo.doesHaveCPD ? (
-    <Field
-        className={`flex h-10 flex-row items-center overflow-hidden rounded-md border-2 bg-background transition-all ${
-            isMdwError
-                ? 'animate-pulse border-destructive'
-                : isInvalid
-                  ? 'border-destructive/50'
-                  : 'border-input focus-within:border-primary'
-        }`}
-    >
-        <div className="flex h-full items-center justify-center border-r border-border bg-muted px-3">
-            <p className="text-xs font-black whitespace-nowrap text-muted-foreground">
-                MDW-
-            </p>
-        </div>
+                                {/* --- ACCRED DESIGNATION-BASED BULK OPTION --- */}
+                                <div className="flex flex-col gap-2">
+                                  {designationSort !== 'all' ? (
+                                    <div>
+                                      <div className="flex items-center gap-2 pb-1">
+                                        <Label
+                                          className="text-muted-foreground"
+                                          htmlFor="designationBasedAccredToggle"
+                                        >
+                                          Designation Based Accreditation
+                                        </Label>
+                                        <Switch
+                                          id="designationBasedAccredToggle"
+                                          checked={designationBasedAccredEnabled}
+                                          onCheckedChange={setDesignationBasedAccredEnabled}
+                                          className="data-[state=checked]:bg-[#017d62] cursor:pointer border-2 border-gray-400"
+                                        />
+                                      </div>
 
-       <Input
-    id="Accred-code"
-    type="text"
-    placeholder="2026-xxx-xxxx"
-    className="flex-1.5 h-full border-0 bg-transparent px-3 font-mono text-sm tracking-widest focus-visible:ring-0 focus-visible:ring-offset-0"
-    maxLength={17}
-    onChange={(e) => {
-        // Remove any accidental "MDW-" prefix and non-digits
-        const input = e.target.value.replace(/^MDW-/, '');
-        const digits = input.replace(/\D/g, '');
+                                      <div className={`${designationBasedAccredEnabled ? 'flex items-center gap-2 h-[2rem]' : 'h-0'} transition-all transition-duration-300 overflow-hidden`}>
+                                        <Label
+                                          className="text-muted-foreground"
+                                          htmlFor="groupAccred"
+                                        >
+                                          Value:
+                                        </Label>
+                                        <input
+                                          type="text"
+                                          id="groupAccred"
+                                          value={designationBasedAccredValue}
+                                          onChange={e => {
+                                            const input = e.target.value.replace(/^MDW-/, '');
+                                            const digits = input.replace(/\D/g, '');
 
-        let pattern = '';
-        if (digits.length > 0) {
-            pattern += digits.substring(0, 4);
-            if (digits.length > 4)
-                pattern += '-' + digits.substring(4, 7);
-            if (digits.length > 7)
-                pattern += '-' + digits.substring(7, 11);
-        }
-        setAccredCode(pattern ? `MDW-${pattern}` : '');
-    }}
-    value={accredCode}
-    disabled={!eventInfo.doesHaveCPD}
-/>
-
-        <div className="flex h-full items-center px-3">
-            {isComplete && (
-                <span className="text-sm font-bold text-emerald-500">
-                    ✔
-                </span>
-            )}
-        </div>
-    </Field>
-                                        ) : (
-                                            <h1 className='ml-1 text-[10px] font-bold text-destructive italic'>No Licensed Participants</h1>
-                                        )}
-                                                                        
-
-                                                                    {isMdwError && eventInfo.doesHaveCPD && (
-                                            <span className="ml-1 text-[10px] font-bold text-destructive italic">
-                                                Valid 17-character MDW code required
-                                            </span>
-                                        )}
+                                            let pattern = '';
+                                            if (digits.length > 0) {
+                                                pattern += digits.substring(0, 4);
+                                                if (digits.length > 4)
+                                                    pattern += '-' + digits.substring(4, 7);
+                                                if (digits.length > 7)
+                                                    pattern += '-' + digits.substring(7, 11);
+                                            }
+                                            setDesignationBasedAccredValue(pattern ? `MDW-${pattern}` : '');
+                                          }}
+                                          placeholder="MDW-XXXX-XXX-XXXX"
+                                          disabled={!designationBasedAccredEnabled}
+                                          className="h-8 w-48 rounded-md border border-input bg-background px-2 text-xs text-foreground font-mono"
+                                          maxLength={17}
+                                        />
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          disabled={
+                                              !designationBasedAccredEnabled ||
+                                              designationSort === 'all' ||
+                                              designationBasedAccredValue === ''
+                                          }
+                                          onClick={() =>
+                                              bulkSetAccredForParticipants(
+                                                  filteredParticipants,
+                                                  designationBasedAccredValue,
+                                              )
+                                          }
+                                        >
+                                          Apply to filtered
+                                        </Button>
+                                      </div>
+                                      <p className="text-[11px] text-muted-foreground">
+                                        Applies to the participants currently shown (filters + selected designation). You can still edit each participant afterwards.
+                                      </p>
+                                    </div>
+                                  ): null}
                                 </div>
 
                                 {/* Topics */}
@@ -928,6 +951,9 @@ const Certificates = ({ events, filters }: Props) => {
                                     <TableHead className="w-45">
                                         CPD Units
                                     </TableHead>
+                                    <TableHead className="w-[180px]">
+                                        Accred Code
+                                    </TableHead>
                                     <TableHead className="w-[160px]">
                                         WAH Signatory
                                     </TableHead>
@@ -941,7 +967,7 @@ const Certificates = ({ events, filters }: Props) => {
                                 {loading ? (
                                     <TableRow>
                                         <TableCell
-                                            colSpan={6}
+                                            colSpan={7}
                                             className="py-20 text-center"
                                         >
                                             <div className="flex flex-col items-center gap-2">
@@ -1011,8 +1037,35 @@ const Certificates = ({ events, filters }: Props) => {
                                                         NON CPD
                                                     </p>
                                                 </TableCell>
+                                                {/* ---- NEW ACCRED COLUMN PER PARTICIPANT ---- */}
                                                 <TableCell>
+                                                    <Input
+                                                      type="text"
+                                                      placeholder="MDW-XXXX-XXX-XXXX"
+                                                      value={accredValues[participant.id] ?? ''}
+                                                      onChange={(e) => {
+                                                          const input = e.target.value.replace(/^MDW-/, '');
+                                                          const digits = input.replace(/\D/g, '');
 
+                                                          let pattern = '';
+                                                          if (digits.length > 0) {
+                                                              pattern += digits.substring(0, 4);
+                                                              if (digits.length > 4)
+                                                                  pattern += '-' + digits.substring(4, 7);
+                                                              if (digits.length > 7)
+                                                                  pattern += '-' + digits.substring(7, 11);
+                                                          }
+                                                          setAccredValues((prev) => ({
+                                                              ...prev,
+                                                              [participant.id]: pattern ? `MDW-${pattern}` : '',
+                                                          }));
+                                                      }}
+                                                      maxLength={17}
+                                                      className="h-8 w-48 font-mono"
+                                                      disabled={participant.cpd == null || participant.cpd === 0}
+                                                    />
+                                                </TableCell>
+                                                <TableCell>
                                                     {eventInfo.type === 'Cluster' && (!participant.cluster.signatory || participant.cluster.signatory === null || participant.cluster.signatory === '') ?
                                                         <>  
                                                             <p className='text-red-500'>No signatory available</p>
@@ -1109,7 +1162,7 @@ const Certificates = ({ events, filters }: Props) => {
                                 ) : (
                                     <TableRow>
                                         <TableCell
-                                            colSpan={6}
+                                            colSpan={7}
                                             className="py-20 text-center"
                                         >
                                             <Empty>
@@ -1133,8 +1186,11 @@ const Certificates = ({ events, filters }: Props) => {
                             </TableBody>
                         </Table>
                     </div>
-
-                    <DialogFooter className="mt-4 border-t pt-4">
+                    {/* ---------- BATCH DOWNLOAD BUTTON SECTION ----------- */}
+                    <DialogFooter className="mt-4 border-t pt-4 justify-between flex-row gap-2">
+                        <div className="flex-1">
+                       
+                        </div>
                         <DialogClose asChild>
                             <Button variant="ghost">Close Window</Button>
                         </DialogClose>

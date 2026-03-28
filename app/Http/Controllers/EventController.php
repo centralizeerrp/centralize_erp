@@ -119,6 +119,12 @@ class EventController extends Controller
             // Extract exam bank (do not store on events)
             $examBank = $fields['exam_bank'];
             unset($fields['exam_bank']);
+            
+            $examTitlePrefix = strtoupper($examBank);
+             if($examBank === 'lgu'){
+
+                $examTitlePrefix = 'WAHtermelon';
+             }
 
             // Handle event logo
             if ($request->hasFile('logo')) {
@@ -153,14 +159,14 @@ class EventController extends Controller
                     'event_id' => $event->id,
                     'exam_type' => 'pre',
                     'bank' => $examBank,
-                    'title' => strtoupper($examBank) . ' Pre Exam',
+                    'title' => $examTitlePrefix . ' Pre Exam',
                 ]);
 
                 $postExam = Exam::create([
                     'event_id' => $event->id,
                     'exam_type' => 'post',
                     'bank' => $examBank,
-                    'title' => strtoupper($examBank) . ' Post Exam',
+                    'title' => $examTitlePrefix . ' Post Exam',
                 ]);
 
                 // Attach questions to pivot table exam_questions
