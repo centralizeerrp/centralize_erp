@@ -153,6 +153,7 @@ class CertificatesController extends Controller
 
         $includeWAHSignatories = $request->query('include_wah_signatories') === 'true';
         $download = $request->query('download') === 'true';
+          $index= $request->query('index');
 
 
         // Link logo
@@ -233,6 +234,7 @@ class CertificatesController extends Controller
         $province = Province::where('psgc_10_digit_code', $eventData->province)->first()->name ?? 'Unknown Province';
         $municipality = Municipality::where('psgc_10_digit_code', $eventData->municipality)->first()->name ?? 'Unknown Municipality';
         $barangay = Barangay::where('psgc_10_digit_code', $eventData->barangay)->first()->name ?? 'Unknown Barangay';
+      
 
         $payload = [
             'data' => $participant,
@@ -246,7 +248,7 @@ class CertificatesController extends Controller
             'totalHours' => $totalHours,
             'participantHoursAttended' => $hoursAttended,
             'isCompleted' => $isCompleted,
-            'fac_id' => $fac_id,
+            'index' => $index,
             'selectedTopics' => $selectedTopics,
             'accreditationCode' => $accreditationCode,
             'includeWAHSignatories' => $includeWAHSignatories,
@@ -271,107 +273,107 @@ class CertificatesController extends Controller
      * OLD (can keep as fallback): Generates PDF by visiting the certificate URL via headless Chrome.
      * This is slower and can time out on Inertia pages.
      */
-    public function emailMedTechCertificate(Request $request)
-    {
-        $validated = $request->validate([
-            'participant_id' => ['required', 'integer'],
-            'event_id' => ['required', 'integer'],
+   public function emailMedTechCertificate(Request $request)
+{
+    $validated = $request->validate([
+        'participant_id' => ['required', 'integer'],
+        'event_id' => ['required', 'integer'],
+        'index' => ['required', 'integer'], // <-- Add this line!
+        'cpd' => ['required', 'boolean'],
+        'cpd_code' => ['nullable', 'string'],
+        'topics' => ['nullable', 'array'],
+        'topics.*' => ['string'],
+        'accred_code' => ['nullable', 'string'],
+        'include_wah_signatories' => ['nullable', 'boolean'],
+    ]);
 
-            'cpd' => ['required', 'boolean'],
-            'cpd_code' => ['nullable', 'string'],
+    $participantId = (int) $validated['participant_id'];
+    $eventId = (int) $validated['event_id'];
+    $index = (int) $validated['index']; // <-- Get index
 
-            'topics' => ['nullable', 'array'],
-            'topics.*' => ['string'],
+    $isCPD = (bool) $validated['cpd'];
+    $cpdCode = (string) ($validated['cpd_code'] ?? '0');
+    $selectedTopics = $validated['topics'] ?? [];
+    $accreditationCode = (string) ($validated['accred_code'] ?? '');
+    $includeWAHSignatories = (bool) ($validated['include_wah_signatories'] ?? false);
 
-            'accred_code' => ['nullable', 'string'],
-            'include_wah_signatories' => ['nullable', 'boolean'],
-        ]);
+    $participant = Participant::findOrFail($participantId);
+    $to = $participant->email ?? null;
 
-        $participantId = (int) $validated['participant_id'];
-        $eventId = (int) $validated['event_id'];
-
-        $isCPD = (bool) $validated['cpd'];
-        $cpdCode = (string) ($validated['cpd_code'] ?? '0');
-        $selectedTopics = $validated['topics'] ?? [];
-        $accreditationCode = (string) ($validated['accred_code'] ?? '');
-        $includeWAHSignatories = (bool) ($validated['include_wah_signatories'] ?? false);
-
-        $participant = Participant::findOrFail($participantId);
-        $to = $participant->email ?? null;
-
-        if (!$to) {
-            return response()->json([
-                'message' => 'Participant has no email address on record.',
-            ], 422);
-        }
-
-        // Helps node resolve local puppeteer
-        putenv('NODE_PATH=' . base_path('node_modules'));
-
-        $url = url("/certificates/{$participantId}/{$eventId}") . '?' . http_build_query([
-            'cpd' => $isCPD ? 'true' : 'false',
-            'cpd_code' => $cpdCode,
-            'topics' => json_encode($selectedTopics),
-            'accred_code' => $accreditationCode,
-            'include_wah_signatories' => $includeWAHSignatories ? 'true' : 'false',
-            'download' => 'false',
-        ]);
-
-        $node = 'C:\\Program Files\\nodejs\\node.exe';
-        $chrome = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe';
-
-        $readySelector = '#certificate-root';
-
-        try {
-            set_time_limit(300);
-
-            $pdfBinary = Browsershot::url($url)
-                ->setNodeBinary($node)
-                ->setChromePath($chrome)
-                ->setOption('args', [
-                    '--no-sandbox',
-                    '--disable-setuid-sandbox',
-                    '--disable-dev-shm-usage',
-                    '--disable-gpu',
-                ])
-                ->showBackground()
-                ->format('Legal')
-                ->landscape(false)
-                ->timeout(300)
-                ->setDelay(1000)
-                ->waitForFunction("document.querySelector(" . json_encode($readySelector) . ") !== null")
-                ->pdf();
-
-            $filename = "Certificate_{$participantId}_" . Str::slug($participant->last_name ?? 'participant') . ".pdf";
-            $event = Event::findOrFail($eventId);
-
-            Mail::to($to)->send(new MedTechCertificateMail(
-                participant: $participant,
-                event: $event,
-                pdfBinary: $pdfBinary,
-                filename: $filename
-            ));
-
-            return response()->json([
-                'message' => 'Email sent successfully.',
-            ]);
-        } catch (\Throwable $e) {
-            Log::error('emailMedTechCertificate failed', [
-                'error' => $e->getMessage(),
-                'url_used' => $url,
-                'node' => $node,
-                'chrome' => $chrome,
-            ]);
-
-            return response()->json([
-                'message' => $e->getMessage(),
-                'error' => $e->getMessage(),
-                'url_used' => $url,
-                'node' => $node,
-                'chrome' => $chrome,
-            ], 500);
-        }
+    if (!$to) {
+        return response()->json([
+            'message' => 'Participant has no email address on record.',
+        ], 422);
     }
+
+    // Helps node resolve local puppeteer
+    putenv('NODE_PATH=' . base_path('node_modules'));
+
+    $url = url("/certificates/{$participantId}/{$eventId}") . '?' . http_build_query([
+        'cpd' => $isCPD ? 'true' : 'false',
+        'cpd_code' => $cpdCode,
+        'topics' => json_encode($selectedTopics),
+        'accred_code' => $accreditationCode,
+        'include_wah_signatories' => $includeWAHSignatories ? 'true' : 'false',
+        'download' => 'false',
+        'index' => $index, // <-- Pass index to the certificate route!
+    ]);
+
+    $node = 'C:\\Program Files\\nodejs\\node.exe';
+    $chrome = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe';
+
+    $readySelector = '#certificate-root';
+
+    try {
+        set_time_limit(300);
+
+        $pdfBinary = Browsershot::url($url)
+            ->setNodeBinary($node)
+            ->setChromePath($chrome)
+            ->setOption('args', [
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
+                '--disable-gpu',
+            ])
+            ->showBackground()
+            ->format('Legal')
+            ->landscape(false)
+            ->timeout(300)
+            ->setDelay(1000)
+            ->waitForFunction("document.querySelector(" . json_encode($readySelector) . ") !== null")
+            ->pdf();
+
+        $filename = "Certificate_{$participantId}_" . \Str::slug($participant->last_name ?? 'participant') . ".pdf";
+        $event = Event::findOrFail($eventId);
+
+        \Mail::to($to)->send(new MedTechCertificateMail(
+            participant: $participant,
+            event: $event,
+            pdfBinary: $pdfBinary,
+            filename: $filename
+        ));
+
+        return response()->json([
+            'message' => 'Email sent successfully.',
+        ]);
+    } catch (\Throwable $e) {
+        \Log::error('emailMedTechCertificate failed', [
+            'error' => $e->getMessage(),
+            'url_used' => $url,
+            'node' => $node,
+            'chrome' => $chrome,
+        ]);
+
+        return response()->json([
+            'message' => $e->getMessage(),
+            'error' => $e->getMessage(),
+            'url_used' => $url,
+            'node' => $node,
+            'chrome' => $chrome,
+        ], 500);
+    }
+}
 
     /**
      * NEW (recommended): Accepts an uploaded PDF generated in the browser (React-PDF)

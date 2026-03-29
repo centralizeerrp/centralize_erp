@@ -152,4 +152,9 @@ class Event extends Model
     {
         return $this->hasMany(\App\Models\Exam::class, 'event_id', 'id');
     }
+
+    public function creator()
+{
+    return $this->belongsTo(User::class, 'user_id')->withTrashed(); // user_id in events table
+}
 }

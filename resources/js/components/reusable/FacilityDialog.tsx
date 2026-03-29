@@ -120,7 +120,7 @@ export function FacilityDialog({
                                     <div className="grid gap-2">
                                         <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
                                             <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-                                            18 Digit WAH Code
+                                            18 Digit DOH/WAH Code
                                         </label>
                                         <Input
                                             required
@@ -150,7 +150,7 @@ export function FacilityDialog({
 
                                     <div className="grid gap-2">
     <label className="text-xs font-bold text-muted-foreground">
-        WAH Short Code
+        DOH/WAH Short Code
     </label>
     <Input
         required

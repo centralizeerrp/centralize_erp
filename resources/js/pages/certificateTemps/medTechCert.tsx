@@ -26,7 +26,7 @@ const MedTechCert = ({
     cpdCode,
     totalHours,
     isCompleted,
-    fac_id,
+    index,
     participantHoursAttended,
     selectedTopics,
     accreditationCode,
@@ -36,6 +36,9 @@ const MedTechCert = ({
     signatories,
     position,
 }: any) => {
+
+
+    console.log('this is the index: '  + index);
     const yearSuffix = new Date().getFullYear().toString().slice(-2);
     const certificateRef = useRef<HTMLDivElement | null>(null);
     console.log({ participantHoursAttended });
@@ -72,7 +75,6 @@ const MedTechCert = ({
             isCompleted={isCompleted}
             totalHours={totalHours}
             participantHoursAttended={participantHoursAttended}
-            fac_id={fac_id}
             selectedTopics={selectedTopics ?? []}
             accreditationCode={accreditationCode}
             includeWAHSignatories={!!includeWAHSignatories}
@@ -81,6 +83,7 @@ const MedTechCert = ({
             assetBaseUrl={window.location.origin}
             signatory={signatories}
             position={position}
+            index={index}
 
         />
     );
@@ -90,7 +93,7 @@ const MedTechCert = ({
         try {
             setDownloading(true);
             const blob = await pdf(buildPdfDoc()).toBlob();
-            const filename = `Certificate-26-${fac_id}-${data.last_name}.pdf`;
+            const filename = `Certificate-26-${eventData.id}-${index + 1}.pdf`;
             await downloadBlob(blob, filename);
         } catch (e) {
             console.error('PDF download failed:', e);
@@ -105,7 +108,7 @@ const MedTechCert = ({
             setSendingEmail(true);
 
             const blob = await pdf(buildPdfDoc()).toBlob();
-            const filename = `Certificate-26-${fac_id}-${data.last_name}.pdf`;
+            const filename = `Certificate-26-${eventData.id}-${index + 1}.pdf`;
 
             const form = new FormData();
             form.append('participant_id', String(data.id));
@@ -254,7 +257,7 @@ const MedTechCert = ({
                         </h1>
 
                          <p className="text-sm text-[#2e2a5e] italic">
-                                (Certificate #{yearSuffix}-{fac_id}-{data.id})
+                                (Certificate #{yearSuffix}-{eventData.id}-{index.toString().padStart(3, '0')})
                             </p>
 
                         <p className="mt-4 text-lg font-bold tracking-widest text-[#2e2a5e] uppercase">
@@ -361,14 +364,14 @@ const MedTechCert = ({
 
                         <div className="flex flex-col items-center mt-5">
                             {isCompleted ? (
-                                <p className="px-10 text-[11px] leading-snug font-bold">
+                                <p className="px-10 text-[11px] text-black leading-snug font-bold">
                                     This further certifies that the awardee
                                     successfully completed the required (
                                     {totalHours} hours) seminar and hands-on
                                     training.
                                 </p>
                             ) : (
-                                <p className="px-10 text-[11px] leading-snug font-bold">
+                                <p className="px-10 text-[11px] text-black leading-snug font-bold">
                                     This further certifies that the awardees
                                     successfully participated in (
                                     {participantHoursAttended} hours) of the{' '}
@@ -380,7 +383,7 @@ const MedTechCert = ({
                                 </p>
                             )}
 
-                            <p className="mt-4 mb-5 text-[11px] font-bold italic">
+                            <p className="mt-4 mb-5 text-[11px] font-bold text-black italic">
                                 This certificate is awarded this {day}
                                 {suffix} day of{' '}
                                 {endDate.toLocaleDateString('en-US', {
@@ -403,7 +406,7 @@ const MedTechCert = ({
                                         {signatories ?? 'Oscar F. Picaso'}
                                     </p>
 
-                                    <p className="mt-1 text-center text-[10px] leading-tight font-bold uppercase">
+                                    <p className="mt-1 text-center text-[10px] text-black leading-tight font-bold uppercase">
                                         {signatories ? position : 'President'}
                                     </p>
 

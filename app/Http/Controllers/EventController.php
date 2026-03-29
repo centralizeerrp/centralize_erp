@@ -32,29 +32,30 @@ class EventController extends Controller
         $filterBy = $request->get("filterBy", "All");
         $statusBy = $request->get("statusBy", "All");
 
-        $events = Event::select(['id', 'name', 'start_at', 'end_at', 'type', 'facility'])->with([
-            'clusters:id,event_id,cluster_name',
-        ])
-            ->when($filterBy !== "All", function ($qq) use ($filterBy) {
-                $qq->where("type", $filterBy);
-            })
-            ->when($search, function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
-            })
-            ->when($statusBy !== "All", function ($q) use ($statusBy) {
-                if ($statusBy === "Upcoming") {
-                    $q->whereDate('start_at', '>', today());
-                } elseif ($statusBy === "Finished") {
-                    $q->whereDate('end_at', '<', today());
-                } elseif ($statusBy === "Ongoing") {
-                    $q->whereDate('start_at', '<=', today())
-                        ->whereDate('end_at', '>=', today());
-                }
-            })
-            ->where('user_id', Auth::id())
-            ->orderBy('created_at', 'desc')
-            ->paginate(10)
-            ->withQueryString();
+     $events = Event::select(['id', 'name', 'start_at', 'end_at', 'type', 'facility', 'user_id'])
+    ->with([
+        'clusters:id,event_id,cluster_name',
+        'creator:id,name' // Include creator and only select id + name
+    ])
+    ->when($filterBy !== "All", function ($qq) use ($filterBy) {
+        $qq->where("type", $filterBy);
+    })
+    ->when($search, function ($q) use ($search) {
+        $q->where('name', 'like', "%{$search}%");
+    })
+    ->when($statusBy !== "All", function ($q) use ($statusBy) {
+        if ($statusBy === "Upcoming") {
+            $q->whereDate('start_at', '>', today());
+        } elseif ($statusBy === "Finished") {
+            $q->whereDate('end_at', '<', today());
+        } elseif ($statusBy === "Ongoing") {
+            $q->whereDate('start_at', '<=', today())
+                ->whereDate('end_at', '>=', today());
+        }
+    })
+    ->orderBy('created_at', 'desc')
+    ->paginate(10)
+    ->withQueryString();
 
         return Inertia::render('Events', [
             'eventsList' => $events,
@@ -118,6 +119,12 @@ class EventController extends Controller
             // Extract exam bank (do not store on events)
             $examBank = $fields['exam_bank'];
             unset($fields['exam_bank']);
+            
+            $examTitlePrefix = strtoupper($examBank);
+             if($examBank === 'lgu'){
+
+                $examTitlePrefix = 'WAHtermelon';
+             }
 
             // Handle event logo
             if ($request->hasFile('logo')) {
@@ -152,14 +159,14 @@ class EventController extends Controller
                     'event_id' => $event->id,
                     'exam_type' => 'pre',
                     'bank' => $examBank,
-                    'title' => strtoupper($examBank) . ' Pre Exam',
+                    'title' => $examTitlePrefix . ' Pre Exam',
                 ]);
 
                 $postExam = Exam::create([
                     'event_id' => $event->id,
                     'exam_type' => 'post',
                     'bank' => $examBank,
-                    'title' => strtoupper($examBank) . ' Post Exam',
+                    'title' => $examTitlePrefix . ' Post Exam',
                 ]);
 
                 // Attach questions to pivot table exam_questions

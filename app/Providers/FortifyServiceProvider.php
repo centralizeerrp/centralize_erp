@@ -4,11 +4,14 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -31,20 +34,41 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+
+        // Custom Authentication Logic
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('email', $request->email)->first();
+
+            // 1. Check if user exists
+            if (!$user) {
+                throw ValidationException::withMessages([
+                    'status_code' => 'NOT_REGISTERED',
+                    'email' => 'These credentials do not match our records.',
+                ]);
+            }
+
+            // 2. Check if password is correct
+            if (!Hash::check($request->password, $user->password)) {
+                return null; // Let Fortify handle standard invalid password error
+            }
+
+            // 3. Check Account Status
+            if ($user->status !== 'Approved') {
+                throw ValidationException::withMessages([
+                    'status_code' => $user->status, // Likely 'Pending'
+                ]);
+            }
+
+            return $user;
+        });
     }
 
-    /**
-     * Configure Fortify actions.
-     */
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
     }
 
-    /**
-     * Configure Fortify views.
-     */
     private function configureViews(): void
     {
         Fortify::loginView(fn(Request $request) => Inertia::render('Index', [
@@ -67,15 +91,10 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::registerView(fn() => Inertia::render('auth/register'));
-
         Fortify::twoFactorChallengeView(fn() => Inertia::render('auth/two-factor-challenge'));
-
         Fortify::confirmPasswordView(fn() => Inertia::render('auth/confirm-password'));
     }
 
-    /**
-     * Configure rate limiting.
-     */
     private function configureRateLimiting(): void
     {
         RateLimiter::for('two-factor', function (Request $request) {
@@ -84,7 +103,6 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())) . '|' . $request->ip());
-
             return Limit::perMinute(5)->by($throttleKey);
         });
     }

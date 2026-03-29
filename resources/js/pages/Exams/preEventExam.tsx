@@ -84,9 +84,12 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
     <div className="flex min-h-screen flex-col items-center pb-10">
       <Card className="mt-5 w-[90%]">
         <CardContent className="pt-6">
-          <Label className="text-xl">{examTitle ?? 'Exam'}</Label>
+          <Label className="text-2xl">{examTitle ?? 'Exam'}</Label>
           <CardDescription className="mt-2">
-            Answer all questions then submit.
+
+           <h2 className='mb-2'>Evaluate Your Knowledge and Skills</h2>
+    <p className='md:w-[80%]'>Thank you for attending the WAHtermelon training session! This assessment is designed to gauge your current understanding of the key concepts, tools, and functionalities of the system that will be covered during the training.</p>
+
           </CardDescription>
         </CardContent>
       </Card>
