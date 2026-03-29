@@ -26,7 +26,7 @@ const MedTechCert = ({
     cpdCode,
     totalHours,
     isCompleted,
-    fac_id,
+    index,
     participantHoursAttended,
     selectedTopics,
     accreditationCode,
@@ -36,6 +36,9 @@ const MedTechCert = ({
     signatories,
     position,
 }: any) => {
+
+
+    console.log('this is the index: '  + index);
     const yearSuffix = new Date().getFullYear().toString().slice(-2);
     const certificateRef = useRef<HTMLDivElement | null>(null);
     console.log({ participantHoursAttended });
@@ -72,7 +75,6 @@ const MedTechCert = ({
             isCompleted={isCompleted}
             totalHours={totalHours}
             participantHoursAttended={participantHoursAttended}
-            fac_id={fac_id}
             selectedTopics={selectedTopics ?? []}
             accreditationCode={accreditationCode}
             includeWAHSignatories={!!includeWAHSignatories}
@@ -81,6 +83,7 @@ const MedTechCert = ({
             assetBaseUrl={window.location.origin}
             signatory={signatories}
             position={position}
+            index={index}
 
         />
     );
@@ -90,7 +93,7 @@ const MedTechCert = ({
         try {
             setDownloading(true);
             const blob = await pdf(buildPdfDoc()).toBlob();
-            const filename = `Certificate-26-${fac_id}-${data.last_name}.pdf`;
+            const filename = `Certificate-26-${eventData.id}-${index + 1}.pdf`;
             await downloadBlob(blob, filename);
         } catch (e) {
             console.error('PDF download failed:', e);
@@ -105,7 +108,7 @@ const MedTechCert = ({
             setSendingEmail(true);
 
             const blob = await pdf(buildPdfDoc()).toBlob();
-            const filename = `Certificate-26-${fac_id}-${data.last_name}.pdf`;
+            const filename = `Certificate-26-${eventData.id}-${index + 1}.pdf`;
 
             const form = new FormData();
             form.append('participant_id', String(data.id));
@@ -254,7 +257,7 @@ const MedTechCert = ({
                         </h1>
 
                          <p className="text-sm text-[#2e2a5e] italic">
-                                (Certificate #{yearSuffix}-{fac_id}-{data.id})
+                                (Certificate #{yearSuffix}-{eventData.id}-{index})
                             </p>
 
                         <p className="mt-4 text-lg font-bold tracking-widest text-[#2e2a5e] uppercase">

@@ -13,14 +13,7 @@ type Props = {
     data: any;
     eventData: any;
 
-    /**
-     * IMPORTANT:
-     * These props should ideally be the DISPLAY NAMES (e.g. "Tarlac", "Capas").
-     * But when generating the PDF for email, you said you sometimes receive CODES.
-     * This component accepts either:
-     *  - a string name (normal), OR
-     *  - an object like { code: "0369", name: "Tarlac" }
-     */
+  
     region?: string | { code?: string; name?: string };
     province: string | { code?: string; name?: string };
     municipality: string | { code?: string; name?: string };
@@ -33,7 +26,7 @@ type Props = {
     participantHoursAttended?: number | string; // NEW (for participation cert)
 
     isCompleted: boolean;
-    fac_id: string | number;
+
     selectedTopics: string[];
 
     accreditationCode?: string;
@@ -46,6 +39,7 @@ type Props = {
     logoBase64: any;
     signatory: any;
     position: any;
+    index:number;
 };
 
 // ---------- helpers to prevent "codes" showing in email PDFs ----------
@@ -405,7 +399,6 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     totalHours,
     participantHoursAttended,
     isCompleted,
-    fac_id,
     selectedTopics,
     accreditationCode,
     includeWAHSignatories,
@@ -413,7 +406,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     logo,
     logoBase64,
     signatory,
-    position
+    position,
+    index,
 }) => {
     const startDate = new Date(eventData.start_at);
     const endDate = new Date(eventData.end_at);
@@ -515,7 +509,7 @@ const yearSuffix = new Date().getFullYear().toString().slice(-2);
                         </Text>
 
                       <Text style={[styles.certNo, styles.purple]}>
-                        (Certificate #{yearSuffix}-{fac_id}-{data.id})
+                        (Certificate #{yearSuffix}-{eventData.id}-{index})
                         </Text>
 
                         <Text style={[styles.toLabel, styles.purple]}>To</Text>
