@@ -12,7 +12,12 @@ import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import Lottie from 'lottie-react';
 import errorAnimation from '../../lottie/NoResult.json';
 
-const Survey = ({ surveys }: any) => {
+type SurveyProps = {
+    surveys: paginatedSurveyIndex;
+};
+
+const Survey = ({ surveys }: SurveyProps) => {
+    console.log(surveys);
     // Navigate to show QR page
     const handleCreateEventNavigate = (surveyId: number, eventId: number) => {
         router.get(
@@ -29,12 +34,13 @@ const Survey = ({ surveys }: any) => {
                 <SurveyHeader></SurveyHeader>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {surveys.data.length > 0 ? (
-                        (surveys?.data ?? []).map((survey: any) => (
+                        (surveys?.data ?? []).map((survey: surveyIndex) => (
                             <SurveyContainer
                                 title={survey.title}
                                 is_active={survey.is_active}
                                 event_id={survey.event_id}
                                 survey_id={survey.id}
+                                facility={survey.event}
                                 handleCreateEventNavigate={() => {
                                     handleCreateEventNavigate(
                                         survey.id,

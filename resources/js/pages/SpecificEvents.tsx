@@ -135,7 +135,7 @@ const SpecificEvents = ({
                 province: event.province || '',
                 region: event.region || '',
                 municipality: event.municipality || '',
-                barangay: event.barangay || '',
+                // barangay: event.barangay || '',
                 facility_code: event.facility_code || '',
                 address: event.address || '',
                 leader: event.leader || '',
@@ -163,13 +163,20 @@ const SpecificEvents = ({
         switchesHydratedRef.current = true;
     }, [dbPreIsActive, dbPostIsActive]);
 
-    const { regions, provinces, municipalities, barangays, facilities } =
-        usePSGC({
-            region: currentEvent.data.region,
-            province: currentEvent.data.province,
-            municipality: currentEvent.data.municipality,
-            barangay: currentEvent.data.barangay,
-        });
+    // const { regions, provinces, municipalities, barangays, facilities } =
+    //     usePSGC({
+    //         region: currentEvent.data.region,
+    //         province: currentEvent.data.province,
+    //         municipality: currentEvent.data.municipality,
+    //         barangay: currentEvent.data.barangay,
+    //     });
+
+    const { regions, provinces, municipalities, facilities } = usePSGC({
+        region: currentEvent.data.region,
+        province: currentEvent.data.province,
+        municipality: currentEvent.data.municipality,
+        // barangay: currentEvent.data.barangay,
+    });
 
     useEffect(() => {
         if (selectedParticipant) {
@@ -196,7 +203,6 @@ const SpecificEvents = ({
     }, [selectedParticipant]);
 
     const [search, setSearch] = useState(filters.search || '');
-
     useEffect(() => {
         if ((filters.search ?? '') === search) return;
 
@@ -658,7 +664,7 @@ const SpecificEvents = ({
                     regions={regions.data}
                     provinces={provinces.data}
                     municipalities={municipalities.data}
-                    barangays={barangays.data}
+                    // barangays={barangays.data}
                     facilities={facilities.data ?? []}
                     handleCluster={handleCluster}
                     clusters={currentEvent.data.clusters}

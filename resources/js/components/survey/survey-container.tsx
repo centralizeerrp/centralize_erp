@@ -1,7 +1,9 @@
 import {
     ChartColumnBig,
+    ChevronDown,
     ChevronRight,
     ClipboardList,
+    Home,
     QrCodeIcon,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -11,7 +13,8 @@ import { Switch } from '../ui/switch';
 import { Link, router } from '@inertiajs/react';
 import { route } from 'ziggy-js';
 import { Button } from '../ui/button';
-import { memo } from 'react';
+import { memo, useState } from 'react';
+import InvolvedFacilitiesModal from '../event/involved-facilities-modal';
 
 type SurveyContainerprops = {
     handleCreateEventNavigate: () => void;
@@ -19,6 +22,7 @@ type SurveyContainerprops = {
     is_active: boolean;
     survey_id: number;
     event_id: number;
+    facility: surveyEvent;
 };
 
 const SurveyContainer = ({
@@ -27,7 +31,11 @@ const SurveyContainer = ({
     is_active,
     survey_id,
     event_id,
+    facility,
 }: SurveyContainerprops) => {
+    const [involvedFacilities, toggleInvolvedFacilities] =
+        useState<boolean>(false);
+
     return (
         <Card className="group transition-shadow hover:shadow-sm">
             <CardHeader className="pb-3">
@@ -50,7 +58,31 @@ const SurveyContainer = ({
                                 >
                                     {is_active ? 'Active' : 'Inactive'}
                                 </Badge>
-                                <Badge variant="secondary">Survey</Badge>
+                                <Badge>{facility.type}</Badge>
+
+                                {facility.facility && (
+                                    <Badge variant="secondary">
+                                        {facility.facility}
+                                    </Badge>
+                                )}
+
+                                {facility?.clusters?.length > 0 && (
+                                    <Badge
+                                        onClick={() =>
+                                            toggleInvolvedFacilities(
+                                                (prev) => !prev,
+                                            )
+                                        }
+                                        className="cursor-pointer"
+                                    >
+                                        <div className="flex items-center gap-1.5">
+                                            <Home className="h-3.5 w-3.5" />
+                                            <span className="text-[13px]">
+                                                Involved facilities
+                                            </span>
+                                        </div>
+                                    </Badge>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -115,6 +147,12 @@ const SurveyContainer = ({
                     Manage survey access and view evaluation results.
                 </div>
             </CardContent>
+
+            <InvolvedFacilitiesModal
+                clusters={facility.clusters}
+                isFacilitiesIncludedModalShown={involvedFacilities}
+                toggleFacilitiesIncludedModal={toggleInvolvedFacilities}
+            />
         </Card>
     );
 };

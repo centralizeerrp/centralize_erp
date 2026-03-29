@@ -37,7 +37,7 @@ type ClusterFormType = {
     regions: RegionsType[];
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
-    barangays: BarangayType[];
+    // barangays: BarangayType[];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onChangeInput: (name: keyof EventType, value: any) => void;
 };
@@ -48,7 +48,7 @@ export const ClusterForms = ({
     regions,
     provinces,
     municipalities,
-    barangays,
+    // barangays,
     onChangeInput,
 }: ClusterFormType) => {
     return (
@@ -158,7 +158,7 @@ export const ClusterForms = ({
                             </div>
 
                             {/* Barangay */}
-                            <div className="w-full">
+                            {/* <div className="w-full">
                                 <Label htmlFor="barangay">Barangay</Label>
                                 <Select
                                     value={clusterAddress.barangay}
@@ -180,7 +180,7 @@ export const ClusterForms = ({
                                         ))}
                                     </SelectContent>
                                 </Select>
-                            </div>
+                            </div> */}
 
                             {/* Address Input */}
                             <div className="col-span-2">

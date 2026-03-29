@@ -7,7 +7,7 @@ type ClusterType = {
     region: string;
     province: string;
     municipality: string;
-    barangay: string;
+    // barangay: string;
     cluster_name: string;
     facilities?: any[];
     logo: File | null;
@@ -26,7 +26,7 @@ type EventType = {
     region?: string;
     province?: string;
     municipality?: string;
-    barangay?: string;
+    // barangay?: string;
     facility_code?: string;
     logo: File | null;
     address: string;
@@ -55,7 +55,7 @@ type ReturnedClusterType = {
     region: string;
     province: string;
     municipality: string;
-    barangay: string;
+    // barangay: string;
     address: string;
     facilities?: FacilityType[] | undefined;
     created_at: string;

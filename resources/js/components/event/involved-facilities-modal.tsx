@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader } from '../ui/card';
 
 type InvolvedFacilitiesModalProps = {
     toggleFacilitiesIncludedModal: Dispatch<SetStateAction<boolean>>;
-    clusters: ReturnedClusterType[];
+    clusters: any;
     isFacilitiesIncludedModalShown: boolean;
 };
 

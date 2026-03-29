@@ -22,7 +22,7 @@ type RenderOptionsType = {
     regions: RegionsType[];
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
-    barangays: BarangayType[];
+    // barangays: BarangayType[];
     facilities: FacilityType[];
     handleCluster: (
         name: keyof ClusterType | 'addNew' | 'delete',
@@ -40,7 +40,7 @@ export const renderOptions = ({
     regions,
     provinces,
     municipalities,
-    barangays,
+    // barangays,
     facilities,
     clusters,
     onChangeInput,
@@ -53,7 +53,7 @@ export const renderOptions = ({
                 regions={regions}
                 provinces={provinces}
                 municipalities={municipalities}
-                barangays={barangays}
+                // barangays={barangays}
                 facilities={facilities}
                 onChangeInput={onChangeInput}
             ></TrainingForms>
@@ -64,7 +64,7 @@ export const renderOptions = ({
                 regions={regions}
                 provinces={provinces}
                 municipalities={municipalities}
-                barangays={barangays}
+                // barangays={barangays}
                 onChangeInput={onChangeInput}
             ></RegularForms>
         ),
@@ -74,7 +74,7 @@ export const renderOptions = ({
                 regions={regions}
                 provinces={provinces}
                 municipalities={municipalities}
-                barangays={barangays}
+                // barangays={barangays}
                 onChangeInput={onChangeInput}
             ></RegularForms>
         ),
@@ -86,7 +86,7 @@ export const renderOptions = ({
                 regions={regions}
                 provinces={provinces}
                 municipalities={municipalities}
-                barangays={barangays}
+                // barangays={barangays}
                 onChangeInput={onChangeInput}
             ></ClusterForms>
         ),

@@ -17,3 +17,29 @@ type SurveyType = {
     description: string;
     survey_question: SurveyQuestionType[];
 };
+
+type surveyIndex = {
+    event_id: number;
+    id: number;
+    is_active: boolean;
+    title: string;
+    event: surveyEvent;
+};
+type surveyEvent = {
+    facility: string;
+    id: number;
+    type: EventTypeSelection;
+    clusters: surveyClusters[];
+};
+type surveyClusterFacilities = {
+    facility_name: string;
+    id: number;
+};
+type surveyClusters = {
+    cluster_name: string;
+    event_id: number;
+    id: number;
+    facilities: surveyClusterFacilities[];
+};
+
+type paginatedSurveyIndex = Paginated<surveyIndex>;

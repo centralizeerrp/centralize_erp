@@ -136,13 +136,11 @@ const RegisterClusterForms = ({
                     <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-4">
                         <div className="flex flex-col md:col-span-1">
                             <Label htmlFor="middle_initial">
-                                Middle Initial{' '}
+                                Middle Name{' '}
                                 <span className="text-red-500">*</span>
                             </Label>
                             <Input
                                 type="text"
-                                minLength={1}
-                                maxLength={1}
                                 placeholder="D"
                                 id="middle_initial"
                                 name="middle_initial"
@@ -386,7 +384,7 @@ const RegisterClusterForms = ({
                                 onChangeVal('cpd', checked)
                             }
                         />
-                        <FieldLabel>CPD</FieldLabel>
+                        <FieldLabel>PRC License</FieldLabel>
                     </FieldGroup>
 
                     {participantForm.data.cpd && (
@@ -394,7 +392,7 @@ const RegisterClusterForms = ({
                             <FieldGroup className="flex flex-col gap-4 md:flex-row">
                                 <Field className="flex-1">
                                     <FieldLabel htmlFor="prc_license">
-                                        PRC License
+                                        PRC License Number
                                     </FieldLabel>
                                     <Input
                                         required

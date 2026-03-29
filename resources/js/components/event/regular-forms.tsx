@@ -23,7 +23,7 @@ type TrainingFormsType = {
     regions: RegionsType[];
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
-    barangays: BarangayType[];
+    // barangays: BarangayType[];
 
     onChangeInput: (name: keyof EventType, value: any) => void;
 };
@@ -33,7 +33,7 @@ const RegularForms = ({
     regions,
     provinces,
     municipalities,
-    barangays,
+    // barangays,
     onChangeInput,
 }: TrainingFormsType) => {
     const [objectPreview, setObjectPreview] = useState<string>('');
@@ -139,7 +139,7 @@ const RegularForms = ({
                         </Select>
                     </div>
 
-                    <div className="w-full">
+                    {/* <div className="w-full">
                         <Label htmlFor="barangay">Barangay</Label>
                         <Select
                             value={event.barangay || ''}
@@ -161,7 +161,7 @@ const RegularForms = ({
                                 ))}
                             </SelectContent>
                         </Select>
-                    </div>
+                    </div> */}
 
                     <div className="md:col-span-2">
                         <Label htmlFor="address">Address</Label>

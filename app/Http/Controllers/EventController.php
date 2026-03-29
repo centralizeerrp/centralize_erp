@@ -90,7 +90,7 @@ class EventController extends Controller
             'region' => 'string|required',
             'province' => 'string|required',
             'municipality' => 'string|required',
-            'barangay' => 'string|required',
+            // 'barangay' => 'string|required',
             'address' => 'string|required',
             'required_hours' => 'nullable|integer',
 
@@ -99,7 +99,7 @@ class EventController extends Controller
             'clusters.*.region' => 'string|required_with:clusters',
             'clusters.*.province' => 'string|required_with:clusters',
             'clusters.*.municipality' => 'string|required_with:clusters',
-            'clusters.*.barangay' => 'string|required_with:clusters',
+            // 'clusters.*.barangay' => 'string|required_with:clusters',
             'clusters.*.logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048|required_with:clusters',
             'clusters.*.cluster_name' => 'string|required_with:clusters',
 
@@ -236,7 +236,7 @@ class EventController extends Controller
             'region' => 'string|required',
             'province' => 'string|required',
             'municipality' => 'string|required',
-            'barangay' => 'string|required',
+            // 'barangay' => 'string|required',
             'address' => 'string|required',
             'required_hours' => 'nullable|integer',
 
@@ -245,7 +245,7 @@ class EventController extends Controller
             'clusters.*.region' => 'string|required_with:clusters',
             'clusters.*.province' => 'string|required_with:clusters',
             'clusters.*.municipality' => 'string|required_with:clusters',
-            'clusters.*.barangay' => 'string|required_with:clusters',
+            // 'clusters.*.barangay' => 'string|required_with:clusters',
             'clusters.*.logo' => 'nullable',
             'clusters.*.cluster_name' => 'string|required_with:clusters',
             'clusters.*.id' => 'nullable|integer|exists:clusters,id',
@@ -264,22 +264,22 @@ class EventController extends Controller
         DB::transaction(function () use ($event, $oldStartDate, $oldEndDate, $fields, $examBank, $request) {
 
             $exam = Exam::where('event_id', $event->id)->get();
-     
-if ($exam) {
-    foreach ($exam as $e) {
-        if ($e->exam_type === 'pre') {
-            $e->title = strtoupper($examBank) . " Pre Exam";
-        } else {
-            $e->title = strtoupper($examBank) . " Post Exam";
-        }
-        $e->bank = $examBank;
-        $e->save();
 
-        // ADD THIS:
-        $questionIds = ExamBankQuestion::where('bank', $examBank)->pluck('id')->all();
-        $e->examQuestionBank()->sync($questionIds);
-    }
-}
+            if ($exam) {
+                foreach ($exam as $e) {
+                    if ($e->exam_type === 'pre') {
+                        $e->title = strtoupper($examBank) . " Pre Exam";
+                    } else {
+                        $e->title = strtoupper($examBank) . " Post Exam";
+                    }
+                    $e->bank = $examBank;
+                    $e->save();
+
+                    // ADD THIS:
+                    $questionIds = ExamBankQuestion::where('bank', $examBank)->pluck('id')->all();
+                    $e->examQuestionBank()->sync($questionIds);
+                }
+            }
             $newStartDate = $fields['start_at'];
             $newEndDate = $fields['end_at'];
             if ($oldStartDate !== $newStartDate || $oldEndDate !== $newEndDate) {

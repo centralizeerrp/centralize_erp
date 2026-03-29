@@ -19,7 +19,7 @@ export const missingFields = <T extends EventType>(
                 'region',
                 'province',
                 'municipality',
-                'barangay',
+                // 'barangay',
                 'facility_code',
                 'address',
                 'logo',
@@ -30,7 +30,7 @@ export const missingFields = <T extends EventType>(
                 'region',
                 'province',
                 'municipality',
-                'barangay',
+                // 'barangay',
                 'address',
                 'logo',
             ];
@@ -41,7 +41,7 @@ export const missingFields = <T extends EventType>(
                 'region',
                 'province',
                 'municipality',
-                'barangay',
+                // 'barangay',
                 'address',
             ];
         }
@@ -65,7 +65,7 @@ export const validateCluster = (
         'region',
         'province',
         'municipality',
-        'barangay',
+        // 'barangay',
         'cluster_name',
         'facilities',
         'logo',

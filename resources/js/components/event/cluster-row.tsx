@@ -42,13 +42,20 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
     const facilitiesWrapperRef = useRef<HTMLDivElement | null>(null);
 
     // API call to fetch regions, provinces etc.
-    const { regions, provinces, municipalities, barangays, facilities } =
-        usePSGC({
-            region: item.region,
-            province: item.province,
-            municipality: item.municipality,
-            barangay: item.barangay,
-        });
+    // const { regions, provinces, municipalities, barangays, facilities } =
+    //     usePSGC({
+    //         region: item.region,
+    //         province: item.province,
+    //         municipality: item.municipality,
+    //         barangay: item.barangay,
+    //     });
+
+    const { regions, provinces, municipalities, facilities } = usePSGC({
+        region: item.region,
+        province: item.province,
+        municipality: item.municipality,
+        // barangay: item.barangay,
+    });
 
     // Handle preview image
     useEffect(() => {
@@ -196,7 +203,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                         options={municipalities.data || []}
                     />
 
-                    <ClusterLocationInputFields
+                    {/* <ClusterLocationInputFields
                         id={item.id}
                         label="Barangay"
                         value={item.barangay ?? ''}
@@ -204,7 +211,7 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
                             handleCluster('barangay', value, index)
                         }
                         options={barangays.data || []}
-                    />
+                    /> */}
 
                     {/* Handles multi select facilities */}
                     <ClusterFacilityWrapper

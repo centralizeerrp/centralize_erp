@@ -45,13 +45,19 @@ export default function Events({ eventsList, filters }: EventsProps) {
         clusterMissing,
     } = useEventHandler();
 
-    const { regions, provinces, municipalities, barangays, facilities } =
-        usePSGC({
-            region: event.data.region,
-            province: event.data.province,
-            municipality: event.data.municipality,
-            barangay: event.data.barangay,
-        });
+    // const { regions, provinces, municipalities, barangays, facilities } =
+    //     usePSGC({
+    //         region: event.data.region,
+    //         province: event.data.province,
+    //         municipality: event.data.municipality,
+    //         barangay: event.data.barangay,
+    //     });
+
+    const { regions, provinces, municipalities, facilities } = usePSGC({
+        region: event.data.region,
+        province: event.data.province,
+        municipality: event.data.municipality,
+    });
 
     const { onReset, localFilters, onFilterChange } = useFilter({
         filters: filters,
@@ -94,7 +100,7 @@ export default function Events({ eventsList, filters }: EventsProps) {
                     regions={regions.data}
                     provinces={provinces.data}
                     municipalities={municipalities.data}
-                    barangays={barangays.data}
+                    // barangays={barangays.data}
                     facilities={facilities.data ?? []}
                     handleCluster={handleCluster}
                     clusters={event.data.clusters}

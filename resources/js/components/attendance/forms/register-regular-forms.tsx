@@ -116,14 +116,10 @@ const RegisterRegularForms = ({
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                         <div className="flex flex-col">
-                            <Label htmlFor="middle_initial">
-                                Middle Initial{' '}
-                            </Label>
+                            <Label htmlFor="middle_initial">Middle Name </Label>
                             <Input
                                 type="text"
-                                minLength={1}
                                 placeholder="D"
-                                maxLength={1}
                                 id="middle_initial"
                                 name="middle_initial"
                                 required
@@ -308,7 +304,7 @@ const RegisterRegularForms = ({
                         />
 
                         <FieldGroup className="mt-2 flex flex-row items-center gap-3">
-                            <FieldLabel>CPD</FieldLabel>
+                            <FieldLabel>PRC License</FieldLabel>
                             <Switch
                                 checked={!!participantForm.data.cpd}
                                 onCheckedChange={(e) => onChangeVal('cpd', e)}
@@ -321,7 +317,7 @@ const RegisterRegularForms = ({
                             <FieldGroup className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                 <Field>
                                     <FieldLabel htmlFor="prc_license">
-                                        PRC License
+                                        PRC License Number
                                     </FieldLabel>
                                     <Input
                                         value={

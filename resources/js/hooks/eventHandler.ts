@@ -41,7 +41,7 @@ const useEventHandler = () => {
                     region: value,
                     province: '',
                     municipality: '',
-                    barangay: '',
+                    // barangay: '',
                     facility_code: '',
                 }));
                 return;
@@ -52,7 +52,7 @@ const useEventHandler = () => {
                     ...prev,
                     province: value,
                     municipality: '',
-                    barangay: '',
+                    // barangay: '',
                     facility_code: '',
                 }));
                 return;
@@ -62,7 +62,7 @@ const useEventHandler = () => {
                 event.setData((prev: EventType) => ({
                     ...prev,
                     municipality: value,
-                    barangay: '',
+                    // barangay: '',
                     facility_code: '',
                 }));
                 return;
@@ -90,7 +90,7 @@ const useEventHandler = () => {
                         region: '',
                         province: '',
                         municipality: '',
-                        barangay: '',
+                        // barangay: '',
                         cluster_name: '',
                         logo: null,
                         facilities: [],
@@ -126,7 +126,7 @@ const useEventHandler = () => {
                         region: value,
                         province: '',
                         municipality: '',
-                        barangay: '',
+                        // barangay: '',
                         facilities: [],
                     };
                 }
@@ -136,7 +136,7 @@ const useEventHandler = () => {
                         ...cluster,
                         province: value,
                         municipality: '',
-                        barangay: '',
+                        // barangay: '',
                         facilities: [],
                     };
                 }
@@ -145,7 +145,7 @@ const useEventHandler = () => {
                     return {
                         ...cluster,
                         municipality: value,
-                        barangay: '',
+                        // barangay: '',
                         facilities: [],
                     };
                 }

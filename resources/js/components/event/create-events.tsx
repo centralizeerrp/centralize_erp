@@ -46,7 +46,7 @@ type CreateEventsType = {
     regions: RegionsType[];
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
-    barangays: BarangayType[];
+    // barangays: BarangayType[];
     facilities: FacilityType[];
     handleCluster: (
         fieldName: keyof ClusterType | 'addNew' | 'delete',
@@ -66,7 +66,7 @@ export const CreateEvents = ({
     regions,
     provinces,
     municipalities,
-    barangays,
+    // barangays,
     facilities,
     isCreateModalShown,
     toggleCreateModal,
@@ -293,7 +293,7 @@ export const CreateEvents = ({
                 regions: regions ?? [],
                 provinces: provinces ?? [],
                 municipalities: municipalities ?? [],
-                barangays: barangays ?? [],
+                // barangays: barangays ?? [],
                 facilities: facilities ?? [],
                 clusters: clusters,
                 handleCluster: handleCluster,
@@ -429,10 +429,6 @@ export const CreateEvents = ({
                     </div>
 
                     <div className="flex flex-row justify-between px-3">
-                        <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
-                        </DialogClose>
-
                         <div className="flex flex-row gap-5">
                             <Button
                                 type="button"
