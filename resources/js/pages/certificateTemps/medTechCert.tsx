@@ -364,14 +364,14 @@ const MedTechCert = ({
 
                         <div className="flex flex-col items-center mt-5">
                             {isCompleted ? (
-                                <p className="px-10 text-[11px] leading-snug font-bold">
+                                <p className="px-10 text-[11px] text-black leading-snug font-bold">
                                     This further certifies that the awardee
                                     successfully completed the required (
                                     {totalHours} hours) seminar and hands-on
                                     training.
                                 </p>
                             ) : (
-                                <p className="px-10 text-[11px] leading-snug font-bold">
+                                <p className="px-10 text-[11px] text-black leading-snug font-bold">
                                     This further certifies that the awardees
                                     successfully participated in (
                                     {participantHoursAttended} hours) of the{' '}
@@ -383,7 +383,7 @@ const MedTechCert = ({
                                 </p>
                             )}
 
-                            <p className="mt-4 mb-5 text-[11px] font-bold italic">
+                            <p className="mt-4 mb-5 text-[11px] font-bold text-black italic">
                                 This certificate is awarded this {day}
                                 {suffix} day of{' '}
                                 {endDate.toLocaleDateString('en-US', {
@@ -406,7 +406,7 @@ const MedTechCert = ({
                                         {signatories ?? 'Oscar F. Picaso'}
                                     </p>
 
-                                    <p className="mt-1 text-center text-[10px] leading-tight font-bold uppercase">
+                                    <p className="mt-1 text-center text-[10px] text-black leading-tight font-bold uppercase">
                                         {signatories ? position : 'President'}
                                     </p>
 

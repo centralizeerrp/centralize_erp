@@ -261,6 +261,9 @@ const Certificates = ({ events, filters }: Props) => {
 
     const 
     handleRowClick = async (event: any) => {
+
+   
+
         setOpen(true);
         setLoading(true);
         setClusteSort('all');
@@ -293,9 +296,13 @@ const Certificates = ({ events, filters }: Props) => {
                 },
             );
 
+          
+
             if (!response.ok)
                 throw new Error(`Server error: ${response.status}`);
             const data = await response.json();
+         
+       
             setEventInfo((prev: any) => ({
                 ...prev,
                 ...data,
@@ -311,6 +318,9 @@ const Certificates = ({ events, filters }: Props) => {
             for (const participant of data.participants || []) {
                 setDesignation((prev) => [...prev, participant.designation]);
             }
+
+
+            
         } catch (error) {
             console.error('Fetch failed:', error);
             toast.error('Failed to load participants. Please try again.');
@@ -571,8 +581,7 @@ const Certificates = ({ events, filters }: Props) => {
     }
 };
 
-    // Batch download certificates for all filtered participants
-// Batch download certificates for all filtered participants, INCLUDING TOPICS
+
 
 
     const filteredParticipants = useMemo(() => {
@@ -642,7 +651,8 @@ const Certificates = ({ events, filters }: Props) => {
         <div className="space-y-4">
 
             {/* ----------- CPD and Accred bulk controls ---------------- */}
-            <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
+
+            {eventInfo.doesHaveCPD?( <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
                 <Label className="block text-[13px] font-bold uppercase mb-2 text-primary">CPD / BULK Settings</Label>
 
                 {/* Bulk Accred Code */}
@@ -760,7 +770,12 @@ const Certificates = ({ events, filters }: Props) => {
                         </p>
                     </div>
                 )}
-            </div>
+            </div>):(
+                <>
+                    <p className='text-red-500'>No CPD options available.</p>
+                </>
+            )}
+           
 
             {/* --------- TOPICS SELECTION --------------- */}
             <div className="rounded-lg border bg-muted/30 p-4 mt-2">
@@ -1376,4 +1391,3 @@ const Certificates = ({ events, filters }: Props) => {
 };
 
 export default Certificates;
-
