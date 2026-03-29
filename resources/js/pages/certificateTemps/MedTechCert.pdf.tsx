@@ -509,7 +509,7 @@ const yearSuffix = new Date().getFullYear().toString().slice(-2);
                         </Text>
 
                       <Text style={[styles.certNo, styles.purple]}>
-                        (Certificate #{yearSuffix}-{eventData.id}-{index})
+                        (Certificate #{yearSuffix}-{eventData.id}-{index.toString().padStart(3, '0')})
                         </Text>
 
                         <Text style={[styles.toLabel, styles.purple]}>To</Text>

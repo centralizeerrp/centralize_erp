@@ -257,7 +257,7 @@ const MedTechCert = ({
                         </h1>
 
                          <p className="text-sm text-[#2e2a5e] italic">
-                                (Certificate #{yearSuffix}-{eventData.id}-{index})
+                                (Certificate #{yearSuffix}-{eventData.id}-{index.toString().padStart(3, '0')})
                             </p>
 
                         <p className="mt-4 text-lg font-bold tracking-widest text-[#2e2a5e] uppercase">
