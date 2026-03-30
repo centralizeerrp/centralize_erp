@@ -31,6 +31,7 @@ import { Label } from '@/components/ui/label';
 import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import Lottie from 'lottie-react';
 import errorAnimation from '../../lottie/NoResult.json';
+import InvolvedFacilitiesModal from '@/components/event/involved-facilities-modal';
 
 type Choice = {
     id: number;
@@ -162,6 +163,15 @@ export default function ExamResult({ events }: any) {
 
     const preExam = selectedEvent?.exams?.find((e) => e.exam_type === 'pre');
     const postExam = selectedEvent?.exams?.find((e) => e.exam_type === 'post');
+
+    const [modalOpen, setModalOpen] = useState(false);
+    const [clusters, setClusters] = useState<ClusterType[]>([]);
+
+ const handleOpenModal = (event: EventType) => {
+
+        setClusters(event.clusters?? []); // set clusters for the selected event
+        setModalOpen(true);          // open modal
+    };
 
     const participants = useMemo(() => {
         if (!selectedEvent) return [];
@@ -314,7 +324,7 @@ export default function ExamResult({ events }: any) {
                         (events.data ?? []).map((ev: any) => {
                             const { preActive, postActive } =
                                 getExamStatusForEvent(ev);
-
+                                console.log('ev:', ev);
                             return (
                                 <Card
                                     key={ev.id}
@@ -331,7 +341,21 @@ export default function ExamResult({ events }: any) {
                                                     <CardTitle className="truncate text-base">
                                                         {ev.name}
                                                     </CardTitle>
-
+                                                    {ev.type === 'Cluster'?(
+                                                        <>
+                                                          <Button onClick={() => handleOpenModal(ev)}
+                                                            className='text-[15px]'
+                                                            >
+                            Involved Facilities
+                        </Button>
+                                                        
+                                                        </>
+                                                      
+            
+                                                    ):(
+                                                         <Badge>{ev.facility}</Badge>
+                                                    )}
+                                                         
                                                     <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                                                         <CalendarRange className="h-4 w-4" />
                                                         <span className="truncate">
@@ -843,7 +867,11 @@ export default function ExamResult({ events }: any) {
                     </DialogContent>
                 </Dialog>
             </div>
-
+  <InvolvedFacilitiesModal
+                clusters={clusters}
+                isFacilitiesIncludedModalShown={modalOpen}
+                toggleFacilitiesIncludedModal={setModalOpen}
+            />
             <TablePagination links={events.links}></TablePagination>
         </AppLayout>
     );
