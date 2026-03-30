@@ -24,6 +24,7 @@ import {
     ChevronRight,
     Download,
     NotebookIcon,
+    Home,
 } from 'lucide-react';
 import { route } from 'ziggy-js';
 import { TablePagination } from '@/components/reusable/table-pagination';
@@ -343,12 +344,19 @@ export default function ExamResult({ events }: any) {
                                                     </CardTitle>
                                                     {ev.type === 'Cluster'?(
                                                         <>
-                                                          <Button onClick={() => handleOpenModal(ev)}
-                                                            className='text-[15px]'
-                                                            >
-                            Involved Facilities
-                        </Button>
-                                                        
+                                                    <Badge
+                                        onClick={() =>
+                                           handleOpenModal(ev)
+                                        }
+                                        className="cursor-pointer"
+                                    >
+                                        <div className="flex items-center gap-1.5">
+                                            <Home className="h-3.5 w-3.5" />
+                                            <span className="text-[13px]">
+                                                Involved facilities
+                                            </span>
+                                        </div>
+                                    </Badge>            
                                                         </>
                                                       
             
