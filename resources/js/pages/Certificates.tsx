@@ -1360,20 +1360,20 @@ const Certificates = ({ events, filters }: Props) => {
                                                     </span>
                                                 </TableCell>
                                               <TableCell>
-    {event.type === "Cluster" ? (
-        <Badge
-            onClick={e => {
-                e.stopPropagation();        // Prevents triggering the row click
-                handleOpenModal(event);     // Open your modal
-            }}
-            className="cursor-pointer"
-        >
-            Involved Facility
-        </Badge>
-    ) : (
-        <Badge>{event.facility}</Badge>
-    )}
-</TableCell>
+                                            {event.type === "Cluster" ? (
+                                                <Badge
+                                                    onClick={e => {
+                                                        e.stopPropagation();        // Prevents triggering the row click
+                                                        handleOpenModal(event);     // Open your modal
+                                                    }}
+                                                    className="cursor-pointer"
+                                                >
+                                                    Involved Facility
+                                                </Badge>
+                                            ) : (
+                                                <Badge>{event.type === 'Meeting' ? 'N/A' : event.facility}</Badge>
+                                            )}
+                                        </TableCell>
 
                                                 <TableCell className="text-sm text-muted-foreground">
                                                     {new Date(
