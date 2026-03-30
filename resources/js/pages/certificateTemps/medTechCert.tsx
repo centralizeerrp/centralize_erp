@@ -311,8 +311,7 @@ const MedTechCert = ({
                                     })}
                                 </>
                             )}{' '}
-                            &nbsp; at &nbsp; {eventData.facility??eventData.address}, {barangay},{' '}
-                            {municipality}, {province}.
+                            &nbsp; at &nbsp; {eventData.address}.
                         </p>
 
                         <div className="text-left text-[10px] leading-tight text-[#2e2a5e]">
@@ -390,7 +389,7 @@ const MedTechCert = ({
                                     month: 'long',
                                     year: 'numeric',
                                 })}{' '}
-                                at {municipality}, {province}.
+                                at {eventData.address}.
                             </p>
 
                             <div

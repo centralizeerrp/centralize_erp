@@ -187,6 +187,9 @@ const TrainingForms = ({
 
                     <div className="col-span-2">
                         <Label htmlFor="address">Address</Label>
+                          <p className=" ml-2 text-sm text-muted-foreground text-purple-700">
+                            Enter the full address of the event location, this will be used in the certificate.
+                        </p>
                         <Input
                             id="address"
                             name="address"
