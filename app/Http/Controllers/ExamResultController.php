@@ -9,15 +9,15 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ExamResultController extends Controller
 {
- public function index()
+public function index()
 {
     $events = Event::query()
         ->whereHas('exams', fn ($q) => $q->where('exam_type', 'pre'))
         ->whereHas('exams', fn ($q) => $q->where('exam_type', 'post'))
         ->with([
-            // Clusters + each cluster's facilities
-            'clusters' => fn ($q) => $q->select('*'),
-            'clusters.facilities' => fn ($q) => $q->select('*'), // you can replace '*' with desired fields (e.g., ['id', 'cluster_id', 'facility_name', ...])
+            // Clusters + images + each cluster's facilities
+            'clusters' => fn ($q) => $q->select(['id', 'event_id', 'cluster_name', 'logo']),
+            'clusters.facilities' => fn ($q) => $q->select(['id', 'cluster_id', 'facility_name']),
 
             // Exams
             'exams' => fn ($q) => $q->whereIn('exam_type', ['pre', 'post'])
