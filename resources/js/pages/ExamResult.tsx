@@ -102,7 +102,7 @@ type Props = {
 };
 
 const formatName = (p: Participant) => {
-    const mi = p.middle_initial ? ` ${p.middle_initial}.` : '';
+    const mi = p.middle_initial ? ` ${p.middle_initial?.charAt(0).toUpperCase()}.` : '';
     const suf = p.suffix ? ` ${p.suffix}` : '';
     return `${p.first_name}${mi} ${p.last_name}${suf}`;
 };
