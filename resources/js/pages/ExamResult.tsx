@@ -166,7 +166,7 @@ export default function ExamResult({ events }: any) {
     const postExam = selectedEvent?.exams?.find((e) => e.exam_type === 'post');
 
     const [modalOpen, setModalOpen] = useState(false);
-    const [clusters, setClusters] = useState<ClusterType[]>([]);
+    const [clusters, setClusters] = useState<any[]>([]);
 
  const handleOpenModal = (event: EventType) => {
 

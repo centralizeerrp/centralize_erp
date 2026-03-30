@@ -24,42 +24,38 @@ use Spatie\Browsershot\Browsershot;
 
 class CertificatesController extends Controller
 {
-    public function index(Request $request)
-    {
-        $today = now();
+  public function index(Request $request)
+{
+    $today = now();
+    $search = trim((string) $request->query('search', ''));
 
-        // NEW: get search from query string (?search=...)
-        $search = trim((string) $request->query('search', ''));
-
-        $events = Event::with([
+    $events = Event::with([
             'eventParticipants',
-            'eventRegion',       // event_region in React
-            'eventProvince',     // event_province in React
-            'eventMunicipality', // event_municipality in React
-            'eventBarangay'      // event_barangay in React
+            'eventRegion',
+            'eventProvince',
+            'eventMunicipality',
+            'eventBarangay',
+            'clusters' => fn ($q) => $q->select(['id', 'event_id', 'cluster_name', 'logo']),
+            // Optionally: 'clusters.facilities' => fn ($q) => $q->select(['id', 'cluster_id', 'facility_name'])
         ])
-            ->whereDate('end_at', '<=', $today)
-          
-            // NEW: search across ALL events (server-side), not just visible page
-            ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($qq) use ($search) {
-                    $qq->where('name', 'like', "%{$search}%")
-                        ->orWhere('type', 'like', "%{$search}%");
-                });
-            })
-            ->orderBy('end_at', 'desc')
-            ->paginate(10)
-            // NEW: keep search term while paginating
-            ->withQueryString();
+        ->whereDate('end_at', '<=', $today)
+        ->when($search !== '', function ($q) use ($search) {
+            $q->where(function ($qq) use ($search) {
+                $qq->where('name', 'like', "%{$search}%")
+                    ->orWhere('type', 'like', "%{$search}%");
+            });
+        })
+        ->orderBy('end_at', 'desc')
+        ->paginate(10)
+        ->withQueryString();
 
-        return Inertia::render("Certificates", [
-            "events" => $events,
-            // NEW: send filters back so input stays filled after navigation/refresh
-            "filters" => [
-                "search" => $search,
-            ],
-        ]);
-    }
+    return Inertia::render("Certificates", [
+        "events" => $events,
+        "filters" => [
+            "search" => $search,
+        ],
+    ]);
+}
 
     // The reason it "can’t add" / doesn’t show is because you only set
     // $participant->total_hours_attended inside the `else` of:

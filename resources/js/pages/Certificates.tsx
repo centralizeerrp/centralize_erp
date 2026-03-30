@@ -66,6 +66,7 @@ import errorAnimation from '../../lottie/NoResult.json';
 import { route } from 'ziggy-js';
 import { TablePagination } from '@/components/reusable/table-pagination';
 import event from '@/routes/event';
+import InvolvedFacilitiesModal from '@/components/event/involved-facilities-modal';
 
 // --- TypeScript Types ---
 type EHRModule = string;
@@ -631,6 +632,15 @@ const Certificates = ({ events, filters }: Props) => {
         .sort();
 
     const list = events?.data ?? [];
+
+      const [modalOpen, setModalOpen] = useState(false);
+        const [clusters, setClusters] = useState<any[]>([]);
+    
+     const handleOpenModal = (event: EventType) => {
+    
+            setClusters(event.clusters?? []); // set clusters for the selected event
+            setModalOpen(true);          // open modal
+        };
 
     return (
         <AppLayout>
@@ -1301,6 +1311,9 @@ const Certificates = ({ events, filters }: Props) => {
                                             <TableHead className="w-[16%]">
                                                 Type
                                             </TableHead>
+                                            <TableHead>
+                                                Facility
+                                            </TableHead>
                                             <TableHead className="w-[20%]">
                                                 Start Date
                                             </TableHead>
@@ -1346,6 +1359,21 @@ const Certificates = ({ events, filters }: Props) => {
                                                         {event.type}
                                                     </span>
                                                 </TableCell>
+                                              <TableCell>
+    {event.type === "Cluster" ? (
+        <Badge
+            onClick={e => {
+                e.stopPropagation();        // Prevents triggering the row click
+                handleOpenModal(event);     // Open your modal
+            }}
+            className="cursor-pointer"
+        >
+            Involved Facility
+        </Badge>
+    ) : (
+        <Badge>{event.facility}</Badge>
+    )}
+</TableCell>
 
                                                 <TableCell className="text-sm text-muted-foreground">
                                                     {new Date(
@@ -1381,6 +1409,12 @@ const Certificates = ({ events, filters }: Props) => {
                         )}
                     </CardContent>
                 </Card>
+
+                  <InvolvedFacilitiesModal
+                                clusters={clusters}
+                                isFacilitiesIncludedModalShown={modalOpen}
+                                toggleFacilitiesIncludedModal={setModalOpen}
+                            />
 
                 <div className="mt-6">
                     <TablePagination links={events.links} />
