@@ -24,7 +24,7 @@ use Spatie\Browsershot\Browsershot;
 
 class CertificatesController extends Controller
 {
-  public function index(Request $request)
+public function index(Request $request)
 {
     $today = now();
     $search = trim((string) $request->query('search', ''));
@@ -35,8 +35,10 @@ class CertificatesController extends Controller
             'eventProvince',
             'eventMunicipality',
             'eventBarangay',
+            // Clusters with logo
             'clusters' => fn ($q) => $q->select(['id', 'event_id', 'cluster_name', 'logo']),
-            // Optionally: 'clusters.facilities' => fn ($q) => $q->select(['id', 'cluster_id', 'facility_name'])
+            // Each cluster's facilities
+            'clusters.facilities' => fn ($q) => $q->select(['id', 'cluster_id', 'facility_name']),
         ])
         ->whereDate('end_at', '<=', $today)
         ->when($search !== '', function ($q) use ($search) {
