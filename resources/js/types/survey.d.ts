@@ -36,6 +36,7 @@ type surveyClusterFacilities = {
     id: number;
 };
 type surveyClusters = {
+    logo_url: string;
     logo: string;
     cluster_name: string;
     event_id: number;

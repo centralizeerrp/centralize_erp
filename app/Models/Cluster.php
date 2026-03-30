@@ -28,6 +28,19 @@ class Cluster extends Model
         return $this->belongsTo(Event::class);
     }
 
+
+    public function getLogoAttribute($value): string | null
+    {
+
+        if (! $value) {
+            return null;
+        }
+        // Nag rred pag may inteliphesne kaya kinakbit ko to, diko alam     no gainagawa
+        /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
+        $disk = Storage::disk('wahems_storage');
+
+        return $disk->url($value);
+    }
     public function logo(): string | null
     {
         // if ($this->logo) {

@@ -51,7 +51,7 @@ const InvolvedFacilitiesModal = <
                                                 className="h-16 w-16 shrink-0 rounded-2xl border border-border object-cover md:h-20 md:w-20"
                                             />
                                             <div className="min-w-0 text-base font-semibold wrap-break-word md:text-lg">
-                                                {cluster.cluster_name}
+                                                {cluster.cluster_name}{' '}
                                             </div>
                                         </CardHeader>
 
