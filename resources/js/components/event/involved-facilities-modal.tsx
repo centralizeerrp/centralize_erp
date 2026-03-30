@@ -9,17 +9,22 @@ import {
 } from '@/components/ui/dialog';
 import { Card, CardContent, CardDescription, CardHeader } from '../ui/card';
 
-type InvolvedFacilitiesModalProps = {
+type InvolvedFacilitiesModalProps<
+    T extends ReturnedClusterType | surveyClusters,
+> = {
     toggleFacilitiesIncludedModal: Dispatch<SetStateAction<boolean>>;
-    clusters: any;
+    clusters: T[];
     isFacilitiesIncludedModalShown: boolean;
 };
 
-const InvolvedFacilitiesModal = ({
+const InvolvedFacilitiesModal = <
+    T extends ReturnedClusterType | surveyClusters,
+>({
     clusters,
     isFacilitiesIncludedModalShown,
     toggleFacilitiesIncludedModal,
-}: InvolvedFacilitiesModalProps) => {
+}: InvolvedFacilitiesModalProps<T>) => {
+    console.log(clusters);
     return (
         <Dialog
             open={isFacilitiesIncludedModalShown}
@@ -36,46 +41,39 @@ const InvolvedFacilitiesModal = ({
 
                     <div className="flex-1 overflow-y-auto px-6 py-4">
                         <div className="space-y-4">
-                            {clusters.map(
-                                (
-                                    cluster: ReturnedClusterType,
-                                    index: number,
-                                ) => (
-                                    <Card key={index}>
-                                        <CardContent className="p-6">
-                                            <CardHeader className="mb-3 flex flex-row items-center gap-4 p-0">
-                                                <img
-                                                    src={cluster.logo!}
-                                                    alt={cluster.cluster_name}
-                                                    className="h-16 w-16 shrink-0 rounded-2xl border border-border object-cover md:h-20 md:w-20"
-                                                />
-                                                <div className="min-w-0 text-base font-semibold break-words md:text-lg">
-                                                    {cluster.cluster_name}
-                                                </div>
-                                            </CardHeader>
+                            {clusters.map((cluster: T, index: number) => (
+                                <Card key={index}>
+                                    <CardContent className="p-6">
+                                        <CardHeader className="mb-3 flex flex-row items-center gap-4 p-0">
+                                            <img
+                                                src={cluster.logo!}
+                                                alt={cluster.cluster_name}
+                                                className="h-16 w-16 shrink-0 rounded-2xl border border-border object-cover md:h-20 md:w-20"
+                                            />
+                                            <div className="min-w-0 text-base font-semibold wrap-break-word md:text-lg">
+                                                {cluster.cluster_name}
+                                            </div>
+                                        </CardHeader>
 
-                                            <CardDescription className="max-h-48 overflow-y-auto pr-2">
-                                                {cluster.facilities?.map(
-                                                    (
-                                                        facility: FacilityType,
-                                                        facilityIndex: number,
-                                                    ) => (
-                                                        <p
-                                                            key={facilityIndex}
-                                                            className="my-1 break-words"
-                                                        >
-                                                            -{' '}
-                                                            {
-                                                                facility.facility_name
-                                                            }
-                                                        </p>
-                                                    ),
-                                                )}
-                                            </CardDescription>
-                                        </CardContent>
-                                    </Card>
-                                ),
-                            )}
+                                        <CardDescription className="max-h-48 overflow-y-auto pr-2">
+                                            {cluster.facilities?.map(
+                                                (
+                                                    facility,
+                                                    facilityIndex: number,
+                                                ) => (
+                                                    <p
+                                                        key={facilityIndex}
+                                                        className="my-1 wrap-break-word"
+                                                    >
+                                                        -{' '}
+                                                        {facility.facility_name}
+                                                    </p>
+                                                ),
+                                            )}
+                                        </CardDescription>
+                                    </CardContent>
+                                </Card>
+                            ))}
                         </div>
                     </div>
 
