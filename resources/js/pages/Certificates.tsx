@@ -616,6 +616,13 @@ const Certificates = ({ events, filters }: Props) => {
         searchTerm,
     ]);
 
+    const participantIdToOriginalIndex = useMemo(() => {
+  const map: Record<number, number> = {};
+  (eventInfo.participants || []).forEach((p: any, i: number) => {
+    if (p.id !== undefined) map[p.id] = i;
+  });
+  return map;
+}, [eventInfo.participants]);
 
 
     useEffect(() => {
@@ -1009,207 +1016,166 @@ const Certificates = ({ events, filters }: Props) => {
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredParticipants.length > 0 ? (
-                                    filteredParticipants.map(
-                                        (participant: any, index: number) => (
-                                            <TableRow
-                                                key={participant.id}
-                                                className="border-b transition-colors last:border-0 hover:bg-accent/40"
-                                            >
-                                                <TableCell className="font-mono text-[10px] text-muted-foreground">
-                                                    {participant.id}
-                                                </TableCell>
-                                                <TableCell className="font-bold whitespace-nowrap text-foreground">
-                                                    {participant.first_name}{' '}
-                                                    {participant.last_name}
-                                                </TableCell>
-                                                <TableCell className="text-xs text-muted-foreground uppercase">
-                                                    {participant.designation}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Input
-                                                        type="text"
-                                                        placeholder="0.0"
-                                                        value={
-                                                            cpdValues[
-                                                                participant.id
-                                                            ] || ''
-                                                        }
-                                                        onChange={(e) =>
-                                                            setCpdValues(
-                                                                (prev) => ({
-                                                                    ...prev,
-                                                                    [participant.id]:
-                                                                        e.target
-                                                                            .value,
-                                                                }),
-                                                            )
-                                                        }
-                                                        className={
-                                                            participant.cpd ==
-                                                                null ||
-                                                            participant.cpd ===
-                                                                0
-                                                                ? `hidden`
-                                                                : `h-8 w-20 text-center font-bold`
-                                                        }
-                                                        disabled={!isCPD}
-                                                    />
-                                                    <p
-                                                        className={
-                                                            participant.cpd ==
-                                                                null ||
-                                                            participant.cpd ===
-                                                                0
-                                                                ? `ml-2 text-xs text-muted-foreground text-red-800`
-                                                                : `hidden`
-                                                        }
-                                                    >
-                                                        NON CPD
-                                                    </p>
-                                                </TableCell>
-                                                {/* ---- NEW ACCRED COLUMN PER PARTICIPANT ---- */}
-                                                <TableCell>
-                                                    <Input
-                                                      type="text"
-                                                      placeholder="MDW-XXXX-XXX-XXXX"
-                                                      value={accredValues[participant.id] ?? ''}
-                                                      onChange={(e) => {
-                                                          const input = e.target.value.replace(/^MDW-/, '');
-                                                          const digits = input.replace(/\D/g, '');
-
-                                                          let pattern = '';
-                                                          if (digits.length > 0) {
-                                                              pattern += digits.substring(0, 4);
-                                                              if (digits.length > 4)
-                                                                  pattern += '-' + digits.substring(4, 7);
-                                                              if (digits.length > 7)
-                                                                  pattern += '-' + digits.substring(7, 11);
-                                                          }
-                                                          setAccredValues((prev) => ({
-                                                              ...prev,
-                                                              [participant.id]: pattern ? `MDW-${pattern}` : '',
-                                                          }));
-                                                      }}
-                                                      maxLength={17}
-                                                      className="h-8 w-48 font-mono"
-                                                      disabled={participant.cpd == null || participant.cpd === 0}
-                                                    />
-                                                </TableCell>
-                                                <TableCell>
-                                                    {eventInfo.type === 'Cluster' && (!participant.cluster.signatory || participant.cluster.signatory === null || participant.cluster.signatory === '') ?
-                                                        <>  
-                                                            <p className='text-red-500'>No signatory available</p>
-                                                        </>
-                                                    :<div className="flex items-center space-x-2">
-                                                        <Switch
-                                                            checked={
-                                                                !!includeWAHSignatories[
-                                                                    participant
-                                                                        .id
-                                                                ]
-                                                            }
-                                                            onCheckedChange={() =>
-                                                                setIncludeWAHSignatories(
-                                                                    (prev) => ({
-                                                                        ...prev,
-                                                                        [participant.id]:
-                                                                            !prev[
-                                                                                participant
-                                                                                    .id
-                                                                            ],
-                                                                    }),
-                                                                )
-                                                            }
-                                                            className="data-[state=checked]:bg-emerald-500"
-                                                        />
-                                                        <Label className="text-[10px] font-black text-muted-foreground uppercase">
-                                                            Include
-                                                        </Label>
-                                                    </div>}
-                                                    
-                                                </TableCell>
-
-                                               <TableCell className="px-6 text-right">
-    <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-            <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-            >
-                <MoreHorizontalIcon />
-                <span className="sr-only">
-                    Open menu
-                </span>
-            </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-                <Button
-                    variant="ghost"
-                    className="w-full justify-start"
-                    onClick={() =>
-                        handleGenerate(
-                            participant,
-                            index+1,
-                        )
+                                   filteredParticipants.map((participant: any) => {
+    const originalIndex = participantIdToOriginalIndex[participant.id] ?? 0;
+    return (
+        <TableRow
+            key={participant.id}
+            className="border-b transition-colors last:border-0 hover:bg-accent/40"
+        >
+            <TableCell className="font-mono text-[10px] text-muted-foreground">
+                {participant.id}
+            </TableCell>
+            <TableCell className="font-bold whitespace-nowrap text-foreground">
+                {participant.first_name}{' '}{participant.last_name}
+            </TableCell>
+            <TableCell className="text-xs text-muted-foreground uppercase">
+                {participant.designation}
+            </TableCell>
+            <TableCell>
+                <Input
+                    type="text"
+                    placeholder="0.0"
+                    value={cpdValues[participant.id] || ''}
+                    onChange={(e) =>
+                        setCpdValues((prev) => ({
+                            ...prev,
+                            [participant.id]: e.target.value,
+                        }))
+                    }
+                    className={
+                        participant.cpd == null || participant.cpd === 0
+                            ? `hidden`
+                            : `h-8 w-20 text-center font-bold`
+                    }
+                    disabled={!isCPD}
+                />
+                <p
+                    className={
+                        participant.cpd == null || participant.cpd === 0
+                            ? `ml-2 text-xs text-muted-foreground text-red-800`
+                            : `hidden`
                     }
                 >
-                    View
-                </Button>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-                <Button
-                    variant="ghost"
-                    className="w-full justify-start"
-                    onClick={() =>
-                        handleSendEmail(
-                            participant,
-                            index+1
-                        )
-                    }
-                    disabled={
-                        sendingId ===
-                        participant.id
-                    }
-                >
-                    {sendingId ===
-                    participant.id
-                        ? 'Sending...'
-                        : 'Send'}
-                </Button>
-            </DropdownMenuItem>
-            {/* 
-            --------- ADD THIS BLOCK BELOW FOR DOWNLOAD --------- 
-            */}
-            <DropdownMenuItem asChild>
-                <Button
-                    variant="ghost"
-                    className="w-full justify-start"
-                    onClick={() =>
-                        handleDownloadCertificate(
-                            participant,
-                            index+1
-                        )
-                    }
-                    disabled={downloadingId === participant.id}
-                >
-                    {downloadingId === participant.id
-                        ? 'Preparing...'
-                        : <> 
-                           
-                            Download
-                          </>
-                    }
-                </Button>
-            </DropdownMenuItem>
-            {/* --------- END NEW BLOCK --------- */}
-        </DropdownMenuContent>
-    </DropdownMenu>
-</TableCell>
-                                            </TableRow>
-                                        ),
+                    NON CPD
+                </p>
+            </TableCell>
+            <TableCell>
+                <Input
+                    type="text"
+                    placeholder="MDW-XXXX-XXX-XXXX"
+                    value={accredValues[participant.id] ?? ''}
+                    onChange={(e) => {
+                        const input = e.target.value.replace(/^MDW-/, '');
+                        const digits = input.replace(/\D/g, '');
+                        let pattern = '';
+                        if (digits.length > 0) {
+                            pattern += digits.substring(0, 4);
+                            if (digits.length > 4)
+                                pattern += '-' + digits.substring(4, 7);
+                            if (digits.length > 7)
+                                pattern += '-' + digits.substring(7, 11);
+                        }
+                        setAccredValues((prev) => ({
+                            ...prev,
+                            [participant.id]: pattern ? `MDW-${pattern}` : '',
+                        }));
+                    }}
+                    maxLength={17}
+                    className="h-8 w-48 font-mono"
+                    disabled={participant.cpd == null || participant.cpd === 0}
+                />
+            </TableCell>
+            <TableCell>
+                {eventInfo.type === 'Cluster' && (!participant.cluster?.signatory)
+                    ? <p className='text-red-500'>No signatory available</p>
+                    : (
+                        <div className="flex items-center space-x-2">
+                            <Switch
+                                checked={!!includeWAHSignatories[participant.id]}
+                                onCheckedChange={() =>
+                                    setIncludeWAHSignatories((prev) => ({
+                                        ...prev,
+                                        [participant.id]: !prev[participant.id],
+                                    }))
+                                }
+                                className="data-[state=checked]:bg-emerald-500"
+                            />
+                            <Label className="text-[10px] font-black text-muted-foreground uppercase">
+                                Include
+                            </Label>
+                        </div>
+                    )
+                }
+            </TableCell>
+            <TableCell className="px-6 text-right">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-8"
+                        >
+                            <MoreHorizontalIcon />
+                            <span className="sr-only">
+                                Open menu
+                            </span>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                            <Button
+                                variant="ghost"
+                                className="w-full justify-start"
+                                onClick={() =>
+                                    handleGenerate(
+                                        participant,
+                                        originalIndex + 1,
                                     )
+                                }
+                            >
+                                View
+                            </Button>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Button
+                                variant="ghost"
+                                className="w-full justify-start"
+                                onClick={() =>
+                                    handleSendEmail(
+                                        participant,
+                                        originalIndex + 1
+                                    )
+                                }
+                                disabled={sendingId === participant.id}
+                            >
+                                {sendingId === participant.id ? 'Sending...' : 'Send'}
+                            </Button>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Button
+                                variant="ghost"
+                                className="w-full justify-start"
+                                onClick={() =>
+                                    handleDownloadCertificate(
+                                        participant,
+                                        originalIndex + 1
+                                    )
+                                }
+                                disabled={downloadingId === participant.id}
+                            >
+                                {downloadingId === participant.id
+                                    ? 'Preparing...'
+                                    : <>Download</>
+                                }
+                            </Button>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </TableCell>
+        </TableRow>
+    );
+})
                                 ) : (
                                     <TableRow>
                                         <TableCell
