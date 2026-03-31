@@ -90,11 +90,11 @@ const EventQr = ({ participant, attendance_code }: EventQrProps) => {
                 <Card className="w-full rounded-2xl shadow-xl">
                     <CardContent className="p-5 sm:p-7">
                         <div className="flex flex-col items-center text-center">
-                            <Lottie
-                                animationData={success}
-                                className="h-24 w-24 sm:h-28 sm:w-28"
-                            />
-
+                            <img
+                                        src="/images/JHUWan-Modern.png"
+                                        alt=""
+                                        className="float-anim w-50"
+                                        />
                             <Label className="mt-2 text-center text-xl leading-snug font-semibold sm:text-2xl md:text-3xl">
                                 You&apos;ve been registered to the event!
                             </Label>
