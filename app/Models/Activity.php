@@ -13,6 +13,7 @@ class Activity extends Model
         'end_date',
         'status',
         'google_event_id',
+        "user_id"
     ];
 
     public $timestamps = false;

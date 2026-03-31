@@ -78,6 +78,7 @@ public function store(Request $request): \Illuminate\Http\JsonResponse
             'start_date' => $validated['startDate'],
             'end_date' => $validated['endDate'],
             'status' => $validated['status'],
+            'user_id'         => auth()->id(),
         ]);
 
         foreach ($validated['participants'] as $p) {
