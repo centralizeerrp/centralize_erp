@@ -17,6 +17,7 @@ use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
+use App\Http\Controllers\ExamManagementController;  
 
 use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
@@ -101,6 +102,12 @@ Route::post('/exam-results/{eventId}/{examType}/{isActive}', [ExamAttemptControl
 Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])->name('exam.startAttempt');
 Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])->name('examAttempts.submit');
 Route::get('/exam-attempts/{attemptId}/score', [ExamAttemptController::class, 'score'])->name('examAttempts.showScore');
+//Exam admin
+Route::get('/exam-management/{bank}', [ExamManagementController::class, 'index'])->name('examManagement.index')->middleware('auth');
+Route::get('exam-management/{bank}', [ExamManagementController::class, 'index']);
+Route::post('exam-management/{bank}', [ExamManagementController::class, 'store']);
+Route::put('exam-management/{bank}/{id}', [ExamManagementController::class, 'update']);
+Route::delete('exam-management/{bank}/{id}', [ExamManagementController::class, 'destroy']);
 
 // SurveyResult
 Route::get('survey/{survey}/submission/{submission}', [SurveyResultController::class, 'show'])->middleware('auth')->name('submission.show');

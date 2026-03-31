@@ -33,6 +33,7 @@ import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import Lottie from 'lottie-react';
 import errorAnimation from '../../lottie/NoResult.json';
 import InvolvedFacilitiesModal from '@/components/event/involved-facilities-modal';
+import ExamManagementModal from '@/components/ExamManagementModal';
 
 type Choice = {
     id: number;
@@ -145,6 +146,7 @@ function ExamStatusBadge({
 
 export default function ExamResult({ events }: any) {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+    const [ExamManagementModalOpen, setExamManagementModalOpen] = useState(false);
 
     // which attempt (pre OR post) is being viewed in answers dialog
     const [selectedAttempt, setSelectedAttempt] = useState<{
@@ -317,7 +319,17 @@ export default function ExamResult({ events }: any) {
                     <CardDescription className="">
                         View per-participant results and exam-level analytics.
                     </CardDescription>
+
+                    <Button onClick={()=>{
+                        setExamManagementModalOpen(true)
+                    }}>
+                         <ChevronRight className="h-4 w-4" />
+                        Manage Exam Questions
+                       
+                    </Button>
                 </CardHeader>
+
+                <ExamManagementModal open={ExamManagementModalOpen} onClose={()=>setExamManagementModalOpen(false)}/>
 
                 {/* Events list with icons */}
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -13,6 +13,7 @@ class ExamAttempt extends Model
     protected $fillable = [
         'exam_id',
         'participant_id',
+        'number_of_items',
         'score',
         'started_at',
         'submitted_at',

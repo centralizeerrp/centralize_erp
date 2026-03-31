@@ -16,9 +16,6 @@ class ExamAttemptController extends Controller
     /**
      * GET: show page where participant enters attendance code
      */
-
-
-
     public function verifyParticipantEligibility($eventId, $examType)
     {
         abort_unless(in_array($examType, ['pre', 'post'], true), 404);
@@ -33,7 +30,6 @@ class ExamAttemptController extends Controller
         if ($exam->isActive === 0) {
             return Inertia::render('survey/Inactive', ["type" => "Exam"]);
         }
-
 
         return Inertia::render('Exams/participantVerificationForPreExam', [
             'eventId' => (int) $eventId,
@@ -83,16 +79,22 @@ class ExamAttemptController extends Controller
                 ]
             );
 
+            // Load questions with choices
+            $questions = $exam->examQuestionBank()
+                ->with('choices')
+                ->get();
+
+            // Set number_of_items the first time attempt is created
+            if ($attempt->wasRecentlyCreated) {
+                $attempt->number_of_items = $questions->count();
+                $attempt->save();
+            }
+
             if ($attempt->submitted_at) {
                 return back()->withErrors([
                     'attendance_code' => 'You already submitted this exam.',
                 ]);
             }
-
-            // Load questions+choices
-            $questions = $exam->examQuestionBank()
-                ->with('choices')
-                ->get();
 
             return Inertia::render('Exams/preEventExam', [
                 'attemptId' => $attempt->id,
@@ -168,28 +170,28 @@ class ExamAttemptController extends Controller
                 'submitted_at' => now(),
             ]);
 
-              return redirect()->route('examAttempts.showScore', [
-        'attemptId' => $attempt->id,
-    ]);
+            return redirect()->route('examAttempts.showScore', [
+                'attemptId' => $attempt->id,
+            ]);
         });
     }
 
-    
-    // ExamAttemptController.php
-       public function score( $attemptId)
-        {
-            $attempt = ExamAttempt::with('exam')->findOrFail($attemptId);
-         
-            return Inertia::render('Exams/ExamSubmissionConfirmation', [
-                'score' => $attempt->score,
-                'examTitle' => $attempt->exam->title,
-            ]);
-        }
+    /**
+     * GET: show score page for an attempt
+     */
+    public function score($attemptId)
+    {
+        $attempt = ExamAttempt::with('exam')->findOrFail($attemptId);
 
+        return Inertia::render('Exams/ExamSubmissionConfirmation', [
+            'score' => $attempt->score,
+            'examTitle' => $attempt->exam->title,
+        ]);
+    }
 
-
-
-
+    /**
+     * Toggle exam isActive state
+     */
     public function setIsActive($eventId, $examType, $isActive)
     {
         $exam = Exam::where('event_id', $eventId)->where('exam_type', $examType)->firstOrFail();
