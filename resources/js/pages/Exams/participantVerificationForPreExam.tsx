@@ -7,6 +7,7 @@ import { route } from 'ziggy-js';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
+
 import { motion } from 'motion/react';
 import Lottie from 'lottie-react';
 
@@ -78,10 +79,11 @@ export default function ParticipationVerification({
                 <Card className="w-[420px] px-5 py-6">
                     <CardContent className="pt-6">
                         <div className="flex flex-col items-center justify-center">
-                            <Lottie
-                                animationData={success}
-                                className="h-50 w-auto"
-                            />
+                              <img
+                                        src="/images/JHUWan-Modern.png"
+                                        alt=""
+                                        className="float-anim"
+                                        />
 
                             <div className="mb-4 text-center">
                                 <div className="text-lg font-semibold">

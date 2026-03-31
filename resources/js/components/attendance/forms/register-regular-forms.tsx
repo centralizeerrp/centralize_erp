@@ -127,7 +127,7 @@ const RegisterRegularForms = ({
                                     onChangeVal(
                                         'middle_initial',
                                         allowNameText(
-                                            e.target.value.toUpperCase(),
+                                            e.target.value,
                                         ),
                                     )
                                 }

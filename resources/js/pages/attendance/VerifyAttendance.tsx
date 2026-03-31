@@ -77,10 +77,11 @@ const VerifyAttendance = ({ survey, eventId }: VerifySurveyType) => {
             >
                 <Card className="px-5">
                     <div className="flex flex-col items-center justify-center">
-                        <Lottie
-                            animationData={success}
-                            className="h-50 w-auto"
-                        ></Lottie>
+                      <img
+                                        src="/images/JHUWan-Modern.png"
+                                        alt=""
+                                        className="float-anim"
+                                        />
                         <div className="w-125" id="reader"></div>
                         <Field className="max-w-sm">
                             <FieldLabel htmlFor="inline-end-input">

@@ -87,10 +87,11 @@ const VerifySurvey = ({ survey, event }: VerifySurveyType) => {
                 <Card className="max-w-105 min-w-25 px-5 py-6">
                     <CardContent className="pt-6">
                         <div className="flex flex-col items-center justify-center">
-                            <Lottie
-                                animationData={success}
-                                className="max-h-50 min-h-10 w-auto"
-                            />
+                           <img
+                                        src="/images/JHUWan-Modern.png"
+                                        alt=""
+                                        className="float-anim"
+                                        />
 
                             <div className="mb-4 text-center">
                                 <div className="text-lg font-semibold text-white">
