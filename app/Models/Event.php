@@ -115,7 +115,7 @@ class Event extends Model
         /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
         $disk = Storage::disk('wahems_storage');
 
-        return $disk->url($this->logo);
+        return $disk->temporaryUrl($this->logo, now()->addMinutes(5));
     }
 
 
@@ -154,7 +154,7 @@ class Event extends Model
     }
 
     public function creator()
-{
-    return $this->belongsTo(User::class, 'user_id')->withTrashed(); // user_id in events table
-}
+    {
+        return $this->belongsTo(User::class, 'user_id')->withTrashed(); // user_id in events table
+    }
 }

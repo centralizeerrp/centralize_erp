@@ -39,7 +39,8 @@ class Cluster extends Model
         /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
         $disk = Storage::disk('wahems_storage');
 
-        return $disk->url($value);
+
+        return $disk->temporaryUrl($value, now()->addMinutes(5));
     }
     public function logo(): string | null
     {
@@ -58,7 +59,7 @@ class Cluster extends Model
         /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
         $disk = Storage::disk('wahems_storage');
 
-        return $disk->url($this->logo);
+        return $disk->temporaryUrl($this->logo, now()->addMinutes(5));
     }
     public function getLogoBase64Attribute(): ?string
     {
