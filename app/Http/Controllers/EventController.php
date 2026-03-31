@@ -123,7 +123,12 @@ class EventController extends Controller
             $examTitlePrefix = strtoupper($examBank);
              if($examBank === 'lgu'){
 
-                $examTitlePrefix = 'WAHtermelon';
+                $examTitlePrefix = 'WAHtermelon Exam for LGU';
+             }else if($examBank === 'specialized'){
+
+                $examTitlePrefix = 'WAHtermelon Exam for E-Claims';
+             }else{
+                $examTitlePrefix = 'WAHtermelon Exam for Private';
              }
 
             // Handle event logo
