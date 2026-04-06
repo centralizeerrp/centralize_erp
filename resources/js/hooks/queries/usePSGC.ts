@@ -5,14 +5,14 @@ type PSGCType = {
     region: string | undefined;
     province: string | undefined;
     municipality: string | undefined;
-    // barangay: string | undefined;
+    barangay?: string | undefined;
 };
 
 export const usePSGC = ({
     region,
     province,
     municipality,
-    // barangay,
+    barangay,
 }: PSGCType) => {
     const regions = useQuery({
         queryKey: ['regions'],
@@ -44,16 +44,16 @@ export const usePSGC = ({
         enabled: !!region && !!province,
     });
 
-    // const barangays = useQuery({
-    //     queryKey: ['barangay', municipality, region, province],
-    //     queryFn: async () => {
-    //         const { data } = await axios.get(`/get-barangay/${municipality}`);
+    const barangays = useQuery({
+        queryKey: ['barangay', municipality, region, province],
+        queryFn: async () => {
+            const { data } = await axios.get(`/get-barangay/${municipality}`);
 
-    //         return data.barangays;
-    //     },
+            return data.barangays;
+        },
 
-    //     enabled: !!municipality && !!region && !!province,
-    // });
+        enabled: !!municipality && !!region && !!province,
+    });
 
     const facilities = useQuery({
         // queryKey: ['facility', municipality, region, province, barangay],
@@ -70,5 +70,5 @@ export const usePSGC = ({
         // enabled: !!municipality && !!region && !!province && !!barangay,
     });
 
-    return { regions, provinces, municipalities, facilities };
+    return { regions, provinces, municipalities, facilities, barangays };
 };
