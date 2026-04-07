@@ -71,6 +71,8 @@ import InvolvedFacilitiesModal from '@/components/event/involved-facilities-moda
 // --- TypeScript Types ---
 type EHRModule = string;
 
+const MAX_TOPICS = 25;
+
 const EHR_OPTIONS: EHRModule[] = [
     'User Accounts Management',
     'Patient Information Recording and Management',
@@ -203,9 +205,18 @@ const Certificates = ({ events, filters }: Props) => {
         };
     }, []);
 
-    const addTopic = () => setCustomTopics((prev) => [...prev, '']);
+    const addTopic = () => {
+        const currentTopics = getTopicsForCertificate();
+        if (currentTopics.length >= MAX_TOPICS) {
+            toast.error(`Maximum ${MAX_TOPICS} topics allowed`);
+            return;
+        }
+        setCustomTopics((prev) => [...prev, '']);
+    };
+
     const removeTopic = (index: number) =>
         setCustomTopics((prev) => prev.filter((_, i) => i !== index));
+
     const updateTopic = (index: number, value: string) => {
         setCustomTopics((prev) => {
             const next = [...prev];
@@ -215,6 +226,14 @@ const Certificates = ({ events, filters }: Props) => {
     };
 
     const toggleModule = (module: EHRModule) => {
+        const currentTopics = getTopicsForCertificate();
+        const isSelected = selectedModules.includes(module);
+
+        if (!isSelected && currentTopics.length >= MAX_TOPICS) {
+            toast.error(`Maximum ${MAX_TOPICS} topics allowed`);
+            return;
+        }
+
         setSelectedModules((prev) =>
             prev.includes(module)
                 ? prev.filter((item) => item !== module)
@@ -223,8 +242,15 @@ const Certificates = ({ events, filters }: Props) => {
     };
 
     const toggleSelectAll = () => {
+        const allSelected = selectedModules.length === EHR_OPTIONS.length;
+
+        if (!allSelected && EHR_OPTIONS.length > MAX_TOPICS) {
+            toast.error(`Maximum ${MAX_TOPICS} topics allowed`);
+            return;
+        }
+
         setSelectedModules(
-            selectedModules.length === EHR_OPTIONS.length
+            allSelected
                 ? []
                 : [...EHR_OPTIONS],
         );
@@ -260,11 +286,7 @@ const Certificates = ({ events, filters }: Props) => {
         });
     };
 
-    const 
-    handleRowClick = async (event: any) => {
-
-   
-
+    const handleRowClick = async (event: any) => {
         setOpen(true);
         setLoading(true);
         setClusteSort('all');
@@ -297,13 +319,10 @@ const Certificates = ({ events, filters }: Props) => {
                 },
             );
 
-          
-
             if (!response.ok)
                 throw new Error(`Server error: ${response.status}`);
             const data = await response.json();
-         
-       
+
             setEventInfo((prev: any) => ({
                 ...prev,
                 ...data,
@@ -319,9 +338,6 @@ const Certificates = ({ events, filters }: Props) => {
             for (const participant of data.participants || []) {
                 setDesignation((prev) => [...prev, participant.designation]);
             }
-
-
-            
         } catch (error) {
             console.error('Fetch failed:', error);
             toast.error('Failed to load participants. Please try again.');
@@ -331,7 +347,6 @@ const Certificates = ({ events, filters }: Props) => {
     };
 
     const handleGenerate = (participant: any, index: number) => {
-
         const cpdValForUser = cpdValues[participant.id] || '0';
         const accredValForUser = accredValues[participant.id] || '';
 
@@ -395,18 +410,18 @@ const Certificates = ({ events, filters }: Props) => {
 
             const eventData = eventInfo;
 
-            let asignatories=null;
+            let asignatories = null;
             let position = null;
 
-            if(eventData.type === 'Cluster'){
-                if(participant?.cluster?.require_signatory == 1){
-                     asignatories = participant?.cluster.signatory;
-                     position = participant?.cluster.position;
-                }else{
-                    asignatories= null;
+            if (eventData.type === 'Cluster') {
+                if (participant?.cluster?.require_signatory == 1) {
+                    asignatories = participant?.cluster.signatory;
+                    position = participant?.cluster.position;
+                } else {
+                    asignatories = null;
                     position = null;
                 }
-            }else{
+            } else {
                 asignatories = eventData.leader;
                 position = eventData.position;
             }
@@ -459,7 +474,7 @@ const Certificates = ({ events, filters }: Props) => {
                 'certificate_pdf',
                 new File([blob], filename, { type: 'application/pdf' }),
             );
-                form.append('index', String(index));
+            form.append('index', String(index));
 
             await axios.post('/certificates/email-upload', form, {
                 headers: {
@@ -480,110 +495,108 @@ const Certificates = ({ events, filters }: Props) => {
             setSendingId(null);
         }
     };
+
     const handleDownloadCertificate = async (participant: any, index: number) => {
-    const cpdValForUser = cpdValues[participant.id] || '0';
-    const accredValForUser = accredValues[participant.id] || '';
+        const cpdValForUser = cpdValues[participant.id] || '0';
+        const accredValForUser = accredValues[participant.id] || '';
 
-    if (
-        participant.cpd == 1 &&
-        (cpdValForUser === undefined ||
-            cpdValForUser === '' ||
-            cpdValForUser === '0' ||
-            cpdValForUser === '0.0')
-    ) {
-        toast.error(
-            'Please provide a CPD code for this participant before downloading.',
-        );
-        return;
-    }
-    // Require accred code for CPD
-    if (
-        participant.cpd == 1 &&
-        (!accredValForUser || accredValForUser.length !== 17)
-    ) {
-        toast.error('Valid 17-character MDW Accred code required for this participant.');
-        return;
-    }
-
-    try {
-        setDownloadingId(participant.id); // To show "Preparing..." indicator
-
-        const topicsSource = getTopicsForCertificate();
-        const isWahForUser = !!includeWAHSignatories[participant.id];
-
-        const eventData = eventInfo;
-
-        let asignatories = null;
-        let position = null;
-
-        if (eventData.type === 'Cluster') {
-            if (participant?.cluster?.require_signatory == 1) {
-                asignatories = participant?.cluster.signatory;
-                position = participant?.cluster.position;
-            } else {
-                asignatories = null;
-                position = null;
-            }
-        } else {
-            asignatories = eventData.leader;
-            position = eventData.position;
+        if (
+            participant.cpd == 1 &&
+            (cpdValForUser === undefined ||
+                cpdValForUser === '' ||
+                cpdValForUser === '0' ||
+                cpdValForUser === '0.0')
+        ) {
+            toast.error(
+                'Please provide a CPD code for this participant before downloading.',
+            );
+            return;
+        }
+        // Require accred code for CPD
+        if (
+            participant.cpd == 1 &&
+            (!accredValForUser || accredValForUser.length !== 17)
+        ) {
+            toast.error('Valid 17-character MDW Accred code required for this participant.');
+            return;
         }
 
-        const resolvedLogo =
-            eventData?.type === 'Cluster'
-                ? participant?.cluster_logo
-                : eventData?.logo;
+        try {
+            setDownloadingId(participant.id);
 
-        const resolvedLogoBase64 =
-            eventData?.type === 'Cluster'
-                ? participant?.cluster_logo_base64
-                : eventData?.logoBase64;
+            const topicsSource = getTopicsForCertificate();
+            const isWahForUser = !!includeWAHSignatories[participant.id];
 
-        const doc = (
-            <MedTechCertPdfDocument
-                data={participant}
-                eventData={eventData}
-                region={eventData.event_region?.name}
-                province={eventData.event_province?.name}
-                municipality={eventData.event_municipality?.name}
-                barangay={eventData.event_barangay?.name}
-                isCPD={participant.cpd == 1 ? true : false}
-                cpdCode={cpdValForUser}
-                totalHours={eventData.required_hours}
-                participantHoursAttended={participant.total_hours_attended}
-                isCompleted={
-                    participant.total_hours_attended >=
-                    eventData?.required_hours
+            const eventData = eventInfo;
+
+            let asignatories = null;
+            let position = null;
+
+            if (eventData.type === 'Cluster') {
+                if (participant?.cluster?.require_signatory == 1) {
+                    asignatories = participant?.cluster.signatory;
+                    position = participant?.cluster.position;
+                } else {
+                    asignatories = null;
+                    position = null;
                 }
-                index={index}
-                selectedTopics={topicsSource}
-                accreditationCode={accredValForUser}
-                includeWAHSignatories={isWahForUser}
-                logo={resolvedLogo}
-                logoBase64={resolvedLogoBase64}
-                assetBaseUrl={window.location.origin}
-                signatory={asignatories}
-                position={position}
-            />
-        );
+            } else {
+                asignatories = eventData.leader;
+                position = eventData.position;
+            }
 
-        const blob = await pdf(doc).toBlob();
-        const filename = `Certificate-26-${eventData?.fac_id ?? 'FAC'}-${participant.id}.pdf`;
-        await downloadBlob(blob, filename);
+            const resolvedLogo =
+                eventData?.type === 'Cluster'
+                    ? participant?.cluster_logo
+                    : eventData?.logo;
 
-        toast.success(
-            `PDF downloaded for ${participant.first_name} ${participant.last_name}.`,
-        );
-    } catch (e) {
-        console.error('Download failed:', e);
-        toast.error('Failed to download PDF.');
-    } finally {
-        setDownloadingId(null);
-    }
-};
+            const resolvedLogoBase64 =
+                eventData?.type === 'Cluster'
+                    ? participant?.cluster_logo_base64
+                    : eventData?.logoBase64;
 
+            const doc = (
+                <MedTechCertPdfDocument
+                    data={participant}
+                    eventData={eventData}
+                    region={eventData.event_region?.name}
+                    province={eventData.event_province?.name}
+                    municipality={eventData.event_municipality?.name}
+                    barangay={eventData.event_barangay?.name}
+                    isCPD={participant.cpd == 1 ? true : false}
+                    cpdCode={cpdValForUser}
+                    totalHours={eventData.required_hours}
+                    participantHoursAttended={participant.total_hours_attended}
+                    isCompleted={
+                        participant.total_hours_attended >=
+                        eventData?.required_hours
+                    }
+                    index={index}
+                    selectedTopics={topicsSource}
+                    accreditationCode={accredValForUser}
+                    includeWAHSignatories={isWahForUser}
+                    logo={resolvedLogo}
+                    logoBase64={resolvedLogoBase64}
+                    assetBaseUrl={window.location.origin}
+                    signatory={asignatories}
+                    position={position}
+                />
+            );
 
+            const blob = await pdf(doc).toBlob();
+            const filename = `Certificate-26-${eventData?.fac_id ?? 'FAC'}-${participant.id}.pdf`;
+            await downloadBlob(blob, filename);
 
+            toast.success(
+                `PDF downloaded for ${participant.first_name} ${participant.last_name}.`,
+            );
+        } catch (e) {
+            console.error('Download failed:', e);
+            toast.error('Failed to download PDF.');
+        } finally {
+            setDownloadingId(null);
+        }
+    };
 
     const filteredParticipants = useMemo(() => {
         const term = searchTerm.trim().toLowerCase();
@@ -617,17 +630,17 @@ const Certificates = ({ events, filters }: Props) => {
     ]);
 
     const participantIdToOriginalIndex = useMemo(() => {
-  const map: Record<number, number> = {};
-  (eventInfo.participants || []).forEach((p: any, i: number) => {
-    if (p.id !== undefined) map[p.id] = i;
-  });
-  return map;
-}, [eventInfo.participants]);
-
+        const map: Record<number, number> = {};
+        (eventInfo.participants || []).forEach((p: any, i: number) => {
+            if (p.id !== undefined) map[p.id] = i;
+        });
+        return map;
+    }, [eventInfo.participants]);
 
     useEffect(() => {
         setDesignationBasedCpdValue('0');
     }, [designationSort]);
+
     useEffect(() => {
         setDesignationBasedAccredValue('');
     }, [designationSort]);
@@ -640,14 +653,16 @@ const Certificates = ({ events, filters }: Props) => {
 
     const list = events?.data ?? [];
 
-      const [modalOpen, setModalOpen] = useState(false);
-        const [clusters, setClusters] = useState<any[]>([]);
-    
-     const handleOpenModal = (event: EventType) => {
-    
-            setClusters(event.clusters?? []); // set clusters for the selected event
-            setModalOpen(true);          // open modal
-        };
+    const [modalOpen, setModalOpen] = useState(false);
+    const [clusters, setClusters] = useState<any[]>([]);
+
+    const handleOpenModal = (event: any) => {
+        setClusters(event.clusters ?? []);
+        setModalOpen(true);
+    };
+
+    const currentTopicsCount = getTopicsForCertificate().length;
+    const topicsLimitReached = currentTopicsCount >= MAX_TOPICS;
 
     return (
         <AppLayout>
@@ -655,325 +670,349 @@ const Certificates = ({ events, filters }: Props) => {
 
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="flex h-[95%] min-w-[85%] flex-col overflow-hidden">
-                   <DialogHeader className="border-b pb-4">
-    <DialogTitle className="text-xl font-black text-foreground">
-        <span className="text-primary">{eventInfo.name}</span>
-    </DialogTitle>
-    <DialogDescription>
-        Configure certificate details and select participants.
-    </DialogDescription>
+                    <DialogHeader className="border-b pb-4">
+                        <DialogTitle className="text-xl font-black text-foreground">
+                            <span className="text-primary">{eventInfo.name}</span>
+                        </DialogTitle>
+                        <DialogDescription>
+                            Configure certificate details and select participants.
+                        </DialogDescription>
 
-    <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 text-left">
-        {/* --- COLUMN 1: CPD/Bulk controls and Topics --- */}
-        <div className="space-y-4">
+                        <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 text-left">
+                            {/* --- COLUMN 1: CPD/Bulk controls and Topics --- */}
+                            <div className="space-y-4">
 
-            {/* ----------- CPD and Accred bulk controls ---------------- */}
+                                {/* ----------- CPD and Accred bulk controls ---------------- */}
 
-            {eventInfo.doesHaveCPD?( <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
-                <Label className="block text-[13px] font-bold uppercase mb-2 text-primary">CPD / BULK Settings</Label>
+                                {eventInfo.doesHaveCPD ? (
+                                    <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
+                                        <Label className="block text-[13px] font-bold uppercase mb-2 text-primary">CPD / BULK Settings</Label>
 
-                {/* Bulk Accred Code */}
-                {designationSort !== 'all' && (
-                    <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2 pb-1">
-                            <Label className="text-muted-foreground" htmlFor="designationBasedAccredToggle">
-                                Designation Based Accred. Code
-                            </Label>
-                            <Switch
-                                id="designationBasedAccredToggle"
-                                checked={designationBasedAccredEnabled}
-                                onCheckedChange={setDesignationBasedAccredEnabled}
-                                className="data-[state=checked]:bg-[#017d62] cursor:pointer border-2 border-gray-400"
-                            />
-                        </div>
-                        <div className={`${designationBasedAccredEnabled ? 'flex items-center gap-2 h-[2rem]' : 'h-0'} transition-all transition-duration-300 overflow-hidden`}>
-                            <Label className="text-muted-foreground" htmlFor="groupAccred">Value:</Label>
-                            <input
-                                type="text"
-                                id="groupAccred"
-                                value={designationBasedAccredValue}
-                                onChange={e => {
-                                    const input = e.target.value.replace(/^MDW-/, '');
-                                    const digits = input.replace(/\D/g, '');
+                                        {/* Bulk Accred Code */}
+                                        {designationSort !== 'all' && (
+                                            <div className="flex flex-col gap-2">
+                                                <div className="flex items-center gap-2 pb-1">
+                                                    <Label className="text-muted-foreground" htmlFor="designationBasedAccredToggle">
+                                                        Designation Based Accred. Code
+                                                    </Label>
+                                                    <Switch
+                                                        id="designationBasedAccredToggle"
+                                                        checked={designationBasedAccredEnabled}
+                                                        onCheckedChange={setDesignationBasedAccredEnabled}
+                                                        className="data-[state=checked]:bg-[#017d62] cursor:pointer border-2 border-gray-400"
+                                                    />
+                                                </div>
+                                                <div className={`${designationBasedAccredEnabled ? 'flex items-center gap-2 h-[2rem]' : 'h-0'} transition-all transition-duration-300 overflow-hidden`}>
+                                                    <Label className="text-muted-foreground" htmlFor="groupAccred">Value:</Label>
+                                                    <input
+                                                        type="text"
+                                                        id="groupAccred"
+                                                        value={designationBasedAccredValue}
+                                                        onChange={e => {
+                                                            const input = e.target.value.replace(/^MDW-/, '');
+                                                            const digits = input.replace(/\D/g, '');
 
-                                    let pattern = '';
-                                    if (digits.length > 0) {
-                                        pattern += digits.substring(0, 4);
-                                        if (digits.length > 4) pattern += '-' + digits.substring(4, 7);
-                                        if (digits.length > 7) pattern += '-' + digits.substring(7, 11);
-                                    }
-                                    setDesignationBasedAccredValue(pattern ? `MDW-${pattern}` : '');
-                                }}
-                                placeholder="MDW-XXXX-XXX-XXXX"
-                                disabled={!designationBasedAccredEnabled}
-                                className="h-8 w-48 rounded-md border border-input bg-background px-2 text-xs text-foreground font-mono"
-                                maxLength={17}
-                            />
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={
-                                    !designationBasedAccredEnabled ||
-                                    designationSort === 'all' ||
-                                    designationBasedAccredValue === ''
-                                }
-                                onClick={() =>
-                                    bulkSetAccredForParticipants(
-                                        filteredParticipants,
-                                        designationBasedAccredValue,
-                                    )
-                                }
-                            >
-                                Apply to filtered
-                            </Button>
-                        </div>
-                        <p className="text-[11px] text-muted-foreground">
-                            Applies to filtered participants (current designation). You can still edit each participant afterwards.
-                        </p>
-                    </div>
-                )}
+                                                            let pattern = '';
+                                                            if (digits.length > 0) {
+                                                                pattern += digits.substring(0, 4);
+                                                                if (digits.length > 4) pattern += '-' + digits.substring(4, 7);
+                                                                if (digits.length > 7) pattern += '-' + digits.substring(7, 11);
+                                                            }
+                                                            setDesignationBasedAccredValue(pattern ? `MDW-${pattern}` : '');
+                                                        }}
+                                                        placeholder="MDW-XXXX-XXX-XXXX"
+                                                        disabled={!designationBasedAccredEnabled}
+                                                        className="h-8 w-48 rounded-md border border-input bg-background px-2 text-xs text-foreground font-mono"
+                                                        maxLength={17}
+                                                    />
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        disabled={
+                                                            !designationBasedAccredEnabled ||
+                                                            designationSort === 'all' ||
+                                                            designationBasedAccredValue === ''
+                                                        }
+                                                        onClick={() =>
+                                                            bulkSetAccredForParticipants(
+                                                                filteredParticipants,
+                                                                designationBasedAccredValue,
+                                                            )
+                                                        }
+                                                    >
+                                                        Apply to filtered
+                                                    </Button>
+                                                </div>
+                                                <p className="text-[11px] text-muted-foreground">
+                                                    Applies to filtered participants (current designation). You can still edit each participant afterwards.
+                                                </p>
+                                            </div>
+                                        )}
 
-                {/* Bulk CPD Code */}
-                {designationSort !== 'all' && (
-                    <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2">
-                            <Label className="text-muted-foreground" htmlFor="designationBasedCpdToggle">
-                                Designation Based CPD
-                            </Label>
-                            <Switch
-                                id="designationBasedCpdToggle"
-                                checked={designationBasedCpdEnabled}
-                                onCheckedChange={setDesignationBasedCpdEnabled}
-                                disabled={!isCPD}
-                                className="data-[state=checked]:bg-[#46017d] cursor:pointer border-2 border-gray-400"
-                            />
-                        </div>
-                        <div className={`${designationBasedCpdEnabled ? 'flex items-center gap-2 h-[2rem]' : 'h-0'} transition-all transition-duration-300 overflow-hidden`}>
-                            <Label className="text-muted-foreground" htmlFor="groupCpd">Value:</Label>
-                            <input
-                                type="text"
-                                id="groupCpd"
-                                value={designationBasedCpdValue}
-                                onChange={(e) =>
-                                    setDesignationBasedCpdValue(e.target.value)
-                                }
-                                disabled={!isCPD || !designationBasedCpdEnabled}
-                                className="h-8 w-24 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-                                placeholder="CPD Code"
-                            />
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={
-                                    !isCPD ||
-                                    !designationBasedCpdEnabled ||
-                                    designationSort === 'all' ||
-                                    designationBasedCpdValue === ''
-                                }
-                                onClick={() =>
-                                    bulkSetCpdForParticipants(
-                                        filteredParticipants,
-                                        designationBasedCpdValue,
-                                    )
-                                }
-                            >
-                                Apply to filtered
-                            </Button>
-                        </div>
-                        <p className="text-[11px] text-muted-foreground">
-                            Applies to filtered participants (current designation). You can still edit each participant afterwards.
-                        </p>
-                    </div>
-                )}
-            </div>):(
-                <>
-                    <p className='text-red-500'>No CPD options available.</p>
-                </>
-            )}
-           
+                                        {/* Bulk CPD Code */}
+                                        {designationSort !== 'all' && (
+                                            <div className="flex flex-col gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <Label className="text-muted-foreground" htmlFor="designationBasedCpdToggle">
+                                                        Designation Based CPD
+                                                    </Label>
+                                                    <Switch
+                                                        id="designationBasedCpdToggle"
+                                                        checked={designationBasedCpdEnabled}
+                                                        onCheckedChange={setDesignationBasedCpdEnabled}
+                                                        disabled={!isCPD}
+                                                        className="data-[state=checked]:bg-[#46017d] cursor:pointer border-2 border-gray-400"
+                                                    />
+                                                </div>
+                                                <div className={`${designationBasedCpdEnabled ? 'flex items-center gap-2 h-[2rem]' : 'h-0'} transition-all transition-duration-300 overflow-hidden`}>
+                                                    <Label className="text-muted-foreground" htmlFor="groupCpd">Value:</Label>
+                                                    <input
+                                                        type="text"
+                                                        id="groupCpd"
+                                                        value={designationBasedCpdValue}
+                                                        onChange={(e) =>
+                                                            setDesignationBasedCpdValue(e.target.value)
+                                                        }
+                                                        disabled={!isCPD || !designationBasedCpdEnabled}
+                                                        className="h-8 w-24 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+                                                        placeholder="CPD Code"
+                                                    />
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        disabled={
+                                                            !isCPD ||
+                                                            !designationBasedCpdEnabled ||
+                                                            designationSort === 'all' ||
+                                                            designationBasedCpdValue === ''
+                                                        }
+                                                        onClick={() =>
+                                                            bulkSetCpdForParticipants(
+                                                                filteredParticipants,
+                                                                designationBasedCpdValue,
+                                                            )
+                                                        }
+                                                    >
+                                                        Apply to filtered
+                                                    </Button>
+                                                </div>
+                                                <p className="text-[11px] text-muted-foreground">
+                                                    Applies to filtered participants (current designation). You can still edit each participant afterwards.
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <>
+                                        <p className='text-red-500'>No CPD options available.</p>
+                                    </>
+                                )}
 
-            {/* --------- TOPICS SELECTION --------------- */}
-            <div className="rounded-lg border bg-muted/30 p-4 mt-2">
-                <Label className="block text-[13px] font-bold uppercase mb-2 text-primary">Topics Selection</Label>
-                <div className="relative">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="h-10 w-full justify-between overflow-hidden border-2 text-xs"
-                        onClick={() => setDropdownShown(!isDropdownShown)}
-                    >
-                        <span className="truncate font-bold">
-                            {getTopicsForCertificate().length} Topics Selected
-                        </span>
-                        <span>
-                            {isDropdownShown ? '▲' : '▼'}
-                        </span>
-                    </Button>
-
-                    <AnimatePresence>
-                        {isDropdownShown && (
-                            <motion.div
-                                initial={{ opacity: 0, y: -5 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -5 }}
-                                className="absolute right-0 left-0 z-[100] mt-1 rounded-md border-2 bg-popover text-popover-foreground shadow-2xl"
-                            >
-                                <div className="sticky top-0 flex items-center space-x-2 border-b border-border bg-muted p-2">
-                                    <Checkbox
-                                        id="all"
-                                        checked={selectedModules.length === EHR_OPTIONS.length}
-                                        onCheckedChange={toggleSelectAll}
-                                    />
-                                    <label
-                                        htmlFor="all"
-                                        className="cursor-pointer text-[10px] font-black"
-                                    >
-                                        SELECT ALL TOPICS
-                                    </label>
-                                </div>
-                                <div className="max-h-56 overflow-y-auto p-1">
-                                    {EHR_OPTIONS.map((opt) => (
-                                        <div
-                                            key={opt}
-                                            className="group flex items-center space-x-2 rounded p-2 transition-colors hover:bg-accent"
+                                {/* --------- TOPICS SELECTION --------------- */}
+                                <div className="rounded-lg border bg-muted/30 p-4 mt-2">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <Label className="block text-[13px] font-bold uppercase text-primary">
+                                            Topics Selection
+                                        </Label>
+                                        <Badge
+                                            variant={topicsLimitReached ? "destructive" : "secondary"}
+                                            className="text-xs font-bold"
                                         >
-                                            <Checkbox
-                                                id={opt}
-                                                checked={selectedModules.includes(opt)}
-                                                onCheckedChange={() => toggleModule(opt)}
-                                            />
-                                            <label
-                                                htmlFor={opt}
-                                                className="flex-1 cursor-pointer text-[11px] leading-tight group-hover:text-primary"
-                                            >
-                                                {opt}
-                                            </label>
-                                        </div>
-                                    ))}
+                                            {currentTopicsCount}/{MAX_TOPICS}
+                                        </Badge>
+                                    </div>
+
+                                    <div className="relative">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="h-10 w-full justify-between overflow-hidden border-2 text-xs"
+                                            onClick={() => setDropdownShown(!isDropdownShown)}
+                                        >
+                                            <span className="truncate font-bold">
+                                                {currentTopicsCount} Topics Selected
+                                            </span>
+                                            <span>
+                                                {isDropdownShown ? '▲' : '▼'}
+                                            </span>
+                                        </Button>
+
+                                        <AnimatePresence>
+                                            {isDropdownShown && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: -5 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -5 }}
+                                                    className="absolute right-0 left-0 z-[100] mt-1 rounded-md border-2 bg-popover text-popover-foreground shadow-2xl"
+                                                >
+                                                    <div className="sticky top-0 flex items-center space-x-2 border-b border-border bg-muted p-2">
+                                                        <Checkbox
+                                                            id="all"
+                                                            checked={selectedModules.length === EHR_OPTIONS.length}
+                                                            onCheckedChange={toggleSelectAll}
+                                                            disabled={topicsLimitReached && selectedModules.length !== EHR_OPTIONS.length}
+                                                        />
+                                                        <label
+                                                            htmlFor="all"
+                                                            className="cursor-pointer text-[10px] font-black"
+                                                        >
+                                                            SELECT ALL TOPICS
+                                                        </label>
+                                                    </div>
+                                                    <div className="max-h-56 overflow-y-auto p-1">
+                                                        {EHR_OPTIONS.map((opt) => (
+                                                            <div
+                                                                key={opt}
+                                                                className="group flex items-center space-x-2 rounded p-2 transition-colors hover:bg-accent"
+                                                            >
+                                                                <Checkbox
+                                                                    id={opt}
+                                                                    checked={selectedModules.includes(opt)}
+                                                                    onCheckedChange={() => toggleModule(opt)}
+                                                                    disabled={topicsLimitReached && !selectedModules.includes(opt)}
+                                                                />
+                                                                <label
+                                                                    htmlFor={opt}
+                                                                    className="flex-1 cursor-pointer text-[11px] leading-tight group-hover:text-primary"
+                                                                >
+                                                                    {opt}
+                                                                </label>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+
+                                    <div className="max-h-[140px] space-y-2 overflow-y-auto rounded-md border border-dashed border-border bg-muted/40 p-2 mt-2">
+                                        {customTopics.map((topic, index) => (
+                                            <div key={index} className="flex items-center gap-1">
+                                                <Input
+                                                    placeholder="Enter additional topic..."
+                                                    value={topic}
+                                                    className="h-8 bg-background text-xs"
+                                                    onChange={(e) =>
+                                                        updateTopic(index, e.target.value)
+                                                    }
+                                                    disabled={topicsLimitReached && !topic}
+                                                />
+                                                <div className="flex">
+                                                    {customTopics.length > 1 && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-8 w-8 text-destructive hover:text-destructive"
+                                                            onClick={() => removeTopic(index)}
+                                                        >
+                                                            <span className="text-lg">−</span>
+                                                        </Button>
+                                                    )}
+                                                    {index === customTopics.length - 1 && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-8 w-8 text-primary hover:text-primary"
+                                                            onClick={addTopic}
+                                                            disabled={topicsLimitReached}
+                                                            title={topicsLimitReached ? `Maximum ${MAX_TOPICS} topics reached` : 'Add topic'}
+                                                        >
+                                                            <span className="text-lg">+</span>
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {topicsLimitReached && (
+                                        <p className="text-[11px] text-destructive font-semibold mt-2">
+                                            ⚠️ Maximum {MAX_TOPICS} topics reached. Remove some to add more.
+                                        </p>
+                                    )}
                                 </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
-                <div className="max-h-[140px] space-y-2 overflow-y-auto rounded-md border border-dashed border-border bg-muted/40 p-2 mt-2">
-                    {customTopics.map((topic, index) => (
-                        <div key={index} className="flex items-center gap-1">
-                            <Input
-                                placeholder="Enter additional topic..."
-                                value={topic}
-                                className="h-8 bg-background text-xs"
-                                onChange={(e) =>
-                                    updateTopic(index, e.target.value)
-                                }
-                            />
-                            <div className="flex">
-                                {customTopics.length > 1 && (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-destructive hover:text-destructive"
-                                        onClick={() => removeTopic(index)}
+                            </div>
+
+                            {/* --- COLUMN 2: Filters --- */}
+                            <div className="space-y-4">
+                                {/* Cluster filter */}
+                                <div className="flex flex-col gap-1">
+                                    <Label className="ml-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                                        {eventInfo.type === 'Cluster'
+                                            ? 'Cluster Filter'
+                                            : 'Configuration'}
+                                    </Label>
+                                    {eventInfo.type === 'Cluster' ? (
+                                        <Select
+                                            value={clusteSort}
+                                            onValueChange={(value) => setClusteSort(value)}
+                                        >
+                                            <SelectTrigger className="h-10 w-full">
+                                                <SelectValue placeholder="All Clusters" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">
+                                                    All Clusters
+                                                </SelectItem>
+                                                {eventInfo.clusters.map((cluster: any) => (
+                                                    <SelectItem
+                                                        key={cluster.id}
+                                                        value={cluster.id.toString()}
+                                                    >
+                                                        {cluster.cluster_name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    ) : (
+                                        <div className="flex h-10 items-center rounded-md border bg-muted px-3 text-[11px] text-muted-foreground italic">
+                                            Training Event Mode
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Designation filter */}
+                                <div className="flex flex-col gap-1">
+                                    <Select
+                                        value={designationSort}
+                                        onValueChange={setDesignationSort}
                                     >
-                                        <span className="text-lg">−</span>
-                                    </Button>
-                                )}
-                                {index === customTopics.length - 1 && (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-primary hover:text-primary"
-                                        onClick={addTopic}
-                                    >
-                                        <span className="text-lg">+</span>
-                                    </Button>
-                                )}
+                                        <SelectTrigger className="h-10 w-full">
+                                            <SelectValue placeholder="All Designations" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">All Designations</SelectItem>
+                                            {uniqueDesignations.map((item: any) => (
+                                                <SelectItem
+                                                    key={item}
+                                                    value={item}
+                                                >
+                                                    {item}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {/* Search */}
+                                <div className="flex flex-col gap-1">
+                                    <Label className="ml-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                                        Search Participant
+                                    </Label>
+                                    <Input
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        placeholder="Type first name or last name..."
+                                        className="h-10"
+                                    />
+                                </div>
                             </div>
                         </div>
-                    ))}
-                </div>
-            </div>
-        </div>
-
-        {/* --- COLUMN 2: Filters --- */}
-        <div className="space-y-4">
-            {/* Cluster filter */}
-            <div className="flex flex-col gap-1">
-                <Label className="ml-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                    {eventInfo.type === 'Cluster'
-                        ? 'Cluster Filter'
-                        : 'Configuration'}
-                </Label>
-                {eventInfo.type === 'Cluster' ? (
-                    <Select
-                        value={clusteSort}
-                        onValueChange={(value) => setClusteSort(value)}
-                    >
-                        <SelectTrigger className="h-10 w-full">
-                            <SelectValue placeholder="All Clusters" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                All Clusters
-                            </SelectItem>
-                            {eventInfo.clusters.map((cluster: any) => (
-                                <SelectItem
-                                    key={cluster.id}
-                                    value={cluster.id.toString()}
-                                >
-                                    {cluster.cluster_name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                ) : (
-                    <div className="flex h-10 items-center rounded-md border bg-muted px-3 text-[11px] text-muted-foreground italic">
-                        Training Event Mode
-                    </div>
-                )}
-            </div>
-
-            {/* Designation filter */}
-            <div className="flex flex-col gap-1">
-                <Select
-                    value={designationSort}
-                    onValueChange={setDesignationSort}
-                >
-                    <SelectTrigger className="h-10 w-full">
-                        <SelectValue placeholder="All Designations" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Designations</SelectItem>
-                        {uniqueDesignations.map((item: any) => (
-                            <SelectItem
-                                key={item}
-                                value={item}
-                            >
-                                {item}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-
-            {/* Search */}
-            <div className="flex flex-col gap-1">
-                <Label className="ml-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                    Search Participant
-                </Label>
-                <Input
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Type first name or last name..."
-                    className="h-10"
-                />
-            </div>
-        </div>
-    </div>
-</DialogHeader>
+                    </DialogHeader>
 
                     {/* Participant Table */}
                     <div className="mt-4 flex-1 overflow-y-auto rounded-lg border bg-muted/20 shadow-inner">
@@ -1016,166 +1055,166 @@ const Certificates = ({ events, filters }: Props) => {
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredParticipants.length > 0 ? (
-                                   filteredParticipants.map((participant: any) => {
-    const originalIndex = participantIdToOriginalIndex[participant.id] ?? 0;
-    return (
-        <TableRow
-            key={participant.id}
-            className="border-b transition-colors last:border-0 hover:bg-accent/40"
-        >
-            <TableCell className="font-mono text-[10px] text-muted-foreground">
-                {participant.id}
-            </TableCell>
-            <TableCell className="font-bold whitespace-nowrap text-foreground">
-                {participant.first_name}{' '}{participant.last_name}
-            </TableCell>
-            <TableCell className="text-xs text-muted-foreground uppercase">
-                {participant.designation}
-            </TableCell>
-            <TableCell>
-                <Input
-                    type="text"
-                    placeholder="0.0"
-                    value={cpdValues[participant.id] || ''}
-                    onChange={(e) =>
-                        setCpdValues((prev) => ({
-                            ...prev,
-                            [participant.id]: e.target.value,
-                        }))
-                    }
-                    className={
-                        participant.cpd == null || participant.cpd === 0
-                            ? `hidden`
-                            : `h-8 w-20 text-center font-bold`
-                    }
-                    disabled={!isCPD}
-                />
-                <p
-                    className={
-                        participant.cpd == null || participant.cpd === 0
-                            ? `ml-2 text-xs text-muted-foreground text-red-800`
-                            : `hidden`
-                    }
-                >
-                    NON CPD
-                </p>
-            </TableCell>
-            <TableCell>
-                <Input
-                    type="text"
-                    placeholder="MDW-XXXX-XXX-XXXX"
-                    value={accredValues[participant.id] ?? ''}
-                    onChange={(e) => {
-                        const input = e.target.value.replace(/^MDW-/, '');
-                        const digits = input.replace(/\D/g, '');
-                        let pattern = '';
-                        if (digits.length > 0) {
-                            pattern += digits.substring(0, 4);
-                            if (digits.length > 4)
-                                pattern += '-' + digits.substring(4, 7);
-                            if (digits.length > 7)
-                                pattern += '-' + digits.substring(7, 11);
-                        }
-                        setAccredValues((prev) => ({
-                            ...prev,
-                            [participant.id]: pattern ? `MDW-${pattern}` : '',
-                        }));
-                    }}
-                    maxLength={17}
-                    className="h-8 w-48 font-mono"
-                    disabled={participant.cpd == null || participant.cpd === 0}
-                />
-            </TableCell>
-            <TableCell>
-                {eventInfo.type === 'Cluster' && (!participant.cluster?.signatory)
-                    ? <p className='text-red-500'>No signatory available</p>
-                    : (
-                        <div className="flex items-center space-x-2">
-                            <Switch
-                                checked={!!includeWAHSignatories[participant.id]}
-                                onCheckedChange={() =>
-                                    setIncludeWAHSignatories((prev) => ({
-                                        ...prev,
-                                        [participant.id]: !prev[participant.id],
-                                    }))
-                                }
-                                className="data-[state=checked]:bg-emerald-500"
-                            />
-                            <Label className="text-[10px] font-black text-muted-foreground uppercase">
-                                Include
-                            </Label>
-                        </div>
-                    )
-                }
-            </TableCell>
-            <TableCell className="px-6 text-right">
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8"
-                        >
-                            <MoreHorizontalIcon />
-                            <span className="sr-only">
-                                Open menu
-                            </span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem asChild>
-                            <Button
-                                variant="ghost"
-                                className="w-full justify-start"
-                                onClick={() =>
-                                    handleGenerate(
-                                        participant,
-                                        originalIndex + 1,
-                                    )
-                                }
-                            >
-                                View
-                            </Button>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Button
-                                variant="ghost"
-                                className="w-full justify-start"
-                                onClick={() =>
-                                    handleSendEmail(
-                                        participant,
-                                        originalIndex + 1
-                                    )
-                                }
-                                disabled={sendingId === participant.id}
-                            >
-                                {sendingId === participant.id ? 'Sending...' : 'Send'}
-                            </Button>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Button
-                                variant="ghost"
-                                className="w-full justify-start"
-                                onClick={() =>
-                                    handleDownloadCertificate(
-                                        participant,
-                                        originalIndex + 1
-                                    )
-                                }
-                                disabled={downloadingId === participant.id}
-                            >
-                                {downloadingId === participant.id
-                                    ? 'Preparing...'
-                                    : <>Download</>
-                                }
-                            </Button>
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </TableCell>
-        </TableRow>
-    );
-})
+                                    filteredParticipants.map((participant: any) => {
+                                        const originalIndex = participantIdToOriginalIndex[participant.id] ?? 0;
+                                        return (
+                                            <TableRow
+                                                key={participant.id}
+                                                className="border-b transition-colors last:border-0 hover:bg-accent/40"
+                                            >
+                                                <TableCell className="font-mono text-[10px] text-muted-foreground">
+                                                    {participant.id}
+                                                </TableCell>
+                                                <TableCell className="font-bold whitespace-nowrap text-foreground">
+                                                    {participant.first_name}{' '}{participant.last_name}
+                                                </TableCell>
+                                                <TableCell className="text-xs text-muted-foreground uppercase">
+                                                    {participant.designation}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Input
+                                                        type="text"
+                                                        placeholder="0.0"
+                                                        value={cpdValues[participant.id] || ''}
+                                                        onChange={(e) =>
+                                                            setCpdValues((prev) => ({
+                                                                ...prev,
+                                                                [participant.id]: e.target.value,
+                                                            }))
+                                                        }
+                                                        className={
+                                                            participant.cpd == null || participant.cpd === 0
+                                                                ? `hidden`
+                                                                : `h-8 w-20 text-center font-bold`
+                                                        }
+                                                        disabled={!isCPD}
+                                                    />
+                                                    <p
+                                                        className={
+                                                            participant.cpd == null || participant.cpd === 0
+                                                                ? `ml-2 text-xs text-muted-foreground text-red-800`
+                                                                : `hidden`
+                                                        }
+                                                    >
+                                                        NON CPD
+                                                    </p>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Input
+                                                        type="text"
+                                                        placeholder="MDW-XXXX-XXX-XXXX"
+                                                        value={accredValues[participant.id] ?? ''}
+                                                        onChange={(e) => {
+                                                            const input = e.target.value.replace(/^MDW-/, '');
+                                                            const digits = input.replace(/\D/g, '');
+                                                            let pattern = '';
+                                                            if (digits.length > 0) {
+                                                                pattern += digits.substring(0, 4);
+                                                                if (digits.length > 4)
+                                                                    pattern += '-' + digits.substring(4, 7);
+                                                                if (digits.length > 7)
+                                                                    pattern += '-' + digits.substring(7, 11);
+                                                            }
+                                                            setAccredValues((prev) => ({
+                                                                ...prev,
+                                                                [participant.id]: pattern ? `MDW-${pattern}` : '',
+                                                            }));
+                                                        }}
+                                                        maxLength={17}
+                                                        className="h-8 w-48 font-mono"
+                                                        disabled={participant.cpd == null || participant.cpd === 0}
+                                                    />
+                                                </TableCell>
+                                                <TableCell>
+                                                    {eventInfo.type === 'Cluster' && (!participant.cluster?.signatory)
+                                                        ? <p className='text-red-500'>No signatory available</p>
+                                                        : (
+                                                            <div className="flex items-center space-x-2">
+                                                                <Switch
+                                                                    checked={!!includeWAHSignatories[participant.id]}
+                                                                    onCheckedChange={() =>
+                                                                        setIncludeWAHSignatories((prev) => ({
+                                                                            ...prev,
+                                                                            [participant.id]: !prev[participant.id],
+                                                                        }))
+                                                                    }
+                                                                    className="data-[state=checked]:bg-emerald-500"
+                                                                />
+                                                                <Label className="text-[10px] font-black text-muted-foreground uppercase">
+                                                                    Include
+                                                                </Label>
+                                                            </div>
+                                                        )
+                                                    }
+                                                </TableCell>
+                                                <TableCell className="px-6 text-right">
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="size-8"
+                                                            >
+                                                                <MoreHorizontalIcon />
+                                                                <span className="sr-only">
+                                                                    Open menu
+                                                                </span>
+                                                            </Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="end">
+                                                            <DropdownMenuItem asChild>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    className="w-full justify-start"
+                                                                    onClick={() =>
+                                                                        handleGenerate(
+                                                                            participant,
+                                                                            originalIndex + 1,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    View
+                                                                </Button>
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuItem asChild>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    className="w-full justify-start"
+                                                                    onClick={() =>
+                                                                        handleSendEmail(
+                                                                            participant,
+                                                                            originalIndex + 1
+                                                                        )
+                                                                    }
+                                                                    disabled={sendingId === participant.id}
+                                                                >
+                                                                    {sendingId === participant.id ? 'Sending...' : 'Send'}
+                                                                </Button>
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuItem asChild>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    className="w-full justify-start"
+                                                                    onClick={() =>
+                                                                        handleDownloadCertificate(
+                                                                            participant,
+                                                                            originalIndex + 1
+                                                                        )
+                                                                    }
+                                                                    disabled={downloadingId === participant.id}
+                                                                >
+                                                                    {downloadingId === participant.id
+                                                                        ? 'Preparing...'
+                                                                        : <>Download</>
+                                                                    }
+                                                                </Button>
+                                                            </DropdownMenuItem>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                </TableCell>
+                                            </TableRow>
+                                        );
+                                    })
                                 ) : (
                                     <TableRow>
                                         <TableCell
@@ -1206,7 +1245,7 @@ const Certificates = ({ events, filters }: Props) => {
                     {/* ---------- BATCH DOWNLOAD BUTTON SECTION ----------- */}
                     <DialogFooter className="mt-4 border-t pt-4 justify-between flex-row gap-2">
                         <div className="flex-1">
-                       
+
                         </div>
                         <DialogClose asChild>
                             <Button variant="ghost">Close Window</Button>
@@ -1241,7 +1280,7 @@ const Certificates = ({ events, filters }: Props) => {
                             onChange={(e) => {
                                 const next = e.target.value;
                                 setEventSearchTerm(next);
-                                runServerSearch(next); // ✅ only search when typing
+                                runServerSearch(next);
                             }}
                             placeholder="Type event name or classification..."
                             className="h-10"
@@ -1325,21 +1364,21 @@ const Certificates = ({ events, filters }: Props) => {
                                                         {event.type}
                                                     </span>
                                                 </TableCell>
-                                              <TableCell>
-                                            {event.type === "Cluster" ? (
-                                                <Badge
-                                                    onClick={e => {
-                                                        e.stopPropagation();        // Prevents triggering the row click
-                                                        handleOpenModal(event);     // Open your modal
-                                                    }}
-                                                    className="cursor-pointer"
-                                                >
-                                                    Involved Facility
-                                                </Badge>
-                                            ) : (
-                                                <Badge>{event.type === 'Meeting' ? 'N/A' : event.facility}</Badge>
-                                            )}
-                                        </TableCell>
+                                                <TableCell>
+                                                    {event.type === "Cluster" ? (
+                                                        <Badge
+                                                            onClick={e => {
+                                                                e.stopPropagation();
+                                                                handleOpenModal(event);
+                                                            }}
+                                                            className="cursor-pointer"
+                                                        >
+                                                            Involved Facility
+                                                        </Badge>
+                                                    ) : (
+                                                        <Badge>{event.type === 'Meeting' ? 'N/A' : event.facility}</Badge>
+                                                    )}
+                                                </TableCell>
 
                                                 <TableCell className="text-sm text-muted-foreground">
                                                     {new Date(
@@ -1376,11 +1415,11 @@ const Certificates = ({ events, filters }: Props) => {
                     </CardContent>
                 </Card>
 
-                  <InvolvedFacilitiesModal
-                                clusters={clusters}
-                                isFacilitiesIncludedModalShown={modalOpen}
-                                toggleFacilitiesIncludedModal={setModalOpen}
-                            />
+                <InvolvedFacilitiesModal
+                    clusters={clusters}
+                    isFacilitiesIncludedModalShown={modalOpen}
+                    toggleFacilitiesIncludedModal={setModalOpen}
+                />
 
                 <div className="mt-6">
                     <TablePagination links={events.links} />

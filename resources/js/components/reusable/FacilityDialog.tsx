@@ -285,7 +285,7 @@ export function FacilityDialog({
                                             value={data.barangay_code}
                                             onChange={(e) => {
                                                 setBarangay(e.target.value);
-                                                setData('barangay_code', e.target.value);
+                                                    setData('barangay_code', e.target.value);
                                             }}
                                         >
                                             <option value="" disabled>
