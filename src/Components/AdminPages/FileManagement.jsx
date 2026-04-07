@@ -237,13 +237,18 @@ const FileManagement = () => {
     doc.text(`Overall performance rating: ${record.score}`, margin, summaryY);
 
     let salaryIncreaseText = "";
-    if (record.score <= 3.4) salaryIncreaseText = "No Salary Increase";
-    else if (record.score <= 4.0)
+
+    if (record.score <= 3.3) {
+      salaryIncreaseText = "No Salary Increase";
+    } else if (record.score <= 4.0) {
       salaryIncreaseText = "PHP 1,000 Salary Increase";
-    else if (record.score <= 4.5)
+    } else if (record.score <= 4.3) {
       salaryIncreaseText = "PHP 2,000 Salary Increase";
-    else if (record.score <= 5.0)
+    } else if (record.score <= 5.0) {
       salaryIncreaseText = "PHP 3,000 Salary Increase";
+    } else {
+      salaryIncreaseText = "Score Out of Range";
+    }
 
     doc.setTextColor(220, 38, 38);
     doc.text(`Result: ${salaryIncreaseText}`, margin, summaryY + 7);

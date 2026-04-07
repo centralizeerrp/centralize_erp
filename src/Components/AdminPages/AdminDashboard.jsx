@@ -638,10 +638,10 @@ const AdminDashboard = () => {
     ];
 
     const salaryRules = [
-      "• 3.40 and below: No Salary Increase",
-      "• 3.50 – 4.00: PHP 1,000 Salary Increase",
-      "• 4.10 – 4.50: PHP 2,000 Salary Increase",
-      "• 4.60 – 5.00: PHP 3,000 Salary Increase",
+      "• 3.30 and below: No Salary Increase",
+      "• 3.40 – 4.00: PHP 1,000 Salary Increase",
+      "• 4.10 – 4.30: PHP 2,000 Salary Increase",
+      "• 4.40 – 5.00: PHP 3,000 Salary Increase",
     ];
 
     doc.setFont("helvetica", "normal");
@@ -730,11 +730,12 @@ const AdminDashboard = () => {
     );
 
     let salaryIncreaseText = "";
-    if (finalWeightedScore <= 3.4) {
+
+    if (finalWeightedScore <= 3.3) {
       salaryIncreaseText = "No Salary Increase";
     } else if (finalWeightedScore <= 4.0) {
       salaryIncreaseText = "PHP 1,000 Salary Increase";
-    } else if (finalWeightedScore <= 4.5) {
+    } else if (finalWeightedScore <= 4.3) {
       salaryIncreaseText = "PHP 2,000 Salary Increase";
     } else if (finalWeightedScore <= 5.0) {
       salaryIncreaseText = "PHP 3,000 Salary Increase";
