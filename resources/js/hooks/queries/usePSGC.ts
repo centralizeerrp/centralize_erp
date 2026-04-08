@@ -57,7 +57,7 @@ export const usePSGC = ({
             );
             return data.facilities as FacilityType[];
         },
-        enabled: !!municipality && !!region && !!province,
+        enabled: !!municipality && !!region && !!province && !!barangay,
     });
 
     return { regions, provinces, municipalities, facilities, barangays };
