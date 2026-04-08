@@ -13,7 +13,6 @@ class RegionsController extends Controller
 {
     public function getRegions()
     {
-
         $regions = Region::get();
         return response()->json([
             'regions' => $regions
@@ -22,7 +21,6 @@ class RegionsController extends Controller
 
     public function getProvinces($psgcCode)
     {
-
         $psgc_two_digits = substr($psgcCode, 0, 2);
         $provinces = Province::where('psgc_10_digit_code', 'like', $psgc_two_digits . '%')->get();
         return response()->json([
@@ -43,6 +41,7 @@ class RegionsController extends Controller
     public function getBarangays($psgcCode)
     {
         $municipality = Municipality::where('psgc_10_digit_code', $psgcCode)->first();
+        if (!$municipality) return response()->json(['barangays' => []]);
 
         $barangays = Barangay::where('municipality_id', $municipality->id)->get();
         return response()->json(['barangays' => $barangays]);
@@ -50,7 +49,6 @@ class RegionsController extends Controller
 
     public function getFacilities($psgcCode)
     {
-
         $facilities = Facility::where('municipality_code', $psgcCode)->get();
 
         return response()->json([
