@@ -731,13 +731,13 @@ const AdminDashboard = () => {
 
     let salaryIncreaseText = "";
 
-    if (finalWeightedScore <= 3.3) {
+    if (finalWeightedScore < 3.4) {
       salaryIncreaseText = "No Salary Increase";
-    } else if (finalWeightedScore <= 4.0) {
+    } else if (finalWeightedScore >= 3.4 && finalWeightedScore <= 4.0) {
       salaryIncreaseText = "PHP 1,000 Salary Increase";
-    } else if (finalWeightedScore <= 4.3) {
+    } else if (finalWeightedScore >= 4.01 && finalWeightedScore <= 4.39) {
       salaryIncreaseText = "PHP 2,000 Salary Increase";
-    } else if (finalWeightedScore <= 5.0) {
+    } else if (finalWeightedScore >= 4.4 && finalWeightedScore <= 5.0) {
       salaryIncreaseText = "PHP 3,000 Salary Increase";
     } else {
       salaryIncreaseText = "Score Out of Range";

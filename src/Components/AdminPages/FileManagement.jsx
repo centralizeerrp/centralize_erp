@@ -238,13 +238,13 @@ const FileManagement = () => {
 
     let salaryIncreaseText = "";
 
-    if (record.score <= 3.3) {
+    if (record.score < 3.4) {
       salaryIncreaseText = "No Salary Increase";
-    } else if (record.score <= 4.0) {
+    } else if (record.score >= 3.4 && record.score <= 4.0) {
       salaryIncreaseText = "PHP 1,000 Salary Increase";
-    } else if (record.score <= 4.3) {
+    } else if (record.score >= 4.01 && record.score <= 4.39) {
       salaryIncreaseText = "PHP 2,000 Salary Increase";
-    } else if (record.score <= 5.0) {
+    } else if (record.score >= 4.4 && record.score <= 5.0) {
       salaryIncreaseText = "PHP 3,000 Salary Increase";
     } else {
       salaryIncreaseText = "Score Out of Range";
