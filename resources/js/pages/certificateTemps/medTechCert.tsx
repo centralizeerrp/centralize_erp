@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { pdf } from '@react-pdf/renderer';
 import { MedTechCertPdfDocument } from './MedTechCert.pdf'; // adjust path if needed
-import { Certificate } from 'crypto';
+
 
 async function downloadBlob(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);

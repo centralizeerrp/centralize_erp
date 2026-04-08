@@ -23,42 +23,34 @@ export const usePSGC = ({
     });
 
     const provinces = useQuery({
-        queryKey: ['province', region],
+        queryKey: ['provinces', region],
         queryFn: async () => {
             const { data } = await axios.get(`/get-provinces/${region}`);
-
             return data.provinces;
         },
-
         enabled: !!region,
     });
 
     const municipalities = useQuery({
-        queryKey: ['province', region, province],
+        queryKey: ['municipalities', province],
         queryFn: async () => {
             const { data } = await axios.get(`/get-municipalities/${province}`);
-
             return data.municipalities;
         },
-
         enabled: !!region && !!province,
     });
 
     const barangays = useQuery({
-        queryKey: ['barangay', municipality, region, province],
+        queryKey: ['barangays', municipality],
         queryFn: async () => {
             const { data } = await axios.get(`/get-barangay/${municipality}`);
-
             return data.barangays;
         },
-
         enabled: !!municipality && !!region && !!province,
     });
 
     const facilities = useQuery({
-        // queryKey: ['facility', municipality, region, province, barangay],
-        queryKey: ['facility', municipality, region, province],
-
+        queryKey: ['facilities', municipality],
         queryFn: async () => {
             const { data } = await axios.get(
                 `/get-facilities/${encodeURIComponent(municipality!)}`,
@@ -66,8 +58,6 @@ export const usePSGC = ({
             return data.facilities as FacilityType[];
         },
         enabled: !!municipality && !!region && !!province,
-
-        // enabled: !!municipality && !!region && !!province && !!barangay,
     });
 
     return { regions, provinces, municipalities, facilities, barangays };
