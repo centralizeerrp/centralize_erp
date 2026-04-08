@@ -30,9 +30,6 @@ public function userRegister(Request $request)
         'role'=> 'Staff', // default role, adjust as needed
     ]);
 
- 
 
-    // 4. Redirect (Inertia expects redirect, not JSON)
- 
 }
 }
