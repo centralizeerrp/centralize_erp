@@ -32,30 +32,30 @@ class EventController extends Controller
         $filterBy = $request->get("filterBy", "All");
         $statusBy = $request->get("statusBy", "All");
 
-     $events = Event::select(['id', 'name', 'start_at', 'end_at', 'type', 'facility', 'user_id'])
-    ->with([
-        'clusters:id,event_id,cluster_name',
-        'creator:id,name' // Include creator and only select id + name
-    ])
-    ->when($filterBy !== "All", function ($qq) use ($filterBy) {
-        $qq->where("type", $filterBy);
-    })
-    ->when($search, function ($q) use ($search) {
-        $q->where('name', 'like', "%{$search}%");
-    })
-    ->when($statusBy !== "All", function ($q) use ($statusBy) {
-        if ($statusBy === "Upcoming") {
-            $q->whereDate('start_at', '>', today());
-        } elseif ($statusBy === "Finished") {
-            $q->whereDate('end_at', '<', today());
-        } elseif ($statusBy === "Ongoing") {
-            $q->whereDate('start_at', '<=', today())
-                ->whereDate('end_at', '>=', today());
-        }
-    })
-    ->orderBy('created_at', 'desc')
-    ->paginate(10)
-    ->withQueryString();
+        $events = Event::select(['id', 'name', 'start_at', 'end_at', 'type', 'facility', 'user_id'])
+            ->with([
+                'clusters:id,event_id,cluster_name',
+                'creator:id,name' // Include creator and only select id + name
+            ])
+            ->when($filterBy !== "All", function ($qq) use ($filterBy) {
+                $qq->where("type", $filterBy);
+            })
+            ->when($search, function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            })
+            ->when($statusBy !== "All", function ($q) use ($statusBy) {
+                if ($statusBy === "Upcoming") {
+                    $q->whereDate('start_at', '>', today());
+                } elseif ($statusBy === "Finished") {
+                    $q->whereDate('end_at', '<', today());
+                } elseif ($statusBy === "Ongoing") {
+                    $q->whereDate('start_at', '<=', today())
+                        ->whereDate('end_at', '>=', today());
+                }
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render('Events', [
             'eventsList' => $events,
@@ -119,21 +119,20 @@ class EventController extends Controller
             // Extract exam bank (do not store on events)
             $examBank = $fields['exam_bank'];
             unset($fields['exam_bank']);
-            
+
             $examTitlePrefix = strtoupper($examBank);
-             if($examBank === 'lgu'){
+            if ($examBank === 'lgu') {
 
                 $examTitlePrefix = 'WAHtermelon Exam for LGU';
-             }else if($examBank === 'specialized'){
+            } else if ($examBank === 'specialized') {
 
                 $examTitlePrefix = 'WAHtermelon Exam for E-Claims';
-             }else{
+            } else {
                 $examTitlePrefix = 'WAHtermelon Exam for Private';
-             }
+            }
 
             // Handle event logo
             if ($request->hasFile('logo')) {
-
                 $fields['logo'] =    $request->file('logo')->store('events-logo', 'wahems_storage');
             }
 
@@ -308,7 +307,7 @@ class EventController extends Controller
 
 
             if ($request->hasFile('logo')) {
-                $fields['logo'] = $request->file('logo')->store('events-logo');
+                $fields['logo'] = $request->file('logo')->store('events-logo', 'wahems_storage');
             } else {
                 unset($fields['logo']);
             }
@@ -358,8 +357,10 @@ class EventController extends Controller
                     $clusterFields = $clusterData;
                     unset($clusterFields['id'], $clusterFields['facilities']);
 
-                    if (isset($clusterFields['logo']) && !is_string($clusterFields['logo'])) {
-                        $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo');
+                    if (is_string($clusterFields['logo']) && filter_var($clusterFields['logo'], FILTER_VALIDATE_URL)) {
+                        unset($clusterFields['logo']);
+                    } elseif ($clusterFields['logo'] instanceof \Illuminate\Http\UploadedFile) {
+                        $clusterFields['logo'] = $clusterFields['logo']->store('cluster-logo', 'wahems_storage');
                     }
 
                     $cluster->fill($clusterFields);
@@ -392,9 +393,7 @@ class EventController extends Controller
     }
 
 
-    /**
-     * Remove the specified resource from storage.
-     */
+
     public function destroy($eventId)
     {
 
@@ -433,8 +432,6 @@ class EventController extends Controller
         $existingAttendances = $eventParticipant->attendances()
             ->whereBetween('date_on', [$newStartDate, $newEndDate])
             ->get();
-
-
 
 
 

@@ -17,7 +17,7 @@ use App\Http\Controllers\SurveyResultController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
-use App\Http\Controllers\ExamManagementController;  
+use App\Http\Controllers\ExamManagementController;
 
 use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;

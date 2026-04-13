@@ -22,7 +22,7 @@ export const missingFields = <T extends EventType>(
                 // 'barangay',
                 'facility_code',
                 'address',
-                'logo',
+                // 'logo',
             ];
         }
         if (eventData.type === 'Meeting' || eventData.type === 'Workshop') {
@@ -32,7 +32,7 @@ export const missingFields = <T extends EventType>(
                 'municipality',
                 // 'barangay',
                 'address',
-                'logo',
+                // 'logo',
             ];
         }
 
@@ -68,7 +68,7 @@ export const validateCluster = (
         // 'barangay',
         'cluster_name',
         'facilities',
-        'logo',
+        // 'logo',
     ];
 
     if (cluster.require_signatory) {
