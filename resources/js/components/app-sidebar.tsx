@@ -14,11 +14,10 @@ import {
     QrCode,
     Hospital,
     NotebookText,
-      ShieldPlus,
+    ShieldPlus,
     type LucideIcon,
     Paperclip,
     CalendarClock,
-  
 } from 'lucide-react';
 
 import { NavFooter } from '@/components/nav-footer';
@@ -35,33 +34,12 @@ import {
 import type { NavItem } from '@/types';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 
-
-
-
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
-
-
 export function AppSidebar() {
     const { isCurrentUrl } = useCurrentUrl();
 
-  
     const { auth } = usePage().props as any;
     const role = auth?.user?.role;
 
-  
     const navigationItem: {
         name: string;
         icon: LucideIcon;

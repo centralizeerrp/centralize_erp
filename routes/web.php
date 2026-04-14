@@ -183,6 +183,8 @@ Route::get('get-municipalities/{psgcCode}', [RegionsController::class, 'getMunic
 Route::get('get-barangay/{psgcCode}', action: [RegionsController::class, 'getBarangays'])->middleware(middleware: 'auth');
 Route::get('get-facilities/{psgcCode}', action: [RegionsController::class, 'getFacilities'])->middleware(middleware: 'auth');
 
-Route::get('settings/appearance', function () {
-    return Inertia::render('settings/appearance');
-})->name('appearance.edit')->middleware(['auth', 'verified']);
+// Route::get('settings/appearance', function () {
+//     return Inertia::render('settings/appearance');
+// })->name('appearance.edit')->middleware(['auth', 'verified']);
+
+require __DIR__ . '/settings.php';
