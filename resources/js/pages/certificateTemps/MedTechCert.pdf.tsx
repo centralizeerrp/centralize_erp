@@ -455,7 +455,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     const facilityLine = `${eventData.address}`;
 
     const borderImg = withBase(assetBaseUrl, '/images/certBorder.png');
-    const wahIcon = withBase(assetBaseUrl, '/images/wahIcon.png');
+    const wahIcon = withBase(assetBaseUrl, '/images/wahIcon.jpg');
     const provLogo = withBase(assetBaseUrl, '/images/tarlacProvLogo.png');
     const esig = withBase(assetBaseUrl, '/images/EsigV2.png');
 
