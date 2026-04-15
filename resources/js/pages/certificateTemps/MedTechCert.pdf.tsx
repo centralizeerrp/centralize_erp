@@ -13,7 +13,6 @@ type Props = {
     data: any;
     eventData: any;
 
-  
     region?: string | { code?: string; name?: string };
     province: string | { code?: string; name?: string };
     municipality: string | { code?: string; name?: string };
@@ -39,7 +38,7 @@ type Props = {
     logoBase64: any;
     signatory: any;
     position: any;
-    index:number;
+    index: number;
 };
 
 // ---------- helpers to prevent "codes" showing in email PDFs ----------
@@ -50,6 +49,21 @@ function displayName(value: CodeName): string {
     if (typeof value === 'string') return value;
     // prefer name; fallback to code if that's all we have
     return value.name?.toString().trim() || value.code?.toString().trim() || '';
+}
+
+// ---------- helpers for Name Formatting ----------
+function formatName(name?: string): string {
+    if (!name) return '';
+    return name
+        .trim()
+        .split(/\s+/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .join(' ');
+}
+
+function getMiddleInitial(middleName?: string): string {
+    if (!middleName || middleName.trim() === '') return '';
+    return middleName.trim().charAt(0).toUpperCase() + '.';
 }
 // --------------------------------------------------------------------
 
@@ -66,7 +80,6 @@ Font.register({
     family: "Allura",
     fonts: [
         { src: "/fonts/Allura-Regular.ttf" },
-    
     ]
 });
 
@@ -74,10 +87,8 @@ Font.register({
     family: "Great Vibes",
     fonts: [
         { src: "/fonts/GreatVibes-Regular.ttf", fontWeight: "bold" },
-    
     ]
 });
-
 
 const styles = StyleSheet.create({
     page: {
@@ -236,13 +247,13 @@ const styles = StyleSheet.create({
     // ----------------------------------------
 
     // Place CPD box inside printable area
- cpdBox: {
-    position: "absolute",
-    bottom: 50,
-    left: "52%",
-    transform: "translateX(-50%)",
-    padding: 6,
-},
+    cpdBox: {
+        position: "absolute",
+        bottom: 50,
+        left: "52%",
+        transform: "translateX(-50%)",
+        padding: 6,
+    },
     cpdText: { fontSize: 9.5, fontWeight: 900, color: '#2e2a5e' },
 
     footerBlock: { marginTop: 30, alignItems: 'center' },
@@ -419,9 +430,14 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     const day = endDate.getDate();
     const suffix = ordinalSuffix(day);
 
-    const participantFullName = `${data.first_name} ${
-        data.middle_initial ? data.middle_initial + '.' : ''
-    } ${data.last_name}`;
+    // --- OPTIMIZED NAME FORMATTING ---
+    const firstName = formatName(data.first_name);
+    const middleInit = getMiddleInitial(data.middle_initial);
+    const lastName = formatName(data.last_name);
+
+    // This cleanly filters out empty parts and joins them with a single space
+    const participantFullName = [firstName, middleInit, lastName].filter(Boolean).join(' ');
+    // ---------------------------------
 
     const dateRange = isSameMonth
         ? formatSameMonthRange(startDate, endDate)
@@ -468,7 +484,9 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
         : `This further certifies that the awardees successfully participated in (${
               participantHoursAttended ?? ''
           } hours) of the ${displayEventType} and hands-on training on the modules outlined above.`;
-const yearSuffix = new Date().getFullYear().toString().slice(-2);
+          
+    const yearSuffix = new Date().getFullYear().toString().slice(-2);
+
     return (
         <Document>
             <Page size="A4" style={styles.page}>
@@ -638,8 +656,6 @@ const yearSuffix = new Date().getFullYear().toString().slice(-2);
                                             Wireless Access for Health
                                         </Text>
                                     </View>
-
-                                    
                                 )}
                             </View>
                         </View>

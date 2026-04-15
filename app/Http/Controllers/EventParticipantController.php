@@ -47,6 +47,11 @@ class EventParticipantController extends Controller
             'facility_name' => 'nullable|string'
         ]);
 
+        if (!empty($fields['middle_initial'])) {
+    $fields['middle_initial'] = ucfirst(strtolower($fields['middle_initial']));
+
+}
+
 
         // Checks for existing participant
         $existingParticipant = Participant::where('email', $fields['email'])->where('first_name', $fields['first_name'])->where('last_name', $fields['last_name'])->first();
