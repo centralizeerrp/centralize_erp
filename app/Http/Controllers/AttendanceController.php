@@ -22,7 +22,7 @@ class AttendanceController extends Controller
         $filterBy = $request->input("filterBy", "All");
         $statusBy = $request->input("statusBy", "All");
 
-        $events = Event::with('clusters:id,event_id,cluster_name')->when($filterBy !== "All", function ($qq) use ($filterBy) {
+        $events = Event::with(['clusters:id,event_id,cluster_name', 'creator:id,name'])->when($filterBy !== "All", function ($qq) use ($filterBy) {
             $qq->where("type", $filterBy);
         })->when($search, function ($q) use ($search) {
             $q->where('name', 'like', "%{$search}%");
@@ -36,7 +36,7 @@ class AttendanceController extends Controller
                     ->whereDate('end_at', '>=', today());
             }
         })
-            ->where('user_id', Auth::id())->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+         ->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
 
         return Inertia::render('Attendance', [
             'eventsList' => $events,
