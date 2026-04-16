@@ -64,6 +64,7 @@ const Dashboard = ({ countInfo, recentActivities }: DashboardProps) => {
                     {countCard.map((card) => {
                         return <StatCard {...card}></StatCard>;
                     })}
+
                 </div>
 
                 <ActivityCards

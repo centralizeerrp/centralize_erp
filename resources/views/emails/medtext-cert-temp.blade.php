@@ -1,6 +1,8 @@
 <!doctype html>
 <html>
   <body>
+
+    <img src="{w}" alt="">
     <p>Hi {{ $participant->first_name }},</p>
 
     <p>
