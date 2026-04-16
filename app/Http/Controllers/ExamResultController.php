@@ -50,6 +50,11 @@ class ExamResultController extends Controller
                 'exams.attempts.answers.question.choices' => function ($q) {
                     $q->withTrashed()->select(['id', 'question_id', 'choice_text', 'is_correct']);
                 },
+
+                // Selected choice relationship
+                'exams.attempts.answers.selectedChoice' => function ($q) {
+                    $q->select(['id', 'question_id', 'choice_text', 'is_correct']);
+                },
             ])
             ->orderByDesc('id')
             ->paginate(6);
