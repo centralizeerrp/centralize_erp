@@ -38,6 +38,7 @@ const Survey = ({ surveys }: SurveyProps) => {
                             <SurveyContainer
                                 title={survey.title}
                                 is_active={survey.is_active}
+                                is_facilitator_active={true}
                                 event_id={survey.event_id}
                                 survey_id={survey.id}
                                 facility={survey.event}

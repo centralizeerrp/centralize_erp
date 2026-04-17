@@ -18,6 +18,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\ExamManagementController;
+use App\Http\Controllers\FacilitatorController;
 
 use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
@@ -165,6 +166,13 @@ Route::get('admin/get-user-list', [AdminController::class, 'getUserList'])->name
 Route::get('admin/get-role', [AdminController::class, 'getRole'])->name('admin.getRole')->middleware('auth');
 Route::get('admin/get-requests', [AdminController::class, 'getRequets'])->name('admin.getRequests')->middleware('auth');
 Route::post('admin/set-role/{userId}/{role}', [AdminController::class, 'setRole'])->name('admin.setRole')->middleware('auth');
+
+// Facilitator
+Route::get('/facilitators', [FacilitatorController::class, 'index'])->name('facilitators.index')->middleware('auth');
+Route::post('/facilitators', [FacilitatorController::class, 'store'])->name('facilitators.store')->middleware('auth');
+
+Route::put('/facilitators/{facilitator}', [FacilitatorController::class, 'update'])->name('facilitators.update')->middleware('auth');
+Route::delete('/facilitators/{facilitator}', [FacilitatorController::class, 'destroy'])->name('facilitators.destroy')->middleware('auth');
 
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');

@@ -1,11 +1,13 @@
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import AppLayout from '@/layouts/app-layout';
 import { CreateEvents } from '@/components/event/create-events';
 import { ListTable } from '@/components/event/list-table';
 import { TablePagination } from '@/components/reusable/table-pagination';
 import { Button } from '@/components/ui/button';
+import axios from 'axios';
+import toast from 'react-hot-toast';
 import {
     Card,
     CardContent,
@@ -33,6 +35,11 @@ type EventsProps = {
     filters: FilterType;
 };
 
+type Facilitator = {
+    id: number;
+    name: string;
+};
+
 export default function Events({ eventsList, filters }: EventsProps) {
     const {
         event,
@@ -45,13 +52,22 @@ export default function Events({ eventsList, filters }: EventsProps) {
         clusterMissing,
     } = useEventHandler();
 
-    // const { regions, provinces, municipalities, barangays, facilities } =
-    //     usePSGC({
-    //         region: event.data.region,
-    //         province: event.data.province,
-    //         municipality: event.data.municipality,
-    //         barangay: event.data.barangay,
-    //     });
+    const [facilitators, setFacilitators] = useState<Facilitator[]>([]);
+
+    // Fetch facilitators on component mount
+    useEffect(() => {
+        const getFacilitators = async () => {
+            try {
+                const response = await axios.get("/facilitators");
+                setFacilitators(response.data.facilitators);
+            } catch (error) {
+                toast.error("Error fetching facilitators.");
+                console.error("Error fetching facilitators:", error);
+            }
+        };
+
+        getFacilitators();
+    }, []); // Empty dependency array = runs once on mount
 
     const { regions, provinces, municipalities, facilities } = usePSGC({
         region: event.data.region,
@@ -95,12 +111,12 @@ export default function Events({ eventsList, filters }: EventsProps) {
                     toggleCreateModal={toggleCreateModal}
                     onSubmit={onSubmit}
                     event={event.data}
+                    facilitators={facilitators}
                     eventProcessing={event.processing}
                     onChangeInput={onChangeInput}
                     regions={regions.data}
                     provinces={provinces.data}
                     municipalities={municipalities.data}
-                    // barangays={barangays.data}
                     facilities={facilities.data ?? []}
                     handleCluster={handleCluster}
                     clusters={event.data.clusters}

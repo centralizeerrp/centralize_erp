@@ -20,6 +20,7 @@ type SurveyContainerprops = {
     handleCreateEventNavigate: () => void;
     title: string;
     is_active: boolean;
+    is_facilitator_active: boolean;
     survey_id: number;
     event_id: number;
     facility: surveyEvent;
@@ -29,6 +30,7 @@ const SurveyContainer = ({
     title,
     handleCreateEventNavigate,
     is_active,
+    is_facilitator_active,
     survey_id,
     event_id,
     facility,
@@ -91,62 +93,90 @@ const SurveyContainer = ({
                 </div>
             </CardHeader>
 
-            <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
-                    <div>
-                        <div className="text-sm font-medium">Survey Status</div>
-                        <div className="text-xs text-muted-foreground">
-                            Enable or disable this survey
-                        </div>
-                    </div>
+       <CardContent className="space-y-4">
+    <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
+        <div>
+            <div className="text-sm font-medium">Event Evaluation Status</div>
+            <div className="text-xs text-muted-foreground">
+                Enable or disable this survey
+            </div>
+        </div>
 
-                    <div className="flex items-center gap-2">
-                        <Label className="text-xs text-muted-foreground">
-                            {is_active ? 'On' : 'Off'}
-                        </Label>
-                        <Switch
-                            checked={is_active || false}
-                            onCheckedChange={(checked) => {
-                                router.patch(
-                                    route('survey.update', {
-                                        survey: survey_id,
-                                    }),
-                                    {
-                                        is_active: checked,
-                                    },
-                                );
-                            }}
-                        />
-                    </div>
-                </div>
+        <div className="flex items-center gap-2">
+            <Label className="text-xs text-muted-foreground">
+                {is_active ? 'On' : 'Off'}
+            </Label>
+            <Switch
+                checked={is_active || false}
+                onCheckedChange={(checked) => {
+                    router.patch(
+                        route('survey.update', {
+                            survey: survey_id,
+                        }),
+                        {
+                            is_active: checked,
+                        },
+                    );
+                }}
+            />
+        </div>
+    </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button
-                        onClick={handleCreateEventNavigate}
-                        className="flex-1 gap-2"
-                        variant="outline"
-                    >
-                        QR Code
-                        <QrCodeIcon className="h-4 w-4" />
-                    </Button>
+    <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
+        <div>
+            <div className="text-sm font-medium">Facilitator Evaluation Status</div>
+            <div className="text-xs text-muted-foreground">
+                Enable or disable facilitator evaluation
+            </div>
+        </div>
 
-                    <Button asChild className="flex-1 gap-2">
-                        <Link
-                            href={route('survey.statistics', {
-                                event: event_id,
-                                survey: survey_id,
-                            })}
-                        >
-                            Show Results
-                            <ChartColumnBig className="h-4 w-4" />
-                        </Link>
-                    </Button>
-                </div>
+        <div className="flex items-center gap-2">
+            <Label className="text-xs text-muted-foreground">
+                {is_facilitator_active ? 'On' : 'Off'}
+            </Label>
+            <Switch
+                checked={is_facilitator_active || false}
+                onCheckedChange={(checked) => {
+                    router.patch(
+                        route('survey.update', {
+                            survey: survey_id,
+                        }),
+                        {
+                            is_facilitator_active: checked,
+                        },
+                    );
+                }}
+            />
+        </div>
+    </div>
 
-                <div className="text-xs text-muted-foreground">
-                    Manage survey access and view evaluation results.
-                </div>
-            </CardContent>
+    <div className="flex flex-col gap-2 sm:flex-row">
+        <Button
+            onClick={handleCreateEventNavigate}
+            className="flex-1 gap-2"
+            variant="outline"
+        >
+            QR Code
+            <QrCodeIcon className="h-4 w-4" />
+        </Button>
+
+        <Button asChild className="flex-1 gap-2">
+            <Link
+                href={route('survey.statistics', {
+                    event: event_id,
+                    survey: survey_id,
+                })}
+            >
+                Show Results
+                <ChartColumnBig className="h-4 w-4" />
+            </Link>
+        </Button>
+    </div>
+
+    <div className="text-xs text-muted-foreground">
+        Manage survey access and view evaluation results.
+    </div>
+</CardContent>
 
             <InvolvedFacilitiesModal
                 clusters={facility.clusters}

@@ -40,6 +40,8 @@ type EventType = {
     required_hours?: number;
 
     is_registration_active?: boolean;
+     facilitator_id: number;
+         facilitator_ids: number[];  
 };
 
 type EventListType = EventType & {
@@ -74,6 +76,11 @@ type FacilityType = {
     province_code: string;
     municipality_code: string;
     barangay_code: string;
+};
+
+type FacilitatorType = {
+    id: number;
+    name: string;
 };
 
 type EagerLoadedParticipantType = {
