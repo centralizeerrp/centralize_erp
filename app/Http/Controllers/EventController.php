@@ -26,7 +26,9 @@ class EventController extends Controller
 {
 
     public function index(Request $request)
-    {
+    {   
+
+
 
         $search = $request->get("search");
         $filterBy = $request->get("filterBy", "All");
@@ -77,7 +79,7 @@ class EventController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+       public function store(Request $request)
     {
         $fields = $request->validate([
             'name' => 'required|string',
@@ -91,19 +93,20 @@ class EventController extends Controller
             'region' => 'string|required',
             'province' => 'string|required',
             'municipality' => 'string|required',
-            // 'barangay' => 'string|required',
             'address' => 'string|required',
             'required_hours' => 'nullable|integer',
+            
+            // facilitators
+            'facilitator_ids' => 'nullable|array',
+            'facilitator_ids.*' => 'nullable|exists:facilitators,id',
 
             // clusters
             'clusters' => 'nullable|array',
             'clusters.*.region' => 'string|required_with:clusters',
             'clusters.*.province' => 'string|required_with:clusters',
             'clusters.*.municipality' => 'string|required_with:clusters',
-            // 'clusters.*.barangay' => 'string|required_with:clusters',
             'clusters.*.logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048|required_with:clusters',
             'clusters.*.cluster_name' => 'string|required_with:clusters',
-
             'clusters.*.facilities' => 'array|nullable|required_with:clusters',
             'clusters.*.require_signatory' => ['nullable', 'boolean'],
             'clusters.*.signatory' => 'nullable|string|required_if:clusters.*.require_signatory,1',
@@ -113,7 +116,6 @@ class EventController extends Controller
             'exam_bank' => 'nullable|string|in:private,lgu,specialized',
         ]);
 
-
         return DB::transaction(function () use ($request, $fields) {
 
             // Extract exam bank (do not store on events)
@@ -122,10 +124,8 @@ class EventController extends Controller
 
             $examTitlePrefix = strtoupper($examBank);
             if ($examBank === 'lgu') {
-
                 $examTitlePrefix = 'WAHtermelon Exam for LGU';
             } else if ($examBank === 'specialized') {
-
                 $examTitlePrefix = 'WAHtermelon Exam for E-Claims';
             } else {
                 $examTitlePrefix = 'WAHtermelon Exam for Private';
@@ -133,7 +133,7 @@ class EventController extends Controller
 
             // Handle event logo
             if ($request->hasFile('logo')) {
-                $fields['logo'] =    $request->file('logo')->store('events-logo', 'wahems_storage');
+                $fields['logo'] = $request->file('logo')->store('events-logo', 'wahems_storage');
             }
 
             $fields['user_id'] = Auth::user()->id;
@@ -146,15 +146,21 @@ class EventController extends Controller
                 }
             }
 
-            // Remove clusters before saving Event (not a column)
+            // Remove clusters and facilitators before saving Event (not columns)
             $clusters = $fields['clusters'] ?? null;
+            $facilitatorIds = $fields['facilitator_ids'] ?? [];
             unset($fields['clusters']);
+            unset($fields['facilitator_ids']);
 
             $event = Event::create($fields);
 
+            // VITAL PART 1: Attach facilitators to the event using the pivot table
+            if (!empty($facilitatorIds)) {
+                $event->facilitators()->attach(array_filter($facilitatorIds));
+            }
+
             /**
              * Only create/link exams if event type is Training or Cluster
-             * (adjust strings here if your DB uses different values like 'cluster' / 'TRAINING' etc.)
              */
             if (in_array($event->type, ['Training', 'Cluster'], true)) {
 
@@ -203,17 +209,18 @@ class EventController extends Controller
                     }
                 }
             }
-            // ONly create survey for cluster or training
+
+            // Only create survey for cluster or training
             if ($event->type === 'Cluster' || $event->type === 'Training') {
                 Survey::create([
                     'event_id' => $event->id,
                     'title' => $event->name,
                 ]);
             }
+
             return back();
         });
     }
-
 
 
     public function toggleRegistration(Event $event, Request $request)
