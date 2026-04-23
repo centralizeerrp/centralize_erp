@@ -44,6 +44,9 @@ import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import axios from 'axios';
 import { set } from 'date-fns';
 
+import { PDFDownloadLink } from '@react-pdf/renderer'; 
+import {EvaluationDocument} from '../../pages/pdfTemps/EvaluationPDF';
+
 // Register ChartJS components once
 ChartJS.register(
     Colors,
@@ -125,7 +128,51 @@ const SurveyStatistics = ({
     const [viewMode, setViewMode] = useState('event');
     const [questionnaireStructure, setQuestionnaireStructure] = useState<FacilitatorQuestionnaire[]>([]);
 
+    const [selectedFacilitatorName, setSelectedFacilitatorName] = useState<string>("");
+
+/**
+ * Type-safe data processing logic.
+ * Transforms raw participant answers into grouped metrics for the UI.
+ */
+const getProcessedResults = (): (FacilitatorQuestionnaire & { 
+    answers: FacilitatorAnswer[], 
+    averageScore: number, 
+    isRating: boolean, 
+    responseCount: number 
+})[] => {
+    const dataArray: FacilitatorResult[] = Array.isArray(faciData) ? faciData : [];
+    if (dataArray.length === 0) return [];
+
+    const allAnswers = dataArray.flatMap((r) => r.answers);
     
+    // Group answers by questionnaire ID
+    const grouped = allAnswers.reduce((acc: Record<number, FacilitatorAnswer[]>, curr) => {
+        if (!acc[curr.questionnaire_id]) acc[curr.questionnaire_id] = [];
+        acc[curr.questionnaire_id].push(curr);
+        return acc;
+    }, {});
+
+    return questionnaireStructure
+        .sort((a, b) => a.order - b.order)
+        .map((question) => {
+            const answers = grouped[question.id] || [];
+            const isRating = question.question_type === 'rating';
+            
+            const averageScore = isRating && answers.length > 0
+                ? answers.reduce((sum, c) => sum + (Number(c.answer_text) || 0), 0) / answers.length 
+                : 0;
+
+            return {
+                ...question,
+                answers,
+                averageScore,
+                isRating,
+                responseCount: answers.length
+            };
+        }).filter(q => q.answers.length > 0);
+};
+
+const processedData = getProcessedResults();
     // 2. The Fetching Function
   
 
@@ -426,38 +473,69 @@ const fetchFacilitatorResults = async (surveyId: number) => {
                     )}
 
                     {/* VIEW MODE: FACILITATOR RESULTS (Ready for $results mapping) */}
-   {viewMode === 'facilitator' && (
+  {viewMode === 'facilitator' && (
     <div className="w-full max-w-4xl space-y-6">
         {/* Facilitator Selector */}
-        <Card className="p-4 shadow-sm border-t-4 border-chart-2">
-            <div className="flex flex-col gap-2">
-                <Label className="font-bold text-sm">Facilitator Performance</Label>
-                <select 
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-chart-2"
-                    onChange={(e) => {
-                       
-                        setSelectedFacilitatorId(e.target.value as any);
-                        fetchFacilitatorResults(e.target.value as any); 
-                        
-                        const selectedFaci = eventFacilitators.find(f => f.id === e.target.value as any);
-                        if (selectedFaci?.survey_id) {
-                            fetchFacilitatorResults(selectedFaci.survey_id);
-                        }
-                    }}
-                    value={selectedFacilitatorId || ""}
-                >
-                    <option value="" disabled>
-                        {loading ? "Loading Data..." : "Choose a facilitator..."}
-                    </option>
+       <Card className="p-4 shadow-sm border-t-4 border-chart-2">
+    <div className="flex flex-col md:flex-row justify-between items-end gap-4">
+        {/* Dropdown Section */}
+        <div className="flex flex-col gap-2 w-full">
+            <Label className="font-bold text-sm">Facilitator Performance</Label>
+            <select 
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-chart-2 outline-none"
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                    const val = e.target.value;
+                    setSelectedFacilitatorId(val as any);
                     
-                    {eventFacilitators.map((faci: any) => (
-                        <option key={faci.id} value={faci.survey_id}>
-                            {faci.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-        </Card>
+                    const selectedFaci = eventFacilitators.find(f => f.survey_id.toString() === val);
+                    if (selectedFaci) {
+                        setSelectedFacilitatorName(selectedFaci.name);
+                        fetchFacilitatorResults(selectedFaci.survey_id);
+                    }
+                }}
+                value={selectedFacilitatorId || ""}
+            >
+                <option value="" disabled>
+                    {loading ? "Loading Data..." : "Choose a facilitator..."}
+                </option>
+                {eventFacilitators.map((faci) => (
+                    <option key={faci.id} value={faci.survey_id}>
+                        {faci.name}
+                    </option>
+                ))}
+            </select>
+        </div>
+
+        {/* Download Button Section */}
+        {selectedFacilitatorId && processedData.length > 0 && (
+<PDFDownloadLink
+    document={
+        <EvaluationDocument 
+            data={{
+                facilitatorName: selectedFacilitatorName,
+                eventTitle: surveyName,
+                metrics: processedData.map(p => ({
+                    question: p.question_title,
+                    average: p.isRating ? p.averageScore.toFixed(2) : null,
+                    comments: !p.isRating ? p.answers.map(a => a.answer_text) : [],
+                    responseCount: p.responseCount
+                }))
+            }} 
+            // ADD THIS LINE BELOW
+            wahHeader={`${window.location.origin}/images/WAHHeader.jpg`} 
+        />
+    }
+    fileName={`Evaluation_${selectedFacilitatorName}.pdf`}
+>
+    {({ loading }) => (
+        <Button disabled={loading}>
+            {loading ? 'Generating...' : 'Download PDF'}
+        </Button>
+    )}
+</PDFDownloadLink>
+)}
+    </div>
+</Card>
 
         {/* Results Display */}
         {!selectedFacilitatorId ? (
@@ -467,94 +545,68 @@ const fetchFacilitatorResults = async (surveyId: number) => {
                 <CardDescription>Select a facilitator to view their specific metrics.</CardDescription>
             </Card>
         ) : (
-           <div className="space-y-4">
-    {(() => {
-        // 1. Logic: Group all answers across all participants by the questionnaire_id
-        const dataArray: FacilitatorResult[] = Array.isArray(faciData) ? faciData : [];
-        
-        if (dataArray.length === 0) return (
-            <Card className="p-10 text-center italic text-muted-foreground border-dashed">
-                No evaluation data has been submitted for this facilitator yet.
-            </Card>
-        );
-
-        const allAnswers = dataArray.flatMap((r) => r.answers);
-        
-        const grouped = allAnswers.reduce((acc: Record<number, FacilitatorAnswer[]>, curr) => {
-            if (!acc[curr.questionnaire_id]) acc[curr.questionnaire_id] = [];
-            acc[curr.questionnaire_id].push(curr);
-            return acc;
-        }, {});
-
-        // 2. Map through the structure (Removed parentheses from questionnaireStructure)
-        return [...questionnaireStructure]
-            .sort((a, b) => a.order - b.order)
-            .map((question) => {
-                const answers = grouped[question.id] || [];
-                const isRating = question.question_type === 'rating';
-
-                // Skip questions that haven't been answered yet
-                if (answers.length === 0) return null;
-
-                const average = isRating 
-                    ? answers.reduce((sum, c) => sum + Number(c.answer_text || 0), 0) / answers.length 
-                    : 0;
-
-                return (
-                    <Card key={question.id} className="border-l-4 border-l-chart-2 overflow-hidden shadow-sm">
-                        <CardHeader className="p-4 bg-muted/10">
-                            <div className="flex justify-between items-start gap-4">
-                                <div>
-                                    <CardTitle className="text-sm font-bold uppercase tracking-tight">
-                                        {question.question_title}
-                                    </CardTitle>
-                                    <CardDescription className="text-xs mt-1">
-                                        {question.question_text}
-                                    </CardDescription>
-                                </div>
-                                {isRating && (
-                                    <Badge className="bg-yellow-500 shrink-0 h-10 text-sm font-black">
-                                        <Star className="w-3 h-3 mr-1 fill-white" />
-                                        Avg: {average.toFixed(2)}
-                                    </Badge>
-                                )}
-                            </div>
-                        </CardHeader>
-                        <CardContent className="p-4">
-                            {isRating ? (
-                                <div className="space-y-2">
-                                    <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
-                                        <span>Performance Progress</span>
-                                        <span>{answers.length} Responses</span>
-                                    </div>
-                                    <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
-                                        <div 
-                                            className="bg-yellow-500 h-full transition-all duration-500" 
-                                            style={{ width: `${(average / 5) * 100}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="space-y-3">
-                                    <Label className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Feedback & Comments:</Label>
-                                    <div className="grid gap-2">
-                                        {answers.map((a, idx) => (
-                                            <div key={idx} className="p-3 rounded-lg bg-accent/30 text-sm border italic shadow-sm text-foreground/80">
-                                                "{a.answer_text}"
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </CardContent>
+            <div className="space-y-4">
+                {loading ? (
+                    <div className="p-10 text-center animate-pulse text-muted-foreground">Fetching results...</div>
+                ) : processedData.length === 0 ? (
+                    <Card className="p-10 text-center italic text-muted-foreground border-dashed">
+                        No evaluation data has been submitted for this facilitator yet.
                     </Card>
-                );
-            });
-    })()}
-</div>
+                ) : (
+                    processedData.map((question) => (
+                        <Card key={question.id} className="border-l-4 border-l-chart-2 overflow-hidden shadow-sm">
+                            <CardHeader className="p-4 bg-muted/10">
+                                <div className="flex justify-between items-start gap-4">
+                                    <div>
+                                        <CardTitle className="text-sm font-bold uppercase tracking-tight">
+                                            {question.question_title}
+                                        </CardTitle>
+                                        <CardDescription className="text-xs mt-1">
+                                            {question.question_text}
+                                        </CardDescription>
+                                    </div>
+                                    {question.isRating && (
+                                        <Badge className="bg-yellow-500 shrink-0 h-10 text-sm font-black">
+                                            <Star className="w-3 h-3 mr-1 fill-white" />
+                                            Avg: {question.averageScore.toFixed(2)}
+                                        </Badge>
+                                    )}
+                                </div>
+                            </CardHeader>
+                            <CardContent className="p-4">
+                                {question.isRating ? (
+                                    <div className="space-y-2">
+                                        <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+                                            <span>Performance Progress</span>
+                                            <span>{question.responseCount} Responses</span>
+                                        </div>
+                                        <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
+                                            <div 
+                                                className="bg-yellow-500 h-full transition-all duration-500" 
+                                                style={{ width: `${(question.averageScore / 5) * 100}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        <Label className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Feedback & Comments:</Label>
+                                        <div className="grid gap-2">
+                                            {question.answers.map((a, idx) => (
+                                                <div key={idx} className="p-3 rounded-lg bg-accent/30 text-sm border italic shadow-sm text-foreground/80">
+                                                    "{a.answer_text}"
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
+                    ))
+                )}
+            </div>
         )}
     </div>
-)}    </>
+)}  </>
             )}
         </div>
     );
