@@ -1,4 +1,4 @@
-export const missingFields = <T extends EventType>(
+export const missingFields = <T extends Omit<EventType,'leader' | 'position'>>(
     eventData: T,
     step: number,
 ): (keyof T)[] => {
@@ -49,7 +49,7 @@ export const missingFields = <T extends EventType>(
 
     if (step === 2) {
         if (eventData.type !== 'Cluster') {
-            return ['leader', 'position', ...required_hours];
+            return [...required_hours];
         }
         if (eventData.type === 'Cluster') {
             return ['required_hours'];

@@ -24,6 +24,8 @@ type surveyIndex = {
     is_active: boolean;
     title: string;
     event: surveyEvent;
+    is_facilitator_active: boolean;
+    has_facilitator_survey: boolean;
 };
 type surveyEvent = {
     facility: string;

@@ -27,6 +27,9 @@ const Survey = ({ surveys }: SurveyProps) => {
             }),
         );
     };
+
+  
+
     return (
         <AppLayout>
             <Head title="Survey" />
@@ -34,14 +37,16 @@ const Survey = ({ surveys }: SurveyProps) => {
                 <SurveyHeader></SurveyHeader>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {surveys.data.length > 0 ? (
+                        
                         (surveys?.data ?? []).map((survey: surveyIndex) => (
                             <SurveyContainer
                                 title={survey.title}
                                 is_active={survey.is_active}
-                                is_facilitator_active={true}
+                                is_facilitator_active={survey.is_facilitator_active}
                                 event_id={survey.event_id}
                                 survey_id={survey.id}
                                 facility={survey.event}
+                                hasFacilitatorSurvey={survey.has_facilitator_survey}
                                 handleCreateEventNavigate={() => {
                                     handleCreateEventNavigate(
                                         survey.id,

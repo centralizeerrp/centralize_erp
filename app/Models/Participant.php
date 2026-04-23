@@ -60,4 +60,6 @@ class Participant extends Model
             ->withPivot('registration_id')
             ->withTimestamps();
     }
+
+   
 }

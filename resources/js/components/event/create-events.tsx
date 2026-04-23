@@ -21,6 +21,7 @@ import {
     ChangeEvent,
     Dispatch,
     SetStateAction,
+    useEffect,
     useMemo,
     useState,
 } from 'react';
@@ -32,7 +33,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { allowNumbersOnly, removeEmojis } from '@/hooks/utils/textRestrictions';
 import { toast } from 'sonner';
 import { Spinner } from '../ui/spinner';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X, Check } from 'lucide-react';
+import { set } from 'date-fns';
+import axios from 'axios';
 
 type Facilitator = {
     id: number;
@@ -55,7 +58,8 @@ type CreateEventsType = {
     provinces: ProvinceType[];
     municipalities: MunicipalityType[];
     facilities: FacilityType[];
-    facilitators: Facilitator[];
+    eventSelectedFacilitators?: Facilitator[];
+   
     handleCluster: (
         fieldName: keyof ClusterType | 'addNew' | 'delete',
         value?: any,
@@ -75,7 +79,7 @@ export const CreateEvents = ({
     provinces,
     municipalities,
     facilities,
-    facilitators,
+    eventSelectedFacilitators,
     isCreateModalShown,
     toggleCreateModal,
     onSubmit,
@@ -87,6 +91,7 @@ export const CreateEvents = ({
 }: CreateEventsType) => {
     console.log(event);
     const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
+    const [facilitators, setFacilitators] = useState<Facilitator[] | null>(null);
     const [facilitatorSearch, setFacilitatorSearch] = useState('');
     const [facilitatorDropdownOpen, setFacilitatorDropdownOpen] = useState(false);
 
@@ -96,17 +101,61 @@ export const CreateEvents = ({
         return event?.type === 'Cluster' || event?.type === 'Training';
     }, [event?.type]);
 
-    // Filter facilitators based on search
-    const filteredFacilitators = useMemo(() => {
-        if (!facilitatorSearch) return facilitators;
-        return facilitators.filter((f) =>
-            f.name.toLowerCase().includes(facilitatorSearch.toLowerCase())
-        );
-    }, [facilitators, facilitatorSearch]);
+    const fetchFacilitators = async () => {
+        try {
+            const response = await axios.get("/facilitators");
+            setFacilitators(response.data.facilitators);
+            return response.data.facilitators;
+        } catch (error) {
+            toast.error("Error fetching facilitators.");
+            console.error("Error fetching facilitators:", error);
+            return [];
+        }
+    };
 
-    // Get selected facilitators sorted to top
+    // ✅ Initialize facilitator_ids when updating
+    useEffect(() => {
+        if (eventAction === 'Updating' && eventSelectedFacilitators && eventSelectedFacilitators.length > 0) {
+            const selectedIds = eventSelectedFacilitators.map((f) => f.id);
+            onChangeInput('facilitator_ids', selectedIds);
+        }
+    }, [eventAction, eventSelectedFacilitators, isCreateModalShown]);
+
+    useEffect(() => {
+        fetchFacilitators();
+    }, []);
+
+    // ✅ Filter facilitators based on search and sort selected to top
+    const filteredFacilitators = useMemo(() => {
+        const facsArray = Array.isArray(facilitators) ? facilitators : [];
+        const selectedIds = event.facilitator_ids || [];
+
+        let filtered = facsArray;
+
+        // Filter by search term
+        if (facilitatorSearch) {
+            filtered = filtered.filter((f) =>
+                f.name.toLowerCase().includes(facilitatorSearch.toLowerCase())
+            );
+        }
+
+        // Sort: selected first, then alphabetically
+        return filtered.sort((a, b) => {
+            const aSelected = selectedIds.includes(a.id);
+            const bSelected = selectedIds.includes(b.id);
+
+            if (aSelected && !bSelected) return -1;
+            if (!aSelected && bSelected) return 1;
+            return a.name.localeCompare(b.name);
+        });
+    }, [facilitators, facilitatorSearch, event.facilitator_ids]);
+
+    console.log("selected facilitators:", eventSelectedFacilitators);
+
+    // ✅ Get selected facilitators sorted to top - with safety check
     const selectedFacilitators = useMemo(() => {
-        return facilitators.filter((f) =>
+        const facsArray = Array.isArray(facilitators) ? facilitators : [];
+        return facsArray.filter((f) =>
             (event.facilitator_ids || []).includes(f.id)
         );
     }, [event.facilitator_ids, facilitators]);
@@ -364,7 +413,7 @@ export const CreateEvents = ({
                                     )
                                 }
                                 value={event.leader}
-                                required
+                          
                                 className="mt-2 rounded border px-2 py-2 shadow-2xs"
                                 placeholder="Hon. (Name of the Municipal Head)"
                             />
@@ -384,7 +433,7 @@ export const CreateEvents = ({
                                     )
                                 }
                                 value={event.position}
-                                required
+                              
                                 className="mt-2 rounded border px-2 py-2 shadow-2xs"
                                 placeholder="ex. Mayor/Kagawad/Kapitan"
                             />
@@ -447,18 +496,18 @@ export const CreateEvents = ({
 
                         {/* Dropdown Menu */}
                         {facilitatorDropdownOpen && (
-                            <div className="absolute top-full left-0 right-0 z-10 mt-1 border rounded-md bg-muted shadow-lg">
+                            <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-muted border rounded-md  shadow-lg">
                                 {/* Selected Facilitators at Top */}
                                 {selectedFacilitators.length > 0 && (
                                     <div className="border-b p-3 bg-muted">
-                                        <p className="text-xs font-semibold text-gray-600 mb-2">
+                                        <p className="text-xs font-semibold  mb-2">
                                             SELECTED
                                         </p>
                                         <div className="flex flex-wrap gap-2">
                                             {selectedFacilitators.map((facilitator) => (
                                                 <div
                                                     key={facilitator.id}
-                                                    className="bg-blue-500  px-3 py-1 rounded-full text-sm flex items-center gap-2 group hover:bg-blue-600 transition-colors"
+                                                    className="bg-blue-500 text-white px-3 py-1 rounded-full text-sm flex items-center gap-2 group hover:bg-blue-600 transition-colors"
                                                 >
                                                     {facilitator.name}
                                                     <button
@@ -499,36 +548,44 @@ export const CreateEvents = ({
                                 {/* Facilitators List */}
                                 <div className="max-h-48 overflow-y-auto p-2 space-y-2">
                                     {filteredFacilitators.length > 0 ? (
-                                        filteredFacilitators.map((facilitator) => (
-                                            <div
-                                                key={facilitator.id}
-                                                className="flex items-center gap-2 p-2 hover:muted rounded cursor-pointer"
-                                                onClick={() =>
-                                                    handleFacilitatorSelect(
-                                                        facilitator.id,
-                                                    )
-                                                }
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    id={`facilitator-${facilitator.id}`}
-                                                    checked={(
-                                                        event.facilitator_ids ||
-                                                        []
-                                                    ).includes(facilitator.id)}
-                                                    onChange={() => {}}
-                                                    className="w-4 h-4 rounded border-muted cursor-pointer"
-                                                />
-                                                <Label
-                                                    htmlFor={`facilitator-${facilitator.id}`}
-                                                    className="cursor-pointer flex-1 m-0"
+                                        filteredFacilitators.map((facilitator) => {
+                                            const isSelected = (event.facilitator_ids || []).includes(facilitator.id);
+                                            return (
+                                                <div
+                                                    key={facilitator.id}
+                                                    className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
+                                                        isSelected
+                                                            ? ' bg-muted'
+                                                            : 'hover:bg-muted'
+                                                    }`}
+                                                    onClick={() =>
+                                                        handleFacilitatorSelect(
+                                                            facilitator.id,
+                                                        )
+                                                    }
                                                 >
-                                                    {facilitator.name}
-                                                </Label>
-                                            </div>
-                                        ))
+                                                    <input
+                                                        type="checkbox"
+                                                        id={`facilitator-${facilitator.id}`}
+                                                        checked={isSelected}
+                                                        onChange={() => {}}
+                                                        className="w-4 h-4 rounded border-gray-300 cursor-pointer"
+                                                    />
+                                                    <Label
+                                                        htmlFor={`facilitator-${facilitator.id}`}
+                                                        className="cursor-pointer flex-1 m-0"
+                                                    >
+                                                        {facilitator.name}
+                                                    </Label>
+                                                    {/* ✅ Show checkmark for selected */}
+                                                    {isSelected && (
+                                                        <Check className="h-4 w-4 text-blue-500 font-bold" />
+                                                    )}
+                                                </div>
+                                            );
+                                        })
                                     ) : (
-                                        <p className="text-sm text-gray-500 p-2">
+                                        <p className="text-sm  p-2">
                                             No facilitators found
                                         </p>
                                     )}

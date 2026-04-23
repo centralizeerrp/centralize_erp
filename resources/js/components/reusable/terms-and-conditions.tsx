@@ -12,7 +12,7 @@ import {
     ItemMedia,
     ItemTitle,
 } from '@/components/ui/item';
-import { BookImage, CheckIcon, Facebook, Globe, Video } from 'lucide-react';
+import { BookImage, CheckIcon, Globe, Video } from 'lucide-react';
 
 import { Card, CardContent } from '../ui/card';
 import { Label } from '../ui/label';
@@ -72,7 +72,7 @@ const TermsAndConditions = ({
                                     className="rounded-xl px-4 py-3 shadow-sm transition"
                                 >
                                     <ItemMedia variant="icon">
-                                        <Facebook className="h-5 w-5 text-blue-600" />
+                                        {/* <Facebook className="h-5 w-5 text-blue-600" /> */}
                                     </ItemMedia>
                                     <ItemContent>
                                         <ItemTitle className="text-sm leading-6 font-medium">

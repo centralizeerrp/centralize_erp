@@ -52,22 +52,7 @@ export default function Events({ eventsList, filters }: EventsProps) {
         clusterMissing,
     } = useEventHandler();
 
-    const [facilitators, setFacilitators] = useState<Facilitator[]>([]);
-
-    // Fetch facilitators on component mount
-    useEffect(() => {
-        const getFacilitators = async () => {
-            try {
-                const response = await axios.get("/facilitators");
-                setFacilitators(response.data.facilitators);
-            } catch (error) {
-                toast.error("Error fetching facilitators.");
-                console.error("Error fetching facilitators:", error);
-            }
-        };
-
-        getFacilitators();
-    }, []); // Empty dependency array = runs once on mount
+   // Empty dependency array = runs once on mount
 
     const { regions, provinces, municipalities, facilities } = usePSGC({
         region: event.data.region,
@@ -111,7 +96,7 @@ export default function Events({ eventsList, filters }: EventsProps) {
                     toggleCreateModal={toggleCreateModal}
                     onSubmit={onSubmit}
                     event={event.data}
-                    facilitators={facilitators}
+                    
                     eventProcessing={event.processing}
                     onChangeInput={onChangeInput}
                     regions={regions.data}

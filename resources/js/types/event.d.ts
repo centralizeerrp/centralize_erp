@@ -30,7 +30,7 @@ type EventType = {
     facility_code?: string;
     logo: File | null;
     address: string;
-    leader: string;
+    leader: string;     
     position: string;
     user_id: number;
 
@@ -38,6 +38,8 @@ type EventType = {
     preExamisactive?: boolean;
     postExamisactive?: boolean;
     required_hours?: number;
+
+    facilitator?:[];
 
     is_registration_active?: boolean;
      facilitator_id: number;

@@ -51,7 +51,7 @@ import { usePSGC } from '@/hooks/queries/usePSGC';
 import useParticipantActions from '@/hooks/utils/useParticiapantActions.utils';
 import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';
-
+import axios from 'axios';
 const MiniBadge = ({ children }: { children: React.ReactNode }) => (
     <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
         {children}
@@ -229,6 +229,24 @@ const SpecificEvents = ({
         });
     }, [event.id]);
 
+        const [facilitators, setFacilitators] = useState<any[]>([]);
+    
+
+      // Fetch facilitators on component mount
+    useEffect(() => {
+        const getFacilitators = async () => {
+            try {
+                const response = await axios.get("/facilitators");
+                setFacilitators(response.data.facilitators);
+            } catch (error) {
+                console.log("Error fetching facilitators.");
+                console.error("Error fetching facilitators:", error);
+            }
+        };
+
+        getFacilitators();
+    }, []);
+
     const postVerifyUrl = useMemo(() => {
         return route('exam.verifyParticipantEligibility', {
             eventId: event.id,
@@ -267,6 +285,8 @@ const SpecificEvents = ({
     }, [showPostQr, dbPostIsActive, event.id]);
 
     const registrationUrl = `${window.location.origin}/user-register/${event.id}`;
+
+    console.log("event:", event);
 
     return (
         <AppLayout>
@@ -664,6 +684,7 @@ const SpecificEvents = ({
                     regions={regions.data}
                     provinces={provinces.data}
                     municipalities={municipalities.data}
+                    eventSelectedFacilitators={event.facilitators}
                     // barangays={barangays.data}
                     facilities={facilities.data ?? []}
                     handleCluster={handleCluster}

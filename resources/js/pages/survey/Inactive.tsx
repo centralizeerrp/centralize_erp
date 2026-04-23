@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Head } from '@inertiajs/react';
 
 type InactiveProps = {
-    type: 'Survey' | 'Exam' | 'Event';
+    type: 'Survey' | 'Exam' | 'Event'|'Evaluation';
 };
 
 const Inactive = ({ type }: InactiveProps) => {

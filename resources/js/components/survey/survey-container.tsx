@@ -21,6 +21,7 @@ type SurveyContainerprops = {
     title: string;
     is_active: boolean;
     is_facilitator_active: boolean;
+    hasFacilitatorSurvey: boolean;
     survey_id: number;
     event_id: number;
     facility: surveyEvent;
@@ -34,9 +35,51 @@ const SurveyContainer = ({
     survey_id,
     event_id,
     facility,
+    hasFacilitatorSurvey
+
 }: SurveyContainerprops) => {
     const [involvedFacilities, toggleInvolvedFacilities] =
         useState<boolean>(false);
+    // ✅ Add local state for switches
+    const [localIsActive, setLocalIsActive] = useState(is_active);
+    const [localIsFacilitatorActive, setLocalIsFacilitatorActive] = useState(is_facilitator_active);
+
+    const handleSurveyToggle = (checked: boolean) => {
+        setLocalIsActive(checked);
+        router.patch(
+            route('survey.update', {
+                survey: survey_id,
+            }),
+            {
+                is_active: checked,
+            },
+            {
+                onSuccess: () => {
+                    // ✅ Reload the page to get fresh data
+                    router.visit(window.location.href);
+                },
+            }
+        );
+    };
+
+    // ✅ New handler for facilitator survey
+    const handleFacilitatorToggle = (checked: boolean) => {
+        setLocalIsFacilitatorActive(checked);
+        router.patch(
+            route('survey.update', {
+                survey: survey_id,
+            }),
+            {
+                is_facilitator_active: checked,
+            },
+            {
+                onSuccess: () => {
+                    // ✅ Reload the page to get fresh data
+                    router.visit(window.location.href);
+                },
+            }
+        );
+    };
 
     return (
         <Card className="group transition-shadow hover:shadow-sm">
@@ -49,16 +92,16 @@ const SurveyContainer = ({
 
                         <div className="min-w-0">
                             <CardTitle className="text-base">
-                                {title} Evaluation Survey
+                                {title} 
                             </CardTitle>
 
                             <div className="mt-2 flex flex-wrap gap-2">
                                 <Badge
                                     variant={
-                                        is_active ? 'default' : 'secondary'
+                                        localIsActive ? 'default' : 'secondary'
                                     }
                                 >
-                                    {is_active ? 'Active' : 'Inactive'}
+                                    {localIsActive ? 'Active' : 'Inactive'}
                                 </Badge>
                                 <Badge>{facility.type}</Badge>
 
@@ -93,90 +136,81 @@ const SurveyContainer = ({
                 </div>
             </CardHeader>
 
-       <CardContent className="space-y-4">
-    <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
-        <div>
-            <div className="text-sm font-medium">Event Evaluation Status</div>
-            <div className="text-xs text-muted-foreground">
-                Enable or disable this survey
-            </div>
-        </div>
+            <CardContent className="space-y-4">
+                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
+                    <div>
+                        <div className="text-sm font-medium">Event Evaluation Status</div>
+                        <div className="text-xs text-muted-foreground">
+                            Enable or disable this survey
+                        </div>
+                    </div>
 
-        <div className="flex items-center gap-2">
-            <Label className="text-xs text-muted-foreground">
-                {is_active ? 'On' : 'Off'}
-            </Label>
-            <Switch
-                checked={is_active || false}
-                onCheckedChange={(checked) => {
-                    router.patch(
-                        route('survey.update', {
-                            survey: survey_id,
-                        }),
-                        {
-                            is_active: checked,
-                        },
-                    );
-                }}
-            />
-        </div>
-    </div>
+                    <div className="flex items-center gap-2">
+                        <Label className="text-xs text-muted-foreground">
+                            {localIsActive ? 'On' : 'Off'}
+                        </Label>
+                        <Switch
+                            checked={localIsActive}
+                            onCheckedChange={handleSurveyToggle}
+                        />
+                    </div>
+                </div>
 
-    <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
-        <div>
-            <div className="text-sm font-medium">Facilitator Evaluation Status</div>
-            <div className="text-xs text-muted-foreground">
-                Enable or disable facilitator evaluation
-            </div>
-        </div>
+                {/* ✅ Facilitator Evaluation Switch */}
+                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
+                            {hasFacilitatorSurvey ? (<>
+                              <div>
+                        <div className="text-sm font-medium">Facilitator Evaluation Status</div>
+                        <div className="text-xs text-muted-foreground">
+                            Enable or disable facilitator evaluation
+                        </div>
+                    </div>
 
-        <div className="flex items-center gap-2">
-            <Label className="text-xs text-muted-foreground">
-                {is_facilitator_active ? 'On' : 'Off'}
-            </Label>
-            <Switch
-                checked={is_facilitator_active || false}
-                onCheckedChange={(checked) => {
-                    router.patch(
-                        route('survey.update', {
-                            survey: survey_id,
-                        }),
-                        {
-                            is_facilitator_active: checked,
-                        },
-                    );
-                }}
-            />
-        </div>
-    </div>
+                    <div className="flex items-center gap-2">
+                        <Label className="text-xs text-muted-foreground">
+                            {localIsFacilitatorActive ? 'On' : 'Off'}
+                        </Label>
+                        <Switch
+                            checked={localIsFacilitatorActive}
+                            onCheckedChange={handleFacilitatorToggle}
+                        />
+                    </div>
+                            </>)
+                            :<>
+                                <p>No Facilitators for this event(Old Events)</p>
+                            </>}
 
-    <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-            onClick={handleCreateEventNavigate}
-            className="flex-1 gap-2"
-            variant="outline"
-        >
-            QR Code
-            <QrCodeIcon className="h-4 w-4" />
-        </Button>
 
-        <Button asChild className="flex-1 gap-2">
-            <Link
-                href={route('survey.statistics', {
-                    event: event_id,
-                    survey: survey_id,
-                })}
-            >
-                Show Results
-                <ChartColumnBig className="h-4 w-4" />
-            </Link>
-        </Button>
-    </div>
+                  
+                </div>
 
-    <div className="text-xs text-muted-foreground">
-        Manage survey access and view evaluation results.
-    </div>
-</CardContent>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button
+                        onClick={handleCreateEventNavigate}
+                        className="flex-1 gap-2"
+                        variant="outline"
+                    >
+                        QR Code
+                        <QrCodeIcon className="h-4 w-4" />
+                    </Button>
+
+                    <Button asChild className="flex-1 gap-2">
+                        <Link
+                            href={route('survey.statistics', {
+                                event: event_id,
+                                survey: survey_id,
+                            })}
+                        >
+                            Show Results
+                            <ChartColumnBig className="h-4 w-4" />
+                        </Link>
+                    </Button>
+                </div>
+
+                <div className="text-xs text-muted-foreground">
+                    Manage survey access and view evaluation results.
+                </div>
+            </CardContent>
 
             <InvolvedFacilitiesModal
                 clusters={facility.clusters}

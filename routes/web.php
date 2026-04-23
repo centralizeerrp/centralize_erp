@@ -19,6 +19,7 @@ use App\Http\Controllers\UsersController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\ExamManagementController;
 use App\Http\Controllers\FacilitatorController;
+use App\Http\Controllers\FaciSurveyController;
 
 use App\Http\Controllers\ActivitiesController;
 use App\Models\Event;
@@ -173,6 +174,20 @@ Route::post('/facilitators', [FacilitatorController::class, 'store'])->name('fac
 
 Route::put('/facilitators/{facilitator}', [FacilitatorController::class, 'update'])->name('facilitators.update')->middleware('auth');
 Route::delete('/facilitators/{facilitator}', [FacilitatorController::class, 'destroy'])->name('facilitators.destroy')->middleware('auth');
+
+// Facilitator Survey Routes
+
+Route::get('/events/{event}/facilitator-surveys/verify', [FaciSurveyController::class, 'showVerificationForm'])
+    ->name('facilitator-surveys.verifyForm');
+Route::post('/events/{event}/facilitator-surveys/verify', [FaciSurveyController::class, 'verifyFaciSurvey'])
+    ->name('facilitator-surveys.verify');
+Route::get('/events/{event}/facilitator-surveys', [FaciSurveyController::class, 'index'])
+    ->name('facilitator-surveys.index');
+Route::post('/facilitator-surveys/store', [FaciSurveyController::class, 'store'])
+    ->name('facilitator-survey.store');
+Route::get('facilitator-surveys/results/{eventId}/{surveyId}', [FaciSurveyController::class, 'showResults'])
+    ->name('facilitator-surveys.results');
+Route::get('eventFacilitator/{eventId}', [FaciSurveyController::class, 'getEventFacilitators'])->name('eventFacilitator.get');
 
 // ECXEL
 Route::get('event/export/{eventId}', [EventController::class, 'export'])->name('xlsx.export')->middleware('auth');

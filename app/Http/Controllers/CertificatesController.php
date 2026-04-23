@@ -40,7 +40,7 @@ public function index(Request $request)
             // Each cluster's facilities
             'clusters.facilities' => fn ($q) => $q->select(['id', 'cluster_id', 'facility_name']),
         ])
-        ->whereDate('end_at', '<=', $today)
+        ->whereDate('end_at', '>=', $today)
         ->when($search !== '', function ($q) use ($search) {
             $q->where(function ($qq) use ($search) {
                 $qq->where('name', 'like', "%{$search}%")
