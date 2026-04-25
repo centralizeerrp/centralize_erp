@@ -9,6 +9,13 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
+import FacilitatorsModal from './facilitatorModal';
+type Facilitator = {
+    id: number;
+    name: string;
+    survey_id?: number | null;
+};
 
 type HeaderType = {
     event: any;
@@ -17,7 +24,10 @@ type HeaderType = {
     deleteEvent: () => void;
     exams: () => void;
     involvedFacilities: () => void;
+    facilitators: Facilitator[] | null;
 };
+
+
 
 const MiniBadge = ({ children }: { children: React.ReactNode }) => (
     <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
@@ -52,6 +62,7 @@ export const Header = ({
     involvedFacilities,
     exams,
     hasExam,
+    facilitators,
 }: HeaderType) => {
     const startDate = new Date(event.start_at).toLocaleDateString('en-US', {
         month: 'long',
@@ -65,6 +76,21 @@ export const Header = ({
         year: 'numeric',
     });
 
+   type Facilitator = {
+    id: number;
+    name: string;
+    survey_id?: number | null;
+};
+
+
+const [showFacilitatorModal,setShowFacilitatorsModal] = useState<boolean>(false);
+const [eventFacilitators, setEventFacilitators] = useState<Facilitator[]>([]);
+
+useEffect(() => {
+    setEventFacilitators(facilitators as Facilitator[]);
+}, [facilitators]);
+
+    console.log("faci from header: ",eventFacilitators);
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -95,9 +121,22 @@ export const Header = ({
                                 <MiniBadge>{event.type}</MiniBadge>
                                 <MiniBadge>{event.status}</MiniBadge>
                             </div>
+
+                            <div>
+                               <Button onClick={() => setShowFacilitatorsModal(true)}>
+                                        Show Facilitators
+                                    </Button>
+                        </div>
+                       
                         </div>
                     </div>
                 </div>
+
+               <FacilitatorsModal
+                        facilitators={facilitators ?? []}
+                        open={showFacilitatorModal}
+                        setOpen={setShowFacilitatorsModal}
+                    />
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:flex-wrap">
                     {event.status === 'Upcoming' && (

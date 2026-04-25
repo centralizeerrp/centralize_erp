@@ -46,6 +46,7 @@ import { set } from 'date-fns';
 
 import { PDFDownloadLink } from '@react-pdf/renderer'; 
 import {EvaluationDocument} from '../../pages/pdfTemps/EvaluationPDF';
+import { vi } from 'date-fns/locale';
 
 // Register ChartJS components once
 ChartJS.register(
@@ -130,6 +131,10 @@ const SurveyStatistics = ({
 
     const [selectedFacilitatorName, setSelectedFacilitatorName] = useState<string>("");
 
+
+    useEffect(() => {
+       console.log(viewMode)
+    }, [viewMode]);
 /**
  * Type-safe data processing logic.
  * Transforms raw participant answers into grouped metrics for the UI.
@@ -300,177 +305,170 @@ const fetchFacilitatorResults = async (surveyId: number) => {
                 <div className="w-20 lg:block hidden"></div> {/* Visual Balance Spacer */}
             </div>
 
-            {totalRespondents === 0 ? (
-                <Empty>
-                    <Lottie
-                        loop={true}
-                        className="h-auto w-[20%]"
-                        animationData={errorAnimation}
-                    ></Lottie>
-                    <EmptyHeader>
-                        <EmptyDescription>No Records Found</EmptyDescription>
-                    </EmptyHeader>
-                </Empty>
-            ) : (
+         
                 <>
-                    {/* VIEW MODE: EVENT RESULTS */}
-                    {viewMode === 'event' && (
-                        <div className="w-full max-w-4xl space-y-6 flex flex-col items-center">
-                            {/* Summary Card */}
-                            <Card className="w-full">
-                                <CardContent className="p-6">
-                                    <div className="flex justify-between">
-                                        <Label className="text-lg font-semibold">
-                                            {totalRespondents} Responses
+                 {viewMode === 'event' && (
+    totalRespondents == 0 ? (
+        <Empty className="mt-20">
+            <Lottie animationData={errorAnimation} loop={true} className="w-64" />
+            <EmptyHeader>No Responses Yet</EmptyHeader>
+            <EmptyDescription>
+                It looks like no one has submitted their evaluation for this event yet. Please check back later.
+            </EmptyDescription>
+        </Empty>
+    ) : (
+        <div className="w-full max-w-4xl space-y-6 flex flex-col items-center">
+            {/* Summary Card */}
+            <Card className="w-full">
+                <CardContent className="p-6">
+                    <div className="flex justify-between">
+                        <Label className="text-lg font-semibold">
+                            {totalRespondents} Responses
+                        </Label>
+                        <Button className="bg-chart-3">
+                            <Link
+                                className="flex flex-row gap-2"
+                                href={route('submission.index', {
+                                    survey: survey,
+                                })}
+                            >
+                                View in Table <Table />
+                            </Link>
+                        </Button>
+                    </div>
+                    <div className="mt-4 max-h-40 space-y-2 overflow-y-auto border rounded-md p-2">
+                        {participantsInfo.map((participant: any) => (
+                            <Link
+                                href={route('submission.show', {
+                                    survey: survey,
+                                    submission: participant.survey_submission_id,
+                                })}
+                                key={participant.email}
+                                className="block rounded-md border px-3 py-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                            >
+                                {participant.email}
+                            </Link>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* Categorized Question Charts */}
+            {Object.entries(stats).map(([category, questionItems]: any) => (
+                <div key={category} className="w-full">
+                    <div className="flex w-full flex-row justify-between gap-2 rounded-xl border bg-chart-2 p-2 py-3 text-left font-bold text-white mb-4">
+                        <div className="flex flex-row gap-2 items-center">
+                            <MessageSquare className="ml-2" />
+                            {category}
+                        </div>
+                        <Badge variant="secondary">
+                            {Object.keys(questionItems).length} Questions
+                        </Badge>
+                    </div>
+
+                    {Object.entries(questionItems).map(([key, items]: any) => {
+                        const r = average(items).toFixed(2);
+                        const topChoice = getTopChoice(items);
+
+                        const chartData = {
+                            labels: items.map((o: any) => o.label),
+                            datasets: [
+                                {
+                                    data: items.map((a: any) => a.answer_count),
+                                    label: 'Responses',
+                                    backgroundColor: [
+                                        'rgba(255,99,132,0.4)',
+                                        'rgba(255,159,64,0.4)',
+                                        'rgba(255,205,86,0.4)',
+                                        'rgba(75,192,192,0.4)',
+                                        'rgba(54,162,235,0.4)',
+                                    ],
+                                    borderColor: [
+                                        'rgb(255,99,132)',
+                                        'rgb(255,159,64)',
+                                        'rgb(255,205,86)',
+                                        'rgb(75,192,192)',
+                                        'rgb(54,162,235)',
+                                    ],
+                                    borderWidth: 1,
+                                },
+                            ],
+                        };
+
+                        return (
+                            <Card key={key} className="my-4">
+                                <CardContent className="p-4">
+                                    <div className="flex flex-row justify-between items-start mb-4">
+                                        <Label className="text-lg font-semibold max-w-[80%]">
+                                            {items[0].question_name}
                                         </Label>
-                                        <Button className="bg-chart-3">
-                                            <Link
-                                                className="flex flex-row gap-2"
-                                                href={route('submission.index', {
-                                                    survey: survey,
-                                                })}
-                                            >
-                                                View in Table <Table></Table>
-                                            </Link>
-                                        </Button>
+                                        {Number(r) > 0 && (
+                                            <Badge className="bg-yellow-500">
+                                                <Star size={12} className="mr-1 fill-white" />
+                                                {r} / 5
+                                            </Badge>
+                                        )}
                                     </div>
-                                    <div className="mt-4 max-h-40 space-y-2 overflow-y-auto border rounded-md p-2">
-                                        {participantsInfo.map((participant: any) => (
-                                            <Link
-                                                href={route('submission.show', {
-                                                    survey: survey,
-                                                    submission:
-                                                        participant.survey_submission_id,
-                                                })}
-                                                key={participant.email}
-                                                className="block rounded-md border px-3 py-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                                            >
-                                                {participant.email}
-                                            </Link>
-                                        ))}
+
+                                    <div
+                                        className={cn(
+                                            'grid gap-2 p-2 mb-4',
+                                            category === 'Open Ended' ? 'grid-cols-2' : 'grid-cols-3',
+                                        )}
+                                    >
+                                        {Number(r) > 0 && (
+                                            <Card className="bg-muted/40 p-4 flex flex-col items-center justify-center">
+                                                <Star fill="gold" className="text-yellow-500 mb-1" />
+                                                <span className="text-[10px] uppercase text-muted-foreground">Avg Rating</span>
+                                                <p className="text-xl font-bold">{r}</p>
+                                            </Card>
+                                        )}
+
+                                        <Card className="bg-muted/40 p-4 flex flex-col items-center justify-center">
+                                            <PersonStanding fill="skyblue" className="text-blue-500 mb-1" />
+                                            <span className="text-[10px] uppercase text-muted-foreground">Responses</span>
+                                            <p className="text-xl font-bold">{totalRespondents}</p>
+                                        </Card>
+
+                                        <Card className="bg-muted/40 p-4 flex flex-col items-center justify-center text-center">
+                                            <ThumbsUp className="text-green-500 mb-1" />
+                                            <span className="text-[10px] uppercase text-muted-foreground">Top Choice</span>
+                                            <p className="text-sm font-bold truncate w-full">{topChoice?.label}</p>
+                                            <span className="text-[10px] font-light">({topChoice?.pct}%)</span>
+                                        </Card>
+                                    </div>
+
+                                    {/* Chart Container */}
+                                    <div className="flex h-72 items-center justify-center p-2">
+                                        <Bar data={chartData} options={option as any} />
                                     </div>
                                 </CardContent>
                             </Card>
+                        );
+                    })}
+                </div>
+            ))}
 
-                            {/* Categorized Question Charts */}
-                            {Object.entries(stats).map(
-                                ([category, questionItems]: any) => (
-                                    <div key={category} className="w-full">
-                                        <div className="flex w-full flex-row justify-between gap-2 rounded-xl border bg-chart-2 p-2 py-3 text-left font-bold text-white mb-4">
-                                            <div className="flex flex-row gap-2 items-center">
-                                                <MessageSquare className="ml-2" />
-                                                {category}
-                                            </div>
-                                            <Badge variant="secondary">
-                                                {Object.keys(questionItems).length} Questions
-                                            </Badge>
-                                        </div>
-
-                                        {Object.entries(questionItems).map(
-                                            ([key, items]: any) => {
-                                                const r = average(items).toFixed(2);
-                                                const topChoice = getTopChoice(items);
-
-                                                const chartData = {
-                                                    labels: items.map((o: any) => o.label),
-                                                    datasets: [
-                                                        {
-                                                            data: items.map((a: any) => a.answer_count),
-                                                            label: 'Responses',
-                                                            backgroundColor: [
-                                                                'rgba(255,99,132,0.4)',
-                                                                'rgba(255,159,64,0.4)',
-                                                                'rgba(255,205,86,0.4)',
-                                                                'rgba(75,192,192,0.4)',
-                                                                'rgba(54,162,235,0.4)',
-                                                            ],
-                                                            borderColor: [
-                                                                'rgb(255,99,132)',
-                                                                'rgb(255,159,64)',
-                                                                'rgb(255,205,86)',
-                                                                'rgb(75,192,192)',
-                                                                'rgb(54,162,235)',
-                                                            ],
-                                                            borderWidth: 1,
-                                                        },
-                                                    ],
-                                                };
-
-                                                return (
-                                                    <Card key={key} className="my-4">
-                                                        <CardContent className="p-4">
-                                                            <div className="flex flex-row justify-between items-start mb-4">
-                                                                <Label className="text-lg font-semibold max-w-[80%]">
-                                                                    {items[0].question_name}
-                                                                </Label>
-                                                                {Number(r) > 0 && (
-                                                                    <Badge className="bg-yellow-500">
-                                                                        <Star size={12} className="mr-1 fill-white" />
-                                                                        {r} / 5
-                                                                    </Badge>
-                                                                )}
-                                                            </div>
-
-                                                            <div className={cn(
-                                                                'grid gap-2 p-2 mb-4',
-                                                                category === 'Open Ended' ? 'grid-cols-2' : 'grid-cols-3',
-                                                            )}>
-                                                                {Number(r) > 0 && (
-                                                                    <Card className="bg-muted/40 p-4 flex flex-col items-center justify-center">
-                                                                        <Star fill="gold" className="text-yellow-500 mb-1" />
-                                                                        <span className="text-[10px] uppercase text-muted-foreground">Avg Rating</span>
-                                                                        <p className="text-xl font-bold">{r}</p>
-                                                                    </Card>
-                                                                )}
-
-                                                                <Card className="bg-muted/40 p-4 flex flex-col items-center justify-center">
-                                                                    <PersonStanding fill="skyblue" className="text-blue-500 mb-1" />
-                                                                    <span className="text-[10px] uppercase text-muted-foreground">Responses</span>
-                                                                    <p className="text-xl font-bold">{totalRespondents}</p>
-                                                                </Card>
-
-                                                                <Card className="bg-muted/40 p-4 flex flex-col items-center justify-center text-center">
-                                                                    <ThumbsUp className="text-green-500 mb-1" />
-                                                                    <span className="text-[10px] uppercase text-muted-foreground">Top Choice</span>
-                                                                    <p className="text-sm font-bold truncate w-full">{topChoice?.label}</p>
-                                                                    <span className="text-[10px] font-light">({topChoice?.pct}%)</span>
-                                                                </Card>
-                                                            </div>
-
-                                                            {/* Chart Container */}
-                                                            <div className="flex h-72 items-center justify-center p-2">
-                                                                <Bar data={chartData} options={option as any} />
-                                                            </div>
-                                                        </CardContent>
-                                                    </Card>
-                                                );
-                                            },
-                                        )}
-                                    </div>
-                                ),
-                            )}
-
-                            {/* Qualitative/Text Answers */}
-                            {Object.entries(groupTextAnswer).map(
-                                ([category, answers]: any) => (
-                                    <Card key={category} className="w-full">
-                                        <CardContent className="p-6 space-y-4">
-                                            <h2 className="text-xl font-semibold flex items-center gap-2">
-                                                <MessageSquare /> {category}
-                                            </h2>
-                                            <div className="mt-4 max-h-60 space-y-2 overflow-y-auto border rounded-md p-3">
-                                                {answers.map((answer: any, i: number) => (
-                                                    <div key={i} className="rounded-md border px-3 py-2 text-sm bg-muted/20">
-                                                        {answer.text_answer}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                ),
-                            )}
+            {/* Qualitative/Text Answers */}
+            {Object.entries(groupTextAnswer).map(([category, answers]: any) => (
+                <Card key={category} className="w-full">
+                    <CardContent className="p-6 space-y-4">
+                        <h2 className="text-xl font-semibold flex items-center gap-2">
+                            <MessageSquare /> {category}
+                        </h2>
+                        <div className="mt-4 max-h-60 space-y-2 overflow-y-auto border rounded-md p-3">
+                            {answers.map((answer: any, i: number) => (
+                                <div key={i} className="rounded-md border px-3 py-2 text-sm bg-muted/20">
+                                    {answer.text_answer}
+                                </div>
+                            ))}
                         </div>
-                    )}
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+    )
+)}
 
                     {/* VIEW MODE: FACILITATOR RESULTS (Ready for $results mapping) */}
   {viewMode === 'facilitator' && (
@@ -516,6 +514,7 @@ const fetchFacilitatorResults = async (surveyId: number) => {
                 eventTitle: surveyName,
                 metrics: processedData.map(p => ({
                     question: p.question_title,
+                    subtitle: p.question_text,
                     average: p.isRating ? p.averageScore.toFixed(2) : null,
                     comments: !p.isRating ? p.answers.map(a => a.answer_text) : [],
                     responseCount: p.responseCount
@@ -607,7 +606,7 @@ const fetchFacilitatorResults = async (surveyId: number) => {
         )}
     </div>
 )}  </>
-            )}
+            
         </div>
     );
 };

@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/spinner';
 import wahIcon from '../../../../public/images/wahIcon.jpg';
 import { CheckCircle2 } from 'lucide-react';
 import Inactive from '../survey/Inactive';
+import npcLogo from '../../../../public/images/NPC Logo.svg';
 
 
 type Choice = {
@@ -418,11 +419,18 @@ const AnswerFaciSurvey = ({
         <div className="flex min-h-screen flex-col items-center px-3 py-4 sm:px-4">
             <Card className="mt-2 w-full max-w-3xl">
                 <CardContent className="px-4 py-4 sm:px-6">
-                    <img
+
+                    <div className='flex gap-0 w-full items-center justify-center gap-10'>
+                            <img
                         src={wahIcon}
-                        alt=""
-                        className="mx-auto mb-4 w-40 rounded-full"
+                        alt="WAH Logo"
+                        className=" mb-4 w-[18%] rounded-full"
                     />
+                    <img src={npcLogo} 
+                    alt="National Privacy Commission Logo"
+                    className=" mb-4 w-[10%] rounded-full" />
+                    </div>
+                
                     <Label className="block text-center text-lg font-bold sm:text-xl">
                         Evaluation Form for Resource Persons
                     </Label>

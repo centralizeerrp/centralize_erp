@@ -345,6 +345,7 @@ const SpecificEvents = ({
                                 }}
                                 exams={() => setExamsModalOpen(true)}
                                 hasExam={hasExam}
+                                facilitators={event.facilitators}
                             />
                         </CardContent>
                     </Card>

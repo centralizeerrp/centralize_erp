@@ -17,6 +17,7 @@ export interface EvaluationData {
     eventTitle: string;
     metrics: {
         question: string;
+        subtitle?: string; // Optional additional info about the question
         average: string | null; // Rating score (e.g. "4.5")
         comments: string[];     // Text feedback
         responseCount: number;
@@ -164,6 +165,7 @@ export const EvaluationDocument = ({ data,wahHeader }: { data: EvaluationData, w
           <View style={styles.tableRow} key={index}>
             <View style={styles.colContent}>
               <Text style={styles.bold}>{index + 1}. {item.question}</Text>
+              <Text>{item.subtitle}</Text>
             </View>
             <View style={styles.colRating}>
               <Text>{item.average}</Text>
