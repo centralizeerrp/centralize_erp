@@ -81,151 +81,145 @@ class EventController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        $fields = $request->validate([
-            'name' => 'required|string',
-            'facility_code' => 'nullable|string',
-            'start_at' => 'required|string',
-            'end_at' => 'required|string',
-            'type' => 'required|string',
-            'leader' => 'nullable|string',
-            'position' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'region' => 'string|required',
-            'province' => 'string|required',
-            'municipality' => 'string|required',
-            'address' => 'string|required',
-            'required_hours' => 'nullable|integer',
-            
-            // facilitators
-            'facilitator_ids' => 'nullable|array',
-            'facilitator_ids.*' => 'nullable|exists:facilitators,id',
+   public function store(Request $request)
+{
+    $fields = $request->validate([
+        'name' => 'required|string',
+        'facility_code' => 'nullable|string',
+        'start_at' => 'required|string',
+        'end_at' => 'required|string',
+        'type' => 'required|string',
+        'leader' => 'nullable|string',
+        'position' => 'nullable|string',
+        'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        'region' => 'required|string',
+        'province' => 'required|string',
+        'municipality' => 'required|string',
+        'address' => 'required|string',
+        'required_hours' => 'nullable|integer',
 
-            // clusters
-            'clusters' => 'nullable|array',
-            'clusters.*.region' => 'string|required_with:clusters',
-            'clusters.*.province' => 'string|required_with:clusters',
-            'clusters.*.municipality' => 'string|required_with:clusters',
-            'clusters.*.logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048|required_with:clusters',
-            'clusters.*.cluster_name' => 'string|required_with:clusters',
-            'clusters.*.facilities' => 'array|nullable|required_with:clusters',
-            'clusters.*.require_signatory' => ['nullable', 'boolean'],
-            'clusters.*.signatory' => 'nullable|string|required_if:clusters.*.require_signatory,1',
-            'clusters.*.position' => 'nullable|string|required_if:clusters.*.require_signatory,1',
+        // facilitators
+        'facilitator_ids' => 'nullable|array',
+        'facilitator_ids.*' => 'nullable|exists:facilitators,id',
 
-            // for exams (NOT stored on events table)
-            'exam_bank' => 'nullable|string|in:private,lgu,specialized',
-        ]);
+        // clusters
+        'clusters' => 'nullable|array',
+        'clusters.*.region' => 'required_with:clusters|string',
+        'clusters.*.province' => 'required_with:clusters|string',
+        'clusters.*.municipality' => 'required_with:clusters|string',
+        'clusters.*.logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        'clusters.*.cluster_name' => 'required_with:clusters|string',
+        'clusters.*.facilities' => 'nullable|array',
+        'clusters.*.require_signatory' => 'nullable|boolean',
+        'clusters.*.signatory' => 'nullable|string|required_if:clusters.*.require_signatory,1',
+        'clusters.*.position' => 'nullable|string|required_if:clusters.*.require_signatory,1',
 
-        return DB::transaction(function () use ($request, $fields) {
+        // for exams (NOT stored on events table)
+        'exam_bank' => 'nullable|string|in:private,lgu,specialized',
+    ]);
 
-            // Extract exam bank (do not store on events)
-            $examBank = $fields['exam_bank'];
-            unset($fields['exam_bank']);
+    return DB::transaction(function () use ($request, $fields) {
 
-            $examTitlePrefix = strtoupper($examBank);
-            if ($examBank === 'lgu') {
-                $examTitlePrefix = 'WAHtermelon Exam for LGU';
-            } else if ($examBank === 'specialized') {
-                $examTitlePrefix = 'WAHtermelon Exam for E-Claims';
-            } else {
-                $examTitlePrefix = 'WAHtermelon Exam for Private';
+        // Extract exam bank (do not store on events)
+        $examBank = $fields['exam_bank'] ?? null;
+        unset($fields['exam_bank']);
+
+        $examTitlePrefix = match ($examBank) {
+            'lgu' => 'WAHtermelon Exam for LGU',
+            'specialized' => 'WAHtermelon Exam for E-Claims',
+            default => 'WAHtermelon Exam for Private',
+        };
+
+        // Handle event logo
+        if ($request->hasFile('logo')) {
+            $fields['logo'] = $request->file('logo')->store('events-logo', 'wahems_storage');
+        }
+
+        $fields['user_id'] = Auth::id();
+        $fields['code'] = Str::random(20);
+
+        if (!empty($fields['facility_code'])) {
+            $facility = Facility::where('code', $fields['facility_code'])->first();
+            if ($facility) {
+                $fields['facility'] = $facility->facility_name;
             }
+        }
 
-            // Handle event logo
-            if ($request->hasFile('logo')) {
-                $fields['logo'] = $request->file('logo')->store('events-logo', 'wahems_storage');
-            }
+        // Pull out arrays before saving Event
+        $clusters = $fields['clusters'] ?? [];
+        $facilitatorIds = $fields['facilitator_ids'] ?? [];
 
-            $fields['user_id'] = Auth::user()->id;
-            $fields['code'] = Str::random(20);
+        unset($fields['clusters'], $fields['facilitator_ids']);
 
-            if (!empty($fields['facility_code'])) {
-                $facility = Facility::where('code', $fields['facility_code'])->first();
-                if ($facility) {
-                    $fields['facility'] = $facility->facility_name;
+        // Create event
+        $event = Event::create($fields);
+
+        // Attach facilitators ONLY to the event
+        if (!empty($facilitatorIds)) {
+            $event->facilitators()->sync(array_filter($facilitatorIds));
+        }
+
+        // Create exams for Training or Cluster
+        if (in_array($event->type, ['Training', 'Cluster'], true) && $examBank) {
+            $preExam = Exam::create([
+                'event_id' => $event->id,
+                'exam_type' => 'pre',
+                'bank' => $examBank,
+                'title' => $examTitlePrefix . ' Pre Exam',
+            ]);
+
+            $postExam = Exam::create([
+                'event_id' => $event->id,
+                'exam_type' => 'post',
+                'bank' => $examBank,
+                'title' => $examTitlePrefix . ' Post Exam',
+            ]);
+
+            $questionIds = ExamBankQuestion::where('bank', $examBank)
+                ->pluck('id')
+                ->all();
+
+            $preExam->examQuestionBank()->sync($questionIds);
+            $postExam->examQuestionBank()->sync($questionIds);
+        }
+
+        // Cluster logic
+        if ($event->type === 'Cluster' && !empty($clusters)) {
+            foreach ($clusters as $clusterData) {
+                $clusterToSave = $clusterData;
+
+                $facilityIds = $clusterToSave['facilities'] ?? [];
+                unset($clusterToSave['facilities']);
+
+                if (
+                    isset($clusterToSave['logo']) &&
+                    $clusterToSave['logo'] instanceof \Illuminate\Http\UploadedFile
+                ) {
+                    $clusterToSave['logo'] = $clusterToSave['logo']->store('cluster-logo', 'wahems_storage');
+                }
+
+                $cluster = $event->clusters()->create($clusterToSave);
+
+                if (!empty($facilityIds)) {
+                    $cluster->facilities()->sync($facilityIds);
                 }
             }
+        }
 
-            // Remove clusters and facilitators before saving Event (not columns)
-            $clusters = $fields['clusters'] ?? null;
-            $facilitatorIds = $fields['facilitator_ids'] ?? [];
-            unset($fields['clusters']);
-            unset($fields['facilitator_ids']);
+        // Survey for Cluster or Training
+        if (in_array($event->type, ['Cluster', 'Training'], true)) {
+            Survey::create([
+                'event_id' => $event->id,
+                'title' => $event->name,
+            ]);
+        }
 
-            $event = Event::create($fields);
+        // Create facilitator surveys for the event
+        $this->createFacilitatorSurveysForEvent($event, $facilitatorIds);
 
-            // VITAL PART 1: Attach facilitators to the event using the pivot table
-            if (!empty($facilitatorIds)) {
-                $event->facilitators()->attach(array_filter($facilitatorIds));
-            }
-
-            /**
-             * Only create/link exams if event type is Training or Cluster
-             */
-            if (in_array($event->type, ['Training', 'Cluster'], true)) {
-
-                // Create exams
-                $preExam = Exam::create([
-                    'event_id' => $event->id,
-                    'exam_type' => 'pre',
-                    'bank' => $examBank,
-                    'title' => $examTitlePrefix . ' Pre Exam',
-                ]);
-
-                $postExam = Exam::create([
-                    'event_id' => $event->id,
-                    'exam_type' => 'post',
-                    'bank' => $examBank,
-                    'title' => $examTitlePrefix . ' Post Exam',
-                ]);
-
-                // Attach questions to pivot table exam_questions
-                $questionIds = ExamBankQuestion::query()
-                    ->where('bank', $examBank)
-                    ->pluck('id')
-                    ->all();
-
-                $preExam->examQuestionBank()->sync($questionIds);
-                $postExam->examQuestionBank()->sync($questionIds);
-            }
-
-            // Cluster logic
-            if ($event->type === 'Cluster' && is_array($clusters)) {
-                foreach ($clusters as $clusterData) {
-                    $clusterToSave = $clusterData;
-                    unset($clusterToSave['facilities']);
-
-                    if (
-                        isset($clusterToSave['logo']) &&
-                        $clusterToSave['logo'] instanceof \Illuminate\Http\UploadedFile
-                    ) {
-                        $path = $clusterToSave['logo']->store('cluster-logo', 'wahems_storage');
-                        $clusterToSave['logo'] = $path;
-                    }
-                    $cluster = $event->clusters()->create($clusterToSave);
-
-                    if (isset($clusterData['facilities'])) {
-                        $cluster->facilities()->attach($clusterData['facilities']);
-                    }
-                }
-            }
-
-            // Only create survey for cluster or training
-            if ($event->type === 'Cluster' || $event->type === 'Training') {
-                Survey::create([
-                    'event_id' => $event->id,
-                    'title' => $event->name,
-                ]);
-            }
-
-            // ✅ Create facilitator surveys for all facilitators
-            $this->createFacilitatorSurveysForEvent($event, $facilitatorIds);
-
-            return back();
-        });
-    }
+        return back();
+    });
+}
 
     /**
      * Create facilitator surveys for all facilitators assigned to an event

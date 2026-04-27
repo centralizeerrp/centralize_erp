@@ -31,7 +31,7 @@ const FacilitatorsModal = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
     <DialogContent className="sm:max-w-lg p-10 overflow-hidden">
-        <h1 className="relative z-10">Event Facilitators</h1>
+        <h1 className="relative z-10 font-black text-lg">Event Facilitators</h1>
 
         <img
             src={wavingJuWAHN}

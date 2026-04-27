@@ -13,8 +13,13 @@ import {
 import { Header } from '@/components/reusable/header';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActivityCards } from '@/components/dashboard/activity-cards';
+import FacilitatorCard from '@/components/dashboard/facilitator-card';
 
-const Dashboard = ({ countInfo, recentActivities }: DashboardProps) => {
+const Dashboard = ({
+    countInfo,
+    recentActivities,
+    deployedFacilitators,
+}: DashboardProps) => {
     const countCard: coundCardType[] = [
         {
             label: 'Total Events',
@@ -55,21 +60,19 @@ const Dashboard = ({ countInfo, recentActivities }: DashboardProps) => {
                     subHeader={false}
                     length={recentActivities.length}
                     label="Dashboard"
-                    description=" Get a quick overview of events, participants, and
-                            recent activity."
+                    description="Get a quick overview of events, participants, and recent activity."
                     mainIcon={Activity}
-                ></Header>
+                />
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-                    {countCard.map((card) => {
-                        return <StatCard {...card}></StatCard>;
-                    })}
-
+                    {countCard.map((card) => (
+                        <StatCard {...card} key={card.label} />
+                    ))}
                 </div>
 
-                <ActivityCards
-                    recentActivities={recentActivities}
-                ></ActivityCards>
+                <FacilitatorCard events={deployedFacilitators} />
+
+                <ActivityCards recentActivities={recentActivities} />
             </div>
         </AppLayout>
     );

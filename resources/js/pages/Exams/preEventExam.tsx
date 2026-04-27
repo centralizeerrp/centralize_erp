@@ -109,7 +109,7 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
               }
             >
               {(q.choices ?? []).map((c) => (
-                <div key={c.id} className="flex items-center gap-3 hover:bg-gray-100 p-2 rounded-md">
+                <div key={c.id} className="flex items-center gap-3 hover:bg-muted p-2 rounded-md">
                   <RadioGroupItem
                   className='border-3 border-purple-600'
                     value={c.id.toString()}

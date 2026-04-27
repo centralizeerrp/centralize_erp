@@ -177,7 +177,7 @@ const SurveyContainer = ({
                     </div>
                             </>)
                             :<>
-                                <p>No Facilitators for this event(Old Events)</p>
+                                <p className='text-red-800 text-sm'>No Facilitators for this event(Old Events)</p>
                             </>}
 
 

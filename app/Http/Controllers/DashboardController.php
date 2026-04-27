@@ -71,6 +71,24 @@ class DashboardController extends Controller
 
         $totalParticipants = Participant::count();
 
+        $today= today();
+
+    $deployedFacilitators = Event::whereDate('start_at', '<=', today())
+    ->whereDate('end_at', '>=', today())
+    ->with('facilitators')
+    ->take(5)
+    ->get()
+    ->map(function ($event) {
+        return [
+            'event_name' => $event->name,
+            'facilitators' => $event->facilitators->pluck('name')->values(),
+        ];
+    })
+    ->values();
+
+    
+   
+
 
         return Inertia::render('dashboard', [
             'countInfo' => [
@@ -80,7 +98,8 @@ class DashboardController extends Controller
                 'totalParticipants' => $totalParticipants,
             ],
 
-            "recentActivities" => $recentActivites
+            "recentActivities" => $recentActivites,
+            "deployedFacilitators" => $deployedFacilitators,
         ]);
     }
 

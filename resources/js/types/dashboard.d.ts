@@ -23,4 +23,8 @@ type DashboardProps = {
         totalParticipants: number;
     };
     recentActivities: RecentActivitiesType[];
+    deployedFacilitators: {
+        event_name: string;
+        facilitators: string[];
+    }[];
 };
