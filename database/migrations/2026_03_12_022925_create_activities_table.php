@@ -23,13 +23,7 @@ return new class extends Migration
                 $table->timestamps();
             });
         }
-        if(Schema::hasTable('activities')) {
-            Schema::table('activities', function (Blueprint $table) {
-                if (! Schema::hasColumn('activities', 'user_id')) {
-                $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-                }
-            });
-        }
+  
     }
 
     /**
