@@ -8,7 +8,7 @@ type usePageHandlerType = {
     facility_name: string | undefined;
 };
 
-const MIN_AGE = 21;
+const MIN_AGE = 18;
 
 function computeAgeFromBirthday(birthdayISO?: string): number | null {
     if (!birthdayISO) return null;
