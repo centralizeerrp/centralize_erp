@@ -10,3 +10,8 @@ export const removeEmojis = (value: string) => {
         '',
     );
 };
+export function allowTwoLettersOnly(value: string) {
+  return value
+    .replace(/[^a-zA-Z]/g, '') 
+    .slice(0, 2);              
+}

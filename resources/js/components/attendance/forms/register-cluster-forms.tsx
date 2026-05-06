@@ -82,6 +82,11 @@ const RegisterClusterForms = ({
         onChangeVal: onChangeVal,
     });
 
+    // MIDDLE NAME RULE:
+    // allow empty (0 chars) OR at least 2 chars, but NOT exactly 1 char
+    const middleName = (participantForm.data.middle_initial ?? '').trim();
+    const isMiddleNameInvalid = middleName.length === 1;
+
     return (
         <div
             className="min-max-h-[50vh] -mx-4 flex flex-col gap-5 overflow-y-auto px-4"
@@ -134,38 +139,30 @@ const RegisterClusterForms = ({
                     </div>
 
                     <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-4">
-                        <div className="flex flex-col md:col-span-1">
-                            <Label htmlFor="middle_initial">
-                                Middle Name{' '}
-                                <span className="text-red-500">*</span>
-                            </Label>
-                            <Input
-                                type="text"
-                                placeholder="D"
-                                id="middle_initial"
-                                name="middle_initial"
-                                value={
-                                    participantForm.data.middle_initial || ''
-                                }
-                                onChange={(e) =>
-                                    onChangeVal(
-                                        'middle_initial',
-                                        allowNameText(
-                                            e.target.value,
-                                        ),
-                                    )
-                                }
-                                required
-                                className="mt-2"
-                            />
-                        </div>
+                       <div className="flex flex-col md:col-span-2">
+  <Label htmlFor="middle_initial">Middle Name</Label>
+  <Input
+    type="text"
+    placeholder="Dela Cruz"
+    id="middle_initial"
+    name="middle_initial"
+    value={participantForm.data.middle_initial || ''}
+    onChange={(e) =>
+      onChangeVal('middle_initial', allowNameText(e.target.value))
+    }
+    className="mt-2"
+  />
+  {isMiddleNameInvalid && (
+    <p className="mt-1 text-xs text-red-500">
+      Middle name must be empty or at least 2 letters.
+    </p>
+  )}
+</div>
 
                         <div className="flex flex-col md:col-span-1">
                             <Label htmlFor="suffix">Suffix</Label>
                             <Select
-                                value={
-                                    participantForm.data.suffix ?? '__NONE__'
-                                }
+                                value={participantForm.data.suffix ?? '__NONE__'}
                                 onValueChange={(value) =>
                                     onChangeVal(
                                         'suffix',
@@ -181,10 +178,7 @@ const RegisterClusterForms = ({
                                 </SelectTrigger>
                                 <SelectContent>
                                     {newSuffix.map((item, index) => (
-                                        <SelectItem
-                                            key={index}
-                                            value={item.value}
-                                        >
+                                        <SelectItem key={index} value={item.value}>
                                             {item.label}
                                         </SelectItem>
                                     ))}
@@ -489,7 +483,7 @@ const RegisterClusterForms = ({
                     <Button
                         type="button"
                         className="w-full"
-                        disabled={page !== 0}
+                        disabled={page !== 0 || isMiddleNameInvalid}
                         onClick={nextPage}
                     >
                         Next
@@ -501,7 +495,9 @@ const RegisterClusterForms = ({
                     type="submit"
                     size="lg"
                     disabled={
-                        !isFormClusterFormComplete || participantForm.processing
+                        !isFormClusterFormComplete ||
+                        participantForm.processing ||
+                        isMiddleNameInvalid
                     }
                     className={`mt-2 w-full transition-all ${
                         isFormClusterFormComplete
