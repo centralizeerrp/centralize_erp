@@ -4,6 +4,7 @@ import { Header } from '../reusable/header';
 
 type DeployedFacilitatorEvent = {
     event_name: string;
+    event_address: string;
     facilitators: string[];
 };
 
@@ -35,6 +36,7 @@ const FacilitatorCard = ({ events }: FacilitatorCardProps) => {
                                     <p className="text-lg font-bold text-foreground">
                                         Event: {event.event_name}
                                     </p>
+                                    <p className='ml-3'>Address: {event.event_address}</p>
                                 </div>
 
                                 {event.facilitators && event.facilitators.length > 0 ? (

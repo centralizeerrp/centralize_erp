@@ -15,6 +15,13 @@ type RecentActivitiesType = {
     time: string;
 };
 
+type CountsPerDesignationRow = {
+  designation: string;
+  total_count: number | string;
+  cpd_count: number | string;
+  non_cpd_count: number | string;
+};
+
 type DashboardProps = {
     countInfo: {
         totalEvent: number;
@@ -25,6 +32,10 @@ type DashboardProps = {
     recentActivities: RecentActivitiesType[];
     deployedFacilitators: {
         event_name: string;
+        event_address: string;
         facilitators: string[];
     }[];
+    participantCountsByDesignation: CountsPerDesignationRow[];
+    cpdCount: number;
+    nonCpdCount: number;
 };

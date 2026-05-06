@@ -6,7 +6,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Event;
 use App\Models\Participant;
-use Carbon\Carbon;;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 class DashboardController extends Controller
 {
     /**
@@ -81,10 +82,34 @@ class DashboardController extends Controller
     ->map(function ($event) {
         return [
             'event_name' => $event->name,
+            'event_address' => $event->address,
             'facilitators' => $event->facilitators->pluck('name')->values(),
         ];
     })
     ->values();
+
+
+
+
+
+
+
+$countsPerDesignation = Participant::query()
+    ->select('designation')
+    ->selectRaw('COUNT(*) as total_count')
+    ->selectRaw('SUM(CASE WHEN cpd = 1 THEN 1 ELSE 0 END) as cpd_count')
+    ->selectRaw('SUM(CASE WHEN cpd = 0 OR cpd THEN 1 ELSE 0 END) as non_cpd_count')
+    ->groupBy('designation')
+    ->havingRaw('COUNT(*) > 0') // or > 1 if you only want more than 1 participant
+    ->orderBy('designation')
+    ->get();
+  
+  
+
+$cpdCount = Participant::where('cpd', true)->count();
+$nonCpdCount = Participant::where('cpd', false)->count();
+
+
 
     
    
@@ -100,6 +125,9 @@ class DashboardController extends Controller
 
             "recentActivities" => $recentActivites,
             "deployedFacilitators" => $deployedFacilitators,
+                "participantCountsByDesignation" => $countsPerDesignation,
+                "cpdCount" => $cpdCount,
+                "nonCpdCount" => $nonCpdCount,
         ]);
     }
 

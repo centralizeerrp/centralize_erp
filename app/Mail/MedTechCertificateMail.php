@@ -19,7 +19,7 @@ class MedTechCertificateMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Your Certificate of Completion')
+        return $this->subject('Your Certificate from Wireless Access For Health')
             // this matches: resources/views/emails/medtext-cert-temp.blade.php
             ->view('emails.medtext-cert-temp')
             ->with([

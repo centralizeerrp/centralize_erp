@@ -14,12 +14,18 @@ import { Header } from '@/components/reusable/header';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActivityCards } from '@/components/dashboard/activity-cards';
 import FacilitatorCard from '@/components/dashboard/facilitator-card';
+import  DesignationCard  from '@/components/dashboard/designation-card';
 
 const Dashboard = ({
     countInfo,
     recentActivities,
     deployedFacilitators,
+    participantCountsByDesignation,
+    cpdCount,
+    nonCpdCount,
 }: DashboardProps) => {
+
+  
     const countCard: coundCardType[] = [
         {
             label: 'Total Events',
@@ -69,10 +75,11 @@ const Dashboard = ({
                         <StatCard {...card} key={card.label} />
                     ))}
                 </div>
-
+               <DesignationCard participantCountsByDesignation={participantCountsByDesignation} cpdCount={cpdCount} nonCpdCount={nonCpdCount} />
                 <FacilitatorCard events={deployedFacilitators} />
 
                 <ActivityCards recentActivities={recentActivities} />
+          
             </div>
         </AppLayout>
     );

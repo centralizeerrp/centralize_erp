@@ -45,6 +45,10 @@ export const initialValue: EventType = {
     address: '',
     leader: '',
     position: '',
+    'user_id': 0,
+    facilitator_id: 0,
+    facilitator_ids: [],
+    
 };
 
 export const suffix = [
