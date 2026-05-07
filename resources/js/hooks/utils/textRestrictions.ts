@@ -1,5 +1,6 @@
 export function allowNameText(value: string) {
-    return value.replace(/[^a-zA-Z\s'-]/g, '');
+  // Keep: letters + combining marks, spaces, apostrophe, hyphen
+  return value.replace(/[^\p{L}\p{M}\s'-]/gu, '');
 }
 export function allowNumbersOnly(value: string) {
     return value.replace(/\D/g, '');

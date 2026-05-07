@@ -231,7 +231,7 @@ public function index(Request $request)
         $province = Province::where('psgc_10_digit_code', $eventData->province)->first()->name ?? 'Unknown Province';
         $municipality = Municipality::where('psgc_10_digit_code', $eventData->municipality)->first()->name ?? 'Unknown Municipality';
         $barangay = Barangay::where('psgc_10_digit_code', $eventData->barangay)->first()->name ?? 'Unknown Barangay';
-      
+    
 
         $payload = [
             'data' => $participant,
@@ -254,6 +254,7 @@ public function index(Request $request)
             "logoBase64" => $logoBase64,
             'signatories' => $signatories ?? $event->leader,
             'position' => $position ?? $event->position,
+            
         ];
 
 

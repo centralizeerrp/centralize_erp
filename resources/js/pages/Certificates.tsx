@@ -372,7 +372,7 @@ const Certificates = ({ events, filters }: Props) => {
         const topicsParam = encodeURIComponent(JSON.stringify(topicsSource));
 
         const isWahForUser = !!includeWAHSignatories[participant.id];
-
+        console.log("eventInfo:", eventInfo);
         window.open(
             `/certificates/${participant.id}/${eventInfo.id}?cpd=${isCPD}&cpd_code=${cpdValForUser}&index=${index}&topics=${topicsParam}&accred_code=${encodeURIComponent(accredValForUser)}${isWahForUser ? '&include_wah_signatories=true' : ''}`,
             '_blank',
@@ -435,7 +435,7 @@ const Certificates = ({ events, filters }: Props) => {
                 eventData?.type === 'Cluster'
                     ? participant?.cluster_logo_base64
                     : eventData?.logoBase64;
-
+            
             const doc = (
                 <MedTechCertPdfDocument
                     data={participant}
@@ -554,7 +554,7 @@ const Certificates = ({ events, filters }: Props) => {
                 eventData?.type === 'Cluster'
                     ? participant?.cluster_logo_base64
                     : eventData?.logoBase64;
-
+      
             const doc = (
                 <MedTechCertPdfDocument
                     data={participant}

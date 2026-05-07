@@ -420,6 +420,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     position,
     index,
 }) => {
+
+  
     const startDate = new Date(eventData.start_at);
     const endDate = new Date(eventData.end_at);
 
@@ -633,9 +635,13 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                                     <Text style={styles.sigTitle}>
                                         {signatory ? position : 'President'}
                                     </Text>
-                                    {!signatory && (
+                                    {!signatory? (
                                         <Text style={styles.sigOrg}>
                                             Wireless Access for Health
+                                        </Text>
+                                    ):(
+                                          <Text style={styles.sigOrg}>
+                                                {( municipalityName + ", " + provinceName || 'Wireless Access for Health')}
                                         </Text>
                                     )}
                                 </View>

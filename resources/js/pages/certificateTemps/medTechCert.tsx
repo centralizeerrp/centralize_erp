@@ -176,6 +176,8 @@ const MedTechCert = ({
     eventData?.id,
   ]);
 
+
+  console.log("event on component render:", eventData);
   const topics = selectedTopics ?? [];
   const useTwoColumns = topics.length > 18;
   const leftTopics = useTwoColumns
@@ -397,6 +399,9 @@ const MedTechCert = ({
                   <p className="mt-1 text-center text-[10px] font-bold leading-tight text-black uppercase">
                     {signatories ? position : 'President'}
                   </p>
+                    <p className="text-center text-[10px] text-black font-bold leading-tight">
+                     {municipality ? municipality + ", " + province : 'Wireless Access for Health'}
+                    </p>
 
                   {!signatories && (
                     <img
