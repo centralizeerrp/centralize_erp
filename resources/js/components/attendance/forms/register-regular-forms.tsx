@@ -19,10 +19,7 @@ import TermsAndConditions from '@/components/reusable/terms-and-conditions';
 import usePageHandler from '@/hooks/usePageHandler';
 import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
 import useBirthdayAge from '@/hooks/useBirthdayAge';
-import {
-    allowNameText,
-    allowNumbersOnly,
-} from '@/hooks/utils/textRestrictions';
+import { allowNameText, allowNumbersOnly } from '@/hooks/utils/textRestrictions';
 import { Spinner } from '@/components/ui/spinner';
 
 type RegisterClusterForms = {
@@ -70,14 +67,22 @@ const RegisterRegularForms = ({
     const middleName = (participantForm.data.middle_initial ?? '').trim();
     const isMiddleNameInvalid = middleName.length === 1;
 
+    // PRC License rule (when toggle is ON):
+    // - must be exactly 7 digits
+    const prcLicenseRaw = (participantForm.data.prc_license ?? '').trim();
+    const isPrcLicenseValid = /^\d{7}$/.test(prcLicenseRaw);
+    const isPrcInvalid = !!participantForm.data.cpd && !isPrcLicenseValid;
+
     // Block moving forward on page 1 if middle name is exactly 1 char
     const isNextDisabled = page !== 0 || isMiddleNameInvalid;
 
     // Block submit anywhere if middle name is exactly 1 char
+    // and/or if PRC is toggled on but invalid
     const isSubmitDisabled =
         !isFormRegularFormComplete ||
         participantForm.processing ||
-        isMiddleNameInvalid;
+        isMiddleNameInvalid ||
+        isPrcInvalid;
 
     return (
         <div
@@ -160,7 +165,10 @@ const RegisterRegularForms = ({
                                 name="suffix"
                                 value={participantForm.data.suffix ?? '__NONE__'}
                                 onValueChange={(e) =>
-                                    onChangeVal('suffix', e === '__NONE__' ? null : e)
+                                    onChangeVal(
+                                        'suffix',
+                                        e === '__NONE__' ? null : e,
+                                    )
                                 }
                             >
                                 <SelectTrigger className="mt-2 w-full truncate">
@@ -181,7 +189,9 @@ const RegisterRegularForms = ({
                                 Birthday <span className="text-red-500">*</span>
                             </Label>
                             <Input
-                                onChange={(e) => onChangeVal('birthday', e.target.value)}
+                                onChange={(e) =>
+                                    onChangeVal('birthday', e.target.value)
+                                }
                                 type="date"
                                 id="birthday"
                                 name="birthday"
@@ -209,7 +219,9 @@ const RegisterRegularForms = ({
                             <Select
                                 name="designation"
                                 value={participantForm.data.designation || ''}
-                                onValueChange={(e) => onChangeVal('designation', e)}
+                                onValueChange={(e) =>
+                                    onChangeVal('designation', e)
+                                }
                             >
                                 <SelectTrigger className="mt-2 w-full truncate">
                                     <SelectValue placeholder="Select Designation" />
@@ -322,18 +334,32 @@ const RegisterRegularForms = ({
                                     </FieldLabel>
                                     <Input
                                         value={participantForm.data.prc_license || ''}
-                                        maxLength={7}
                                         id="prc_license"
                                         name="prc_license"
-                                        onChange={(e) =>
+                                        inputMode="numeric"
+                                        autoComplete="on"
+                                        placeholder="7-digit PRC number"
+                                        maxLength={7}
+                                        pattern="^[0-9]{7}$"
+                                        onChange={(e) => {
+                                            // Strictly keep 7 digits only
+                                            const digitsOnly = e.target.value
+                                                .replace(/\D/g, '')
+                                                .slice(0, 7);
                                             onChangeVal(
                                                 'prc_license',
-                                                allowNumbersOnly(e.target.value),
-                                            )
-                                        }
+                                                digitsOnly,
+                                            );
+                                        }}
                                         className="w-full"
                                         required
                                     />
+                                    {isPrcInvalid && (
+                                        <p className="mt-1 text-xs text-red-500">
+                                            PRC license number must be exactly 7
+                                            digits.
+                                        </p>
+                                    )}
                                 </Field>
 
                                 <Field>
@@ -346,7 +372,10 @@ const RegisterRegularForms = ({
                                         id="expiry_date"
                                         name="expiry_date"
                                         onChange={(e) =>
-                                            onChangeVal('expiry_date', e.target.value)
+                                            onChangeVal(
+                                                'expiry_date',
+                                                e.target.value,
+                                            )
                                         }
                                         className="w-full"
                                         required
@@ -367,7 +396,9 @@ const RegisterRegularForms = ({
                                     <button
                                         type="button"
                                         className="text-left"
-                                        onClick={() => toggleTerms((prev) => !prev)}
+                                        onClick={() =>
+                                            toggleTerms((prev) => !prev)
+                                        }
                                     >
                                         I agree to the Terms and Conditions
                                     </button>
@@ -383,7 +414,9 @@ const RegisterRegularForms = ({
                                     <button
                                         type="button"
                                         className="text-left"
-                                        onClick={() => togglePrivacy((prev) => !prev)}
+                                        onClick={() =>
+                                            togglePrivacy((prev) => !prev)
+                                        }
                                     >
                                         I have read the Privacy Policy
                                     </button>
@@ -422,7 +455,7 @@ const RegisterRegularForms = ({
                     size="lg"
                     disabled={isSubmitDisabled}
                     className={`w-full transition-all ${
-                        isFormRegularFormComplete
+                        isFormRegularFormComplete && !isMiddleNameInvalid && !isPrcInvalid
                             ? 'opacity-100 ring-2 ring-primary/30'
                             : 'cursor-not-allowed opacity-50'
                     }`}

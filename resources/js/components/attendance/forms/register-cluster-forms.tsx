@@ -1,7 +1,7 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Label } from '@/components/ui/label';
-import { designations, gender, newSuffix, suffix } from '@/constants/constant';
+import { designations, gender, newSuffix } from '@/constants/constant';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, User } from 'lucide-react';
 import usePageHandler from '@/hooks/usePageHandler';
@@ -19,7 +19,6 @@ import {
 } from '@/components/ui/select';
 import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
 import useBirthdayAge from '@/hooks/useBirthdayAge';
-import { AnimatePresence } from 'motion/react';
 import {
     allowNameText,
     allowNumbersOnly,
@@ -87,6 +86,19 @@ const RegisterClusterForms = ({
     const middleName = (participantForm.data.middle_initial ?? '').trim();
     const isMiddleNameInvalid = middleName.length === 1;
 
+    // PRC LICENSE RULE (only when PRC switch is ON):
+    // must be exactly 7 digits
+    const prcLicenseRaw = (participantForm.data.prc_license ?? '').trim();
+    const isPrcLicenseValid = /^\d{7}$/.test(prcLicenseRaw);
+    const isPrcInvalid = !!participantForm.data.cpd && !isPrcLicenseValid;
+
+    // Disable submit when conditions are not met
+    const isSubmitDisabled =
+        !isFormClusterFormComplete ||
+        participantForm.processing ||
+        isMiddleNameInvalid ||
+        isPrcInvalid;
+
     return (
         <div
             className="min-max-h-[50vh] -mx-4 flex flex-col gap-5 overflow-y-auto px-4"
@@ -139,25 +151,29 @@ const RegisterClusterForms = ({
                     </div>
 
                     <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-4">
-                       <div className="flex flex-col md:col-span-2">
-  <Label htmlFor="middle_initial">Middle Name</Label>
-  <Input
-    type="text"
-    placeholder="Dela Cruz"
-    id="middle_initial"
-    name="middle_initial"
-    value={participantForm.data.middle_initial || ''}
-    onChange={(e) =>
-      onChangeVal('middle_initial', allowNameText(e.target.value))
-    }
-    className="mt-2"
-  />
-  {isMiddleNameInvalid && (
-    <p className="mt-1 text-xs text-red-500">
-      Middle name must be empty or at least 2 letters.
-    </p>
-  )}
-</div>
+                        <div className="flex flex-col md:col-span-2">
+                            <Label htmlFor="middle_initial">Middle Name</Label>
+                            <Input
+                                type="text"
+                                placeholder="Dela Cruz"
+                                id="middle_initial"
+                                name="middle_initial"
+                                value={participantForm.data.middle_initial || ''}
+                                onChange={(e) =>
+                                    onChangeVal(
+                                        'middle_initial',
+                                        allowNameText(e.target.value),
+                                    )
+                                }
+                                className="mt-2"
+                            />
+                            {isMiddleNameInvalid && (
+                                <p className="mt-1 text-xs text-red-500">
+                                    Middle name must be empty or at least 2
+                                    letters.
+                                </p>
+                            )}
+                        </div>
 
                         <div className="flex flex-col md:col-span-1">
                             <Label htmlFor="suffix">Suffix</Label>
@@ -178,7 +194,10 @@ const RegisterClusterForms = ({
                                 </SelectTrigger>
                                 <SelectContent>
                                     {newSuffix.map((item, index) => (
-                                        <SelectItem key={index} value={item.value}>
+                                        <SelectItem
+                                            key={index}
+                                            value={item.value}
+                                        >
                                             {item.label}
                                         </SelectItem>
                                     ))}
@@ -186,7 +205,7 @@ const RegisterClusterForms = ({
                             </Select>
                         </div>
 
-                        {/* CHANGED: Age input -> Birthday input (age computed + submitted) */}
+                        {/* Birthday input (age computed + submitted) */}
                         <div className="flex flex-col md:col-span-2">
                             <Label htmlFor="birthday">
                                 Birthday <span className="text-red-500">*</span>
@@ -392,21 +411,27 @@ const RegisterClusterForms = ({
                                         required
                                         id="prc_license"
                                         name="prc_license"
-                                        placeholder="123456"
+                                        placeholder="1234567"
+                                        inputMode="numeric"
+                                        autoComplete="off"
                                         maxLength={7}
-                                        value={
-                                            participantForm.data.prc_license ||
-                                            ''
-                                        }
-                                        onChange={(e) =>
-                                            onChangeVal(
-                                                'prc_license',
-                                                allowNumbersOnly(
-                                                    e.target.value,
-                                                ),
-                                            )
-                                        }
+                                          pattern="^[0-9]{7}$"
+                                        value={participantForm.data.prc_license || ''}
+                                        onChange={(e) => {
+                                            // Strict: keep digits only, clamp to 7
+                                            const digitsOnly = e.target.value
+                                                .replace(/\D/g, '')
+                                                .slice(0, 7);
+
+                                            onChangeVal('prc_license', digitsOnly);
+                                        }}
                                     />
+                                    {isPrcInvalid && (
+                                        <p className="mt-1 text-xs text-red-500">
+                                            PRC license number must be exactly 7
+                                            digits.
+                                        </p>
+                                    )}
                                 </Field>
 
                                 <Field className="flex-1">
@@ -418,10 +443,7 @@ const RegisterClusterForms = ({
                                         id="expiry_date"
                                         name="expiry_date"
                                         type="date"
-                                        value={
-                                            participantForm.data.expiry_date ||
-                                            ''
-                                        }
+                                        value={participantForm.data.expiry_date || ''}
                                         onChange={(e) =>
                                             onChangeVal(
                                                 'expiry_date',
@@ -436,7 +458,6 @@ const RegisterClusterForms = ({
 
                     {type === 'Register' && (
                         <>
-                            {' '}
                             <div className="mt-5 flex gap-2">
                                 <Checkbox id="terms" required />
                                 <Label htmlFor="terms">
@@ -494,18 +515,14 @@ const RegisterClusterForms = ({
                 <Button
                     type="submit"
                     size="lg"
-                    disabled={
-                        !isFormClusterFormComplete ||
-                        participantForm.processing ||
-                        isMiddleNameInvalid
-                    }
+                    disabled={isSubmitDisabled}
                     className={`mt-2 w-full transition-all ${
-                        isFormClusterFormComplete
+                        isFormClusterFormComplete && !isMiddleNameInvalid && !isPrcInvalid
                             ? 'opacity-100 ring-2 ring-primary/30'
                             : 'cursor-not-allowed opacity-50'
                     }`}
                 >
-                    {participantForm.processing && <Spinner></Spinner>}
+                    {participantForm.processing && <Spinner />}
                     <User />
                     Register
                 </Button>
@@ -514,7 +531,7 @@ const RegisterClusterForms = ({
             <DataPrivacyModal
                 isDtsShown={isPrivacyShown}
                 toggleDts={togglePrivacy}
-            ></DataPrivacyModal>
+            />
             <TermsAndConditions
                 isTermsShown={isTermsShown}
                 toggleTerms={toggleTerms}
