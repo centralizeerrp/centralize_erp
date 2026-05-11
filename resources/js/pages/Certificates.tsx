@@ -363,8 +363,8 @@ const Certificates = ({ events, filters }: Props) => {
             return;
         }
         // Require accred code for CPD
-        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length !== 17)) {
-            toast.error('Valid 17-character MDW Accred code required for this participant.');
+        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length < 17)) {
+            toast.error('Valid 17-character or more MDW Accred code required for this participant.');
             return;
         }
 
@@ -397,8 +397,8 @@ const Certificates = ({ events, filters }: Props) => {
         }
 
         // Require accred code for CPD
-        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length !== 17)) {
-            toast.error('Valid 17-character MDW Accred code required for this participant.');
+        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length < 17)) {
+            toast.error('Valid 17-character or more MDW Accred code required for this participant.');
             return;
         }
 
@@ -515,9 +515,9 @@ const Certificates = ({ events, filters }: Props) => {
         // Require accred code for CPD
         if (
             participant.cpd == 1 &&
-            (!accredValForUser || accredValForUser.length !== 17)
+            (!accredValForUser || accredValForUser.length < 17)
         ) {
-            toast.error('Valid 17-character MDW Accred code required for this participant.');
+            toast.error('Valid 17-character or more MDW Accred code required for this participant.');
             return;
         }
 
@@ -1100,30 +1100,37 @@ const Certificates = ({ events, filters }: Props) => {
                                                     </p>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Input
+                                                   <Input
                                                         type="text"
                                                         placeholder="MDW-XXXX-XXX-XXXX"
                                                         value={accredValues[participant.id] ?? ''}
                                                         onChange={(e) => {
+                                                            // Remove fixed 'MDW-' prefix from input if present
                                                             const input = e.target.value.replace(/^MDW-/, '');
+                                                            // Only keep digits
                                                             const digits = input.replace(/\D/g, '');
+
                                                             let pattern = '';
                                                             if (digits.length > 0) {
-                                                                pattern += digits.substring(0, 4);
-                                                                if (digits.length > 4)
-                                                                    pattern += '-' + digits.substring(4, 7);
-                                                                if (digits.length > 7)
-                                                                    pattern += '-' + digits.substring(7, 11);
+                                                            // First 4 digits
+                                                            pattern += digits.substring(0, 4);
+                                                            // Next 3 digits if available
+                                                            if (digits.length > 4)
+                                                                pattern += '-' + digits.substring(4, 7);
+                                                            // Remaining digits (at least 4, can be longer)
+                                                            if (digits.length > 7)
+                                                                pattern += '-' + digits.substring(7);
                                                             }
+
                                                             setAccredValues((prev) => ({
-                                                                ...prev,
-                                                                [participant.id]: pattern ? `MDW-${pattern}` : '',
+                                                            ...prev,
+                                                            [participant.id]: pattern ? `MDW-${pattern}` : '',
                                                             }));
                                                         }}
-                                                        maxLength={17}
+                                                        maxLength={25} // Allow enough for MDW-XXXX-XXX-XXXX[extra digits]
                                                         className="h-8 w-48 font-mono"
                                                         disabled={participant.cpd == null || participant.cpd === 0}
-                                                    />
+                                                        />
                                                 </TableCell>
                                                 <TableCell>
                                                     {eventInfo.type === 'Cluster' && (!participant.cluster?.signatory)
