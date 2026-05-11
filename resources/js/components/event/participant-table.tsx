@@ -5,6 +5,7 @@ import {
     Phone,
     UserRound,
     Building2,
+    CalendarCheck2,
 } from 'lucide-react';
 import { SetStateAction, useEffect, useState } from 'react';
 import {
@@ -31,6 +32,9 @@ import { copyFiveColumns } from '@/hooks/utils/useCopyFiveColumns.utils';
 import { Badge } from '@/components/ui/badge';
 import event from '@/routes/event';
 import { DeleteParticipantConfirmation } from './delete-participant-confirmation';
+import axios from 'axios';
+import { route } from 'ziggy-js';
+import toast from 'react-hot-toast';
 
 type ParticipatTableProps = {
     eventParticipants: any;
@@ -55,6 +59,17 @@ export const ParticipantTable = ({
     const [eventParticipantDeleteModal, toggleEventParticipantDeleteModal] =
         useState<boolean>(false);
     const [eventParticipantID, setEventParticipantId] = useState<number>(0);
+
+   const presentAllAttendance = async (attendanceCode: string) => {
+  try {
+    await axios.post(`/presentAllAttendance/${attendanceCode}`);
+    toast.success('Participants marked as present successfully!');
+    window.location.reload();
+    
+  } catch (error) {
+    console.error('Failed to mark as present:', error);
+  }
+};
 
     const setFacilitiesInUsed = useFacilitiesStore(
         (state) => state.setFacilitiesInUsed,
@@ -218,7 +233,13 @@ export const ParticipantTable = ({
                                     </Badge>
                                 </TableCell>
 
-                                <TableCell>
+                                <TableCell className="flex items-center gap-2">
+                                  
+                                          <Button onClick={()=>{presentAllAttendance(item.attendance_code)}} variant="outline" disabled={event_status !== 'Finish'}>
+                                                <CalendarCheck2 />
+                                            </Button>
+                                     
+                                     
                                     <Popover>
                                         <PopoverTrigger asChild>
                                             <Button
@@ -230,6 +251,7 @@ export const ParticipantTable = ({
                                             >
                                                 <ClipboardCheck />
                                             </Button>
+                                         
                                         </PopoverTrigger>
 
                                         <PopoverContent className="w-80">

@@ -535,7 +535,25 @@ public function update(Request $request, $eventId)
             ->orderByDesc('created_at')
             ->paginate(5)
             ->withQueryString();
+       
 
+            $today = Carbon::today()->format('Y-m-d');
+
+$eventParticipantsAttendance = $event->eventParticipants()
+    ->with(['attendances' => function ($q) use ($today) {
+        $q->where('date_on', $today);
+    }])->get();
+
+$areAllPresent = $eventParticipantsAttendance->every(function ($ep) {
+    // If NO attendance for today, treat as not present.
+    return $ep->attendances->count() > 0
+        && $ep->attendances->every(function ($a) {
+            return (bool) ($a->has_attended ?? $a->hasAttended);
+        });
+});
+
+
+      
         $eventArray = $event->toArray();
         $eventArray['logo'] = $event->logo();
 
@@ -558,6 +576,8 @@ public function update(Request $request, $eventId)
             })->values()->all();
         }
 
+        
+
         return Inertia::render("SpecificEvents", [
             "event" => $eventArray,
             "filters" => [
@@ -566,6 +586,7 @@ public function update(Request $request, $eventId)
             "eventParticipants" => $eventParticipants,
             "hasExam" => $hasExam,
             "exams" => $exams,
+            "areAllPresent" => $areAllPresent,
         ]);
     }
 }

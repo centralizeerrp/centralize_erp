@@ -52,6 +52,7 @@ import useParticipantActions from '@/hooks/utils/useParticiapantActions.utils';
 import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';
 import axios from 'axios';
+import toast from 'react-hot-toast';
 const MiniBadge = ({ children }: { children: React.ReactNode }) => (
     <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
         {children}
@@ -63,7 +64,10 @@ const SpecificEvents = ({
     eventParticipants,
     filters,
     hasExam,
+    areAllPresent,
 }: any) => {
+
+    console.log("areAllPresent:", areAllPresent);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
         useState<boolean>(false);
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
@@ -288,6 +292,38 @@ const SpecificEvents = ({
 
     console.log("event:", event);
 
+
+    const [validDays, setValidDays] = useState(false);
+
+
+const markEveryonePresentToday=(evntId: number) => {
+
+    axios.post(route('attendance.presentAllParticipantToday', { eventId: evntId }))
+    .then(response => {
+        toast.success('All participants marked as present for today!', {
+            position: 'top-right',
+        });
+       window.location.reload();
+    })
+    .catch(error => {
+        console.error('Error marking all participants as present:', error);
+    });
+}
+
+    const checkValidDays = () => {
+        const today = new Date();
+        const startDate = new Date(event.start_at);
+        const endDate = new Date(event.end_at);
+    
+        if (today >= startDate && today <= endDate) {
+            setValidDays(true);
+        } else {setValidDays(false);}
+    };
+
+    useEffect(() => {
+        checkValidDays();
+    }, [event]);
+
     return (
         <AppLayout>
             <Head title={event?.name ?? 'Event Details'} />
@@ -466,6 +502,7 @@ const SpecificEvents = ({
                                 <Download className="h-4 w-4" />
                                 Download XLSX
                             </Button>
+                            
 
                             {event.status !== 'Finished' && (
                                 <Button
@@ -480,6 +517,16 @@ const SpecificEvents = ({
                                     Add Participant
                                 </Button>
                             )}
+
+                            {validDays && event.status !== 'Finished' &&  (
+                                <Button className={`bg-green-500 w-full col-span-3 hover:bg-green-600 ${areAllPresent ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                onClick={() => markEveryonePresentToday(event.id)}
+                                >    
+                                    {areAllPresent ? 'All Participants Marked Present' : 'Mark All as Present Today' }
+                                </Button>
+                            )}
+
+                            
                         </div>
 
                         <Card className="overflow-hidden">

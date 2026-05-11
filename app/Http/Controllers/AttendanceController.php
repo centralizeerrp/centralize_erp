@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use App\Models\EventParticipant;
 
 class AttendanceController extends Controller
 {
@@ -49,24 +50,90 @@ class AttendanceController extends Controller
     }
 
 
-    public function update(Attendance $attendance, Request $request)
-    {
-        $fields = $request->validate([
-            'hasAttended' => 'required|boolean',
-            'hours_attended' => 'required|integer'
-        ]);
+  public function update(Attendance $attendance, Request $request)
+{
+    $fields = $request->validate([
+        'hasAttended' => 'required|boolean',
+        'hours_attended' => 'required|integer'
+    ]);
 
-        $oldHours = $attendance->hours_attended;
+    $oldHours = $attendance->hours_attended;
 
-        $attendance->fill($fields);
-        $attendance->eventParticipant->total_hours_attended;
-        if ($attendance->isDirty()) {
-            $attendance->save();
-            $difference = $attendance->hours_attended - $oldHours;
-            $attendance->eventParticipant
-                ->increment('total_hours_attended', $difference);
+    $attendance->fill($fields);
+
+    // Only update if attendance info actually changed
+    if ($attendance->isDirty()) {
+        $attendance->save();
+        $difference = $attendance->hours_attended - $oldHours;
+
+        if ($difference !== 0) {
+            $participant = $attendance->eventParticipant;
+            $newTotal = $participant->total_hours_attended + $difference;
+
+            // Ensure it never goes below zero
+            $participant->total_hours_attended = max(0, $newTotal);
+            $participant->save();
         }
+    }
+
+    return back();
+}
+public function presentAllParticipantToday($eventId)
+{
+    // Get the event or fail
+    $event = Event::findOrFail($eventId);
+
+    // Carbon date objects for start, end, today
+    $start = \Carbon\Carbon::parse($event->start_at)->startOfDay();
+    $end   = \Carbon\Carbon::parse($event->end_at)->endOfDay();
+    $today = \Carbon\Carbon::today();
+
+    // Only allow marking present if today is within range
+    if (!$today->between($start, $end)) {
+        return back()->with('error', 'Today is not within the event date range.');
+    }
+
+    $todayStr = $today->format('Y-m-d');
+    $participantIds = $event->eventParticipants->pluck('id');
+
+    // 1. Identify attendances that actually need updating
+    $attendancesToUpdate = Attendance::whereIn('event_participants_id', $participantIds)
+        ->where('date_on', $todayStr)
+        ->where(function($q){
+            $q->where('hasAttended', '!=', true)
+              ->orWhere('hours_attended', '!=', 8);
+        });
+
+    $affectedParticipantIds = $attendancesToUpdate->pluck('event_participants_id');
+
+    // 2. Update
+    $attendancesToUpdate->update([
+        'hasAttended' => true,
+        'hours_attended' => 8,
+    ]);
+
+    // 3. Increment totals, only for affected participants (optional if 1 attendance per participant per day)
+    if($affectedParticipantIds->count() > 0){
+        EventParticipant::whereIn('id', $affectedParticipantIds)
+            ->increment('total_hours_attended', 8);
+    }
+
+    return back()->with('success', 'All required participants marked present for today.');
+}    public function presentAll($attendanceCode)
+    {   
+        $eventParticipant= EventParticipant::where('attendance_code', $attendanceCode)->firstOrFail();
+        $event= Event::whereHas('eventParticipants', fn($q) => $q->where('id', $eventParticipant->id))->firstOrFail();
+        $totalhours= $event->required_hours;
+        $eventParticipant->update(['total_hours_attended' => $totalhours]);
+        $countDays= Attendance::where('event_participants_id', $eventParticipant->id)->count();
+        $hoursPerDay = $totalhours / $countDays;
+       Attendance::where('event_participants_id', $eventParticipant->id)
+    ->update([
+        'hasAttended' => true,
+        'hours_attended' => $hoursPerDay,
+    ]);
         return back();
+
     }
 
     public function show(Request $request, Event $event)
