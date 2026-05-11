@@ -235,7 +235,7 @@ export const ParticipantTable = ({
 
                                 <TableCell className="flex items-center gap-2">
                                   
-                                          <Button onClick={()=>{presentAllAttendance(item.attendance_code)}} variant="outline" disabled={event_status !== 'Finish'}>
+                                          <Button onClick={()=>{presentAllAttendance(item.attendance_code)}} variant="outline" disabled={event_status !== 'Finished'}>
                                                 <CalendarCheck2 />
                                             </Button>
                                      
