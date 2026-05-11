@@ -518,9 +518,11 @@ const markEveryonePresentToday=(evntId: number) => {
                                 </Button>
                             )}
 
-                            {validDays && event.status !== 'Finished' &&  (
+                            {validDays && event.status !== 'Finished' && eventParticipants?.data?.length > 0 &&  (
                                 <Button className={`bg-green-500 w-full col-span-3 hover:bg-green-600 ${areAllPresent ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 onClick={() => markEveryonePresentToday(event.id)}
+                                disabled={areAllPresent}
+
                                 >    
                                     {areAllPresent ? 'All Participants Marked Present' : 'Mark All as Present Today' }
                                 </Button>
