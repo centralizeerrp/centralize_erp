@@ -119,23 +119,29 @@ public function presentAllParticipantToday($eventId)
     }
 
     return back()->with('success', 'All required participants marked present for today.');
-}    public function presentAll($attendanceCode)
-    {   
-        $eventParticipant= EventParticipant::where('attendance_code', $attendanceCode)->firstOrFail();
-        $event= Event::whereHas('eventParticipants', fn($q) => $q->where('id', $eventParticipant->id))->firstOrFail();
-        $totalhours= $event->required_hours;
-        $eventParticipant->update(['total_hours_attended' => $totalhours]);
-        $countDays= Attendance::where('event_participants_id', $eventParticipant->id)->count();
-        $hoursPerDay = $totalhours / $countDays;
-       Attendance::where('event_participants_id', $eventParticipant->id)
-    ->update([
-        'hasAttended' => true,
-        'hours_attended' => $hoursPerDay,
-    ]);
-        return back();
+}   
 
-    }
+public function presentAll($attendanceCode)
+{   
+    $eventParticipant = EventParticipant::where('attendance_code', $attendanceCode)->firstOrFail();
+    $event = Event::whereHas('eventParticipants', fn($q) => $q->where('id', $eventParticipant->id))->firstOrFail();
+    $totalhours = $event->required_hours;
+    $eventParticipant->update(['total_hours_attended' => $totalhours]);
+    $hoursPerDay = 8;
 
+    Attendance::where('event_participants_id', $eventParticipant->id)
+        ->where(function($q) {
+            $q->where('hasAttended', false)
+              ->orWhereNull('hasAttended')
+              ->orWhere('hours_attended', 0)
+              ->orWhereNull('hours_attended');
+        })
+        ->update([
+            'hasAttended' => true,
+            'hours_attended' => $hoursPerDay,
+        ]);
+    return back();
+}
     public function show(Request $request, Event $event)
     {
 
