@@ -61,6 +61,7 @@ Route::patch("event/toggle/{event}", [EventController::class, "toggleRegistratio
 
 // Typical convention
 Route::post('/register', [UsersController::class, 'userRegister'])->name('register.form');
+Route::delete('/user', [UsersController::class, 'destroy'])->name('user.destroy');
 
 
 // Register
