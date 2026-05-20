@@ -72,6 +72,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
         setFormData({
             event: activity.event,
             email: activity.email,
+            start_time: activity.start_time,
+            end_time: activity.end_time,
             startDate: new Date(activity.startDate),
             endDate: new Date(activity.endDate),
             status: activity.status,
@@ -107,10 +109,19 @@ const CalendarOfActivities = ({ activitiess }: any) => {
     const [formData, setFormData] = useState({
         event: '',
         email: '',
+        start_time: '',
+        end_time: '',
         startDate: null,
         endDate: null,
         status: '',
     });
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
     const [showAddConfirm, setShowAddConfirm] = useState(false);
     const [searchTerms, setSearchTerms] = useState('');
     const [suggestions, setSuggestions] = useState([]);
@@ -266,6 +277,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 email: formData.email,
                 startDate: formatLocalDate(formData.startDate),
                 endDate: formatLocalDate(formData.endDate),
+                start_time: formData.start_time, //  Add this
+                end_time: formData.end_time,
                 status: formData.status,
                 participants: participantsList.map((p) => ({
                     name: p.name?.trim(),
@@ -292,6 +305,12 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                       email: data.activity.organizer_email,
                                       startDate: data.activity.start_date,
                                       endDate: data.activity.end_date,
+                                      start_time:
+                                          data.activity.start_time ||
+                                          formData.start_time,
+                                      end_time:
+                                          data.activity.end_time ||
+                                          formData.end_time,
                                       status: data.activity.status,
                                       participants:
                                           data.activity.participants ||
@@ -315,6 +334,9 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                         email: data.activity.organizer_email,
                         startDate: data.activity.start_date,
                         endDate: data.activity.end_date,
+                        start_time:
+                            data.activity.start_time || formData.start_time,
+                        end_time: data.activity.end_time || formData.end_time,
                         status: data.activity.status,
                         createdAt: data.activity.created_at
                             ? new Date(data.activity.created_at)
@@ -338,6 +360,9 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                 email: '',
                 startDate: null,
                 endDate: null,
+
+                start_time: '', // Clear field
+                end_time: '',
                 status: '',
             });
             setParticipantsList([]);
@@ -483,6 +508,8 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                             event: '',
                                             email: '',
                                             startDate: null,
+                                            start_time: '', // Reset here
+                                            end_time: '',
                                             endDate: null,
                                             status: '',
                                         });
@@ -588,6 +615,71 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                 )}
                                             </div>
 
+                                            {/* Time Inputs: Side-by-side grid */}
+                                            <div className="grid grid-cols-2 gap-4">
+                                                {/* Start Time */}
+                                                <div className="flex flex-col space-y-1.5">
+                                                    <Label
+                                                        htmlFor="start_time"
+                                                        className="text-sm font-medium"
+                                                    >
+                                                        Start Time
+                                                    </Label>
+                                                    <Input
+                                                        id="start_time"
+                                                        name="start_time"
+                                                        type="time"
+                                                        value={
+                                                            formData.start_time
+                                                        }
+                                                        onChange={
+                                                            handleInputChange
+                                                        }
+                                                        className={`w-full ${
+                                                            errors.start_time
+                                                                ? 'border-red-500 focus-visible:ring-red-500'
+                                                                : ''
+                                                        }`}
+                                                    />
+                                                    {errors.start_time && (
+                                                        <p className="mt-1 text-xs text-red-500">
+                                                            {errors.start_time}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                {/* End Time */}
+                                                <div className="flex flex-col space-y-1.5">
+                                                    <Label
+                                                        htmlFor="end_time"
+                                                        className="text-sm font-medium"
+                                                    >
+                                                        End Time
+                                                    </Label>
+                                                    <Input
+                                                        id="end_time"
+                                                        name="end_time"
+                                                        type="time"
+                                                        value={
+                                                            formData.end_time
+                                                        }
+                                                        onChange={
+                                                            handleInputChange
+                                                        }
+                                                        className={`w-full ${
+                                                            errors.end_time
+                                                                ? 'border-red-500 focus-visible:ring-red-500'
+                                                                : ''
+                                                        }`}
+                                                    />
+                                                    {errors.end_time && (
+                                                        <p className="mt-1 text-xs text-red-500">
+                                                            {errors.end_time}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="grid gap-2">
                                                     <label className="text-sm font-medium">
@@ -675,6 +767,7 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                         </p>
                                                     )}
                                                 </div>
+
                                                 <div className="grid gap-2">
                                                     <label className="text-sm font-medium">
                                                         End Date
@@ -989,8 +1082,12 @@ const CalendarOfActivities = ({ activitiess }: any) => {
                                                     setFormData({
                                                         event: '',
                                                         email: '',
+
                                                         startDate: '',
                                                         endDate: '',
+                                                        start_time: '',
+                                                        end_time: '',
+
                                                         status: '',
                                                     });
                                                     setErrors({

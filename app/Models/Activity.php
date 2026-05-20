@@ -9,8 +9,12 @@ class Activity extends Model
     protected $fillable = [
         'event_name',
         'organizer_email',
+        
         'start_date',
+        'start_time', 
+
         'end_date',
+        'end_time',
         'status',
         'google_event_id',
         "user_id"

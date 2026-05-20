@@ -25,6 +25,8 @@ class ActivitiesController extends Controller
             'id' => $activity->id,
             'event_name' => $activity->event_name,
             'organizer_email' => $activity->organizer_email,
+            'start_time' => $activity->start_time,
+            'end_time' => $activity->end_time,
             'start_date' => $activity->start_date,
             'end_date' => $activity->end_date,
             'status' => $activity->status,
@@ -58,9 +60,11 @@ public function searchUsers(Request $request)
 
 public function store(Request $request): \Illuminate\Http\JsonResponse
 {
-    $validated = $request->validate([
+   $validated = $request->validate([
         'event' => 'required|string|max:255',
         'email' => 'required|email|max:255',
+        'start_time' => 'nullable|date_format:H:i', 
+        'end_time' => 'nullable|date_format:H:i',
         'startDate' => 'required|date',
         'endDate' => 'required|date|after_or_equal:startDate',
         'status' => 'required|string|in:Sure,Not Sure,Cancelled',
@@ -75,10 +79,12 @@ public function store(Request $request): \Illuminate\Http\JsonResponse
         $activity = Activity::create([
             'event_name' => $validated['event'],
             'organizer_email' => $validated['email'],
+            'start_time' => $validated['start_time'] ?? null,
+            'end_time' => $validated['end_time'] ?? null,
             'start_date' => $validated['startDate'],
             'end_date' => $validated['endDate'],
             'status' => $validated['status'],
-            'user_id'         => auth()->id(),
+            'user_id' => auth()->id(),
         ]);
 
         foreach ($validated['participants'] as $p) {
@@ -98,10 +104,7 @@ public function store(Request $request): \Illuminate\Http\JsonResponse
     $calendar = $googleService->calendar();
     $calendarId = 'c_b6cdbe39e1e0c8a8ae12f63c5a0a83676770048dab630bf1ab25b8207bf2f672@group.calendar.google.com';
     
-$start = new \DateTime($validated['startDate']);
-$end = new \DateTime($validated['endDate']);
 
-$end->modify('+1 day');
 
    $staticEmails = ['healthpartners@wah.ph', 'wah.pilipinas@gmail.com'];
 
@@ -119,15 +122,35 @@ $attendees = collect($validated['participants'])->map(function($p) use ($validat
     return $emails;
 })->flatten(1)->unique('email')->values()->toArray(); // flatten and remove duplicates
 
-  $event = new \Google\Service\Calendar\Event([
-    'summary' => $validated['event'],
-    'description' => "Participants:\n" . $participantNames,
-    'start'       => ['date' => $start->format('Y-m-d')],
-    'end'         => ['date' => $end->format('Y-m-d')],
-    'attendees' => $attendees,
-    
-]);
+// 1. Declare the local timezone context explicitly
+$manilaTimezone = new \DateTimeZone('Asia/Manila');
 
+if (!empty($validated['start_time']) && !empty($validated['end_time'])) {
+    // 2. Pass the timezone instance as the second argument here
+    $start = new \DateTime($validated['startDate'] . ' ' . $validated['start_time'], $manilaTimezone);
+    $end = new \DateTime($validated['endDate'] . ' ' . $validated['end_time'], $manilaTimezone);
+
+    $event = new \Google\Service\Calendar\Event([
+        'summary' => $validated['event'],
+        'description' => "Participants:\n" . $participantNames,
+        // .format(RFC3339) will now output accurate timestamps ending in +08:00
+        'start' => ['dateTime' => $start->format(\DateTime::RFC3339), 'timeZone' => 'Asia/Manila'],
+        'end' => ['dateTime' => $end->format(\DateTime::RFC3339), 'timeZone' => 'Asia/Manila'],
+        'attendees' => $attendees,
+    ]);
+} else {
+    $start = new \DateTime($validated['startDate'], $manilaTimezone);
+    $end = new \DateTime($validated['endDate'], $manilaTimezone);
+    $end->modify('+1 day');
+
+    $event = new \Google\Service\Calendar\Event([
+        'summary' => $validated['event'],
+        'description' => "Participants:\n" . $participantNames,
+        'start' => ['date' => $start->format('Y-m-d')],
+        'end' => ['date' => $end->format('Y-m-d')],
+        'attendees' => $attendees,
+    ]);
+}
     $createdEvent = $calendar->events->insert($calendarId, $event, ['sendUpdates' => 'all']);
     
     $activity->google_event_id = $createdEvent->id;
@@ -170,9 +193,16 @@ $attendees = collect($validated['participants'])->map(function($p) use ($validat
     $targetRow = ($rowCount < 2) ? 2 : (floor($rowCount / 2) * 2) + 2;
 
     $range = "{$sheetName}!{$columnLetter}{$targetRow}";
+    
+    // Add the same time formatting logic you used in addToSheets
+    $timeText = 'No time specified';
+    if (!empty($validated['start_time']) && !empty($validated['end_time'])) {
+        $timeText = date('g:i A', strtotime($validated['start_time'])) . ' - ' . date('g:i A', strtotime($validated['end_time']));
+    }
+
     $values = [
         [$validated['event']],     
-        [$participantNames]         
+        ["Time: " . $timeText . "\n\n" . $participantNames]         
     ];
 
     $body = new \Google_Service_Sheets_ValueRange(['values' => $values]);
@@ -398,15 +428,21 @@ private function resetCellFormat($spreadsheetId, $colIndex, $rowIndex) {
 public function update(Request $request, $id)
 {
     $validated = $request->validate([
-        'event' => 'required|string|max:255',
-        'email' => 'required|email|max:255',
-        'startDate' => 'required|date',
-        'endDate' => 'required|date|after_or_equal:startDate',
-        'status' => 'required|string|in:Sure,Not Sure,Cancelled',
-        'participants' => 'required|array|min:1',
-        'participants.*.name' => 'required|string|max:255',
-        'participants.*.email' => 'required|string|email|max:255',
-    ]);
+    'event' => 'required|string|max:255',
+    'email' => 'required|email|max:255',
+
+    'start_time' => 'nullable|date_format:H:i',
+    'end_time' => 'nullable|date_format:H:i',
+
+    'startDate' => 'required|date',
+    'endDate' => 'required|date|after_or_equal:startDate',
+
+    'status' => 'required|string|in:Sure,Not Sure,Cancelled',
+
+    'participants' => 'required|array|min:1',
+    'participants.*.name' => 'required|string|max:255',
+    'participants.*.email' => 'required|string|email|max:255',
+]);
 
     DB::beginTransaction();
     try {
@@ -417,6 +453,8 @@ public function update(Request $request, $id)
         $activity->update([
             'event_name' => $validated['event'],
             'organizer_email' => $validated['email'],
+            'start_time' => $validated['start_time'] ?? null,
+'end_time' => $validated['end_time'] ?? null,
             'start_date' => $validated['startDate'],
             'end_date' => $validated['endDate'],
             'status' => $validated['status'],
@@ -446,16 +484,38 @@ public function update(Request $request, $id)
                 $event = $calendar->events->get($calendarId, $activity->google_event_id);
                 $event->setSummary($validated['event']);
                 $event->setDescription("Participants:\n" . $participantNames);
-                
-                $start = new \Google\Service\Calendar\EventDateTime();
-                $start->setDate($validated['startDate']);
-                $event->setStart($start);
-                
-                $endDate = new \DateTime($validated['endDate']);
-                $endDate->modify('+1 day');
-                $end = new \Google\Service\Calendar\EventDateTime();
-                $end->setDate($endDate->format('Y-m-d'));
-                $event->setEnd($end);
+                if (!empty($validated['start_time']) && !empty($validated['end_time'])) {
+
+    // TIMED EVENT
+    $start = new \Google\Service\Calendar\EventDateTime();
+    $start->setDateTime(
+        Carbon::parse($validated['startDate'] . ' ' . $validated['start_time'])
+            ->toRfc3339String()
+    );
+    $start->setTimeZone('Asia/Manila');
+
+    $end = new \Google\Service\Calendar\EventDateTime();
+    $end->setDateTime(
+        Carbon::parse($validated['endDate'] . ' ' . $validated['end_time'])
+            ->toRfc3339String()
+    );
+    $end->setTimeZone('Asia/Manila');
+
+} else {
+
+    // ALL DAY EVENT
+    $start = new \Google\Service\Calendar\EventDateTime();
+    $start->setDate($validated['startDate']);
+
+    $endDate = new \DateTime($validated['endDate']);
+    $endDate->modify('+1 day');
+
+    $end = new \Google\Service\Calendar\EventDateTime();
+    $end->setDate($endDate->format('Y-m-d'));
+}
+
+$event->setStart($start);
+$event->setEnd($end);
 
                 $calendar->events->update($calendarId, $activity->google_event_id, $event);
             } catch (\Exception $e) {
@@ -518,10 +578,18 @@ private function addToSheets($activity, $participants)
     $rowCount = count($existingRows);
     $targetRow = ($rowCount < 2) ? 2 : (floor($rowCount / 2) * 2) + 2;
 
-    $values = [
-        [$activity->event_name],
-        [$participantNames],
-    ];
+    $timeText = 'No time specified';
+
+if (!empty($activity->start_time) && !empty($activity->end_time)) {
+    $timeText = date('g:i A', strtotime($activity->start_time))
+        . ' - ' .
+        date('g:i A', strtotime($activity->end_time));
+}
+
+$values = [
+    [$activity->event_name],
+    ["Time: " . $timeText . "\n\n" . $participantNames],
+];
 
     $body = new \Google_Service_Sheets_ValueRange(['values' => $values]);
     $params = ['valueInputOption' => 'USER_ENTERED'];
