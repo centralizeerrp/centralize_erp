@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import axios from 'axios';
 import { router } from '@inertiajs/react';
 import { route } from 'ziggy-js';
 import toast from 'react-hot-toast';
@@ -15,6 +16,9 @@ type Props = {
   attemptId: number;
   examTitle?: string;
   isActive?: boolean;
+  participantId: number;
+  eventId: number;
+  examType?: 'pre' | 'post';
 };
 
 // Fisher–Yates shuffle (stable, unbiased)
@@ -27,17 +31,20 @@ const shuffle = <T,>(arr: T[]) => {
   return a;
 };
 
-const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
-  // 1) Normalize questions prop to array
+const PreEventExam = ({
+  questions,
+  attemptId,
+  examTitle,
+  participantId,
+  eventId,
+  examType = 'pre',
+}: Props) => {
   const normalizedQuestions = useMemo<Question[]>(() => {
     if (Array.isArray(questions)) return questions;
     if (!questions) return [];
     return Object.values(questions);
   }, [questions]);
 
-  // 2) Randomize ONCE per page load:
-  //    - randomize question order
-  //    - randomize choices order inside each question
   const questionsArray = useMemo<Question[]>(() => {
     const withShuffledChoices = normalizedQuestions.map((q) => ({
       ...q,
@@ -49,18 +56,70 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
 
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [alreadySubmitted, setAlreadySubmitted] = useState(false);
+  const [checkingSubmission, setCheckingSubmission] = useState(true);
+
+  const checkIfParticipantHasSubmitted = async () => {
+    const response = await axios.get(
+      route('examAttempts.checkIfParticipantHasAttempt', { eventId, participantId }),
+      { params: { examType } },
+    );
+
+    return !!response.data?.hasSubmitted;
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+
+    checkIfParticipantHasSubmitted()
+      .then((hasSubmitted) => {
+        if (!cancelled && hasSubmitted) {
+          setAlreadySubmitted(true);
+          toast.error('You have already submitted this exam.');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          toast.error('Unable to verify exam status.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setCheckingSubmission(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [eventId, participantId, examType]);
 
   const isComplete =
     questionsArray.length > 0 && questionsArray.every((q) => !!answers[q.id]);
 
-  const submitExam = () => {
+  const submitExam = async () => {
     if (!isComplete) {
       toast.error('Please answer all questions before submitting.');
       return;
     }
 
-    // IMPORTANT: use questionsArray here (shuffled order),
-    // but it doesn't matter because we submit by question_id.
+    if (alreadySubmitted) {
+      toast.error('You have already submitted this exam.');
+      return;
+    }
+
+    try {
+      const hasSubmitted = await checkIfParticipantHasSubmitted();
+      if (hasSubmitted) {
+        setAlreadySubmitted(true);
+        toast.error('You have already submitted this exam.');
+        return;
+      }
+    } catch {
+      toast.error('Unable to verify exam status. Please try again.');
+      return;
+    }
+
     const payloadAnswers = questionsArray.map((q) => ({
       question_id: q.id,
       selected_choice_id: answers[q.id],
@@ -73,12 +132,19 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
       { attempt_id: attemptId, answers: payloadAnswers },
       {
         onFinish: () => setSubmitting(false),
-        onError: (e: any) =>
-          toast.error(e?.attempt_id ?? e?.answers ?? 'Submit failed'),
+        onError: (e: any) => {
+          const message = e?.attempt_id ?? e?.answers ?? 'Submit failed';
+          if (String(message).toLowerCase().includes('already submitted')) {
+            setAlreadySubmitted(true);
+          }
+          toast.error(message);
+        },
         onSuccess: () => toast.success('Submitted!'),
       },
     );
   };
+
+  const formDisabled = alreadySubmitted || checkingSubmission || submitting;
 
   return (
     <div className="flex min-h-screen flex-col items-center pb-10">
@@ -91,6 +157,11 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
     <p className='md:w-[80%]'>Thank you for attending the WAHtermelon training session! This assessment is designed to gauge your current understanding of the key concepts, tools, and functionalities of the system that will be covered during the training.</p>
 
           </CardDescription>
+          {alreadySubmitted && (
+            <p className="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
+              You have already submitted this exam and cannot submit again.
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -114,6 +185,7 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
                   className='border-3 border-purple-600'
                     value={c.id.toString()}
                     id={`q_${q.id}_c_${c.id}`}
+                    disabled={formDisabled}
                   />
                   <Label htmlFor={`q_${q.id}_c_${c.id}`}>{c.choice_text}</Label>
                 </div>
@@ -126,9 +198,15 @@ const PreEventExam = ({ questions, attemptId, examTitle }: Props) => {
       <Button
         className="w-fit"
         onClick={submitExam}
-        disabled={!isComplete || submitting}
+        disabled={!isComplete || formDisabled}
       >
-        {submitting ? 'Submitting...' : 'SUBMIT'}
+        {checkingSubmission
+          ? 'Checking...'
+          : submitting
+            ? 'Submitting...'
+            : alreadySubmitted
+              ? 'Already Submitted'
+              : 'SUBMIT'}
       </Button>
     </div>
   );

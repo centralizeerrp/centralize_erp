@@ -97,6 +97,7 @@ class ExamAttemptController extends Controller
             }
 
             return Inertia::render('Exams/preEventExam', [
+                'participantId' => $participant->id,
                 'attemptId' => $attempt->id,
                 'questions' => $questions,
                 'examType' => $examType,
@@ -105,6 +106,22 @@ class ExamAttemptController extends Controller
                 'isActive' => $exam->isActive,
             ]);
         });
+    }
+
+    public function checkIfParticipantHasAttempt(Request $request, $eventId, $participantId)
+    {
+        $examType = $request->query('examType', 'pre');
+        abort_unless(in_array($examType, ['pre', 'post'], true), 404);
+
+        $hasSubmitted = ExamAttempt::query()
+            ->where('participant_id', $participantId)
+            ->whereNotNull('submitted_at')
+            ->whereHas('exam', function ($query) use ($eventId, $examType) {
+                $query->where('event_id', $eventId)->where('exam_type', $examType);
+            })
+            ->exists();
+
+        return response()->json(['hasSubmitted' => $hasSubmitted]);
     }
 
     /**

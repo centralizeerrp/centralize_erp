@@ -105,6 +105,9 @@ Route::post('/exam-results/{eventId}/{examType}/{isActive}', [ExamAttemptControl
 Route::post('event/exam/{eventId}/{examType}/verify-participant', [ExamAttemptController::class, 'startAttempt'])->name('exam.startAttempt');
 Route::post('/exam-attempts/submit', [ExamAttemptController::class, 'submit'])->name('examAttempts.submit');
 Route::get('/exam-attempts/{attemptId}/score', [ExamAttemptController::class, 'score'])->name('examAttempts.showScore');
+Route::get('/event/{eventId}/participant/{participantId}/has-attempt', [ExamAttemptController::class, 'checkIfParticipantHasAttempt'])->name('examAttempts.checkIfParticipantHasAttempt');
+
+
 //Exam admin
 Route::get('/exam-management/{bank}', [ExamManagementController::class, 'index'])->name('examManagement.index')->middleware('auth');
 Route::get('exam-management/{bank}', [ExamManagementController::class, 'index']);
