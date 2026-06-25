@@ -158,7 +158,9 @@ const RegisterClusterForms = ({
                                 placeholder="Dela Cruz"
                                 id="middle_initial"
                                 name="middle_initial"
-                                value={participantForm.data.middle_initial || ''}
+                                value={
+                                    participantForm.data.middle_initial || ''
+                                }
                                 onChange={(e) =>
                                     onChangeVal(
                                         'middle_initial',
@@ -178,7 +180,9 @@ const RegisterClusterForms = ({
                         <div className="flex flex-col md:col-span-1">
                             <Label htmlFor="suffix">Suffix</Label>
                             <Select
-                                value={participantForm.data.suffix ?? '__NONE__'}
+                                value={
+                                    participantForm.data.suffix ?? '__NONE__'
+                                }
                                 onValueChange={(value) =>
                                     onChangeVal(
                                         'suffix',
@@ -203,6 +207,27 @@ const RegisterClusterForms = ({
                                     ))}
                                 </SelectContent>
                             </Select>
+                        </div>
+
+                        <div className="flex flex-col">
+                            <Label htmlFor="extension_name">
+                                Extension Name
+                            </Label>
+                            <Input
+                                type="text"
+                                placeholder="M.D, Ph.D, R.N, etc."
+                                id="extension_name"
+                                name="extension_name"
+                                value={
+                                    participantForm.data.extension_name || ''
+                                }
+                                onChange={(e) =>
+                                    onChangeVal(
+                                        'extension_name',
+                                        e.target.value,
+                                    )
+                                }
+                            />
                         </div>
 
                         {/* Birthday input (age computed + submitted) */}
@@ -415,15 +440,21 @@ const RegisterClusterForms = ({
                                         inputMode="numeric"
                                         autoComplete="off"
                                         maxLength={7}
-                                          pattern="^[0-9]{7}$"
-                                        value={participantForm.data.prc_license || ''}
+                                        pattern="^[0-9]{7}$"
+                                        value={
+                                            participantForm.data.prc_license ||
+                                            ''
+                                        }
                                         onChange={(e) => {
                                             // Strict: keep digits only, clamp to 7
                                             const digitsOnly = e.target.value
                                                 .replace(/\D/g, '')
                                                 .slice(0, 7);
 
-                                            onChangeVal('prc_license', digitsOnly);
+                                            onChangeVal(
+                                                'prc_license',
+                                                digitsOnly,
+                                            );
                                         }}
                                     />
                                     {isPrcInvalid && (
@@ -443,7 +474,10 @@ const RegisterClusterForms = ({
                                         id="expiry_date"
                                         name="expiry_date"
                                         type="date"
-                                        value={participantForm.data.expiry_date || ''}
+                                        value={
+                                            participantForm.data.expiry_date ||
+                                            ''
+                                        }
                                         onChange={(e) =>
                                             onChangeVal(
                                                 'expiry_date',
@@ -517,7 +551,9 @@ const RegisterClusterForms = ({
                     size="lg"
                     disabled={isSubmitDisabled}
                     className={`mt-2 w-full transition-all ${
-                        isFormClusterFormComplete && !isMiddleNameInvalid && !isPrcInvalid
+                        isFormClusterFormComplete &&
+                        !isMiddleNameInvalid &&
+                        !isPrcInvalid
                             ? 'opacity-100 ring-2 ring-primary/30'
                             : 'cursor-not-allowed opacity-50'
                     }`}

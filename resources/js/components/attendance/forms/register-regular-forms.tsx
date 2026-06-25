@@ -19,7 +19,10 @@ import TermsAndConditions from '@/components/reusable/terms-and-conditions';
 import usePageHandler from '@/hooks/usePageHandler';
 import DataPrivacyModal from '@/components/reusable/data-privacy-modal';
 import useBirthdayAge from '@/hooks/useBirthdayAge';
-import { allowNameText, allowNumbersOnly } from '@/hooks/utils/textRestrictions';
+import {
+    allowNameText,
+    allowNumbersOnly,
+} from '@/hooks/utils/textRestrictions';
 import { Spinner } from '@/components/ui/spinner';
 
 type RegisterClusterForms = {
@@ -136,14 +139,16 @@ const RegisterRegularForms = ({
                     </div>
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="flex flex-col md:col-span-2 ">
+                        <div className="flex flex-col md:col-span-2">
                             <Label htmlFor="middle_initial">Middle Name</Label>
                             <Input
                                 type="text"
                                 placeholder="Dela Cruz"
                                 id="middle_initial"
                                 name="middle_initial"
-                                value={participantForm.data.middle_initial || ''}
+                                value={
+                                    participantForm.data.middle_initial || ''
+                                }
                                 onChange={(e) =>
                                     onChangeVal(
                                         'middle_initial',
@@ -154,7 +159,8 @@ const RegisterRegularForms = ({
                             />
                             {isMiddleNameInvalid && (
                                 <p className="mt-1 text-xs text-red-500">
-                                    Middle name must be empty or at least 2 letters.
+                                    Middle name must be empty or at least 2
+                                    letters.
                                 </p>
                             )}
                         </div>
@@ -163,7 +169,9 @@ const RegisterRegularForms = ({
                             <Label htmlFor="suffix">Suffix</Label>
                             <Select
                                 name="suffix"
-                                value={participantForm.data.suffix ?? '__NONE__'}
+                                value={
+                                    participantForm.data.suffix ?? '__NONE__'
+                                }
                                 onValueChange={(e) =>
                                     onChangeVal(
                                         'suffix',
@@ -176,12 +184,36 @@ const RegisterRegularForms = ({
                                 </SelectTrigger>
                                 <SelectContent>
                                     {newSuffix.map((item, index) => (
-                                        <SelectItem key={index} value={item.value}>
+                                        <SelectItem
+                                            key={index}
+                                            value={item.value}
+                                        >
                                             {item.label}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
+                        </div>
+
+                        <div className="flex flex-col">
+                            <Label htmlFor="extension_name">
+                                Extension Name
+                            </Label>
+                            <Input
+                                type="text"
+                                placeholder="M.D, Ph.D, R.N, etc."
+                                id="extension_name"
+                                name="extension_name"
+                                value={
+                                    participantForm.data.extension_name || ''
+                                }
+                                onChange={(e) =>
+                                    onChangeVal(
+                                        'extension_name',
+                                        e.target.value,
+                                    )
+                                }
+                            />
                         </div>
 
                         <div className="flex flex-col sm:col-span-2 lg:col-span-2">
@@ -214,7 +246,8 @@ const RegisterRegularForms = ({
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div className="flex flex-col">
                             <Label htmlFor="designation">
-                                Designation <span className="text-red-500">*</span>
+                                Designation{' '}
+                                <span className="text-red-500">*</span>
                             </Label>
                             <Select
                                 name="designation"
@@ -283,7 +316,9 @@ const RegisterRegularForms = ({
                     <div className="flex flex-col">
                         <Label htmlFor="email">Email</Label>
                         <Input
-                            onChange={(e) => onChangeVal('email', e.target.value)}
+                            onChange={(e) =>
+                                onChangeVal('email', e.target.value)
+                            }
                             type="email"
                             placeholder="loremipsum@gmail.com"
                             value={participantForm.data.email || ''}
@@ -296,7 +331,8 @@ const RegisterRegularForms = ({
 
                     <div className="flex flex-col">
                         <Label htmlFor="mobile_number">
-                            Mobile Number <span className="text-red-500">*</span>
+                            Mobile Number{' '}
+                            <span className="text-red-500">*</span>
                         </Label>
                         <Input
                             pattern="^(09|9)[0-9]{9}$"
@@ -333,7 +369,10 @@ const RegisterRegularForms = ({
                                         PRC License Number
                                     </FieldLabel>
                                     <Input
-                                        value={participantForm.data.prc_license || ''}
+                                        value={
+                                            participantForm.data.prc_license ||
+                                            ''
+                                        }
                                         id="prc_license"
                                         name="prc_license"
                                         inputMode="numeric"
@@ -367,7 +406,10 @@ const RegisterRegularForms = ({
                                         Expiry Date
                                     </FieldLabel>
                                     <Input
-                                        value={participantForm.data.expiry_date || ''}
+                                        value={
+                                            participantForm.data.expiry_date ||
+                                            ''
+                                        }
                                         type="date"
                                         id="expiry_date"
                                         name="expiry_date"
@@ -388,7 +430,11 @@ const RegisterRegularForms = ({
                     {type === 'Register' && (
                         <div>
                             <div className="mb-2 flex items-start gap-3">
-                                <Checkbox id="terms" required className="mt-1" />
+                                <Checkbox
+                                    id="terms"
+                                    required
+                                    className="mt-1"
+                                />
                                 <Label
                                     htmlFor="terms"
                                     className="cursor-pointer text-sm leading-relaxed"
@@ -406,7 +452,11 @@ const RegisterRegularForms = ({
                             </div>
 
                             <div className="flex items-start gap-3">
-                                <Checkbox id="privacy" required className="mt-1" />
+                                <Checkbox
+                                    id="privacy"
+                                    required
+                                    className="mt-1"
+                                />
                                 <Label
                                     htmlFor="privacy"
                                     className="cursor-pointer text-sm leading-relaxed"
@@ -455,7 +505,9 @@ const RegisterRegularForms = ({
                     size="lg"
                     disabled={isSubmitDisabled}
                     className={`w-full transition-all ${
-                        isFormRegularFormComplete && !isMiddleNameInvalid && !isPrcInvalid
+                        isFormRegularFormComplete &&
+                        !isMiddleNameInvalid &&
+                        !isPrcInvalid
                             ? 'opacity-100 ring-2 ring-primary/30'
                             : 'cursor-not-allowed opacity-50'
                     }`}
