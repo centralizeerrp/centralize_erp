@@ -66,8 +66,7 @@ const SpecificEvents = ({
     hasExam,
     areAllPresent,
 }: any) => {
-
-    console.log("areAllPresent:", areAllPresent);
+    console.log('areAllPresent:', areAllPresent);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
         useState<boolean>(false);
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
@@ -189,6 +188,7 @@ const SpecificEvents = ({
                 last_name: selectedParticipant.last_name || '',
                 middle_initial: selectedParticipant.middle_initial || '',
                 suffix: selectedParticipant.suffix || '',
+                extension_name: selectedParticipant.extension_name || '',
                 age: Number(selectedParticipant.age) || 0,
                 birthday: selectedParticipant.birthday || '',
                 designation: selectedParticipant.designation || '',
@@ -233,18 +233,17 @@ const SpecificEvents = ({
         });
     }, [event.id]);
 
-        const [facilitators, setFacilitators] = useState<any[]>([]);
-    
+    const [facilitators, setFacilitators] = useState<any[]>([]);
 
-      // Fetch facilitators on component mount
+    // Fetch facilitators on component mount
     useEffect(() => {
         const getFacilitators = async () => {
             try {
-                const response = await axios.get("/facilitators");
+                const response = await axios.get('/facilitators');
                 setFacilitators(response.data.facilitators);
             } catch (error) {
-                console.log("Error fetching facilitators.");
-                console.error("Error fetching facilitators:", error);
+                console.log('Error fetching facilitators.');
+                console.error('Error fetching facilitators:', error);
             }
         };
 
@@ -290,34 +289,41 @@ const SpecificEvents = ({
 
     const registrationUrl = `${window.location.origin}/user-register/${event.id}`;
 
-    console.log("event:", event);
-
+    console.log('event:', event);
 
     const [validDays, setValidDays] = useState(false);
 
-
-const markEveryonePresentToday=(evntId: number) => {
-
-    axios.post(route('attendance.presentAllParticipantToday', { eventId: evntId }))
-    .then(response => {
-        toast.success('All participants marked as present for today!', {
-            position: 'top-right',
-        });
-       window.location.reload();
-    })
-    .catch(error => {
-        console.error('Error marking all participants as present:', error);
-    });
-}
+    const markEveryonePresentToday = (evntId: number) => {
+        axios
+            .post(
+                route('attendance.presentAllParticipantToday', {
+                    eventId: evntId,
+                }),
+            )
+            .then((response) => {
+                toast.success('All participants marked as present for today!', {
+                    position: 'top-right',
+                });
+                window.location.reload();
+            })
+            .catch((error) => {
+                console.error(
+                    'Error marking all participants as present:',
+                    error,
+                );
+            });
+    };
 
     const checkValidDays = () => {
         const today = new Date();
         const startDate = new Date(event.start_at);
         const endDate = new Date(event.end_at);
-    
+
         if (today >= startDate && today <= endDate) {
             setValidDays(true);
-        } else {setValidDays(false);}
+        } else {
+            setValidDays(false);
+        }
     };
 
     useEffect(() => {
@@ -502,7 +508,6 @@ const markEveryonePresentToday=(evntId: number) => {
                                 <Download className="h-4 w-4" />
                                 Download XLSX
                             </Button>
-                            
 
                             {event.status !== 'Finished' && (
                                 <Button
@@ -518,17 +523,21 @@ const markEveryonePresentToday=(evntId: number) => {
                                 </Button>
                             )}
 
-                            {validDays && event.status !== 'Finished' && eventParticipants?.data?.length > 0 &&  (
-                                <Button className={`bg-green-500 w-full col-span-3 hover:bg-green-600 ${areAllPresent ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                onClick={() => markEveryonePresentToday(event.id)}
-                                disabled={areAllPresent}
-
-                                >    
-                                    {areAllPresent ? 'All Participants Marked Present' : 'Mark All as Present Today' }
-                                </Button>
-                            )}
-
-                            
+                            {validDays &&
+                                event.status !== 'Finished' &&
+                                eventParticipants?.data?.length > 0 && (
+                                    <Button
+                                        className={`col-span-3 w-full bg-green-500 hover:bg-green-600 ${areAllPresent ? 'cursor-not-allowed opacity-50' : ''}`}
+                                        onClick={() =>
+                                            markEveryonePresentToday(event.id)
+                                        }
+                                        disabled={areAllPresent}
+                                    >
+                                        {areAllPresent
+                                            ? 'All Participants Marked Present'
+                                            : 'Mark All as Present Today'}
+                                    </Button>
+                                )}
                         </div>
 
                         <Card className="overflow-hidden">

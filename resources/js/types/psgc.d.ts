@@ -39,6 +39,7 @@ type ParticipantType = {
     last_name: string;
     middle_initial: string;
     suffix: string | null;
+    extension_name: string | null;
 
     // NEW: store birthday, compute age from it (age still submitted)
     birthday: string; // YYYY-MM-DD

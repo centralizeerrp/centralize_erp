@@ -148,14 +148,18 @@ const Certificates = ({ events, filters }: Props) => {
     const [cpdValues, setCpdValues] = useState<Record<number, string>>({});
 
     // --- INDIVIDUAL PARTICIPANT ACCRED CODE (NEW) ---
-    const [accredValues, setAccredValues] = useState<Record<number, string>>({});
+    const [accredValues, setAccredValues] = useState<Record<number, string>>(
+        {},
+    );
 
     const [designation, setDesignation] = useState<string[]>([]);
     const [designationSort, setDesignationSort] = useState('all');
 
     // Bulk-accreditation application state
-    const [designationBasedAccredEnabled, setDesignationBasedAccredEnabled] = useState(false);
-    const [designationBasedAccredValue, setDesignationBasedAccredValue] = useState('');
+    const [designationBasedAccredEnabled, setDesignationBasedAccredEnabled] =
+        useState(false);
+    const [designationBasedAccredValue, setDesignationBasedAccredValue] =
+        useState('');
 
     // Search (participants)
     const [searchTerm, setSearchTerm] = useState('');
@@ -249,11 +253,7 @@ const Certificates = ({ events, filters }: Props) => {
             return;
         }
 
-        setSelectedModules(
-            allSelected
-                ? []
-                : [...EHR_OPTIONS],
-        );
+        setSelectedModules(allSelected ? [] : [...EHR_OPTIONS]);
     };
 
     const getTopicsForCertificate = () => {
@@ -273,7 +273,10 @@ const Certificates = ({ events, filters }: Props) => {
     };
 
     // ---- NEW: Bulk set accred code function ----
-    const bulkSetAccredForParticipants = (participants: any[], value: string) => {
+    const bulkSetAccredForParticipants = (
+        participants: any[],
+        value: string,
+    ) => {
         setAccredValues((prev) => {
             const next = { ...prev };
             for (const p of participants) {
@@ -363,8 +366,13 @@ const Certificates = ({ events, filters }: Props) => {
             return;
         }
         // Require accred code for CPD
-        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length < 17)) {
-            toast.error('Valid 17-character or more MDW Accred code required for this participant.');
+        if (
+            participant.cpd == 1 &&
+            (!accredValForUser || accredValForUser.length < 17)
+        ) {
+            toast.error(
+                'Valid 17-character or more MDW Accred code required for this participant.',
+            );
             return;
         }
 
@@ -372,7 +380,7 @@ const Certificates = ({ events, filters }: Props) => {
         const topicsParam = encodeURIComponent(JSON.stringify(topicsSource));
 
         const isWahForUser = !!includeWAHSignatories[participant.id];
-        console.log("eventInfo:", eventInfo);
+        console.log('eventInfo:', eventInfo);
         window.open(
             `/certificates/${participant.id}/${eventInfo.id}?cpd=${isCPD}&cpd_code=${cpdValForUser}&index=${index}&topics=${topicsParam}&accred_code=${encodeURIComponent(accredValForUser)}${isWahForUser ? '&include_wah_signatories=true' : ''}`,
             '_blank',
@@ -397,8 +405,13 @@ const Certificates = ({ events, filters }: Props) => {
         }
 
         // Require accred code for CPD
-        if (participant.cpd == 1 && (!accredValForUser || accredValForUser.length < 17)) {
-            toast.error('Valid 17-character or more MDW Accred code required for this participant.');
+        if (
+            participant.cpd == 1 &&
+            (!accredValForUser || accredValForUser.length < 17)
+        ) {
+            toast.error(
+                'Valid 17-character or more MDW Accred code required for this participant.',
+            );
             return;
         }
 
@@ -435,7 +448,7 @@ const Certificates = ({ events, filters }: Props) => {
                 eventData?.type === 'Cluster'
                     ? participant?.cluster_logo_base64
                     : eventData?.logoBase64;
-            
+
             const doc = (
                 <MedTechCertPdfDocument
                     data={participant}
@@ -496,7 +509,10 @@ const Certificates = ({ events, filters }: Props) => {
         }
     };
 
-    const handleDownloadCertificate = async (participant: any, index: number) => {
+    const handleDownloadCertificate = async (
+        participant: any,
+        index: number,
+    ) => {
         const cpdValForUser = cpdValues[participant.id] || '0';
         const accredValForUser = accredValues[participant.id] || '';
 
@@ -517,7 +533,9 @@ const Certificates = ({ events, filters }: Props) => {
             participant.cpd == 1 &&
             (!accredValForUser || accredValForUser.length < 17)
         ) {
-            toast.error('Valid 17-character or more MDW Accred code required for this participant.');
+            toast.error(
+                'Valid 17-character or more MDW Accred code required for this participant.',
+            );
             return;
         }
 
@@ -554,7 +572,7 @@ const Certificates = ({ events, filters }: Props) => {
                 eventData?.type === 'Cluster'
                     ? participant?.cluster_logo_base64
                     : eventData?.logoBase64;
-      
+
             const doc = (
                 <MedTechCertPdfDocument
                     data={participant}
@@ -672,58 +690,120 @@ const Certificates = ({ events, filters }: Props) => {
                 <DialogContent className="flex h-[95%] min-w-[85%] flex-col overflow-hidden">
                     <DialogHeader className="border-b pb-4">
                         <DialogTitle className="text-xl font-black text-foreground">
-                            <span className="text-primary">{eventInfo.name}</span>
+                            <span className="text-primary">
+                                {eventInfo.name}
+                            </span>
                         </DialogTitle>
                         <DialogDescription>
-                            Configure certificate details and select participants.
+                            Configure certificate details and select
+                            participants.
                         </DialogDescription>
 
                         <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 text-left">
                             {/* --- COLUMN 1: CPD/Bulk controls and Topics --- */}
                             <div className="space-y-4">
-
                                 {/* ----------- CPD and Accred bulk controls ---------------- */}
 
                                 {eventInfo.doesHaveCPD ? (
-                                    <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
-                                        <Label className="block text-[13px] font-bold uppercase mb-2 text-primary">CPD / BULK Settings</Label>
+                                    <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
+                                        <Label className="mb-2 block text-[13px] font-bold text-primary uppercase">
+                                            CPD / BULK Settings
+                                        </Label>
 
                                         {/* Bulk Accred Code */}
                                         {designationSort !== 'all' && (
                                             <div className="flex flex-col gap-2">
                                                 <div className="flex items-center gap-2 pb-1">
-                                                    <Label className="text-muted-foreground" htmlFor="designationBasedAccredToggle">
-                                                        Designation Based Accred. Code
+                                                    <Label
+                                                        className="text-muted-foreground"
+                                                        htmlFor="designationBasedAccredToggle"
+                                                    >
+                                                        Designation Based
+                                                        Accred. Code
                                                     </Label>
                                                     <Switch
                                                         id="designationBasedAccredToggle"
-                                                        checked={designationBasedAccredEnabled}
-                                                        onCheckedChange={setDesignationBasedAccredEnabled}
-                                                        className="data-[state=checked]:bg-[#017d62] cursor:pointer border-2 border-gray-400"
+                                                        checked={
+                                                            designationBasedAccredEnabled
+                                                        }
+                                                        onCheckedChange={
+                                                            setDesignationBasedAccredEnabled
+                                                        }
+                                                        className="cursor:pointer border-2 border-gray-400 data-[state=checked]:bg-[#017d62]"
                                                     />
                                                 </div>
-                                                <div className={`${designationBasedAccredEnabled ? 'flex items-center gap-2 h-[2rem]' : 'h-0'} transition-all transition-duration-300 overflow-hidden`}>
-                                                    <Label className="text-muted-foreground" htmlFor="groupAccred">Value:</Label>
+                                                <div
+                                                    className={`${designationBasedAccredEnabled ? 'flex h-[2rem] items-center gap-2' : 'h-0'} transition-duration-300 overflow-hidden transition-all`}
+                                                >
+                                                    <Label
+                                                        className="text-muted-foreground"
+                                                        htmlFor="groupAccred"
+                                                    >
+                                                        Value:
+                                                    </Label>
                                                     <input
                                                         type="text"
                                                         id="groupAccred"
-                                                        value={designationBasedAccredValue}
-                                                        onChange={e => {
-                                                            const input = e.target.value.replace(/^MDW-/, '');
-                                                            const digits = input.replace(/\D/g, '');
+                                                        maxLength={25}
+                                                        value={
+                                                            designationBasedAccredValue
+                                                        }
+                                                        onChange={(e) => {
+                                                            const input =
+                                                                e.target.value.replace(
+                                                                    /^MDW-/,
+                                                                    '',
+                                                                );
+                                                            const digits =
+                                                                input.replace(
+                                                                    /\D/g,
+                                                                    '',
+                                                                );
 
                                                             let pattern = '';
-                                                            if (digits.length > 0) {
-                                                                pattern += digits.substring(0, 4);
-                                                                if (digits.length > 4) pattern += '-' + digits.substring(4, 7);
-                                                                if (digits.length > 7) pattern += '-' + digits.substring(7, 11);
+                                                            if (
+                                                                digits.length >
+                                                                0
+                                                            ) {
+                                                                // First 4 digits
+                                                                pattern +=
+                                                                    digits.substring(
+                                                                        0,
+                                                                        4,
+                                                                    );
+                                                                // Next 3 digits if available
+                                                                if (
+                                                                    digits.length >
+                                                                    4
+                                                                )
+                                                                    pattern +=
+                                                                        '-' +
+                                                                        digits.substring(
+                                                                            4,
+                                                                            7,
+                                                                        );
+                                                                // Remaining digits (at least 4, can be longer)
+                                                                if (
+                                                                    digits.length >
+                                                                    7
+                                                                )
+                                                                    pattern +=
+                                                                        '-' +
+                                                                        digits.substring(
+                                                                            7,
+                                                                        );
                                                             }
-                                                            setDesignationBasedAccredValue(pattern ? `MDW-${pattern}` : '');
+                                                            setDesignationBasedAccredValue(
+                                                                pattern
+                                                                    ? `MDW-${pattern}`
+                                                                    : '',
+                                                            );
                                                         }}
                                                         placeholder="MDW-XXXX-XXX-XXXX"
-                                                        disabled={!designationBasedAccredEnabled}
-                                                        className="h-8 w-48 rounded-md border border-input bg-background px-2 text-xs text-foreground font-mono"
-                                                        maxLength={17}
+                                                        disabled={
+                                                            !designationBasedAccredEnabled
+                                                        }
+                                                        className="h-8 w-48 rounded-md border border-input bg-background px-2 font-mono text-xs text-foreground"
                                                     />
                                                     <Button
                                                         type="button"
@@ -731,8 +811,10 @@ const Certificates = ({ events, filters }: Props) => {
                                                         size="sm"
                                                         disabled={
                                                             !designationBasedAccredEnabled ||
-                                                            designationSort === 'all' ||
-                                                            designationBasedAccredValue === ''
+                                                            designationSort ===
+                                                                'all' ||
+                                                            designationBasedAccredValue ===
+                                                                ''
                                                         }
                                                         onClick={() =>
                                                             bulkSetAccredForParticipants(
@@ -745,7 +827,11 @@ const Certificates = ({ events, filters }: Props) => {
                                                     </Button>
                                                 </div>
                                                 <p className="text-[11px] text-muted-foreground">
-                                                    Applies to filtered participants (current designation). You can still edit each participant afterwards.
+                                                    Applies to filtered
+                                                    participants (current
+                                                    designation). You can still
+                                                    edit each participant
+                                                    afterwards.
                                                 </p>
                                             </div>
                                         )}
@@ -754,27 +840,48 @@ const Certificates = ({ events, filters }: Props) => {
                                         {designationSort !== 'all' && (
                                             <div className="flex flex-col gap-2">
                                                 <div className="flex items-center gap-2">
-                                                    <Label className="text-muted-foreground" htmlFor="designationBasedCpdToggle">
+                                                    <Label
+                                                        className="text-muted-foreground"
+                                                        htmlFor="designationBasedCpdToggle"
+                                                    >
                                                         Designation Based CPD
                                                     </Label>
                                                     <Switch
                                                         id="designationBasedCpdToggle"
-                                                        checked={designationBasedCpdEnabled}
-                                                        onCheckedChange={setDesignationBasedCpdEnabled}
+                                                        checked={
+                                                            designationBasedCpdEnabled
+                                                        }
+                                                        onCheckedChange={
+                                                            setDesignationBasedCpdEnabled
+                                                        }
                                                         disabled={!isCPD}
-                                                        className="data-[state=checked]:bg-[#46017d] cursor:pointer border-2 border-gray-400"
+                                                        className="cursor:pointer border-2 border-gray-400 data-[state=checked]:bg-[#46017d]"
                                                     />
                                                 </div>
-                                                <div className={`${designationBasedCpdEnabled ? 'flex items-center gap-2 h-[2rem]' : 'h-0'} transition-all transition-duration-300 overflow-hidden`}>
-                                                    <Label className="text-muted-foreground" htmlFor="groupCpd">Value:</Label>
+                                                <div
+                                                    className={`${designationBasedCpdEnabled ? 'flex h-[2rem] items-center gap-2' : 'h-0'} transition-duration-300 overflow-hidden transition-all`}
+                                                >
+                                                    <Label
+                                                        className="text-muted-foreground"
+                                                        htmlFor="groupCpd"
+                                                    >
+                                                        Value:
+                                                    </Label>
                                                     <input
                                                         type="text"
                                                         id="groupCpd"
-                                                        value={designationBasedCpdValue}
-                                                        onChange={(e) =>
-                                                            setDesignationBasedCpdValue(e.target.value)
+                                                        value={
+                                                            designationBasedCpdValue
                                                         }
-                                                        disabled={!isCPD || !designationBasedCpdEnabled}
+                                                        onChange={(e) =>
+                                                            setDesignationBasedCpdValue(
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            !isCPD ||
+                                                            !designationBasedCpdEnabled
+                                                        }
                                                         className="h-8 w-24 rounded-md border border-input bg-background px-2 text-xs text-foreground"
                                                         placeholder="CPD Code"
                                                     />
@@ -785,8 +892,10 @@ const Certificates = ({ events, filters }: Props) => {
                                                         disabled={
                                                             !isCPD ||
                                                             !designationBasedCpdEnabled ||
-                                                            designationSort === 'all' ||
-                                                            designationBasedCpdValue === ''
+                                                            designationSort ===
+                                                                'all' ||
+                                                            designationBasedCpdValue ===
+                                                                ''
                                                         }
                                                         onClick={() =>
                                                             bulkSetCpdForParticipants(
@@ -799,25 +908,35 @@ const Certificates = ({ events, filters }: Props) => {
                                                     </Button>
                                                 </div>
                                                 <p className="text-[11px] text-muted-foreground">
-                                                    Applies to filtered participants (current designation). You can still edit each participant afterwards.
+                                                    Applies to filtered
+                                                    participants (current
+                                                    designation). You can still
+                                                    edit each participant
+                                                    afterwards.
                                                 </p>
                                             </div>
                                         )}
                                     </div>
                                 ) : (
                                     <>
-                                        <p className='text-red-500'>No CPD options available.</p>
+                                        <p className="text-red-500">
+                                            No CPD options available.
+                                        </p>
                                     </>
                                 )}
 
                                 {/* --------- TOPICS SELECTION --------------- */}
-                                <div className="rounded-lg border bg-muted/30 p-4 mt-2">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <Label className="block text-[13px] font-bold uppercase text-primary">
+                                <div className="mt-2 rounded-lg border bg-muted/30 p-4">
+                                    <div className="mb-2 flex items-center justify-between">
+                                        <Label className="block text-[13px] font-bold text-primary uppercase">
                                             Topics Selection
                                         </Label>
                                         <Badge
-                                            variant={topicsLimitReached ? "destructive" : "secondary"}
+                                            variant={
+                                                topicsLimitReached
+                                                    ? 'destructive'
+                                                    : 'secondary'
+                                            }
                                             className="text-xs font-bold"
                                         >
                                             {currentTopicsCount}/{MAX_TOPICS}
@@ -829,10 +948,15 @@ const Certificates = ({ events, filters }: Props) => {
                                             type="button"
                                             variant="outline"
                                             className="h-10 w-full justify-between overflow-hidden border-2 text-xs"
-                                            onClick={() => setDropdownShown(!isDropdownShown)}
+                                            onClick={() =>
+                                                setDropdownShown(
+                                                    !isDropdownShown,
+                                                )
+                                            }
                                         >
                                             <span className="truncate font-bold">
-                                                {currentTopicsCount} Topics Selected
+                                                {currentTopicsCount} Topics
+                                                Selected
                                             </span>
                                             <span>
                                                 {isDropdownShown ? '▲' : '▼'}
@@ -842,17 +966,32 @@ const Certificates = ({ events, filters }: Props) => {
                                         <AnimatePresence>
                                             {isDropdownShown && (
                                                 <motion.div
-                                                    initial={{ opacity: 0, y: -5 }}
-                                                    animate={{ opacity: 1, y: 0 }}
+                                                    initial={{
+                                                        opacity: 0,
+                                                        y: -5,
+                                                    }}
+                                                    animate={{
+                                                        opacity: 1,
+                                                        y: 0,
+                                                    }}
                                                     exit={{ opacity: 0, y: -5 }}
                                                     className="absolute right-0 left-0 z-[100] mt-1 rounded-md border-2 bg-popover text-popover-foreground shadow-2xl"
                                                 >
                                                     <div className="sticky top-0 flex items-center space-x-2 border-b border-border bg-muted p-2">
                                                         <Checkbox
                                                             id="all"
-                                                            checked={selectedModules.length === EHR_OPTIONS.length}
-                                                            onCheckedChange={toggleSelectAll}
-                                                            disabled={topicsLimitReached && selectedModules.length !== EHR_OPTIONS.length}
+                                                            checked={
+                                                                selectedModules.length ===
+                                                                EHR_OPTIONS.length
+                                                            }
+                                                            onCheckedChange={
+                                                                toggleSelectAll
+                                                            }
+                                                            disabled={
+                                                                topicsLimitReached &&
+                                                                selectedModules.length !==
+                                                                    EHR_OPTIONS.length
+                                                            }
                                                         />
                                                         <label
                                                             htmlFor="all"
@@ -862,66 +1001,107 @@ const Certificates = ({ events, filters }: Props) => {
                                                         </label>
                                                     </div>
                                                     <div className="max-h-56 overflow-y-auto p-1">
-                                                        {EHR_OPTIONS.map((opt) => (
-                                                            <div
-                                                                key={opt}
-                                                                className="group flex items-center space-x-2 rounded p-2 transition-colors hover:bg-accent"
-                                                            >
-                                                                <Checkbox
-                                                                    id={opt}
-                                                                    checked={selectedModules.includes(opt)}
-                                                                    onCheckedChange={() => toggleModule(opt)}
-                                                                    disabled={topicsLimitReached && !selectedModules.includes(opt)}
-                                                                />
-                                                                <label
-                                                                    htmlFor={opt}
-                                                                    className="flex-1 cursor-pointer text-[11px] leading-tight group-hover:text-primary"
+                                                        {EHR_OPTIONS.map(
+                                                            (opt) => (
+                                                                <div
+                                                                    key={opt}
+                                                                    className="group flex items-center space-x-2 rounded p-2 transition-colors hover:bg-accent"
                                                                 >
-                                                                    {opt}
-                                                                </label>
-                                                            </div>
-                                                        ))}
+                                                                    <Checkbox
+                                                                        id={opt}
+                                                                        checked={selectedModules.includes(
+                                                                            opt,
+                                                                        )}
+                                                                        onCheckedChange={() =>
+                                                                            toggleModule(
+                                                                                opt,
+                                                                            )
+                                                                        }
+                                                                        disabled={
+                                                                            topicsLimitReached &&
+                                                                            !selectedModules.includes(
+                                                                                opt,
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                    <label
+                                                                        htmlFor={
+                                                                            opt
+                                                                        }
+                                                                        className="flex-1 cursor-pointer text-[11px] leading-tight group-hover:text-primary"
+                                                                    >
+                                                                        {opt}
+                                                                    </label>
+                                                                </div>
+                                                            ),
+                                                        )}
                                                     </div>
                                                 </motion.div>
                                             )}
                                         </AnimatePresence>
                                     </div>
 
-                                    <div className="max-h-[140px] space-y-2 overflow-y-auto rounded-md border border-dashed border-border bg-muted/40 p-2 mt-2">
+                                    <div className="mt-2 max-h-[140px] space-y-2 overflow-y-auto rounded-md border border-dashed border-border bg-muted/40 p-2">
                                         {customTopics.map((topic, index) => (
-                                            <div key={index} className="flex items-center gap-1">
+                                            <div
+                                                key={index}
+                                                className="flex items-center gap-1"
+                                            >
                                                 <Input
                                                     placeholder="Enter additional topic..."
                                                     value={topic}
                                                     className="h-8 bg-background text-xs"
                                                     onChange={(e) =>
-                                                        updateTopic(index, e.target.value)
+                                                        updateTopic(
+                                                            index,
+                                                            e.target.value,
+                                                        )
                                                     }
-                                                    disabled={topicsLimitReached && !topic}
+                                                    disabled={
+                                                        topicsLimitReached &&
+                                                        !topic
+                                                    }
                                                 />
                                                 <div className="flex">
-                                                    {customTopics.length > 1 && (
+                                                    {customTopics.length >
+                                                        1 && (
                                                         <Button
                                                             type="button"
                                                             variant="ghost"
                                                             size="icon"
                                                             className="h-8 w-8 text-destructive hover:text-destructive"
-                                                            onClick={() => removeTopic(index)}
+                                                            onClick={() =>
+                                                                removeTopic(
+                                                                    index,
+                                                                )
+                                                            }
                                                         >
-                                                            <span className="text-lg">−</span>
+                                                            <span className="text-lg">
+                                                                −
+                                                            </span>
                                                         </Button>
                                                     )}
-                                                    {index === customTopics.length - 1 && (
+                                                    {index ===
+                                                        customTopics.length -
+                                                            1 && (
                                                         <Button
                                                             type="button"
                                                             variant="ghost"
                                                             size="icon"
                                                             className="h-8 w-8 text-primary hover:text-primary"
                                                             onClick={addTopic}
-                                                            disabled={topicsLimitReached}
-                                                            title={topicsLimitReached ? `Maximum ${MAX_TOPICS} topics reached` : 'Add topic'}
+                                                            disabled={
+                                                                topicsLimitReached
+                                                            }
+                                                            title={
+                                                                topicsLimitReached
+                                                                    ? `Maximum ${MAX_TOPICS} topics reached`
+                                                                    : 'Add topic'
+                                                            }
                                                         >
-                                                            <span className="text-lg">+</span>
+                                                            <span className="text-lg">
+                                                                +
+                                                            </span>
                                                         </Button>
                                                     )}
                                                 </div>
@@ -930,8 +1110,9 @@ const Certificates = ({ events, filters }: Props) => {
                                     </div>
 
                                     {topicsLimitReached && (
-                                        <p className="text-[11px] text-destructive font-semibold mt-2">
-                                            ⚠️ Maximum {MAX_TOPICS} topics reached. Remove some to add more.
+                                        <p className="mt-2 text-[11px] font-semibold text-destructive">
+                                            ⚠️ Maximum {MAX_TOPICS} topics
+                                            reached. Remove some to add more.
                                         </p>
                                     )}
                                 </div>
@@ -949,7 +1130,9 @@ const Certificates = ({ events, filters }: Props) => {
                                     {eventInfo.type === 'Cluster' ? (
                                         <Select
                                             value={clusteSort}
-                                            onValueChange={(value) => setClusteSort(value)}
+                                            onValueChange={(value) =>
+                                                setClusteSort(value)
+                                            }
                                         >
                                             <SelectTrigger className="h-10 w-full">
                                                 <SelectValue placeholder="All Clusters" />
@@ -958,14 +1141,18 @@ const Certificates = ({ events, filters }: Props) => {
                                                 <SelectItem value="all">
                                                     All Clusters
                                                 </SelectItem>
-                                                {eventInfo.clusters.map((cluster: any) => (
-                                                    <SelectItem
-                                                        key={cluster.id}
-                                                        value={cluster.id.toString()}
-                                                    >
-                                                        {cluster.cluster_name}
-                                                    </SelectItem>
-                                                ))}
+                                                {eventInfo.clusters.map(
+                                                    (cluster: any) => (
+                                                        <SelectItem
+                                                            key={cluster.id}
+                                                            value={cluster.id.toString()}
+                                                        >
+                                                            {
+                                                                cluster.cluster_name
+                                                            }
+                                                        </SelectItem>
+                                                    ),
+                                                )}
                                             </SelectContent>
                                         </Select>
                                     ) : (
@@ -985,15 +1172,19 @@ const Certificates = ({ events, filters }: Props) => {
                                             <SelectValue placeholder="All Designations" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">All Designations</SelectItem>
-                                            {uniqueDesignations.map((item: any) => (
-                                                <SelectItem
-                                                    key={item}
-                                                    value={item}
-                                                >
-                                                    {item}
-                                                </SelectItem>
-                                            ))}
+                                            <SelectItem value="all">
+                                                All Designations
+                                            </SelectItem>
+                                            {uniqueDesignations.map(
+                                                (item: any) => (
+                                                    <SelectItem
+                                                        key={item}
+                                                        value={item}
+                                                    >
+                                                        {item}
+                                                    </SelectItem>
+                                                ),
+                                            )}
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -1005,7 +1196,9 @@ const Certificates = ({ events, filters }: Props) => {
                                     </Label>
                                     <Input
                                         value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        onChange={(e) =>
+                                            setSearchTerm(e.target.value)
+                                        }
                                         placeholder="Type first name or last name..."
                                         className="h-10"
                                     />
@@ -1055,95 +1248,183 @@ const Certificates = ({ events, filters }: Props) => {
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredParticipants.length > 0 ? (
-                                    filteredParticipants.map((participant: any) => {
-                                        const originalIndex = participantIdToOriginalIndex[participant.id] ?? 0;
-                                        return (
-                                            <TableRow
-                                                key={participant.id}
-                                                className="border-b transition-colors last:border-0 hover:bg-accent/40"
-                                            >
-                                                <TableCell className="font-mono text-[10px] text-muted-foreground">
-                                                    {participant.id}
-                                                </TableCell>
-                                                <TableCell className="font-bold whitespace-nowrap text-foreground">
-                                                    {participant.first_name}{' '}{participant.last_name}
-                                                </TableCell>
-                                                <TableCell className="text-xs text-muted-foreground uppercase">
-                                                    {participant.designation}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Input
-                                                        type="text"
-                                                        placeholder="0.0"
-                                                        value={cpdValues[participant.id] || ''}
-                                                        onChange={(e) =>
-                                                            setCpdValues((prev) => ({
-                                                                ...prev,
-                                                                [participant.id]: e.target.value,
-                                                            }))
+                                    filteredParticipants.map(
+                                        (participant: any) => {
+                                            const originalIndex =
+                                                participantIdToOriginalIndex[
+                                                    participant.id
+                                                ] ?? 0;
+                                            return (
+                                                <TableRow
+                                                    key={participant.id}
+                                                    className="border-b transition-colors last:border-0 hover:bg-accent/40"
+                                                >
+                                                    <TableCell className="font-mono text-[10px] text-muted-foreground">
+                                                        {participant.id}
+                                                    </TableCell>
+                                                    <TableCell className="font-bold whitespace-nowrap text-foreground">
+                                                        {participant.first_name}{' '}
+                                                        {participant.last_name}
+                                                    </TableCell>
+                                                    <TableCell className="text-xs text-muted-foreground uppercase">
+                                                        {
+                                                            participant.designation
                                                         }
-                                                        className={
-                                                            participant.cpd == null || participant.cpd === 0
-                                                                ? `hidden`
-                                                                : `h-8 w-20 text-center font-bold`
-                                                        }
-                                                        disabled={!isCPD}
-                                                    />
-                                                    <p
-                                                        className={
-                                                            participant.cpd == null || participant.cpd === 0
-                                                                ? `ml-2 text-xs text-muted-foreground text-red-800`
-                                                                : `hidden`
-                                                        }
-                                                    >
-                                                        NON CPD
-                                                    </p>
-                                                </TableCell>
-                                                <TableCell>
-                                                   <Input
-                                                        type="text"
-                                                        placeholder="MDW-XXXX-XXX-XXXX"
-                                                        value={accredValues[participant.id] ?? ''}
-                                                        onChange={(e) => {
-                                                            // Remove fixed 'MDW-' prefix from input if present
-                                                            const input = e.target.value.replace(/^MDW-/, '');
-                                                            // Only keep digits
-                                                            const digits = input.replace(/\D/g, '');
-
-                                                            let pattern = '';
-                                                            if (digits.length > 0) {
-                                                            // First 4 digits
-                                                            pattern += digits.substring(0, 4);
-                                                            // Next 3 digits if available
-                                                            if (digits.length > 4)
-                                                                pattern += '-' + digits.substring(4, 7);
-                                                            // Remaining digits (at least 4, can be longer)
-                                                            if (digits.length > 7)
-                                                                pattern += '-' + digits.substring(7);
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="0.0"
+                                                            value={
+                                                                cpdValues[
+                                                                    participant
+                                                                        .id
+                                                                ] || ''
                                                             }
-
-                                                            setAccredValues((prev) => ({
-                                                            ...prev,
-                                                            [participant.id]: pattern ? `MDW-${pattern}` : '',
-                                                            }));
-                                                        }}
-                                                        maxLength={25} // Allow enough for MDW-XXXX-XXX-XXXX[extra digits]
-                                                        className="h-8 w-48 font-mono"
-                                                        disabled={participant.cpd == null || participant.cpd === 0}
+                                                            onChange={(e) =>
+                                                                setCpdValues(
+                                                                    (prev) => ({
+                                                                        ...prev,
+                                                                        [participant.id]:
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                    }),
+                                                                )
+                                                            }
+                                                            className={
+                                                                participant.cpd ==
+                                                                    null ||
+                                                                participant.cpd ===
+                                                                    0
+                                                                    ? `hidden`
+                                                                    : `h-8 w-20 text-center font-bold`
+                                                            }
+                                                            disabled={!isCPD}
                                                         />
-                                                </TableCell>
-                                                <TableCell>
-                                                    {eventInfo.type === 'Cluster' && (!participant.cluster?.signatory)
-                                                        ? <p className='text-red-500'>No signatory available</p>
-                                                        : (
+                                                        <p
+                                                            className={
+                                                                participant.cpd ==
+                                                                    null ||
+                                                                participant.cpd ===
+                                                                    0
+                                                                    ? `ml-2 text-xs text-muted-foreground text-red-800`
+                                                                    : `hidden`
+                                                            }
+                                                        >
+                                                            NON CPD
+                                                        </p>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="MDW-XXXX-XXX-XXXX"
+                                                            value={
+                                                                accredValues[
+                                                                    participant
+                                                                        .id
+                                                                ] ?? ''
+                                                            }
+                                                            onChange={(e) => {
+                                                                // Remove fixed 'MDW-' prefix from input if present
+                                                                const input =
+                                                                    e.target.value.replace(
+                                                                        /^MDW-/,
+                                                                        '',
+                                                                    );
+                                                                // Only keep digits
+                                                                const digits =
+                                                                    input.replace(
+                                                                        /\D/g,
+                                                                        '',
+                                                                    );
+
+                                                                let pattern =
+                                                                    '';
+                                                                if (
+                                                                    digits.length >
+                                                                    0
+                                                                ) {
+                                                                    // First 4 digits
+                                                                    pattern +=
+                                                                        digits.substring(
+                                                                            0,
+                                                                            4,
+                                                                        );
+                                                                    // Next 3 digits if available
+                                                                    if (
+                                                                        digits.length >
+                                                                        4
+                                                                    )
+                                                                        pattern +=
+                                                                            '-' +
+                                                                            digits.substring(
+                                                                                4,
+                                                                                7,
+                                                                            );
+                                                                    // Remaining digits (at least 4, can be longer)
+                                                                    if (
+                                                                        digits.length >
+                                                                        7
+                                                                    )
+                                                                        pattern +=
+                                                                            '-' +
+                                                                            digits.substring(
+                                                                                7,
+                                                                            );
+                                                                }
+
+                                                                setAccredValues(
+                                                                    (prev) => ({
+                                                                        ...prev,
+                                                                        [participant.id]:
+                                                                            pattern
+                                                                                ? `MDW-${pattern}`
+                                                                                : '',
+                                                                    }),
+                                                                );
+                                                            }}
+                                                            maxLength={25} // Allow enough for MDW-XXXX-XXX-XXXX[extra digits]
+                                                            className="h-8 w-48 font-mono"
+                                                            disabled={
+                                                                participant.cpd ==
+                                                                    null ||
+                                                                participant.cpd ===
+                                                                    0
+                                                            }
+                                                        />
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {eventInfo.type ===
+                                                            'Cluster' &&
+                                                        !participant.cluster
+                                                            ?.signatory ? (
+                                                            <p className="text-red-500">
+                                                                No signatory
+                                                                available
+                                                            </p>
+                                                        ) : (
                                                             <div className="flex items-center space-x-2">
                                                                 <Switch
-                                                                    checked={!!includeWAHSignatories[participant.id]}
+                                                                    checked={
+                                                                        !!includeWAHSignatories[
+                                                                            participant
+                                                                                .id
+                                                                        ]
+                                                                    }
                                                                     onCheckedChange={() =>
-                                                                        setIncludeWAHSignatories((prev) => ({
-                                                                            ...prev,
-                                                                            [participant.id]: !prev[participant.id],
-                                                                        }))
+                                                                        setIncludeWAHSignatories(
+                                                                            (
+                                                                                prev,
+                                                                            ) => ({
+                                                                                ...prev,
+                                                                                [participant.id]:
+                                                                                    !prev[
+                                                                                        participant
+                                                                                            .id
+                                                                                    ],
+                                                                            }),
+                                                                        )
                                                                     }
                                                                     className="data-[state=checked]:bg-emerald-500"
                                                                 />
@@ -1151,77 +1432,102 @@ const Certificates = ({ events, filters }: Props) => {
                                                                     Include
                                                                 </Label>
                                                             </div>
-                                                        )
-                                                    }
-                                                </TableCell>
-                                                <TableCell className="px-6 text-right">
-                                                    <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="size-8"
+                                                        )}
+                                                    </TableCell>
+                                                    <TableCell className="px-6 text-right">
+                                                        <DropdownMenu>
+                                                            <DropdownMenuTrigger
+                                                                asChild
                                                             >
-                                                                <MoreHorizontalIcon />
-                                                                <span className="sr-only">
-                                                                    Open menu
-                                                                </span>
-                                                            </Button>
-                                                        </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end">
-                                                            <DropdownMenuItem asChild>
                                                                 <Button
                                                                     variant="ghost"
-                                                                    className="w-full justify-start"
-                                                                    onClick={() =>
-                                                                        handleGenerate(
-                                                                            participant,
-                                                                            originalIndex + 1,
-                                                                        )
-                                                                    }
+                                                                    size="icon"
+                                                                    className="size-8"
                                                                 >
-                                                                    View
+                                                                    <MoreHorizontalIcon />
+                                                                    <span className="sr-only">
+                                                                        Open
+                                                                        menu
+                                                                    </span>
                                                                 </Button>
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuItem asChild>
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    className="w-full justify-start"
-                                                                    onClick={() =>
-                                                                        handleSendEmail(
-                                                                            participant,
-                                                                            originalIndex + 1
-                                                                        )
-                                                                    }
-                                                                    disabled={sendingId === participant.id}
+                                                            </DropdownMenuTrigger>
+                                                            <DropdownMenuContent align="end">
+                                                                <DropdownMenuItem
+                                                                    asChild
                                                                 >
-                                                                    {sendingId === participant.id ? 'Sending...' : 'Send'}
-                                                                </Button>
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuItem asChild>
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    className="w-full justify-start"
-                                                                    onClick={() =>
-                                                                        handleDownloadCertificate(
-                                                                            participant,
-                                                                            originalIndex + 1
-                                                                        )
-                                                                    }
-                                                                    disabled={downloadingId === participant.id}
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        className="w-full justify-start"
+                                                                        onClick={() =>
+                                                                            handleGenerate(
+                                                                                participant,
+                                                                                originalIndex +
+                                                                                    1,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        View
+                                                                    </Button>
+                                                                </DropdownMenuItem>
+                                                                <DropdownMenuItem
+                                                                    asChild
                                                                 >
-                                                                    {downloadingId === participant.id
-                                                                        ? 'Preparing...'
-                                                                        : <>Download</>
-                                                                    }
-                                                                </Button>
-                                                            </DropdownMenuItem>
-                                                        </DropdownMenuContent>
-                                                    </DropdownMenu>
-                                                </TableCell>
-                                            </TableRow>
-                                        );
-                                    })
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        className="w-full justify-start"
+                                                                        onClick={() =>
+                                                                            handleSendEmail(
+                                                                                participant,
+                                                                                originalIndex +
+                                                                                    1,
+                                                                            )
+                                                                        }
+                                                                        disabled={
+                                                                            sendingId ===
+                                                                            participant.id
+                                                                        }
+                                                                    >
+                                                                        {sendingId ===
+                                                                        participant.id
+                                                                            ? 'Sending...'
+                                                                            : 'Send'}
+                                                                    </Button>
+                                                                </DropdownMenuItem>
+                                                                <DropdownMenuItem
+                                                                    asChild
+                                                                >
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        className="w-full justify-start"
+                                                                        onClick={() =>
+                                                                            handleDownloadCertificate(
+                                                                                participant,
+                                                                                originalIndex +
+                                                                                    1,
+                                                                            )
+                                                                        }
+                                                                        disabled={
+                                                                            downloadingId ===
+                                                                            participant.id
+                                                                        }
+                                                                    >
+                                                                        {downloadingId ===
+                                                                        participant.id ? (
+                                                                            'Preparing...'
+                                                                        ) : (
+                                                                            <>
+                                                                                Download
+                                                                            </>
+                                                                        )}
+                                                                    </Button>
+                                                                </DropdownMenuItem>
+                                                            </DropdownMenuContent>
+                                                        </DropdownMenu>
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        },
+                                    )
                                 ) : (
                                     <TableRow>
                                         <TableCell
@@ -1250,10 +1556,8 @@ const Certificates = ({ events, filters }: Props) => {
                         </Table>
                     </div>
                     {/* ---------- BATCH DOWNLOAD BUTTON SECTION ----------- */}
-                    <DialogFooter className="mt-4 border-t pt-4 justify-between flex-row gap-2">
-                        <div className="flex-1">
-
-                        </div>
+                    <DialogFooter className="mt-4 flex-row justify-between gap-2 border-t pt-4">
+                        <div className="flex-1"></div>
                         <DialogClose asChild>
                             <Button variant="ghost">Close Window</Button>
                         </DialogClose>
@@ -1323,9 +1627,7 @@ const Certificates = ({ events, filters }: Props) => {
                                             <TableHead className="w-[16%]">
                                                 Type
                                             </TableHead>
-                                            <TableHead>
-                                                Facility
-                                            </TableHead>
+                                            <TableHead>Facility</TableHead>
                                             <TableHead className="w-[20%]">
                                                 Start Date
                                             </TableHead>
@@ -1372,18 +1674,26 @@ const Certificates = ({ events, filters }: Props) => {
                                                     </span>
                                                 </TableCell>
                                                 <TableCell>
-                                                    {event.type === "Cluster" ? (
+                                                    {event.type ===
+                                                    'Cluster' ? (
                                                         <Badge
-                                                            onClick={e => {
+                                                            onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                handleOpenModal(event);
+                                                                handleOpenModal(
+                                                                    event,
+                                                                );
                                                             }}
                                                             className="cursor-pointer"
                                                         >
                                                             Involved Facility
                                                         </Badge>
                                                     ) : (
-                                                        <Badge>{event.type === 'Meeting' ? 'N/A' : event.facility}</Badge>
+                                                        <Badge>
+                                                            {event.type ===
+                                                            'Meeting'
+                                                                ? 'N/A'
+                                                                : event.facility}
+                                                        </Badge>
                                                     )}
                                                 </TableCell>
 

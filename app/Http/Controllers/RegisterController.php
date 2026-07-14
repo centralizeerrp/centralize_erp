@@ -34,6 +34,7 @@ class RegisterController extends Controller
             'middle_initial' => 'nullable|string',
             'last_name' => 'required|string',
             'suffix' => 'nullable|string',
+            'extension_name' => 'nullable|string',
             'designation' => 'required|string',
             'age' => 'required|integer',
             'birthday' => 'required|date',
@@ -51,6 +52,8 @@ class RegisterController extends Controller
             'cluster_id' => 'nullable|string',
             'facility_name' => 'nullable|string'
         ]);
+
+       
 
         // Checks for existing participant
 
@@ -166,6 +169,7 @@ class RegisterController extends Controller
             'middle_initial' => 'nullable|string',
             'last_name' => 'required|string',
             'suffix' => 'nullable|string',
+            'extension_name' => 'nullable|string',
             'designation' => 'required|string',
             'age' => 'required|integer',
             'birthday' => 'required|date',

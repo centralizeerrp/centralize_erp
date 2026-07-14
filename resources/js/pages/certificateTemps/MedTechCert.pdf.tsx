@@ -6,7 +6,7 @@ import {
     Text,
     Image,
     StyleSheet,
-    Font
+    Font,
 } from '@react-pdf/renderer';
 
 type Props = {
@@ -57,7 +57,10 @@ function formatName(name?: string): string {
     return name
         .trim()
         .split(/\s+/)
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .map(
+            (word) =>
+                word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+        )
         .join(' ');
 }
 
@@ -77,17 +80,13 @@ const SAFE = SAFE_MM * MM_TO_PT;
 const PADDING = 24;
 
 Font.register({
-    family: "Allura",
-    fonts: [
-        { src: "/fonts/Allura-Regular.ttf" },
-    ]
+    family: 'Allura',
+    fonts: [{ src: '/fonts/Allura-Regular.ttf' }],
 });
 
 Font.register({
-    family: "Great Vibes",
-    fonts: [
-        { src: "/fonts/GreatVibes-Regular.ttf", fontWeight: "bold" },
-    ]
+    family: 'Great Vibes',
+    fonts: [{ src: '/fonts/GreatVibes-Regular.ttf', fontWeight: 'bold' }],
 });
 
 const styles = StyleSheet.create({
@@ -248,10 +247,10 @@ const styles = StyleSheet.create({
 
     // Place CPD box inside printable area
     cpdBox: {
-        position: "absolute",
+        position: 'absolute',
         bottom: 50,
-        left: "52%",
-        transform: "translateX(-50%)",
+        left: '52%',
+        transform: 'translateX(-50%)',
         padding: 6,
     },
     cpdText: { fontSize: 9.5, fontWeight: 900, color: '#2e2a5e' },
@@ -420,8 +419,6 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     position,
     index,
 }) => {
-
-  
     const startDate = new Date(eventData.start_at);
     const endDate = new Date(eventData.end_at);
 
@@ -436,9 +433,21 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
     const firstName = formatName(data.first_name);
     const middleInit = getMiddleInitial(data.middle_initial);
     const lastName = formatName(data.last_name);
+    const suffixName = data.suffix ? data.suffix.trim() : '';
+    const extensionName = data.extension_name
+        ? ', ' + data.extension_name.trim()
+        : '';
 
     // This cleanly filters out empty parts and joins them with a single space
-    const participantFullName = [firstName, middleInit, lastName].filter(Boolean).join(' ');
+    const participantFullName = [
+        firstName,
+        middleInit,
+        lastName,
+        suffixName,
+        extensionName,
+    ]
+        .filter(Boolean)
+        .join(' ');
     // ---------------------------------
 
     const dateRange = isSameMonth
@@ -486,7 +495,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
         : `This further certifies that the awardees successfully participated in (${
               participantHoursAttended ?? ''
           } hours) of the ${displayEventType} and hands-on training on the modules outlined above.`;
-          
+
     const yearSuffix = new Date().getFullYear().toString().slice(-2);
 
     return (
@@ -506,8 +515,7 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                                 />
                             </>
                         ) : (
-                            <>
-                            </>
+                            <></>
                         )}
 
                         <Image style={styles.logoRight} src={provLogo} />
@@ -528,8 +536,9 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                             CERTIFICATE OF {certTypeText}
                         </Text>
 
-                      <Text style={[styles.certNo, styles.purple]}>
-                        (Certificate #{yearSuffix}-{eventData.id}-{index.toString().padStart(3, '0')})
+                        <Text style={[styles.certNo, styles.purple]}>
+                            (Certificate #{yearSuffix}-{eventData.id}-
+                            {index.toString().padStart(3, '0')})
                         </Text>
 
                         <Text style={[styles.toLabel, styles.purple]}>To</Text>
@@ -635,13 +644,16 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                                     <Text style={styles.sigTitle}>
                                         {signatory ? position : 'President'}
                                     </Text>
-                                    {!signatory? (
+                                    {!signatory ? (
                                         <Text style={styles.sigOrg}>
                                             Wireless Access for Health
                                         </Text>
-                                    ):(
-                                          <Text style={styles.sigOrg}>
-                                                {( municipalityName + ", " + provinceName || 'Wireless Access for Health')}
+                                    ) : (
+                                        <Text style={styles.sigOrg}>
+                                            {municipalityName +
+                                                ', ' +
+                                                provinceName ||
+                                                'Wireless Access for Health'}
                                         </Text>
                                     )}
                                 </View>

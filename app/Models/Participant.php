@@ -13,6 +13,7 @@ class Participant extends Model
         "middle_initial",
         "last_name",
         "suffix",
+        "extension_name",
         "designation",
         "age",
         "birthday",
