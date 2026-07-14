@@ -262,13 +262,10 @@ if (!empty($validated['start_time']) && !empty($validated['end_time'])) {
     $batchUpdateRequest = new \Google_Service_Sheets_BatchUpdateSpreadsheetRequest(['requests' => $requests]);
     $sheetService->spreadsheets->batchUpdate($spreadsheetId, $batchUpdateRequest);
 
-} 
- catch (\Throwable $sheetError) {
-    return response()->json([
-        'success' => false, 
-        'message' => 'Sheets Debug: ' . $sheetError->getMessage()
-    ], 500);
-}
+} catch (\Throwable $sheetError) {
+            // Sheets sync is best-effort; do not fail the activity save
+            Log::error('Google Sheets error: ' . $sheetError->getMessage());
+        }
 
         DB::commit();
 
