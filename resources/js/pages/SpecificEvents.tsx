@@ -66,7 +66,6 @@ const SpecificEvents = ({
     hasExam,
     areAllPresent,
 }: any) => {
-    console.log('areAllPresent:', areAllPresent);
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
         useState<boolean>(false);
     const [isEditEventShown, toggleEditEvent] = useState<boolean>(false);
@@ -242,7 +241,6 @@ const SpecificEvents = ({
                 const response = await axios.get('/facilitators');
                 setFacilitators(response.data.facilitators);
             } catch (error) {
-                console.log('Error fetching facilitators.');
                 console.error('Error fetching facilitators:', error);
             }
         };
@@ -288,8 +286,6 @@ const SpecificEvents = ({
     }, [showPostQr, dbPostIsActive, event.id]);
 
     const registrationUrl = `${window.location.origin}/user-register/${event.id}`;
-
-    console.log('event:', event);
 
     const [validDays, setValidDays] = useState(false);
 

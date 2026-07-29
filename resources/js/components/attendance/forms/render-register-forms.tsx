@@ -35,7 +35,6 @@ const RenderRegisterForms = ({
     } as const;
 
     const newEventType = tmp[event_type];
-    console.log(newEventType);
     // Render
     const registerForms: { [key: keyof typeof tmp]: JSX.Element } = {
         // Special function for rendering cluster forms

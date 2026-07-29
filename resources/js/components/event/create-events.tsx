@@ -89,7 +89,6 @@ export const CreateEvents = ({
     clusters,
     eventAction,
 }: CreateEventsType) => {
-    console.log(event);
     const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
     const [facilitators, setFacilitators] = useState<Facilitator[] | null>(null);
     const [facilitatorSearch, setFacilitatorSearch] = useState('');
@@ -149,8 +148,6 @@ export const CreateEvents = ({
             return a.name.localeCompare(b.name);
         });
     }, [facilitators, facilitatorSearch, event.facilitator_ids]);
-
-    console.log("selected facilitators:", eventSelectedFacilitators);
 
     // ✅ Get selected facilitators sorted to top - with safety check
     const selectedFacilitators = useMemo(() => {

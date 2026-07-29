@@ -94,7 +94,6 @@ const usePageHandler = ({
         if (page === 0) {
             // First: missing required fields
             if (pageOneMissing.length > 0) {
-                console.log(pageOneMissing);
                 toast.error(
                     `(${pageOneMissing.length}) required field/s are empty!`,
                 );

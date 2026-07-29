@@ -68,8 +68,6 @@ const useEventHandler = () => {
                 return;
             }
             // Add the input to respective field
-            console.log(fieldName, value);
-
             event.setData(fieldName, value);
         },
         [event],
@@ -240,20 +238,16 @@ const useEventHandler = () => {
         // Cleanup before sending
         event.transform((payload) => {
             if (payload.type === 'Cluster') {
-                console.log(payload);
-
                 const { facility_code, ...rest } = payload;
 
                 return rest;
             }
             if (payload.type === 'Training') {
                 const { clusters, ...rest } = payload;
-                console.log(rest);
                 return rest;
             }
             if (payload.type === 'Workshop' || payload.type === 'Meeting') {
                 const { clusters, facility_code, ...rest } = payload;
-                console.log(rest);
                 return rest;
             }
 
@@ -270,13 +264,12 @@ const useEventHandler = () => {
             },
             onError: (e) => {
                 toast.error('Failed to Create Event!');
-                console.log(e);
+                console.error(e);
             },
         });
     };
 
     const onUpdateEvent = (e: any) => {
-        // console.log(event.data);
         e.preventDefault();
 
         event.transform((payload) => {
@@ -287,12 +280,10 @@ const useEventHandler = () => {
             }
             if (payload.type === 'Training') {
                 const { clusters, ...rest } = payload;
-                console.log(rest);
                 return rest;
             }
             if (payload.type === 'Workshop' || payload.type === 'Meeting') {
                 const { clusters, facility_code, ...rest } = payload;
-                console.log(rest);
                 return rest;
             }
 
@@ -304,7 +295,7 @@ const useEventHandler = () => {
                 toast.success('Event updated!');
             },
             onError: (error) => {
-                console.log(error);
+                console.error(error);
                 toast.error('Failed to Updated!');
             },
         });
@@ -328,7 +319,6 @@ const useEventHandler = () => {
     };
 
     const pageOneMissing = useMemo(() => {
-        console.log(event.data);
         return getRequiredFields(event.data, missingFields(event.data, 0));
     }, [event.data]);
 

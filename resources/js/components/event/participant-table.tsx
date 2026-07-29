@@ -55,7 +55,6 @@ export const ParticipantTable = ({
 
     event_status,
 }: ParticipatTableProps) => {
-    console.log(eventParticipants);
     const [eventParticipantDeleteModal, toggleEventParticipantDeleteModal] =
         useState<boolean>(false);
     const [eventParticipantID, setEventParticipantId] = useState<number>(0);
@@ -122,7 +121,6 @@ export const ParticipantTable = ({
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
                             <TableHead>Birthday</TableHead>
-                            <TableHead>Age</TableHead>
                             <TableHead>Gender</TableHead>
                             <TableHead>Designation</TableHead>
                             <TableHead>Mobile</TableHead>
@@ -181,12 +179,6 @@ export const ParticipantTable = ({
                                         day: '2-digit',
                                         year: 'numeric',
                                     })}
-                                </TableCell>
-
-                                <TableCell>
-                                    <Badge variant="outline">
-                                        {item.participant.age}
-                                    </Badge>
                                 </TableCell>
 
                                 <TableCell>

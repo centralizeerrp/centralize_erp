@@ -90,7 +90,6 @@ useEffect(() => {
     setEventFacilitators(facilitators as Facilitator[]);
 }, [facilitators]);
 
-    console.log("faci from header: ",eventFacilitators);
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

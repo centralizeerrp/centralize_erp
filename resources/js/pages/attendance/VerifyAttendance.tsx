@@ -37,8 +37,6 @@ const VerifyAttendance = ({ survey, eventId }: VerifySurveyType) => {
             },
             {
                 onSuccess: (e: any) => {
-                    console.log(date, verificationCode);
-
                     toast.success('Recorded!');
                 },
                 onError: (e) => {

@@ -12,8 +12,6 @@ type FacilitatorCardProps = {
     events: DeployedFacilitatorEvent[];
 };
 const FacilitatorCard = ({ events }: FacilitatorCardProps) => {
-
-    console.log("events to the component:",events)
     return (
         <Card className="w-full">
             <Header

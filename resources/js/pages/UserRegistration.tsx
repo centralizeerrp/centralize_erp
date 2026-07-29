@@ -40,7 +40,6 @@ const UserRegistration = ({ event }: any) => {
                     return;
                 },
                 onError: () => {
-                    console.log(participantForm.data);
                     toast.error('Failed to Register!');
                     return;
                 },

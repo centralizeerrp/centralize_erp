@@ -60,8 +60,6 @@ const SurveyXlxs = ({
     submissionId,
     surveyName,
 }: surveyParticipantsType) => {
-    console.log(submissionId);
-
     const exportXLXS = (submissionId: number) => {
         if (!submissionId) {
             return;

@@ -253,8 +253,6 @@ const CreateSurvey = () => {
                     <Plus></Plus> Add Question
                 </Button>
             </motion.div>
-
-            <Button onClick={() => console.log(surveyForm.data)}></Button>
         </AppLayout>
     );
 };

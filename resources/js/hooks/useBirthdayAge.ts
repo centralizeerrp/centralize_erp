@@ -31,7 +31,6 @@ const useBirthdayAge = ({ birthday, onChangeVal }: useBirthdayAgeProps) => {
     };
 
     const derivedAge = useMemo(() => {
-        console.log('Recomputing age from birthday:', birthday);
         return computedAgeFromBirthday(birthday);
     }, [birthday]);
 

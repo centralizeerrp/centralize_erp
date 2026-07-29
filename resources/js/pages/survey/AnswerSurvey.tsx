@@ -26,7 +26,6 @@ type qType = {
 };
 
 const AnswerSurvey = ({ questions, event, survey }: any) => {
-    console.log(questions);
     const surveyForm = useForm({
         answers: {} as Record<number, string | string[]>,
     });
@@ -42,8 +41,6 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
     const submitSurvey = () => {
         const missing: number[] = [];
 
-        console.log(typeof surveyForm.data);
-
         Object.values(questions).forEach((question: any, index: number) => {
             question.forEach((q: qType) => {
                 if (!surveyForm.data.answers[q.id]) {
@@ -54,7 +51,6 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
 
         if (missing.length > 0) {
             toast.error(`${missing.length} question(s) are unanswered.`);
-            console.log(missing);
             return;
         }
 
@@ -84,8 +80,6 @@ const AnswerSurvey = ({ questions, event, survey }: any) => {
 
     const validateStep = () => {
         const missing: number[] = [];
-
-        console.log(typeof surveyForm.data);
 
         categoryQuestions.forEach((q: qType) => {
             if (!surveyForm.data.answers[q.id]) {

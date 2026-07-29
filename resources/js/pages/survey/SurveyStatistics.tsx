@@ -132,9 +132,6 @@ const SurveyStatistics = ({
     const [selectedFacilitatorName, setSelectedFacilitatorName] = useState<string>("");
 
 
-    useEffect(() => {
-       console.log(viewMode)
-    }, [viewMode]);
 /**
  * Type-safe data processing logic.
  * Transforms raw participant answers into grouped metrics for the UI.
@@ -190,7 +187,6 @@ const fetchFacilitatorResults = async (surveyId: number) => {
         
         // Save the participant answers
         setFaciData(response.data.results || []); 
-        console.log("Facilitator Survey Results:", response.data.results);
       
         setQuestionnaireStructure(response.data.questionnaires || []); 
         
@@ -208,7 +204,6 @@ const fetchFacilitatorResults = async (surveyId: number) => {
         const response = await axios.get(`/eventFacilitator/${eventId}`);
         // Extract the facilitators array immediately
         setEventFacilitators(response.data.facilitators || []); 
-        console.log("Event Facilitators:", response.data.facilitators);
     } catch (error) {
         console.error("Error fetching event facilitators:", error);
         setEventFacilitators([]); // Reset to empty array on error
@@ -217,7 +212,6 @@ const fetchFacilitatorResults = async (surveyId: number) => {
 
 
     useEffect(() => {
-            console.log("eventID", event);
             fetchEventFacilitators(event);
         }, []);
     // 3. Trigger fetch when switching to facilitator view

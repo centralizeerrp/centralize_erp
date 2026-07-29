@@ -24,7 +24,6 @@ const InvolvedFacilitiesModal = <
     isFacilitiesIncludedModalShown,
     toggleFacilitiesIncludedModal,
 }: InvolvedFacilitiesModalProps<T>) => {
-    console.log(clusters);
     return (
         <Dialog
             open={isFacilitiesIncludedModalShown}

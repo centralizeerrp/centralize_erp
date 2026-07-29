@@ -81,7 +81,7 @@ const AttendanceModal = ({
                     toast.error('Error updating attendance.', {
                         position: 'top-right',
                     });
-                    console.log(errors);
+                    console.error(errors);
                 },
             },
         );

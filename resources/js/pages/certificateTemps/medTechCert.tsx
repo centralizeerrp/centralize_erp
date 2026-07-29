@@ -177,7 +177,6 @@ const MedTechCert = ({
   ]);
 
 
-  console.log("event on component render:", eventData);
   const topics = selectedTopics ?? [];
   const useTwoColumns = topics.length > 18;
   const leftTopics = useTwoColumns

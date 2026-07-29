@@ -17,7 +17,6 @@ type SurveyProps = {
 };
 
 const Survey = ({ surveys }: SurveyProps) => {
-    console.log(surveys);
     // Navigate to show QR page
     const handleCreateEventNavigate = (surveyId: number, eventId: number) => {
         router.get(

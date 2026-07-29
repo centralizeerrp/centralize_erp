@@ -107,9 +107,7 @@ const useSurveyHandler = () => {
 
         // Resets the choice fields if new type is selected
         if (fieldname === 'type') {
-            console.log(index);
             const resetChoice = [...surveyForm.data.survey_question];
-            console.log(resetChoice);
             resetChoice[index] = {
                 ...resetChoice[index],
                 type: value as SurveyQuestionType['type'],

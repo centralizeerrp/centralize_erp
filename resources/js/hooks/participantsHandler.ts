@@ -46,8 +46,7 @@ export const participantHandler = ({
                     return;
                 },
                 onError: (error) => {
-                    console.log(error);
-
+                    console.error(error);
                     toast.error('Failed to Register!');
                     return;
                 },
@@ -68,7 +67,6 @@ export const participantHandler = ({
             return;
         }
 
-        console.log(event.id);
         participantForm.put(
             route('update-user.update', {
                 eventId: event.id,
@@ -86,8 +84,7 @@ export const participantHandler = ({
                     window.location.reload();
                 },
                 onError: (error) => {
-                    console.log(error);
-                    console.log(participantId);
+                    console.error(error);
                     toast.error('Failed to Update!', {
                         position: 'top-center',
                     });

@@ -337,7 +337,6 @@ export default function ExamResult({ events }: any) {
                         (events.data ?? []).map((ev: any) => {
                             const { preActive, postActive } =
                                 getExamStatusForEvent(ev);
-                                console.log('ev:', ev);
                             return (
                                 <Card
                                     key={ev.id}

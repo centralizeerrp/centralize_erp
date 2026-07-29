@@ -66,7 +66,6 @@ const SpecificSiubmission = ({
     questions,
     participant,
 }: SpecificSiubmissionType) => {
-    console.log(participant);
     const answersByQuestion = useMemo(() => {
         const radioRecord: Record<number, number> = {};
         const checkBox: any[] = [];
@@ -78,7 +77,6 @@ const SpecificSiubmission = ({
             // If same question id appeared multiple times, it's a checkbox
             if (prev === a.question_id) {
                 checkBox.push(a.question_option_id);
-                console.log(checkBox);
             }
             if (a.text_answer) {
                 if (!textAnswer[a.question_id]) {
@@ -86,7 +84,6 @@ const SpecificSiubmission = ({
                 }
                 textAnswer[a.question_id].push(a.text_answer);
             }
-            console.log(textAnswer);
             // used for checking for checkbox
             prev = a.question_id;
         }
