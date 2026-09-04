@@ -143,7 +143,7 @@ public function index(Request $request)
 
         $accreditationCode = $request->query('accred_code', '');
 
-        $fac_id = Facility::where('code', $event->facility_code)->first()->id ?? null;
+        $fac_id = Facility::withTrashed()->where('code', $event->facility_code)->first()->id ?? null;
 
         $topicsJson = $request->query('topics');
         $selectedTopics = $topicsJson ? json_decode(urldecode($topicsJson), true) : [];
@@ -193,7 +193,7 @@ public function index(Request $request)
                 ->toArray();
 
             foreach ($cluster_facility_id as $facility_id) {
-                $facName = Facility::where('id', $facility_id)->first()->facility_name ?? 'Unknown Facility';
+                $facName = Facility::withTrashed()->where('id', $facility_id)->first()->facility_name ?? 'Unknown Facility';
                 if ($facName === $facility_name) {
                     $fac_id = $facility_id;
                     break;

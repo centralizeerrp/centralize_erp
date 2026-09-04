@@ -67,10 +67,12 @@ class EventParticipantController extends Controller
                 // If yes, return back with error message
                 return redirect()->back()->with('error', 'cannot');
             }
+
+            // Keep profile fields in sync (birthday was often null on pre-birthday records)
+            $existingParticipant->update($fields);
             $participantId = $existingParticipant->id;
         } else {
             // If not, create new participant
-            dd($fields);
             $newParticipant = Participant::create($fields);
 
             // And use that participant id instead

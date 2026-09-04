@@ -182,6 +182,12 @@ const SpecificEvents = ({
 
     useEffect(() => {
         if (selectedParticipant) {
+            const birthdayRaw = selectedParticipant.birthday || '';
+            const birthday =
+                typeof birthdayRaw === 'string'
+                    ? birthdayRaw.slice(0, 10)
+                    : '';
+
             participantForm.setData({
                 first_name: selectedParticipant.first_name || '',
                 last_name: selectedParticipant.last_name || '',
@@ -189,7 +195,7 @@ const SpecificEvents = ({
                 suffix: selectedParticipant.suffix || '',
                 extension_name: selectedParticipant.extension_name || '',
                 age: Number(selectedParticipant.age) || 0,
-                birthday: selectedParticipant.birthday || '',
+                birthday,
                 designation: selectedParticipant.designation || '',
                 gender: selectedParticipant.gender || '',
                 facility_name: selectedParticipant.facility_name || '',
@@ -695,7 +701,9 @@ const SpecificEvents = ({
 
                 <Dialog
                     open={isRegistrationModalShown}
-                    onOpenChange={closeEditModal}
+                    onOpenChange={(open) => {
+                        if (!open) closeEditModal();
+                    }}
                 >
                     <DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto">
                         <form

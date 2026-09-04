@@ -230,6 +230,7 @@ const usePageHandler = ({
         handleClusterSubmit,
         isFormRegularFormComplete,
         isFormClusterFormComplete,
+        isPageOneValid,
         page,
     };
 };

@@ -6,9 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Facility extends Model
 {
+    use SoftDeletes;
+
     protected $table = "facilities";
 
     public $timestamps = false;
@@ -21,6 +24,7 @@ class Facility extends Model
         'municipality_code',
         'barangay_code',
     ];
+
 
 
     // foreignKey is the name of the FK on the related class, while ownerkey is the name of the FK on the parent table.

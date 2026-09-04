@@ -69,6 +69,7 @@ const RegisterClusterForms = ({
         page,
         handleClusterSubmit,
         isFormClusterFormComplete,
+        isPageOneValid,
     } = usePageHandler({
         participantForm,
         event_type: 'Cluster',
@@ -98,6 +99,9 @@ const RegisterClusterForms = ({
         participantForm.processing ||
         isMiddleNameInvalid ||
         isPrcInvalid;
+
+    const isNextDisabled =
+        page !== 0 || isMiddleNameInvalid || !isPageOneValid;
 
     return (
         <div
@@ -538,7 +542,7 @@ const RegisterClusterForms = ({
                     <Button
                         type="button"
                         className="w-full"
-                        disabled={page !== 0 || isMiddleNameInvalid}
+                        disabled={isNextDisabled}
                         onClick={nextPage}
                     >
                         Next

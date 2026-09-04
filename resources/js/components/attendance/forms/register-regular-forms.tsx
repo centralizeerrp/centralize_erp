@@ -49,6 +49,7 @@ const RegisterRegularForms = ({
         page,
         handleRegularSubmit,
         isFormRegularFormComplete,
+        isPageOneValid,
     } = usePageHandler({
         event_type,
         participantForm,
@@ -77,7 +78,9 @@ const RegisterRegularForms = ({
     const isPrcInvalid = !!participantForm.data.cpd && !isPrcLicenseValid;
 
     // Block moving forward on page 1 if middle name is exactly 1 char
-    const isNextDisabled = page !== 0 || isMiddleNameInvalid;
+    // or required page-1 fields (including birthday) are incomplete
+    const isNextDisabled =
+        page !== 0 || isMiddleNameInvalid || !isPageOneValid;
 
     // Block submit anywhere if middle name is exactly 1 char
     // and/or if PRC is toggled on but invalid

@@ -75,7 +75,7 @@ class Event extends Model
 
     public function facilityCode()
     {
-        return $this->belongsTo(Facility::class, 'facility_code', 'code');
+        return $this->belongsTo(Facility::class, 'facility_code', 'code')->withTrashed();
     }
 
 

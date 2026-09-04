@@ -72,6 +72,9 @@ class RegisterController extends Controller
                     // If yes, return back with error message
                     return null;
                 }
+
+                // Keep profile fields in sync (birthday was often null on pre-birthday records)
+                $existingParticipant->update($fields);
                 $participantId = $existingParticipant->id;
             } else {
                 // If not, create new participant
