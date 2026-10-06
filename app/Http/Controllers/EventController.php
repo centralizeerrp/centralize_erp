@@ -503,7 +503,32 @@ public function update(Request $request, $eventId)
     public function export($eventId)
     {
         $event = Event::select('name')->findOrFail($eventId);
-        return Excel::download(new EventExport((int) $eventId), $event->name . '.xlsx');
+        $fileName = $this->toReadableFileName($event->name) ?: 'event-' . $eventId;
+
+        return Excel::download(new EventExport((int) $eventId), $fileName . '.xlsx');
+    }
+
+    private function toReadableFileName(string $name): string
+    {
+        $replacements = [
+            '/' => ' or ',
+            '\\' => ' or ',
+            ':' => ' - ',
+            '|' => ' - ',
+            '*' => ' x ',
+            '<' => '(',
+            '>' => ')',
+            '"' => "'",
+            '?' => '',
+        ];
+
+        $name = preg_replace('#[/\\\\]+#', '/', trim($name, " /\\"));
+        $name = strtr($name, $replacements);
+        $name = preg_replace('/[\x00-\x1F\x7F]/u', '', $name);
+        $name = preg_replace('/\s+/u', ' ', $name);
+        $name = preg_replace('/(\s*-\s*)+/u', ' - ', $name);
+
+        return trim($name, " .-");
     }
 
     public function show(Request $request, $eventId)
