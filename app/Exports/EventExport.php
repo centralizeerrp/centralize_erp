@@ -7,17 +7,15 @@ use App\Models\Event;
 use App\Models\EventParticipant;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
 class EventExport implements FromCollection, WithHeadings, WithMapping
 {
-    /**
-     * @return \Illuminate\Support\Collection
-     */
     public function __construct(private int $eventId) {}
 
-    public function collection()
+    public function collection(): Collection
     {
         $eventParticipant =  EventParticipant::select('id', 'participant_id', 'event_id', 'total_hours_attended', 'facility_name')->with([
             "participant"
