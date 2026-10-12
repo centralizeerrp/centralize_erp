@@ -27,6 +27,7 @@ type TrainingFormsType = {
     // barangays: BarangayType[];
     facilities: FacilityType[];
     onChangeInput: (name: keyof EventType, value: any) => void;
+    lockFacilityCode?: boolean;
 };
 
 const TrainingForms = ({
@@ -37,6 +38,7 @@ const TrainingForms = ({
     // barangays,
     facilities,
     onChangeInput,
+    lockFacilityCode = false,
 }: TrainingFormsType) => {
     const [objectPreview, setObjectPreview] = useState<string>('');
 
@@ -171,8 +173,13 @@ const TrainingForms = ({
                             onValueChange={(value) =>
                                 onChangeInput('facility_code', value)
                             }
+                            disabled={lockFacilityCode}
                         >
-                            <SelectTrigger className="mt-2 w-full">
+                            <SelectTrigger
+                                className={`mt-2 w-full ${
+                                    lockFacilityCode ? 'cursor-not-allowed' : ''
+                                }`}
+                            >
                                 <SelectValue placeholder="Select Facility" />
                             </SelectTrigger>
                             <SelectContent>
@@ -183,6 +190,12 @@ const TrainingForms = ({
                                 ))}
                             </SelectContent>
                         </Select>
+                        {lockFacilityCode && (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                Facility is locked because participants are
+                                already registered.
+                            </p>
+                        )}
                     </div>
 
                     <div className="col-span-2">

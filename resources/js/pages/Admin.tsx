@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AppLayout from "@/layouts/app-layout";
 import { User } from "@/types/auth";
-import { ShieldUser , ShieldPlus, Trash2, Edit2, Plus } from "lucide-react";
+import { ShieldCheck, ShieldPlus, Trash2, Edit2, Plus } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -461,7 +461,7 @@ const Admin: React.FC<Props> = ({ userList }) => {
           <div className="flex flex-col md:flex-row w-full justify-between items-start md:items-center gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <ShieldUser className="h-6 w-6 text-primary flex-shrink-0" />
+                <ShieldCheck className="h-6 w-6 text-primary flex-shrink-0" />
                 <Label className="text-2xl font-black md:text-3xl truncate">
                   Facilitators
                 </Label>

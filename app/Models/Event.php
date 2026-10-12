@@ -100,22 +100,25 @@ class Event extends Model
     }
     public function logo(): string | null
     {
-        // if ($this->logo) {
-        //     return asset('storage/' . $this->logo);
-        // }
-        // return null;
+        $path = $this->getRawOriginal('logo') ?? $this->attributes['logo'] ?? null;
 
-
-
-        // Deployment, transform path link as URL
-        if (! $this->logo) {
+        if (! $path) {
             return null;
         }
-        // Nag rred pag may inteliphesne kaya kinakbit ko to, diko alam     no gainagawa
-        /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
-        $disk = Storage::disk('wahems_storage');
 
-        return $disk->temporaryUrl($this->logo, now()->addMinutes(5));
+        if (is_string($path) && (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))) {
+            return $path;
+        }
+
+        try {
+            /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
+            $disk = Storage::disk('wahems_storage');
+
+            return $disk->temporaryUrl($path, now()->addMinutes(5));
+        } catch (\Throwable $e) {
+            // Local/dev without DO Spaces credentials should not 500 list pages
+            return null;
+        }
     }
 
 

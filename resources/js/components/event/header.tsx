@@ -138,7 +138,8 @@ useEffect(() => {
                     />
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:flex-wrap">
-                    {event.status === 'Upcoming' && (
+                    {(event.status === 'Upcoming' ||
+                        event.status === 'Ongoing') && (
                         <Button
                             variant="outline"
                             size="lg"

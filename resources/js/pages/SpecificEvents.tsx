@@ -53,6 +53,7 @@ import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { useFacilitiesStore } from '@/hooks/store/facilitiesStore';
 const MiniBadge = ({ children }: { children: React.ReactNode }) => (
     <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
         {children}
@@ -65,6 +66,7 @@ const SpecificEvents = ({
     filters,
     hasExam,
     areAllPresent,
+    editConstraints,
 }: any) => {
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
         useState<boolean>(false);
@@ -123,6 +125,19 @@ const SpecificEvents = ({
         clusterMissing,
         pageTwoMissing,
     } = useEventHandler();
+
+    const setFacilitiesInUsed = useFacilitiesStore(
+        (state) => state.setFacilitiesInUsed,
+    );
+    const setClustersInUsed = useFacilitiesStore(
+        (state) => state.setClustersInUsed,
+    );
+
+    useEffect(() => {
+        if (!editConstraints) return;
+        setFacilitiesInUsed(editConstraints.usedFacilityNames ?? []);
+        setClustersInUsed(editConstraints.usedClusterIds ?? []);
+    }, [editConstraints, setFacilitiesInUsed, setClustersInUsed]);
 
     useEffect(() => {
         if (event) {
@@ -756,6 +771,9 @@ const SpecificEvents = ({
                     pageThreeMissing={pageThreeMissing}
                     clusterMissing={clusterMissing}
                     pageTwoMissing={pageTwoMissing}
+                    eventStatus={event.status}
+                    hasParticipants={!!editConstraints?.hasParticipants}
+                    hasExamAttempts={!!editConstraints?.hasExamAttempts}
                 />
 
                 <InvolvedFacilitiesModal

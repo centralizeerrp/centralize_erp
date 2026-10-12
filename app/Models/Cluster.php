@@ -31,35 +31,46 @@ class Cluster extends Model
 
     public function getLogoAttribute($value): string | null
     {
-
         if (! $value) {
             return null;
         }
-        // Nag rred pag may inteliphesne kaya kinakbit ko to, diko alam     no gainagawa
-        /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
-        $disk = Storage::disk('wahems_storage');
 
+        // Already a full URL (e.g. previously resolved)
+        if (is_string($value) && (str_starts_with($value, 'http://') || str_starts_with($value, 'https://'))) {
+            return $value;
+        }
 
-        return $disk->temporaryUrl($value, now()->addMinutes(5));
-    }
-    public function logo(): string | null
-    {
-        // if ($this->logo) {
-        //     return asset('storage/' . $this->logo);
-        // }
-        // return null;
+        try {
+            /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
+            $disk = Storage::disk('wahems_storage');
 
-
-
-        // Deployment, transform path link as URL
-        if (! $this->logo) {
+            return $disk->temporaryUrl($value, now()->addMinutes(5));
+        } catch (\Throwable $e) {
+            // Local/dev without DO Spaces credentials should not 500 list pages
             return null;
         }
-        // Nag rred pag may inteliphesne kaya kinakbit ko to, diko alam     no gainagawa
-        /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
-        $disk = Storage::disk('wahems_storage');
+    }
 
-        return $disk->temporaryUrl($this->logo, now()->addMinutes(5));
+    public function logo(): string | null
+    {
+        $path = $this->getRawOriginal('logo');
+
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        try {
+            /** @var \Illuminate\Filesystem\AwsS3V3Adapter $disk */
+            $disk = Storage::disk('wahems_storage');
+
+            return $disk->temporaryUrl($path, now()->addMinutes(5));
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
     public function getLogoBase64Attribute(): ?string
     {

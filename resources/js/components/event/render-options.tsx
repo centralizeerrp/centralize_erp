@@ -32,6 +32,7 @@ type RenderOptionsType = {
     ) => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onChangeInput: (name: keyof EventType, value: any) => void;
+    lockFacilityCode?: boolean;
 };
 
 export const renderOptions = ({
@@ -45,6 +46,7 @@ export const renderOptions = ({
     clusters,
     onChangeInput,
     handleCluster,
+    lockFacilityCode = false,
 }: RenderOptionsType) => {
     const render: { [key: string]: JSX.Element } = {
         Training: (
@@ -56,6 +58,7 @@ export const renderOptions = ({
                 // barangays={barangays}
                 facilities={facilities}
                 onChangeInput={onChangeInput}
+                lockFacilityCode={lockFacilityCode}
             ></TrainingForms>
         ),
         Meeting: (

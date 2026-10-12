@@ -68,6 +68,9 @@ type CreateEventsType = {
     clusters?: any;
     eventAction: 'Updating' | 'Creating';
     eventProcessing: boolean;
+    eventStatus?: 'Upcoming' | 'Ongoing' | 'Finished' | string;
+    hasParticipants?: boolean;
+    hasExamAttempts?: boolean;
 };
 
 export const CreateEvents = ({
@@ -88,17 +91,41 @@ export const CreateEvents = ({
     handleCluster,
     clusters,
     eventAction,
+    eventStatus,
+    hasParticipants = false,
+    hasExamAttempts = false,
 }: CreateEventsType) => {
     const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
     const [facilitators, setFacilitators] = useState<Facilitator[] | null>(null);
     const [facilitatorSearch, setFacilitatorSearch] = useState('');
     const [facilitatorDropdownOpen, setFacilitatorDropdownOpen] = useState(false);
+    const [lockedDates, setLockedDates] = useState<{
+        start: string;
+        end: string;
+    } | null>(null);
 
     const totalSteps = 3;
 
     const isExamBankAllowed = useMemo(() => {
         return event?.type === 'Cluster' || event?.type === 'Training';
     }, [event?.type]);
+
+    const isOngoingEdit =
+        eventAction === 'Updating' && eventStatus === 'Ongoing';
+    const lockStartDate = isOngoingEdit;
+    const lockExamBank = eventAction === 'Updating' && hasExamAttempts;
+    const lockFacilityCode = eventAction === 'Updating' && hasParticipants;
+
+    useEffect(() => {
+        if (isCreateModalShown && eventAction === 'Updating') {
+            setLockedDates({
+                start: event.start_at
+                    ? String(event.start_at).split('T')[0]
+                    : '',
+                end: event.end_at ? String(event.end_at).split('T')[0] : '',
+            });
+        }
+    }, [isCreateModalShown, eventAction]);
 
     const fetchFacilitators = async () => {
         try {
@@ -276,13 +303,23 @@ export const CreateEvents = ({
                         type="date"
                         id="start_at"
                         name="start_at"
+                        disabled={lockStartDate}
                         onChange={(e: ChangeEvent<HTMLInputElement>) =>
                             onChangeInput('start_at', e.target.value)
                         }
                         required
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
-                        min={new Date().toISOString().split('T')[0]}
+                        min={
+                            lockStartDate
+                                ? undefined
+                                : new Date().toISOString().split('T')[0]
+                        }
                     />
+                    {lockStartDate && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            Start date is locked while the event is ongoing.
+                        </p>
+                    )}
                 </div>
 
                 <div className="flex flex-col">
@@ -297,13 +334,34 @@ export const CreateEvents = ({
                         id="end_at"
                         name="end_at"
                         disabled={!event.start_at}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            onChangeInput('end_at', e.target.value)
-                        }
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                            const value = e.target.value;
+                            if (
+                                isOngoingEdit &&
+                                lockedDates?.end &&
+                                value < lockedDates.end
+                            ) {
+                                toast.error(
+                                    'End date can only be extended while the event is ongoing.',
+                                );
+                                return;
+                            }
+                            onChangeInput('end_at', value);
+                        }}
                         required
-                        min={String(event.start_at).split('T')[0] || ''}
+                        min={
+                            isOngoingEdit && lockedDates?.end
+                                ? lockedDates.end
+                                : String(event.start_at).split('T')[0] || ''
+                        }
                         className="mt-2 rounded border px-2 py-2 shadow-2xs"
                     />
+                    {isOngoingEdit && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            You can only extend the end date for an ongoing
+                            event.
+                        </p>
+                    )}
                 </div>
 
                 <div className="flex flex-col">
@@ -351,8 +409,13 @@ export const CreateEvents = ({
                                 onChangeInput('exam_bank', value)
                             }
                             required
+                            disabled={lockExamBank}
                         >
-                            <SelectTrigger className="mt-2 rounded border px-2 py-2 text-left">
+                            <SelectTrigger
+                                className={`mt-2 rounded border px-2 py-2 text-left ${
+                                    lockExamBank ? 'cursor-not-allowed' : ''
+                                }`}
+                            >
                                 <SelectValue placeholder="Select Exam Type" />
                             </SelectTrigger>
                             <SelectContent>
@@ -367,6 +430,12 @@ export const CreateEvents = ({
                                 </SelectItem>
                             </SelectContent>
                         </Select>
+                        {lockExamBank && (
+                            <p className="text-xs text-muted-foreground">
+                                Exam type is locked because participants have
+                                already taken the exam.
+                            </p>
+                        )}
                     </div>
                 )}
             </CardContent>
@@ -384,6 +453,7 @@ export const CreateEvents = ({
                 clusters: clusters,
                 handleCluster: handleCluster,
                 onChangeInput: onChangeInput,
+                lockFacilityCode,
             }) ?? (
                 <Card>
                     <CardContent>

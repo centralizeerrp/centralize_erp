@@ -22,10 +22,12 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\ExamBankQuestion;
 use Illuminate\Support\Str;
 use App\Models\Facilitator;
 use App\Models\FacilitatorSurveyAttempt;
+use Illuminate\Validation\ValidationException;
 
 class EventController extends Controller
 {
@@ -273,10 +275,14 @@ class EventController extends Controller
 
 public function update(Request $request, $eventId)
 {
-    $event = Event::with('eventParticipants.attendances')->findOrFail($eventId);
+    $event = Event::with(['eventParticipants.attendances', 'clusters.facilities'])->findOrFail($eventId);
 
-    $oldStartDate = $event->start_at;
-    $oldEndDate = $event->end_at;
+    $oldStartDate = Carbon::parse($event->start_at)->toDateString();
+    $oldEndDate = Carbon::parse($event->end_at)->toDateString();
+    $isOngoing = $event->status === 'Ongoing';
+    $hasParticipants = $event->eventParticipants->isNotEmpty();
+    $examIds = Exam::where('event_id', $event->id)->pluck('id');
+    $hasExamAttempts = ExamAttempt::whereIn('exam_id', $examIds)->exists();
 
     // 1. Validation
     $fields = $request->validate([
@@ -315,18 +321,79 @@ public function update(Request $request, $eventId)
         'exam_bank' => 'required|string|in:private,lgu,specialized',
     ])['exam_bank'];
 
-    // 2. Database Transaction
-    DB::transaction(function () use ($event, $oldStartDate, $oldEndDate, $fields, $examBank, $request, $facilitatorIds) {
-        
-        // --- Handle Exam Sync ---
-        $exams = Exam::where('event_id', $event->id)->get();
-        foreach ($exams as $e) {
-            $e->title = strtoupper($examBank) . ($e->exam_type === 'pre' ? " Pre Exam" : " Post Exam");
-            $e->bank = $examBank;
-            $e->save();
+    // Type cannot change after create — prevents registration/cluster shape conflicts
+    $fields['type'] = $event->type;
 
-            $questionIds = ExamBankQuestion::where('bank', $examBank)->pluck('id')->all();
-            $e->examQuestionBank()->sync($questionIds);
+    $newStartDate = Carbon::parse($fields['start_at'])->toDateString();
+    $newEndDate = Carbon::parse($fields['end_at'])->toDateString();
+
+    // Ongoing: start locked; end can only be extended
+    if ($isOngoing) {
+        if ($newStartDate !== $oldStartDate) {
+            throw ValidationException::withMessages([
+                'start_at' => 'Start date cannot be changed while the event is ongoing.',
+            ]);
+        }
+        if ($newEndDate < $oldEndDate) {
+            throw ValidationException::withMessages([
+                'end_at' => 'End date can only be extended while the event is ongoing.',
+            ]);
+        }
+        $fields['start_at'] = $oldStartDate;
+    } elseif ($newStartDate > $oldStartDate || $newEndDate < $oldEndDate) {
+        // Upcoming: shrinking is only OK if it would not delete attended days
+        $participantIds = $event->eventParticipants->pluck('id');
+        $wouldDeleteAttended = Attendance::whereIn('event_participants_id', $participantIds)
+            ->where('hasAttended', true)
+            ->where(function ($query) use ($newStartDate, $newEndDate) {
+                $query->where('date_on', '<', $newStartDate)
+                    ->orWhere('date_on', '>', $newEndDate);
+            })
+            ->exists();
+
+        if ($wouldDeleteAttended) {
+            throw ValidationException::withMessages([
+                'end_at' => 'Cannot shorten event dates because attendance has already been recorded on days outside the new range.',
+            ]);
+        }
+    }
+
+    // Training facility cannot change once participants are registered
+    if ($hasParticipants && $event->type === 'Training') {
+        $incomingFacility = $fields['facility_code'] ?? null;
+        if ($incomingFacility && $incomingFacility !== $event->facility_code) {
+            throw ValidationException::withMessages([
+                'facility_code' => 'Facility cannot be changed after participants have registered.',
+            ]);
+        }
+        $fields['facility_code'] = $event->facility_code;
+    }
+
+    // Exam bank can only change when no attempts exist
+    if ($hasExamAttempts) {
+        $currentBank = Exam::where('event_id', $event->id)->value('bank');
+        if ($currentBank && $examBank !== $currentBank) {
+            throw ValidationException::withMessages([
+                'exam_bank' => 'Exam bank cannot be changed after participants have taken the exam.',
+            ]);
+        }
+        $examBank = $currentBank ?: $examBank;
+    }
+
+    // 2. Database Transaction
+    DB::transaction(function () use ($event, $oldStartDate, $oldEndDate, $fields, $examBank, $request, $facilitatorIds, $hasExamAttempts, $hasParticipants) {
+
+        // --- Handle Exam Sync (only when safe) ---
+        if (!$hasExamAttempts) {
+            $exams = Exam::where('event_id', $event->id)->get();
+            foreach ($exams as $e) {
+                $e->title = strtoupper($examBank) . ($e->exam_type === 'pre' ? " Pre Exam" : " Post Exam");
+                $e->bank = $examBank;
+                $e->save();
+
+                $questionIds = ExamBankQuestion::where('bank', $examBank)->pluck('id')->all();
+                $e->examQuestionBank()->sync($questionIds);
+            }
         }
 
         // --- Handle Date Updates ---
@@ -338,8 +405,8 @@ public function update(Request $request, $eventId)
             }
         }
 
-        // --- Handle Facility Update ---
-        if (!empty($fields['facility_code'])) {
+        // --- Handle Facility Update (Training only when no participants) ---
+        if (!$hasParticipants && !empty($fields['facility_code'])) {
             $facility = Facility::where('code', $fields['facility_code'])->select('facility_name')->first();
             $fields['facility'] = $facility?->facility_name;
             EventParticipant::where('event_id', $event->id)->update(['facility_name' => $fields['facility']]);
@@ -353,12 +420,13 @@ public function update(Request $request, $eventId)
         }
 
         // --- Handle Clusters ---
-        if (($fields['type'] ?? null) === 'Cluster') {
+        if ($event->type === 'Cluster') {
             $existingClustersIds = $event->clusters()->pluck('id')->toArray();
             $submittedClusterIds = collect($fields['clusters'] ?? [])->filter(fn($c) => isset($c['id']))->map(fn($c) => $c['id'])->all();
             $toBeDeleted = array_diff($existingClustersIds, $submittedClusterIds);
 
             foreach ($toBeDeleted as $clusterId) {
+                // Only delete clusters with zero participants
                 if (!EventParticipant::where('event_id', $event->id)->where('cluster_id', $clusterId)->exists()) {
                     $cluster = Cluster::find($clusterId);
                     if ($cluster) {
@@ -369,12 +437,22 @@ public function update(Request $request, $eventId)
             }
 
             foreach (($fields['clusters'] ?? []) as $clusterData) {
-                $cluster = !empty($clusterData['id']) 
-                    ? Cluster::where('event_id', $event->id)->findOrFail($clusterData['id']) 
+                $cluster = !empty($clusterData['id'])
+                    ? Cluster::where('event_id', $event->id)->findOrFail($clusterData['id'])
                     : new Cluster(['event_id' => $event->id]);
+
+                $clusterHasParticipants = $cluster->exists
+                    && EventParticipant::where('event_id', $event->id)->where('cluster_id', $cluster->id)->exists();
 
                 $clusterFields = $clusterData;
                 unset($clusterFields['id'], $clusterFields['facilities']);
+
+                // Lock PSGC fields when participants already belong to this cluster
+                if ($clusterHasParticipants) {
+                    $clusterFields['region'] = $cluster->region;
+                    $clusterFields['province'] = $cluster->province;
+                    $clusterFields['municipality'] = $cluster->municipality;
+                }
 
                 if ($request->hasFile("clusters.{$clusterData['id']}.logo")) {
                     $clusterFields['logo'] = $request->file("clusters.{$clusterData['id']}.logo")->store('cluster-logo', 'wahems_storage');
@@ -386,7 +464,29 @@ public function update(Request $request, $eventId)
                 $cluster->save();
 
                 if (isset($clusterData['facilities'])) {
-                    $facilityIds = collect($clusterData['facilities'])->map(fn($f) => is_array($f) ? ($f['id'] ?? $f) : $f)->filter()->all();
+                    $facilityIds = collect($clusterData['facilities'])
+                        ->map(fn($f) => is_array($f) ? ($f['id'] ?? $f) : $f)
+                        ->filter()
+                        ->map(fn($id) => (int) $id)
+                        ->all();
+
+                    // Keep facilities that already have registered participants
+                    $usedFacilityNames = EventParticipant::where('event_id', $event->id)
+                        ->where('cluster_id', $cluster->id)
+                        ->whereNotNull('facility_name')
+                        ->pluck('facility_name')
+                        ->unique()
+                        ->all();
+
+                    if (!empty($usedFacilityNames)) {
+                        $protectedIds = $cluster->facilities()
+                            ->whereIn('facilities.facility_name', $usedFacilityNames)
+                            ->pluck('facilities.id')
+                            ->map(fn($id) => (int) $id)
+                            ->all();
+                        $facilityIds = array_values(array_unique(array_merge($facilityIds, $protectedIds)));
+                    }
+
                     $cluster->facilities()->sync($facilityIds);
                 }
             }
@@ -398,24 +498,27 @@ public function update(Request $request, $eventId)
         if ($event->isDirty()) { $event->save(); }
 
         // --- Sync Facilitators (Pivot Table) ---
+        // Keep facilitators that already have survey attempts
+        $protectedFacilitatorIds = FacilitatorSurvey::where('event_id', $event->id)
+            ->whereHas('attempts')
+            ->pluck('facilitator_id')
+            ->all();
+        $facilitatorIds = array_values(array_unique(array_merge($facilitatorIds, $protectedFacilitatorIds)));
         $event->facilitators()->sync($facilitatorIds);
 
         // --- SYNC FACILITATOR SURVEYS & QUESTIONS ---
         if (!empty($facilitatorIds)) {
-            // 1. Cleanup: Remove surveys for facilitators no longer assigned (if no one has answered yet)
             $existingSurveys = FacilitatorSurvey::where('event_id', $event->id)->get();
             foreach ($existingSurveys as $survey) {
                 if (!in_array($survey->facilitator_id, $facilitatorIds)) {
                     $hasAttempts = FacilitatorSurveyAttempt::where('survey_id', $survey->id)->exists();
                     if (!$hasAttempts) {
-                        $survey->questions()->detach(); // Clean up pivot before deleting survey
+                        $survey->questions()->detach();
                         $survey->delete();
                     }
                 }
             }
 
-            // 2. Create/Update: Ensure questions are attached
-            // Fetch all Master Questionnaire IDs once to save memory
             $masterQuestionIds = FacilitatorQuestionnaire::pluck('id')->toArray();
 
             foreach ($facilitatorIds as $facilitatorId) {
@@ -431,8 +534,6 @@ public function update(Request $request, $eventId)
                     ]
                 );
 
-                // CRITICAL FIX: Sync questions to the survey so they mount in the UI
-                // This populates the facilitator_survey_questions table
                 $survey->questions()->sync($masterQuestionIds);
             }
         }
@@ -603,6 +704,22 @@ $areAllPresent = $eventParticipantsAttendance->every(function ($ep) {
 
         
 
+        $hasParticipants = $event->eventParticipants()->exists();
+        $examIds = Exam::where('event_id', $eventId)->pluck('id');
+        $hasExamAttempts = ExamAttempt::whereIn('exam_id', $examIds)->exists();
+        $usedFacilityNames = EventParticipant::where('event_id', $eventId)
+            ->whereNotNull('facility_name')
+            ->distinct()
+            ->pluck('facility_name')
+            ->values()
+            ->all();
+        $usedClusterIds = EventParticipant::where('event_id', $eventId)
+            ->whereNotNull('cluster_id')
+            ->distinct()
+            ->pluck('cluster_id')
+            ->values()
+            ->all();
+
         return Inertia::render("SpecificEvents", [
             "event" => $eventArray,
             "filters" => [
@@ -612,6 +729,12 @@ $areAllPresent = $eventParticipantsAttendance->every(function ($ep) {
             "hasExam" => $hasExam,
             "exams" => $exams,
             "areAllPresent" => $areAllPresent,
+            "editConstraints" => [
+                "hasParticipants" => $hasParticipants,
+                "hasExamAttempts" => $hasExamAttempts,
+                "usedFacilityNames" => $usedFacilityNames,
+                "usedClusterIds" => $usedClusterIds,
+            ],
         ]);
     }
 }
