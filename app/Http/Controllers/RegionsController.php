@@ -49,7 +49,11 @@ class RegionsController extends Controller
 
     public function getFacilities($psgcCode)
     {
-        $facilities = Facility::where('municipality_code', $psgcCode)->get();
+        // Filter by province so event create/edit can pick any facility in that province.
+        // Existing events keep their stored facility_code / pivot rows unchanged.
+        $facilities = Facility::where('province_code', $psgcCode)
+            ->orderBy('facility_name')
+            ->get();
 
         return response()->json([
             'facilities' => $facilities

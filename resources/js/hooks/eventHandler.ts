@@ -57,13 +57,12 @@ const useEventHandler = () => {
                 }));
                 return;
             }
-            // Empties next dropdown if new municipality select
+            // Municipality is address-only; facilities are filtered by province,
+            // so changing municipality must not clear an already-selected facility.
             if (fieldName === 'municipality') {
                 event.setData((prev: EventType) => ({
                     ...prev,
                     municipality: value,
-                    // barangay: '',
-                    facility_code: '',
                 }));
                 return;
             }
@@ -139,12 +138,12 @@ const useEventHandler = () => {
                     };
                 }
 
+                // Municipality is address-only for clusters; keep selected facilities
+                // when only the municipality changes within the same province.
                 if (fieldName === 'municipality') {
                     return {
                         ...cluster,
                         municipality: value,
-                        // barangay: '',
-                        facilities: [],
                     };
                 }
 

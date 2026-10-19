@@ -50,14 +50,15 @@ export const usePSGC = ({
     });
 
     const facilities = useQuery({
-        queryKey: ['facilities', municipality],
+        queryKey: ['facilities', 'province', province],
         queryFn: async () => {
             const { data } = await axios.get(
-                `/get-facilities/${encodeURIComponent(municipality!)}`,
+                `/get-facilities/${encodeURIComponent(province!)}`,
             );
             return data.facilities as FacilityType[];
         },
-        enabled: !!municipality && !!region && !!province
+        // Facilities are scoped by province (not municipality)
+        enabled: !!region && !!province,
     });
 
     return { regions, provinces, municipalities, facilities, barangays };
