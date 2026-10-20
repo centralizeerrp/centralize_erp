@@ -143,7 +143,28 @@ const ClusterRow = ({ item, handleCluster, index }: ClusterRowType) => {
             ),
         [item.facilities],
     );
-    const facilityList = facilities.data ?? [];
+    // Province loads facilities; municipality narrows the list.
+    // Keep already-selected facilities visible so existing cluster data stays intact.
+    const facilityList = useMemo(() => {
+        const all = facilities.data ?? [];
+        const selectedIds = new Set(
+            (item.facilities ?? []).map((f: any) =>
+                typeof f === 'number' ? f : Number(f.id),
+            ),
+        );
+        const selectedFacilities = all.filter((f) => selectedIds.has(Number(f.id)));
+
+        const narrowed = item.municipality
+            ? all.filter((f) => f.municipality_code === item.municipality)
+            : all;
+
+        const extras = selectedFacilities.filter(
+            (selected) => !narrowed.some((f) => f.id === selected.id),
+        );
+
+        return extras.length > 0 ? [...extras, ...narrowed] : narrowed;
+    }, [facilities.data, item.municipality, item.facilities]);
+
     const selectedCount = item.facilities?.length ?? 0;
 
     const isClusterUsed = useMemo(() => {

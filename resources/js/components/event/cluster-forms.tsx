@@ -136,6 +136,7 @@ export const ClusterForms = ({
                                     onValueChange={(value) =>
                                         onChangeInput('municipality', value)
                                     }
+                                    disabled={!clusterAddress.province}
                                 >
                                     <SelectTrigger className="mt-2 w-full">
                                         <SelectValue placeholder="Select Municipality" />

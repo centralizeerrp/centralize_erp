@@ -18,21 +18,16 @@ export const missingFields = <T extends Omit<EventType,'leader' | 'position'>>(
             return [
                 'region',
                 'province',
-                'municipality',
-                // 'barangay',
+                // municipality is optional (filters facilities only)
                 'facility_code',
                 'address',
-                // 'logo',
             ];
         }
         if (eventData.type === 'Meeting' || eventData.type === 'Workshop') {
             return [
                 'region',
                 'province',
-                'municipality',
-                // 'barangay',
                 'address',
-                // 'logo',
             ];
         }
 
@@ -40,8 +35,6 @@ export const missingFields = <T extends Omit<EventType,'leader' | 'position'>>(
             return [
                 'region',
                 'province',
-                'municipality',
-                // 'barangay',
                 'address',
             ];
         }
@@ -64,11 +57,9 @@ export const validateCluster = (
     const required: (keyof ClusterType)[] = [
         'region',
         'province',
-        'municipality',
-        // 'barangay',
+        // municipality is optional (filters facilities only)
         'cluster_name',
         'facilities',
-        // 'logo',
     ];
 
     if (cluster.require_signatory) {

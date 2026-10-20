@@ -21,6 +21,7 @@ type ClusterFacilityWrapperProps = {
     selectedCount: number;
     facilityList: FacilityType[];
     setShown: Dispatch<SetStateAction<boolean>>;
+    municipalitySelected?: boolean;
 };
 
 const ClusterFacilityWrapper = ({
@@ -36,6 +37,7 @@ const ClusterFacilityWrapper = ({
     index,
 
     facilitiesWrapperRef,
+    municipalitySelected = true,
 }: ClusterFacilityWrapperProps) => {
     return (
         <div
@@ -43,7 +45,9 @@ const ClusterFacilityWrapper = ({
             className="relative col-span-1 space-y-3 md:col-span-2"
         >
             <div className="flex items-center justify-between">
-                <Label>Facilities</Label>
+                <Label>
+                    Facilities <span className="text-destructive">*</span>
+                </Label>
 
                 <Tooltip>
                     <TooltipTrigger asChild>
@@ -56,12 +60,18 @@ const ClusterFacilityWrapper = ({
                     </TooltipTrigger>
                     <TooltipContent>
                         <p className="max-w-xs text-center text-xs">
-                            Facilities with registered participants are
-                            automatically disabled.
+                            Select a municipality first. Facilities with
+                            registered participants are automatically disabled.
                         </p>
                     </TooltipContent>
                 </Tooltip>
             </div>
+
+            {!municipalitySelected && (
+                <p className="text-xs text-muted-foreground">
+                    Municipality is required before you can select facilities.
+                </p>
+            )}
 
             <FacilityBadge
                 facilityList={facilityList}
@@ -73,7 +83,7 @@ const ClusterFacilityWrapper = ({
 
             <ClusterFacilityListDropdown
                 triggerRef={triggerRef}
-                isShown={isShown}
+                isShown={isShown && municipalitySelected}
                 dropdownRef={dropdownRef}
                 selectedCount={selectedCount}
                 facilityList={facilityList}
@@ -82,6 +92,7 @@ const ClusterFacilityWrapper = ({
                 facilitiesInUsed={facilitiesInUsed}
                 handleCluster={handleCluster}
                 index={index}
+                disabled={!municipalitySelected}
             ></ClusterFacilityListDropdown>
         </div>
     );

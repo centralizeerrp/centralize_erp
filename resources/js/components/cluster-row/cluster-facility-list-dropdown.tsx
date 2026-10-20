@@ -75,7 +75,8 @@ const ClusterFacilityListDropdown = ({
                             : 'Select facilities'}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                        Choose one or more facilities for this cluster
+                        Filtered by municipality when selected; otherwise all
+                        facilities in the province
                     </span>
                 </div>
 

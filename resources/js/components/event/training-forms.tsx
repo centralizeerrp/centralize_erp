@@ -42,6 +42,27 @@ const TrainingForms = ({
 }: TrainingFormsType) => {
     const [objectPreview, setObjectPreview] = useState<string>('');
 
+    // Province loads the full facility set; municipality narrows it.
+    // Always keep the currently selected facility visible so edits stay safe.
+    const facilityOptions = useMemo(() => {
+        const selectedCode = event.facility_code || '';
+        const selected = selectedCode
+            ? facilities.find((f) => f.code === selectedCode)
+            : undefined;
+
+        const narrowed = event.municipality
+            ? facilities.filter(
+                  (f) => f.municipality_code === event.municipality,
+              )
+            : facilities;
+
+        if (selected && !narrowed.some((f) => f.code === selected.code)) {
+            return [selected, ...narrowed];
+        }
+
+        return narrowed;
+    }, [facilities, event.municipality, event.facility_code]);
+
     useEffect(() => {
         if (event.logo instanceof File) {
             const url = URL.createObjectURL(event.logo);
@@ -124,6 +145,7 @@ const TrainingForms = ({
                             onValueChange={(value) =>
                                 onChangeInput('municipality', value)
                             }
+                            disabled={!event.province}
                         >
                             <SelectTrigger className="mt-2 w-full">
                                 <SelectValue placeholder="Select Municipality" />
@@ -183,13 +205,18 @@ const TrainingForms = ({
                                 <SelectValue placeholder="Select Facility" />
                             </SelectTrigger>
                             <SelectContent>
-                                {facilities.map((item: FacilityType) => (
+                                {facilityOptions.map((item: FacilityType) => (
                                     <SelectItem key={item.id} value={item.code}>
                                         {item.facility_name}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {event.municipality
+                                ? 'Showing facilities in the selected municipality (within the province).'
+                                : 'Showing all facilities in the selected province. Municipality is optional and only narrows this list.'}
+                        </p>
                         {lockFacilityCode && (
                             <p className="mt-1 text-xs text-muted-foreground">
                                 Facility is locked because participants are

@@ -96,7 +96,7 @@ class EventController extends Controller
         'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         'region' => 'required|string',
         'province' => 'required|string',
-        'municipality' => 'required|string',
+        'municipality' => 'nullable|string',
         'address' => 'required|string',
         'required_hours' => 'nullable|integer',
 
@@ -108,7 +108,7 @@ class EventController extends Controller
         'clusters' => 'nullable|array',
         'clusters.*.region' => 'required_with:clusters|string',
         'clusters.*.province' => 'required_with:clusters|string',
-        'clusters.*.municipality' => 'required_with:clusters|string',
+        'clusters.*.municipality' => 'nullable|string',
         'clusters.*.logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         'clusters.*.cluster_name' => 'required_with:clusters|string',
         'clusters.*.facilities' => 'nullable|array',
@@ -119,6 +119,14 @@ class EventController extends Controller
         // for exams (NOT stored on events table)
         'exam_bank' => 'nullable|string|in:private,lgu,specialized',
     ]);
+
+    // Municipality is optional; keep empty string for NOT NULL columns
+    $fields['municipality'] = $fields['municipality'] ?? '';
+    if (!empty($fields['clusters']) && is_array($fields['clusters'])) {
+        foreach ($fields['clusters'] as $i => $cluster) {
+            $fields['clusters'][$i]['municipality'] = $cluster['municipality'] ?? '';
+        }
+    }
 
     return DB::transaction(function () use ($request, $fields) {
 
@@ -296,13 +304,13 @@ public function update(Request $request, $eventId)
         'logo' => 'nullable',
         'region' => 'string|required',
         'province' => 'string|required',
-        'municipality' => 'string|required',
+        'municipality' => 'nullable|string',
         'address' => 'string|required',
         'required_hours' => 'nullable|integer',
         'clusters' => 'nullable|array',
         'clusters.*.region' => 'string|required_with:clusters',
         'clusters.*.province' => 'string|required_with:clusters',
-        'clusters.*.municipality' => 'string|required_with:clusters',
+        'clusters.*.municipality' => 'nullable|string',
         'clusters.*.cluster_name' => 'string|required_with:clusters',
         'clusters.*.id' => 'nullable|integer|exists:clusters,id',
         'clusters.*.facilities' => 'array|nullable|required_with:clusters',
@@ -310,6 +318,14 @@ public function update(Request $request, $eventId)
         'clusters.*.signatory' => 'nullable|string|required_if:clusters.*.require_signatory,1',
         'clusters.*.position' => 'nullable|string|required_if:clusters.*.require_signatory,1',
     ]);
+
+    // Municipality is optional; keep empty string for NOT NULL columns
+    $fields['municipality'] = $fields['municipality'] ?? '';
+    if (!empty($fields['clusters']) && is_array($fields['clusters'])) {
+        foreach ($fields['clusters'] as $i => $cluster) {
+            $fields['clusters'][$i]['municipality'] = $cluster['municipality'] ?? '';
+        }
+    }
 
     $validatedFacilitators = $request->validate([
         'facilitator_ids' => 'nullable|array',

@@ -120,6 +120,7 @@ const RegularForms = ({
                             onValueChange={(value) =>
                                 onChangeInput('municipality', value)
                             }
+                            disabled={!event.province}
                         >
                             <SelectTrigger className="mt-2 w-full">
                                 <SelectValue placeholder="Select Municipality" />
