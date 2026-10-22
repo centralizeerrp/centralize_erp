@@ -125,7 +125,13 @@ class Event extends Model
 
     public function getLogoBase64Attribute(): ?string
     {
-        if (! $this->logo) {
+        $path = $this->getRawOriginal('logo') ?? $this->attributes['logo'] ?? null;
+
+        if (! $path || ! is_string($path)) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return null;
         }
 
@@ -133,12 +139,12 @@ class Event extends Model
             /** @var \Illuminate\Contracts\Filesystem\Filesystem|\Illuminate\Filesystem\FilesystemAdapter $disk */
             $disk = Storage::disk('wahems_storage');
 
-            if (! $disk->exists($this->logo)) {
+            if (! $disk->exists($path)) {
                 return null;
             }
 
-            $file = $disk->get($this->logo);
-            $mimeType = $disk->mimeType($this->logo) ?? 'image/png';
+            $file = $disk->get($path);
+            $mimeType = $disk->mimeType($path) ?? 'image/png';
 
             return 'data:' . $mimeType . ';base64,' . base64_encode($file);
         } catch (\Throwable $e) {

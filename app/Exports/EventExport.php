@@ -44,25 +44,25 @@ class EventExport implements FromCollection, WithHeadings, WithMapping
     }
 
 
-public function map($ep): array
-{
-    $expiry = $ep->participant?->expiry_date;
+    public function map(mixed $row): array
+    {
+        $expiry = $row->participant?->expiry_date;
 
-    return [
-        $ep->participant?->id,
-        $ep->participant?->first_name,
-        $ep->participant?->middle_initial,
-        $ep->participant?->last_name,
-        $ep->participant?->suffix,
-        $ep->participant?->age,
-        $ep->participant?->designation,
-        $ep->participant?->mobile_number,
-        $ep->participant?->email,
-        $ep->participant?->gender,
-        $ep->total_hours_attended,
-        $ep->facility_name,
-        $ep->participant?->prc_license,
-        $expiry ? Carbon::parse($expiry)->format('d/m/Y') : null,
-    ];
-}
+        return [
+            $row->participant?->id,
+            $row->participant?->first_name,
+            $row->participant?->middle_initial,
+            $row->participant?->last_name,
+            $row->participant?->suffix,
+            $row->participant?->age,
+            $row->participant?->designation,
+            $row->participant?->mobile_number,
+            $row->participant?->email,
+            $row->participant?->gender,
+            $row->total_hours_attended,
+            $row->facility_name,
+            $row->participant?->prc_license,
+            $expiry ? Carbon::parse($expiry)->format('d/m/Y') : null,
+        ];
+    }
 }
