@@ -694,6 +694,13 @@ $areAllPresent = $eventParticipantsAttendance->every(function ($ep) {
         });
 });
 
+$requiredHours = (int) ($event->required_hours ?? 0);
+$areAllFullyPresent = $event->eventParticipants()
+    ->get()
+    ->every(function ($ep) use ($requiredHours) {
+        return (int) ($ep->total_hours_attended ?? 0) >= $requiredHours && $requiredHours > 0;
+    });
+
 
       
         $eventArray = $event->toArray();
@@ -745,6 +752,7 @@ $areAllPresent = $eventParticipantsAttendance->every(function ($ep) {
             "hasExam" => $hasExam,
             "exams" => $exams,
             "areAllPresent" => $areAllPresent,
+            "areAllFullyPresent" => $areAllFullyPresent,
             "editConstraints" => [
                 "hasParticipants" => $hasParticipants,
                 "hasExamAttempts" => $hasExamAttempts,

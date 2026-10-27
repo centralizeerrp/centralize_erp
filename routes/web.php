@@ -78,6 +78,7 @@ Route::get('attendance/{event}', [AttendanceController::class, 'show'])->name('a
 Route::put('update-attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('auth')->name('attendance.update');
 Route::post('presentAllAttendance/{attendanceCode}', [AttendanceController::class, 'presentAll'])->middleware('auth')->name('attendance.presentAll');
 Route::post('presentAllParticipant/{eventId}', [AttendanceController::class, 'presentAllParticipantToday'])->middleware('auth')->name('attendance.presentAllParticipantToday');
+Route::post('presentAllParticipants/{eventId}', [AttendanceController::class, 'presentAllParticipants'])->middleware('auth')->name('attendance.presentAllParticipants');
 
 // AttendanceSubmission
 Route::get('attendance/event/{eventId}/qr', [AttendanceSubmissionController::class, 'show'])->name('attendanceSubmission.show')->middleware('auth');

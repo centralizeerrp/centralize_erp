@@ -615,14 +615,19 @@ const Certificates = ({ events, filters }: Props) => {
         }
     };
 
+    const isCpdParticipant = (p: any) =>
+        p?.cpd === true || p?.cpd === 1 || p?.cpd === '1';
+
     const filteredParticipants = useMemo(() => {
         const term = searchTerm.trim().toLowerCase();
 
+        // Preserve backend CPD-first order for Cluster (and any existing order otherwise).
         return (eventInfo.participants || []).filter((p: any) => {
             const matchesCluster =
                 eventInfo.type !== 'Cluster' ||
                 clusteSort === 'all' ||
-                p.pivot?.cluster_id?.toString() === clusteSort;
+                p.pivot?.cluster_id?.toString() === clusteSort ||
+                p.cluster?.id?.toString() === clusteSort;
 
             const matchesDesignation =
                 designationSort === 'all' || p.designation === designationSort;
@@ -646,6 +651,7 @@ const Certificates = ({ events, filters }: Props) => {
         searchTerm,
     ]);
 
+    // Certificate sequence uses full event list order (CPD first for Cluster).
     const participantIdToOriginalIndex = useMemo(() => {
         const map: Record<number, number> = {};
         (eventInfo.participants || []).forEach((p: any, i: number) => {
@@ -653,6 +659,45 @@ const Certificates = ({ events, filters }: Props) => {
         });
         return map;
     }, [eventInfo.participants]);
+
+    const certificateYearSuffix = new Date().getFullYear().toString().slice(-2);
+
+    const formatCertificateNumber = (sequence: number) =>
+        `${certificateYearSuffix}-${eventInfo.id}-${String(sequence).padStart(3, '0')}`;
+
+    // Cluster list rows with CPD / Non-CPD group headers (order already CPD-first).
+    const clusteredParticipantRows = useMemo(() => {
+        if (eventInfo.type !== 'Cluster') {
+            return filteredParticipants.map((p: any) => ({
+                type: 'participant' as const,
+                participant: p,
+            }));
+        }
+
+        const rows: Array<
+            | { type: 'header'; label: string; key: string }
+            | { type: 'participant'; participant: any }
+        > = [];
+        let lastGroup: 'cpd' | 'non' | null = null;
+
+        for (const p of filteredParticipants) {
+            const group = isCpdParticipant(p) ? 'cpd' : 'non';
+            if (group !== lastGroup) {
+                rows.push({
+                    type: 'header',
+                    key: `group-${group}`,
+                    label:
+                        group === 'cpd'
+                            ? 'CPD Licensed Participants'
+                            : 'Non-CPD Participants',
+                });
+                lastGroup = group;
+            }
+            rows.push({ type: 'participant', participant: p });
+        }
+
+        return rows;
+    }, [eventInfo.type, filteredParticipants]);
 
     useEffect(() => {
         setDesignationBasedCpdValue('0');
@@ -1214,6 +1259,9 @@ const Certificates = ({ events, filters }: Props) => {
                                     <TableHead className="w-[80px]">
                                         ID
                                     </TableHead>
+                                    <TableHead className="w-[120px]">
+                                        Cert #
+                                    </TableHead>
                                     <TableHead>Participant Name</TableHead>
                                     <TableHead>Designation</TableHead>
                                     <TableHead className="w-45">
@@ -1235,7 +1283,7 @@ const Certificates = ({ events, filters }: Props) => {
                                 {loading ? (
                                     <TableRow>
                                         <TableCell
-                                            colSpan={7}
+                                            colSpan={8}
                                             className="py-20 text-center"
                                         >
                                             <div className="flex flex-col items-center gap-2">
@@ -1247,19 +1295,40 @@ const Certificates = ({ events, filters }: Props) => {
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredParticipants.length > 0 ? (
-                                    filteredParticipants.map(
-                                        (participant: any) => {
-                                            const originalIndex =
-                                                participantIdToOriginalIndex[
-                                                    participant.id
-                                                ] ?? 0;
+                                    clusteredParticipantRows.map((row) => {
+                                        if (row.type === 'header') {
                                             return (
+                                                <TableRow
+                                                    key={row.key}
+                                                    className="bg-muted/70 hover:bg-muted/70"
+                                                >
+                                                    <TableCell
+                                                        colSpan={8}
+                                                        className="py-2 text-xs font-bold tracking-wider text-primary uppercase"
+                                                    >
+                                                        {row.label}
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        }
+
+                                        const participant = row.participant;
+                                        const originalIndex =
+                                            participantIdToOriginalIndex[
+                                                participant.id
+                                            ] ?? 0;
+                                        return (
                                                 <TableRow
                                                     key={participant.id}
                                                     className="border-b transition-colors last:border-0 hover:bg-accent/40"
                                                 >
                                                     <TableCell className="font-mono text-[10px] text-muted-foreground">
                                                         {participant.id}
+                                                    </TableCell>
+                                                    <TableCell className="font-mono text-[11px] font-semibold text-foreground">
+                                                        {formatCertificateNumber(
+                                                            originalIndex + 1,
+                                                        )}
                                                     </TableCell>
                                                     <TableCell className="font-bold whitespace-nowrap text-foreground">
                                                         {participant.first_name}{' '}
@@ -1525,12 +1594,11 @@ const Certificates = ({ events, filters }: Props) => {
                                                     </TableCell>
                                                 </TableRow>
                                             );
-                                        },
-                                    )
+                                    })
                                 ) : (
                                     <TableRow>
                                         <TableCell
-                                            colSpan={7}
+                                            colSpan={8}
                                             className="py-20 text-center"
                                         >
                                             <Empty>

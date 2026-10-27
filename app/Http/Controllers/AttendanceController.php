@@ -119,7 +119,40 @@ public function presentAllParticipantToday($eventId)
     }
 
     return back()->with('success', 'All required participants marked present for today.');
-}   
+}
+
+/**
+ * Mark every participant present for all event days.
+ * Allowed even after the event has finished (bulk equivalent of presentAll).
+ */
+public function presentAllParticipants($eventId)
+{
+    $event = Event::findOrFail($eventId);
+    $hoursPerDay = 8;
+    $requiredHours = (int) ($event->required_hours ?? 0);
+    $participantIds = $event->eventParticipants()->pluck('id');
+
+    if ($participantIds->isEmpty()) {
+        return back()->with('error', 'No participants to mark present.');
+    }
+
+    Attendance::whereIn('event_participants_id', $participantIds)
+        ->where(function ($q) {
+            $q->where('hasAttended', false)
+                ->orWhereNull('hasAttended')
+                ->orWhere('hours_attended', 0)
+                ->orWhereNull('hours_attended');
+        })
+        ->update([
+            'hasAttended' => true,
+            'hours_attended' => $hoursPerDay,
+        ]);
+
+    EventParticipant::whereIn('id', $participantIds)
+        ->update(['total_hours_attended' => $requiredHours]);
+
+    return back()->with('success', 'All participants marked present for all event days.');
+}
 
 public function presentAll($attendanceCode)
 {   

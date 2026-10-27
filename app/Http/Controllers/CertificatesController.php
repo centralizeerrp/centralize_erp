@@ -122,6 +122,33 @@ public function index(Request $request)
                 ];
             });
 
+            // Cluster events: CPD-licensed first so certificate sequence numbers
+            // (YY-EVENT-SEQ) assign lower numbers to CPD, then continue for non-CPD.
+            if ($event->type === 'Cluster') {
+                $mappedParticipants = $mappedParticipants
+                    ->sort(function ($a, $b) {
+                        $aCpd = ! empty($a['cpd']) ? 0 : 1;
+                        $bCpd = ! empty($b['cpd']) ? 0 : 1;
+                        if ($aCpd !== $bCpd) {
+                            return $aCpd <=> $bCpd;
+                        }
+
+                        $aCluster = (string) ($a['cluster']['cluster_name'] ?? '');
+                        $bCluster = (string) ($b['cluster']['cluster_name'] ?? '');
+                        if ($aCluster !== $bCluster) {
+                            return strcasecmp($aCluster, $bCluster);
+                        }
+
+                        $last = strcasecmp((string) ($a['last_name'] ?? ''), (string) ($b['last_name'] ?? ''));
+                        if ($last !== 0) {
+                            return $last;
+                        }
+
+                        return strcasecmp((string) ($a['first_name'] ?? ''), (string) ($b['first_name'] ?? ''));
+                    })
+                    ->values();
+            }
+
             return response()->json([
                 ...$event->toArray(),
                 'facility_id' => $event->type !== 'Cluster' ? $eventFacID : null,

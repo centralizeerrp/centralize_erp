@@ -66,6 +66,7 @@ const SpecificEvents = ({
     filters,
     hasExam,
     areAllPresent,
+    areAllFullyPresent,
     editConstraints,
 }: any) => {
     const [isFacilitiesIncludedModalShown, toggleFacilitiesIncludedModal] =
@@ -331,6 +332,32 @@ const SpecificEvents = ({
             });
     };
 
+    const markEveryonePresentAllDays = (evntId: number) => {
+        axios
+            .post(
+                route('attendance.presentAllParticipants', {
+                    eventId: evntId,
+                }),
+            )
+            .then(() => {
+                toast.success(
+                    'All participants marked present for all event days!',
+                    { position: 'top-right' },
+                );
+                window.location.reload();
+            })
+            .catch((error) => {
+                console.error(
+                    'Error marking all participants present for all days:',
+                    error,
+                );
+                toast.error(
+                    error?.response?.data?.message ??
+                        'Failed to mark all participants present.',
+                );
+            });
+    };
+
     const checkValidDays = () => {
         const today = new Date();
         const startDate = new Date(event.start_at);
@@ -553,6 +580,22 @@ const SpecificEvents = ({
                                         {areAllPresent
                                             ? 'All Participants Marked Present'
                                             : 'Mark All as Present Today'}
+                                    </Button>
+                                )}
+
+                            {event.status === 'Finished' &&
+                                (editConstraints?.hasParticipants ||
+                                    eventParticipants?.data?.length > 0) && (
+                                    <Button
+                                        className={`col-span-3 w-full bg-green-500 hover:bg-green-600 ${areAllFullyPresent ? 'cursor-not-allowed opacity-50' : ''}`}
+                                        onClick={() =>
+                                            markEveryonePresentAllDays(event.id)
+                                        }
+                                        disabled={!!areAllFullyPresent}
+                                    >
+                                        {areAllFullyPresent
+                                            ? 'All Participants Marked Present'
+                                            : 'Mark All Participants Present'}
                                     </Button>
                                 )}
                         </div>
