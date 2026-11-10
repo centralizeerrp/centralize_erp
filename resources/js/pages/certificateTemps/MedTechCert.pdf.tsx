@@ -89,6 +89,20 @@ Font.register({
     fonts: [{ src: '/fonts/GreatVibes-Regular.ttf', fontWeight: 'bold' }],
 });
 
+// Participant name face for downloadable / emailed PDFs.
+// Drop a true Monotype Corsiva TTF at this path to match Windows Office exactly.
+Font.register({
+    family: 'Monotype Corsiva',
+    fonts: [
+        { src: '/fonts/MonotypeCorsiva.ttf', fontWeight: 400 },
+        { src: '/fonts/MonotypeCorsiva.ttf', fontWeight: 700 },
+        { src: '/fonts/MonotypeCorsiva.ttf', fontWeight: 900 },
+    ],
+});
+
+// Prevent mid-word hyphenation like "Improve-ment" on wrapped topic lines.
+Font.registerHyphenationCallback((word) => [word]);
+
 const styles = StyleSheet.create({
     page: {
         position: 'relative',
@@ -169,18 +183,34 @@ const styles = StyleSheet.create({
         textTransform: 'uppercase',
     },
 
-    participantName: {
+    participantNameWrap: {
         marginTop: 8,
-        fontSize: 30,
-        fontFamily: 'Great Vibes',
-        fontWeight: 900,
-        color: '#000',
+        alignSelf: 'center',
         paddingBottom: 1,
         borderBottomWidth: 2,
         borderBottomColor: '#000',
-        alignSelf: 'center',
         paddingLeft: 10,
         paddingRight: 10,
+        position: 'relative',
+    },
+    participantName: {
+        fontSize: 32,
+        fontFamily: 'Monotype Corsiva',
+        fontWeight: 900,
+        color: '#000',
+        textAlign: 'center',
+    },
+    // Single-face Corsiva has no true bold — stack slight offsets for heavier stroke.
+    participantNameBoldLayer: {
+        position: 'absolute',
+        top: 0,
+        left: 0.55,
+        right: 0,
+        fontSize: 32,
+        fontFamily: 'Monotype Corsiva',
+        fontWeight: 900,
+        color: '#000',
+        textAlign: 'center',
     },
 
     completingLine: { marginTop: 10, fontSize: 11, fontWeight: 700 },
@@ -210,16 +240,17 @@ const styles = StyleSheet.create({
         lineHeight: 1.25,
     },
 
-    // ---------- TOPICS CENTERING FIX ----------
+    // ---------- TOPICS ----------
     topicsOneColWrap: {
-        marginLeft: 80,
         marginTop: 10,
         width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
+        paddingLeft: 36,
+        paddingRight: 36,
     },
     topicsOneColList: {
-        width: 360,
+        width: 440,
         maxWidth: '100%',
     },
 
@@ -228,20 +259,34 @@ const styles = StyleSheet.create({
         width: '100%',
         flexDirection: 'row',
         justifyContent: 'center',
-        gap: 18,
+        gap: 20,
+        paddingLeft: 28,
+        paddingRight: 28,
     },
     topicsCol: {
-        width: 240,
-        maxWidth: '50%',
+        width: 250,
+        maxWidth: '48%',
     },
 
-    topicItemRow: { flexDirection: 'row', marginBottom: 3 },
+    topicItemRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        marginBottom: 4,
+    },
+    topicNumber: {
+        width: 22,
+        fontSize: 10,
+        fontWeight: 900,
+        color: '#44007B',
+        lineHeight: 1.3,
+    },
     topicText: {
         flex: 1,
         fontSize: 10,
         textAlign: 'left',
         fontWeight: 900,
         color: '#44007B',
+        lineHeight: 1.3,
     },
     // ----------------------------------------
 
@@ -542,9 +587,14 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                         </Text>
 
                         <Text style={[styles.toLabel, styles.purple]}>To</Text>
-                        <Text style={styles.participantName}>
-                            {participantFullName}
-                        </Text>
+                        <View style={styles.participantNameWrap}>
+                            <Text style={styles.participantNameBoldLayer}>
+                                {participantFullName}
+                            </Text>
+                            <Text style={styles.participantName}>
+                                {participantFullName}
+                            </Text>
+                        </View>
 
                         <Text style={[styles.completingLine, styles.purple]}>
                             for completing the {eventData.type} on
@@ -570,8 +620,11 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                                             key={`${topic}-${index}`}
                                             style={styles.topicItemRow}
                                         >
+                                            <Text style={styles.topicNumber}>
+                                                {index + 1}.
+                                            </Text>
                                             <Text style={styles.topicText}>
-                                                {index + 1}. {topic}
+                                                {topic}
                                             </Text>
                                         </View>
                                     ))}
@@ -585,8 +638,11 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                                             key={`L-${topic}-${idx}`}
                                             style={styles.topicItemRow}
                                         >
+                                            <Text style={styles.topicNumber}>
+                                                {idx + 1}.
+                                            </Text>
                                             <Text style={styles.topicText}>
-                                                {idx + 1}. {topic}
+                                                {topic}
                                             </Text>
                                         </View>
                                     ))}
@@ -600,8 +656,11 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                                                 key={`R-${topic}-${idx}`}
                                                 style={styles.topicItemRow}
                                             >
+                                                <Text style={styles.topicNumber}>
+                                                    {num}.
+                                                </Text>
                                                 <Text style={styles.topicText}>
-                                                    {num}. {topic}
+                                                    {topic}
                                                 </Text>
                                             </View>
                                         );

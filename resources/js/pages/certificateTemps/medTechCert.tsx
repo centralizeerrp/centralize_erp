@@ -270,7 +270,7 @@ const MedTechCert = ({
             </p>
 
             {/* UPDATED NAME FORMAT HERE */}
-            <h2 className="font-greatvibes mt-2 inline-block border-b-2 border-black px-4 py-1 font-serif text-4xl font-bold text-black">
+            <h2 className="font-monotype-corsiva mt-2 inline-block border-b-2 border-black px-4 py-1 text-4xl font-black text-black">
               {formatFullName(data)}
             </h2>
 
@@ -331,28 +331,34 @@ const MedTechCert = ({
               </div>
             </div>
 
-            {/* Topics */}
+            {/* Topics — hanging indent, no mid-word hyphenation */}
             {useTwoColumns ? (
               <div className="mt-2 grid grid-cols-2 gap-x-6 px-10">
-                <ol className="list-decimal text-left text-[12px] font-black text-[#44007B]">
+                <ol className="list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
                   {leftTopics.map((topic: string, idx: number) => (
-                    <li key={`L-${idx}`}>{topic}</li>
+                    <li key={`L-${idx}`} className="pl-1">
+                      {topic}
+                    </li>
                   ))}
                 </ol>
 
                 <ol
-                  className="list-decimal text-left text-[12px] font-black text-[#44007B]"
+                  className="list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
                   start={leftTopics.length + 1}
                 >
                   {rightTopics.map((topic: string, idx: number) => (
-                    <li key={`R-${idx}`}>{topic}</li>
+                    <li key={`R-${idx}`} className="pl-1">
+                      {topic}
+                    </li>
                   ))}
                 </ol>
               </div>
             ) : (
-              <ol className="mt-2 list-decimal place-self-center px-10 text-left text-[12px] font-black text-[#44007B]">
+              <ol className="mt-2 max-w-[440px] list-decimal place-self-center space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
                 {topics.map((topic: string, i: number) => (
-                  <li key={i}>{topic}</li>
+                  <li key={i} className="pl-1">
+                    {topic}
+                  </li>
                 ))}
               </ol>
             )}

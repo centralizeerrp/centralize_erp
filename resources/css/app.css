@@ -8,6 +8,12 @@
   font-style: normal;
 }
 @font-face {
+  font-family: "Monotype Corsiva";
+  src: url("/fonts/MonotypeCorsiva.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
   font-family: "Oswald";
   src: url("/fonts/Oswald-Regular.ttf") format("truetype");
   font-weight: 400;
@@ -173,6 +179,19 @@
 
 .font-greatvibes {
   font-family: "GreatVibes", cursive;
+}
+
+.font-monotype-corsiva {
+  font-family: "Monotype Corsiva", "Apple Chancery", cursive;
+  font-style: italic;
+  font-weight: 900;
+  /* Faux-bold: Corsiva is a single weight face */
+  text-shadow:
+    0.4px 0 0 currentColor,
+    -0.4px 0 0 currentColor,
+    0 0.4px 0 currentColor,
+    0 -0.4px 0 currentColor;
+  -webkit-text-stroke: 0.35px currentColor;
 }
 
 .font-oswald {
