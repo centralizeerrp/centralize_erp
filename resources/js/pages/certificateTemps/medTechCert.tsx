@@ -331,35 +331,35 @@ const MedTechCert = ({
               </div>
             </div>
 
-            {/* Topics: ≤18 centered single column; >18 two centered columns */}
+            {/* Topics: shrink-to-fit centered; 2-col stays inside borders */}
             {useTwoColumns ? (
-              <div className="mt-2 flex w-full justify-center gap-8 px-8">
-                <ol className="w-[240px] list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
-                  {leftTopics.map((topic: string, idx: number) => (
-                    <li key={`L-${idx}`} className="pl-1">
-                      {topic}
-                    </li>
-                  ))}
-                </ol>
+              <div className="mt-2 flex w-full justify-center px-10">
+                <div className="grid w-full max-w-[500px] grid-cols-2 gap-x-4 text-left">
+                  <ol className="min-w-0 list-decimal space-y-0.5 break-words pl-[1.25rem] text-[11px] font-bold leading-[1.35] text-[#2e2a5e] [overflow-wrap:anywhere] [list-style-position:outside]">
+                    {leftTopics.map((topic: string, idx: number) => (
+                      <li key={`L-${idx}`} className="min-w-0">
+                        {topic}
+                      </li>
+                    ))}
+                  </ol>
 
-                <ol
-                  className="w-[240px] list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
-                  start={leftTopics.length + 1}
-                >
-                  {rightTopics.map((topic: string, idx: number) => (
-                    <li key={`R-${idx}`} className="pl-1">
-                      {topic}
-                    </li>
-                  ))}
-                </ol>
+                  <ol
+                    className="min-w-0 list-decimal space-y-0.5 break-words pl-[1.25rem] text-[11px] font-bold leading-[1.35] text-[#2e2a5e] [overflow-wrap:anywhere] [list-style-position:outside]"
+                    start={leftTopics.length + 1}
+                  >
+                    {rightTopics.map((topic: string, idx: number) => (
+                      <li key={`R-${idx}`} className="min-w-0">
+                        {topic}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             ) : (
               <div className="mt-2 flex w-full justify-center px-8">
-                <ol className="w-[360px] list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
+                <ol className="inline-block max-w-[460px] list-decimal space-y-0.5 break-words pl-[1.25rem] text-left text-[11px] font-bold leading-[1.35] text-[#2e2a5e] [overflow-wrap:anywhere] [list-style-position:outside]">
                   {topics.map((topic: string, i: number) => (
-                    <li key={i} className="pl-1">
-                      {topic}
-                    </li>
+                    <li key={i}>{topic}</li>
                   ))}
                 </ol>
               </div>

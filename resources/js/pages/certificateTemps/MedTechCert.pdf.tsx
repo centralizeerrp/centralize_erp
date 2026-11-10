@@ -100,8 +100,19 @@ Font.register({
     ],
 });
 
-// Prevent mid-word hyphenation like "Improve-ment" on wrapped topic lines.
-Font.registerHyphenationCallback((word) => [word]);
+// Keep normal words intact; only chunk very long unbroken strings so they
+// wrap inside column bounds instead of running through the certificate border.
+Font.registerHyphenationCallback((word) => {
+    const maxChunk = 14;
+    if (word.length <= maxChunk) {
+        return [word];
+    }
+    const parts: string[] = [];
+    for (let i = 0; i < word.length; i += maxChunk) {
+        parts.push(word.slice(i, i + maxChunk));
+    }
+    return parts;
+});
 
 const styles = StyleSheet.create({
     page: {
@@ -241,50 +252,61 @@ const styles = StyleSheet.create({
     },
 
     // ---------- TOPICS ----------
-    // ≤18: single centered column | >18: two centered columns
-    topicsOneColWrap: {
-        marginTop: 10,
+    // Content width stays inside SAFE + PADDING (long bond ~612pt).
+    topicsOuter: {
+        marginTop: 8,
         width: '100%',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
+        alignItems: 'center',
+        paddingLeft: 12,
+        paddingRight: 12,
     },
     topicsOneColList: {
-        width: 360,
-        alignSelf: 'center',
-    },
-
-    topicsTwoColWrap: {
-        marginTop: 10,
-        width: '100%',
-        flexDirection: 'row',
-        justifyContent: 'center',
+        maxWidth: 460,
         alignItems: 'flex-start',
-        gap: 24,
+    },
+    topicsTwoColWrap: {
+        width: '100%',
+        maxWidth: 500,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        gap: 16,
     },
     topicsCol: {
-        width: 240,
+        width: '48%',
+        maxWidth: 242,
+        overflow: 'hidden',
     },
 
     topicItemRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        marginBottom: 4,
+        marginBottom: 2,
+        width: '100%',
     },
     topicNumber: {
         width: 22,
-        fontSize: 10,
-        fontWeight: 900,
-        color: '#44007B',
-        lineHeight: 1.3,
+        fontSize: 11,
+        fontWeight: 700,
+        color: '#2e2a5e',
+        lineHeight: 1.35,
     },
     topicText: {
-        flex: 1,
-        fontSize: 10,
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        fontSize: 11,
         textAlign: 'left',
-        fontWeight: 900,
-        color: '#44007B',
-        lineHeight: 1.3,
+        fontWeight: 700,
+        color: '#2e2a5e',
+        lineHeight: 1.35,
+    },
+    topicTextOneCol: {
+        // shrink-to-fit for optical centering in single-column mode
+        flexGrow: 0,
+        flexShrink: 1,
+        flexBasis: 'auto',
+        maxWidth: 430,
     },
     // ----------------------------------------
 
@@ -610,8 +632,8 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                             <Text style={styles.introText}>{introText}</Text>
                         </View>
 
-                        {!useTwoColumns ? (
-                            <View style={styles.topicsOneColWrap}>
+                        <View style={styles.topicsOuter}>
+                            {!useTwoColumns ? (
                                 <View style={styles.topicsOneColList}>
                                     {topics.map((topic, index) => (
                                         <View
@@ -621,51 +643,59 @@ export const MedTechCertPdfDocument: React.FC<Props> = ({
                                             <Text style={styles.topicNumber}>
                                                 {index + 1}.
                                             </Text>
-                                            <Text style={styles.topicText}>
+                                            <Text
+                                                style={[
+                                                    styles.topicText,
+                                                    styles.topicTextOneCol,
+                                                ]}
+                                            >
                                                 {topic}
                                             </Text>
                                         </View>
                                     ))}
                                 </View>
-                            </View>
-                        ) : (
-                            <View style={styles.topicsTwoColWrap}>
-                                <View style={styles.topicsCol}>
-                                    {leftTopics.map((topic, idx) => (
-                                        <View
-                                            key={`L-${topic}-${idx}`}
-                                            style={styles.topicItemRow}
-                                        >
-                                            <Text style={styles.topicNumber}>
-                                                {idx + 1}.
-                                            </Text>
-                                            <Text style={styles.topicText}>
-                                                {topic}
-                                            </Text>
-                                        </View>
-                                    ))}
-                                </View>
-
-                                <View style={styles.topicsCol}>
-                                    {rightTopics.map((topic, idx) => {
-                                        const num = leftTopics.length + idx + 1;
-                                        return (
+                            ) : (
+                                <View style={styles.topicsTwoColWrap}>
+                                    <View style={styles.topicsCol}>
+                                        {leftTopics.map((topic, idx) => (
                                             <View
-                                                key={`R-${topic}-${idx}`}
+                                                key={`L-${topic}-${idx}`}
                                                 style={styles.topicItemRow}
                                             >
                                                 <Text style={styles.topicNumber}>
-                                                    {num}.
+                                                    {idx + 1}.
                                                 </Text>
                                                 <Text style={styles.topicText}>
                                                     {topic}
                                                 </Text>
                                             </View>
-                                        );
-                                    })}
+                                        ))}
+                                    </View>
+
+                                    <View style={styles.topicsCol}>
+                                        {rightTopics.map((topic, idx) => {
+                                            const num =
+                                                leftTopics.length + idx + 1;
+                                            return (
+                                                <View
+                                                    key={`R-${topic}-${idx}`}
+                                                    style={styles.topicItemRow}
+                                                >
+                                                    <Text
+                                                        style={styles.topicNumber}
+                                                    >
+                                                        {num}.
+                                                    </Text>
+                                                    <Text style={styles.topicText}>
+                                                        {topic}
+                                                    </Text>
+                                                </View>
+                                            );
+                                        })}
+                                    </View>
                                 </View>
-                            </View>
-                        )}
+                            )}
+                        </View>
 
                         <View style={styles.footerBlock}>
                             <Text style={styles.hoursLine}>{hoursLine}</Text>
