@@ -241,17 +241,17 @@ const styles = StyleSheet.create({
     },
 
     // ---------- TOPICS ----------
+    // ≤18: single centered column | >18: two centered columns
     topicsOneColWrap: {
         marginTop: 10,
         width: '100%',
-        alignItems: 'center',
+        flexDirection: 'row',
         justifyContent: 'center',
-        paddingLeft: 36,
-        paddingRight: 36,
+        alignItems: 'flex-start',
     },
     topicsOneColList: {
-        width: 440,
-        maxWidth: '100%',
+        width: 360,
+        alignSelf: 'center',
     },
 
     topicsTwoColWrap: {
@@ -259,13 +259,11 @@ const styles = StyleSheet.create({
         width: '100%',
         flexDirection: 'row',
         justifyContent: 'center',
-        gap: 20,
-        paddingLeft: 28,
-        paddingRight: 28,
+        alignItems: 'flex-start',
+        gap: 24,
     },
     topicsCol: {
-        width: 250,
-        maxWidth: '48%',
+        width: 240,
     },
 
     topicItemRow: {

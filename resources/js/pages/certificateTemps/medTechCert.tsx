@@ -331,10 +331,10 @@ const MedTechCert = ({
               </div>
             </div>
 
-            {/* Topics — hanging indent, no mid-word hyphenation */}
+            {/* Topics: ≤18 centered single column; >18 two centered columns */}
             {useTwoColumns ? (
-              <div className="mt-2 grid grid-cols-2 gap-x-6 px-10">
-                <ol className="list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
+              <div className="mt-2 flex w-full justify-center gap-8 px-8">
+                <ol className="w-[240px] list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
                   {leftTopics.map((topic: string, idx: number) => (
                     <li key={`L-${idx}`} className="pl-1">
                       {topic}
@@ -343,7 +343,7 @@ const MedTechCert = ({
                 </ol>
 
                 <ol
-                  className="list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
+                  className="w-[240px] list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
                   start={leftTopics.length + 1}
                 >
                   {rightTopics.map((topic: string, idx: number) => (
@@ -354,13 +354,15 @@ const MedTechCert = ({
                 </ol>
               </div>
             ) : (
-              <ol className="mt-2 max-w-[440px] list-decimal place-self-center space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
-                {topics.map((topic: string, i: number) => (
-                  <li key={i} className="pl-1">
-                    {topic}
-                  </li>
-                ))}
-              </ol>
+              <div className="mt-2 flex w-full justify-center px-8">
+                <ol className="w-[360px] list-decimal space-y-1 pl-5 text-left text-[12px] font-black leading-snug text-[#44007B] [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
+                  {topics.map((topic: string, i: number) => (
+                    <li key={i} className="pl-1">
+                      {topic}
+                    </li>
+                  ))}
+                </ol>
+              </div>
             )}
 
             <div className="mt-5 flex flex-col items-center">
