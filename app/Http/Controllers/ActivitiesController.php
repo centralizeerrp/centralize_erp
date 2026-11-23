@@ -20,7 +20,7 @@ class ActivitiesController extends Controller
 
   public function index()
 {
-    $activities = Activity::with('participants')->get()->map(function ($activity) {
+    $activities = Activity::with('participants')->orderBy('start_date', 'desc')->get()->map(function ($activity) {
         return [
             'id' => $activity->id,
             'event_name' => $activity->event_name,
