@@ -1,22 +1,38 @@
+/* ------------------------------------------------------------------
+   Design tokens. WAH brand: deep purple (#4B1B78) with the bright blue
+   (#0099FF) from the logo as the accent.
+   ------------------------------------------------------------------ */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --bg: #f6f3fb;
+  --surface: #ffffff;
+  --surface-muted: #f1ecf8;
+  --text: #1d1530;
+  --muted: #655c7a;
+  --border: #e2dbef;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --brand: #4b1b78;
+  --brand-2: #5e2696;
+  --brand-hover: #3a1260;
+  --brand-ink: #4b1b78;
+  --brand-soft: #efe8f8;
+  --accent: #0099ff;
+  --on-brand: #ffffff;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  --success: #16783a;
+  --danger: #b4232a;
+  --danger-soft: #fdecec;
+
+  --shadow-sm: 0 1px 2px rgba(29, 21, 48, 0.06);
+  --shadow-md: 0 10px 24px -8px rgba(75, 27, 120, 0.25);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+
+  --font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  font-family: var(--font);
+  line-height: 1.5;
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
@@ -24,88 +40,88 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+    --bg: #130d1f;
+    --surface: #1d1531;
+    --surface-muted: #261c3d;
+    --text: #f2edfa;
+    --muted: #a99ec4;
+    --border: #33264d;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --brand: #6d3aa4;
+    --brand-2: #8352c0;
+    --brand-hover: #7e4bb8;
+    --brand-ink: #cdb6f2;
+    --brand-soft: #2c2046;
+
+    --success: #4ade80;
+    --danger: #ff8a8f;
+    --danger-soft: #3a1a20;
+
+    --shadow-sm: none;
+    --shadow-md: 0 10px 24px -8px rgba(0, 0, 0, 0.6);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
+h2,
+h3,
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+button,
+input {
+  font: inherit;
+  color: inherit;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Manual switch (the Animations button). Same effect as reduced motion. */
+html[data-motion='off'] .motion,
+html[data-motion='off'] .card,
+html[data-motion='off'] .login__card,
+html[data-motion='off'] .chip-float {
+  animation: none !important;
 }
