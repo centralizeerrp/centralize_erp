@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { authStorage, inventoryApi } from './api/inventoryApi';
+import wahLogo from './assets/wah-logo.png';
 import { AssetsTab } from './pages/AssetsTab';
 import { DashboardTab } from './pages/DashboardTab';
 import { DocumentsTab } from './pages/DocumentsTab';
@@ -38,6 +39,21 @@ type TabKey =
   | 'documents'
   | 'reports';
 
+const VALID_TABS: TabKey[] = [
+  'dashboard',
+  'items',
+  'assets',
+  'requests',
+  'my-items',
+  'documents',
+  'reports',
+];
+
+function getInitialTab(): TabKey {
+  const hash = window.location.hash.replace(/^#/, '') as TabKey;
+  return VALID_TABS.includes(hash) ? hash : 'dashboard';
+}
+
 export default function App() {
   const [token, setToken] = useState<string | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -52,7 +68,12 @@ export default function App() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabKey>('dashboard');
+  const [tab, setTab] = useState<TabKey>(getInitialTab);
+
+  const selectTab = useCallback((next: TabKey) => {
+    setTab(next);
+    window.history.replaceState(null, '', `#${next}`);
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -204,21 +225,35 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand">
-          <h1>WAH Inventory</h1>
-          <span>Vite 7 + NestJS (JWT Auth)</span>
+        <div className="brand" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <img
+            src={wahLogo}
+            alt="WAH"
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              background: '#ffffff',
+              padding: '3px',
+              objectFit: 'contain',
+            }}
+          />
+          <div>
+            <h1>WAH Inventory</h1>
+            <span>Management System</span>
+          </div>
         </div>
 
         <div className="nav-section-label">Overview</div>
         <button
           className={`nav-btn ${tab === 'dashboard' ? 'active' : ''}`}
-          onClick={() => setTab('dashboard')}
+          onClick={() => selectTab('dashboard')}
         >
           <LayoutDashboard size={16} /> Dashboard
         </button>
         <button
           className={`nav-btn ${tab === 'items' ? 'active' : ''}`}
-          onClick={() => setTab('items')}
+          onClick={() => selectTab('items')}
         >
           <Box size={16} /> Items Catalog
         </button>
@@ -226,19 +261,19 @@ export default function App() {
         <div className="nav-section-label">Operations</div>
         <button
           className={`nav-btn ${tab === 'assets' ? 'active' : ''}`}
-          onClick={() => setTab('assets')}
+          onClick={() => selectTab('assets')}
         >
           <Repeat size={16} /> Asset Management
         </button>
         <button
           className={`nav-btn ${tab === 'requests' ? 'active' : ''}`}
-          onClick={() => setTab('requests')}
+          onClick={() => selectTab('requests')}
         >
           <ClipboardList size={16} /> Requests
         </button>
         <button
           className={`nav-btn ${tab === 'my-items' ? 'active' : ''}`}
-          onClick={() => setTab('my-items')}
+          onClick={() => selectTab('my-items')}
         >
           <PackageCheck size={16} /> My Items
         </button>
@@ -246,13 +281,13 @@ export default function App() {
         <div className="nav-section-label">Compliance &amp; Analytics</div>
         <button
           className={`nav-btn ${tab === 'documents' ? 'active' : ''}`}
-          onClick={() => setTab('documents')}
+          onClick={() => selectTab('documents')}
         >
           <FileCheck2 size={16} /> Documents
         </button>
         <button
           className={`nav-btn ${tab === 'reports' ? 'active' : ''}`}
-          onClick={() => setTab('reports')}
+          onClick={() => selectTab('reports')}
         >
           <BarChart3 size={16} /> Stock Reports
         </button>
@@ -277,7 +312,7 @@ export default function App() {
               {tab === 'reports' && 'Stock Reports'}
             </h2>
             <p className="page-subtitle">
-              Centralized WAH Inventory (MySQL wah_inventory • JWT Protected)
+              Wireless Access for Health • Equipment &amp; Supplies
             </p>
           </div>
           <button className="btn" onClick={() => void loadAll()}>
