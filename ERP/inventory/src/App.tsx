@@ -1,15 +1,17 @@
-﻿import {
+﻿import axios from 'axios';
+import {
   BarChart3,
   Box,
   ClipboardList,
   FileCheck2,
   LayoutDashboard,
+  LogOut,
   PackageCheck,
   RefreshCw,
   Repeat,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { inventoryApi } from './api/inventoryApi';
+import { authStorage, inventoryApi } from './api/inventoryApi';
 import { AssetsTab } from './pages/AssetsTab';
 import { DashboardTab } from './pages/DashboardTab';
 import { DocumentsTab } from './pages/DocumentsTab';
@@ -37,6 +39,19 @@ type TabKey =
   | 'reports';
 
 export default function App() {
+  const [token, setToken] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('token');
+    if (urlToken) {
+      authStorage.setToken(urlToken);
+      window.history.replaceState({}, '', window.location.pathname);
+      return urlToken;
+    }
+    return authStorage.getToken();
+  });
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>('dashboard');
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -78,6 +93,11 @@ export default function App() {
       setBorrowed(res.assetsRes.borrowed);
       setReports(res.repRes);
     } catch (err: unknown) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) {
+        authStorage.clearToken();
+        setToken(null);
+        return;
+      }
       setError(
         err instanceof Error
           ? `${err.message} — verify WAH-RBAC/backend is running on port 4001.`
@@ -87,6 +107,7 @@ export default function App() {
   }, [fetchAll]);
 
   useEffect(() => {
+    if (!token) return;
     let active = true;
     fetchAll()
       .then((res) => {
@@ -102,6 +123,11 @@ export default function App() {
       })
       .catch((err: unknown) => {
         if (!active) return;
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          authStorage.clearToken();
+          setToken(null);
+          return;
+        }
         setError(
           err instanceof Error
             ? `${err.message} — verify WAH-RBAC/backend is running on port 4001.`
@@ -111,14 +137,76 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [fetchAll]);
+  }, [fetchAll, token]);
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError(null);
+    try {
+      const res = await inventoryApi.login(identifier, password);
+      setToken(res.accessToken);
+      setPassword('');
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setLoginError(
+          (err.response?.data as { message?: string } | undefined)?.message ??
+            'Invalid credentials',
+        );
+      } else {
+        setLoginError('Sign in failed');
+      }
+    }
+  }
+
+  function handleLogout() {
+    authStorage.clearToken();
+    setToken(null);
+  }
+
+  if (!token) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '1.5rem',
+        }}
+      >
+        <form className="modal-card" style={{ maxWidth: '400px' }} onSubmit={handleLogin}>
+          <div>
+            <h2 style={{ margin: 0 }}>WAH Inventory</h2>
+            <p className="page-subtitle">Sign in with your WAH ERP account</p>
+          </div>
+          {loginError && <div className="banner-error" style={{ marginBottom: 0 }}>{loginError}</div>}
+          <input
+            placeholder="Email or Username"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn btn-primary">
+            Sign In
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
           <h1>WAH Inventory</h1>
-          <span>Vite 7 + NestJS (Dev Auth)</span>
+          <span>Vite 7 + NestJS (JWT Auth)</span>
         </div>
 
         <div className="nav-section-label">Overview</div>
@@ -168,6 +256,12 @@ export default function App() {
         >
           <BarChart3 size={16} /> Stock Reports
         </button>
+
+        <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
+          <button className="nav-btn" onClick={handleLogout}>
+            <LogOut size={16} /> Sign Out
+          </button>
+        </div>
       </aside>
 
       <main className="main-content">
@@ -183,7 +277,7 @@ export default function App() {
               {tab === 'reports' && 'Stock Reports'}
             </h2>
             <p className="page-subtitle">
-              Centralized WAH Inventory (MySQL erp_core • DevAuthGuard)
+              Centralized WAH Inventory (MySQL wah_inventory • JWT Protected)
             </p>
           </div>
           <button className="btn" onClick={() => void loadAll()}>
