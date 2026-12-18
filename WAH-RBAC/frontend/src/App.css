@@ -1778,3 +1778,60 @@
     );
   }
 }
+
+/* ------------------------------------------------------------------
+   Glowing card edge. Follows the Animations toggle: it only exists
+   while html[data-motion] is not 'off'. Locked cards stay plain.
+   ------------------------------------------------------------------ */
+@property --glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.card {
+  position: relative;
+}
+
+html:not([data-motion='off']) .card:not(.card--locked)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 0 55%,
+    var(--brand-2) 72%,
+    var(--accent) 88%,
+    transparent 100%
+  );
+  /* Keep only the 2px ring, so the card body is not tinted. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: card-glow-spin 5s linear infinite;
+  animation-delay: calc(var(--i, 0) * -400ms);
+  transition: opacity 0.25s ease;
+}
+
+/* Soft halo around the card. */
+html:not([data-motion='off']) .card:not(.card--locked) {
+  box-shadow:
+    var(--shadow-sm),
+    0 0 18px -4px rgba(94, 38, 150, 0.28);
+}
+
+html:not([data-motion='off']) .card--link:hover::before {
+  opacity: 1;
+}
+
+@keyframes card-glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
