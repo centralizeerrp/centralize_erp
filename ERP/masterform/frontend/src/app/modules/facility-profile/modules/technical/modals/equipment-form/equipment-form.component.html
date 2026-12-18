@@ -1,0 +1,111 @@
+<div id="defaultModal" tabindex="-1"
+  class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 w-full md:inset-0 h-modal md:h-full justify-center items-center flex"
+  aria-modal="true" role="dialog" style="z-index:60">
+    <div class="bg-white relative w-1/3 p-2 max-w-6xl rounded-2xl shadow-lg overflow-y-auto border-4 border-violet-950">
+        @if (show_form) {
+            <div class="overflow-y-auto custom-scrollbar hide-scrollbar" style="height: fit-content;">
+                <div class="grid grid-cols-1 m-2">
+                    <div class="col-span-1 flex flex-col justify-center">
+                        <span class="mb-2 mt-2 text-center" style="display: flex; flex-wrap: nowrap; align-items: center;">
+                            <h2 class="text-lg font-bold justify-center" style="flex-grow: 1; text-align: center;">{{ 'Equipment Details' }}</h2>
+                        </span>
+
+                        <form [formGroup]="equipmentForm" class="w-full text-left text-gray-500 dark:text-gray-400">
+                            <div class="grid item-start flex-wrap p-2 mb-4 rounded-md shadow">
+                                <div class="grid gap-4 item-start flex-wrap pb-2 mb-2">
+                                    <div class="w-full grid space-y-1">
+                                        <label for="date_acquired" class="text-sm font-semibold text-gray-900">Date Acquired <span class="text-red-600">*</span></label>
+                                        <input type="date" formControlName="date_acquired" max="{{max_date | date:'yyyy-MM-dd'}}" class="input rounded col-span-3">
+                                    </div>
+                                    <div class="w-full grid grid-cols-2 gap-4">
+                                        <div class="w-full grid" [ngClass]="{ 'col-span-1' : !technical_equipment_details, 'col-span-2' : technical_equipment_details }">
+                                            <label for="device_type" class="text-sm font-semibold text-gray-900">Device Type <span class="text-red-600">*</span></label>
+                                                <select id="device_type" formControlName="device_type" class="input col-span-3">
+                                                @for (item of device_type_list; track $index) {
+                                                    <option [value]="item.id">{{ item.desc }}</option>
+                                                } @empty {
+                                                <option value="">{{ '' }}</option>
+                                                }
+                                                </select>
+                                        </div>
+
+                                        @if (!technical_equipment_details) {
+                                        <div class="w-full grid col-span-1">
+                                            <label for="quantity" class="text-sm font-semibold text-gray-900">Quantity <span class="text-red-600">*</span></label>
+                                                <input type="number" formControlName="quantity" class="input col-span-3" min="1" [value]="1">
+                                        </div>
+                                        }
+                                        
+                                    </div>
+                                    
+                                    <div class="w-full grid space-y-1">
+                                        <label for="device_brand" class="text-sm font-semibold text-gray-900">Device Brand <span class="text-red-600">*</span></label>
+                                        <select id="device_brand" formControlName="device_brand" class="input col-span-3">
+                                            @if (equipmentForm.value.device_type != 4) {
+                                                @for (item of device_brand_list; track $index) {
+                                                    <option [value]="item.id">{{ item.desc }}</option>
+                                                } @empty {
+                                                    <option value="">{{ '' }}</option>
+                                                }
+                                            } @else {
+                                                @for (item of routerBrands; track $index) {
+                                                    <option [value]="item.id">{{ item.desc }}</option>
+                                                } @empty {
+                                                    <option value="">{{ '' }}</option>
+                                                }
+                                            }
+                                        
+                                    </select>
+                                    </div>
+                                    @if (equipmentForm.value.device_brand == 15) {
+                                        <div class="w-full grid space-y-1">
+                                            <label for="brand_others" class="text-sm font-semibold text-gray-900">Other Device Brand <span class="text-red-600">*</span></label>
+                                            <input type="text" id="brand_others" formControlName="brand_others" rows="3" type="text" class="col-span-4 input" style="resize: none;">
+                                        </div>
+                                    }
+                                    <div class="w-full grid space-y-1">
+                                        <label for="device_specs" class="text-sm font-semibold text-gray-900">Specifications <span class="text-red-600">*</span></label>
+                                        <!-- <input type="brand_others" formControlName="brand_others" max="{{max_date | date:'yyyy-MM-dd'}}" class="input rounded col-span-3"> -->
+                                        <textarea id="device_specs" formControlName="device_specs" rows="3" type="text" class="col-span-4 input-textarea" style="resize: none;"></textarea>
+                                    </div>
+                                    <div class="w-full grid space-y-1">
+                                        <label for="date_divested" class="text-sm font-semibold text-gray-900">Date Divested</label>
+                                        <input type="date" formControlName="date_divested" max="{{max_date | date:'yyyy-MM-dd'}}" class="input rounded col-span-3">
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="flex py-2 space-x-4 justify-between">
+                            <button type="button"
+                              class="left w-1/3 py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white-500 rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4"
+                              (click)="closeModal()">Cancel</button>
+                            @if (equipmentForm.value.device_brand != 12) {
+                                <button type="button" [disabled]="f['date_acquired'].invalid || f['device_type'].invalid || f['device_brand'].invalid || f['device_specs'].invalid"
+                                class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+                                (click)="onSubmit()">{{ technical_equipment_details ? 'Update' : 'Save' }}</button>
+                            } @else {
+                                <button type="button" [disabled]="f['date_acquired'].invalid || f['device_type'].invalid || f['device_brand'].invalid || f['device_specs'].invalid || f['brand_others'].invalid"
+                                class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+                                (click)="onSubmit()">{{ technical_equipment_details ? 'Update' : 'Save' }}</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @else {
+            <div class="h-auto w-auto">
+                <div class="h-auto w-auto">
+                  <div class="flex justify-center">
+                    <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+                  </div>
+              
+                  <div class="flex justify-center">
+                    Just keep swimming...
+                  </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="opacity-50 fixed inset-0 z-50 bg-black"></div>

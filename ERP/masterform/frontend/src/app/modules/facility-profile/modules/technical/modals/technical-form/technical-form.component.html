@@ -1,0 +1,142 @@
+<div id="defaultModal" tabindex="-1"
+  class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 w-full md:inset-0 h-modal md:h-full justify-center items-center flex"
+  aria-modal="true" role="dialog" style="z-index:60">
+    <div class="bg-white relative p-2 w-1/2 max-w-6xl rounded-2xl shadow-lg overflow-y-auto border-4 border-violet-950">
+        @if (show_form) {
+            <div class="overflow-y-auto custom-scrollbar hide-scrollbar" style="height: fit-content;">
+                <div class="grid grid-cols-1 m-2">
+                    <div class="col-span-1 flex flex-col justify-center">
+                        <span class="mb-2 mt-2 text-center" style="display: flex; flex-wrap: nowrap; align-items: center;">
+                            <h2 class="text-lg font-bold justify-center" style="flex-grow: 1; text-align: center;">{{ 'Technical Details' }}</h2>
+                            <!-- <button (click)="onDelete()" *ngIf="accreditation_to_edit" class="ml-2 hover:text-red-300" style="margin-left: auto">
+                              <fa-icon [icon]="faTrashCan" class="fa-md"></fa-icon>
+                            </button> -->
+                          </span>
+
+                          <form [formGroup]="technicalForm" class="w-full text-left text-gray-500 dark:text-gray-400">
+                            <!-- <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="system_id" class="py-1">System:</label>
+                                    <select id="system_id" formControlName="system_id" class="input col-span-3"
+                                    (change)="loadSystem(technicalForm.value.system_id)">
+                                        @for (item of system_list; track $index) {
+                                            <option [value]="item.id">{{ item.desc }}</option>
+                                        } @empty {
+                                            <option value="">{{ '' }}</option>
+                                        }
+                                    </select>
+                            </div>
+                            <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="version_no" class="py-1">Version:</label>
+                                    <select id="version_no" formControlName="version_no" class="input col-span-3">
+                                        @for (item of version_list; track $index) {
+                                            @if (technicalForm.value.system_id == 1) {
+                                                <option [value]="item.id">{{ item.desc }}</option>
+                                            } @else {
+                                                <option [value]="item.id">{{ item.desc }}</option>
+                                            }
+                                        } @empty {
+                                            <option value="">{{ '' }}</option>
+                                        }
+                                    </select>
+                            </div> -->
+
+
+                            <!-- FIRST VERSION -->
+                            <!-- <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="purchased_date" class="py-1">Purchased Date:</label>
+                                <input type="date" formControlName="purchased_date" max="{{max_date | date:'yyyy-MM-dd'}}" class="input rounded col-span-3"
+                                (change)="getYear(technicalForm.value.purchased_date)">
+                            </div>
+
+                            @if (technicalForm.value.system_id != 1) {
+                                <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                    <label for="server_password" class="py-1">Server Password:</label>
+                                    <input type="text" formControlName="server_password" class="input col-span-3">
+                                </div>
+                                <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                    <label for="sql_password" class="py-1">SQL Password:</label>
+                                    <input type="text" formControlName="sql_password" class="input col-span-3">
+                                </div>
+                            }
+
+                            <div class="grid grid-cols-4 pb-2">
+                                <label for="remarks" class="col-span-4">Remarks:</label>
+                                <textarea id="remarks" formControlName="remarks" rows="3" type="text" class="col-span-4 input-textarea" style="resize: none;"></textarea>
+                            </div>
+                          </form>
+
+                          <div class="flex py-2 justify-between mt-3">
+                            <button type="button"
+                              class="left w-1/3 py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white-500 rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4"
+                              (click)="closeModal()">Cancel</button>
+                            <button type="button" [disabled]="is_saving"
+                              class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+                              (click)="onSubmit()">
+                              @if (is_saving) {
+                                <fa-icon [icon]="faCircleNotch" [animation]="'spin'"></fa-icon>
+                              }
+                              {{ is_saving ? '' : (technicalForm.value.id ? 'Update' : 'Save') }}
+                            </button>
+                          </div> -->
+                          <div class="grid item-start flex-wrap p-2 mb-4 rounded-md shadow">
+                            <div class="grid gap-4 item-start flex-wrap pb-2 mb-2">
+                                <div class="w-full grid space-y-1">
+                                    <label for="year" class="text-sm font-semibold text-gray-900">Year</label>
+                                    <select id="year" formControlName="year" class="input">
+                                        <option value="">{{ '' }}</option>
+                                        @for (item of years; track $index) {
+                                            <option [value]="item">{{ item }}</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="w-full grid space-y-1">
+                                    <label for="system_id" class="text-sm font-semibold text-gray-900">System</label>
+                                    <select id="system_id" formControlName="system_id" class="input">
+                                        <option value="">{{ '' }}</option>
+                                        @for (item of system_list; track $index) {
+                                            <option [value]="item.id">{{ item.desc }}</option>
+                                        }
+                                    </select>
+                                </div>
+                                <!-- <div class="w-full grid space-y-1">
+                                    <label for="purchased_date" class="text-sm font-semibold text-gray-900">Purchased Date</label>
+                                    <input type="date" formControlName="purchased_date" max="{{max_date | date:'yyyy-MM-dd'}}" class="input rounded" (change)="getYear(technicalForm.value.purchased_date)">
+                                </div> -->
+                                
+                                @if (technicalForm.value.system_id != 1) {
+                                <div class="w-full grid space-y-1">
+                                    <label for="server_password" class="text-sm font-semibold text-gray-900">Server Password</label>
+                                    <input type="text" formControlName="server_password" class="input">
+                                </div>
+                                <div class="w-full grid space-y-1">
+                                    <label for="sql_password" class="text-sm font-semibold text-gray-900">SQL Password</label>
+                                    <input type="text" formControlName="sql_password" class="input">
+                                </div>
+                                }
+                                <div class="grid grid-cols-4 pb-2">
+                                    <label for="remarks" class="text-sm font-semibold text-gray-900">Remarks</label>
+                                    <textarea id="remarks" formControlName="remarks" rows="3" type="text" class="col-span-4 input-textarea" style="resize: none;"></textarea>
+                                </div>
+                                <div class="flex pt -2 justify-between">
+                                    <button type="button"
+                                      class="left w-1/3 py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white-500 rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4"
+                                      (click)="closeModal()">Cancel</button>
+                                    <button type="button" [disabled]="is_saving"
+                                      class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+                                      (click)="onSubmit()">
+                                      @if (is_saving) {
+                                        <fa-icon [icon]="faCircleNotch" [animation]="'spin'"></fa-icon>
+                                      }
+                                      {{ is_saving ? '' : (technicalForm.value.id ? 'Update' : 'Save') }}
+                                    </button>
+                                  </div>
+                            </div>
+                          </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="opacity-50 fixed inset-0 z-50 bg-black"></div>

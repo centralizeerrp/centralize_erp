@@ -1,0 +1,280 @@
+<div class="mx-2 px-2 gap-4 fit-content" *ngIf="show_form">
+  <div class="overflow-y-auto p-2 my-2 sm:rounded-lg shadow-md">
+    <div class="overflow-y-auto custom-scrollbar " style="height: 70vh;">
+      <button [disabled]="is_saving" (click)="closeModal()">
+        <fa-icon [icon]="faArrowLeft" class="h-5 w-5 px-2 my-3 text-gray-500"></fa-icon>
+      </button>
+
+        <div class="px-3 my-3 text-sm">
+          
+          <div class="grid grid-cols-2">
+            <span>Facility Code: {{ facility_details.code }}</span>
+            <span>Facility Email: {{ facility_details.facility_email }}</span>
+            <span>Facility Location: {{ facility_details.facility_location ?? '-' }}</span>
+            <span>Mayor: {{ survey_details.mayor_name ?? '-' }}</span>
+          </div>
+
+          @if (survey_details.reportsOfficer.length == 0) {
+            <span class="font-semibold">Officers: -</span>
+          } @else {
+            <div class="py-2">
+              <span class="font-semibold">Officers</span>
+              <div class="px-2" *ngFor="let item of survey_details.reportsOfficer; let i = index">
+                <span>{{ i + 1 + '. ' + item.officer_name + ', ' + item.designation }}</span>
+              </div>
+            </div>
+          }
+
+          <div class="py-2 text-sm">
+            <span class="font-semibold">Accreditations</span>
+              <p class="px-2 pb-2 font-semibold">A. DOH Licenses and Training</p>
+
+              <table class="mx-4 w-1/2 table-fixed text-sm text-black col-span-12">
+                <tr>
+                  <th colspan="6">Category</th>
+                  <th colspan="2">Status</th>
+                  <th colspan="2">Start Date</th>
+                  <th colspan="2">End Date</th>
+                </tr>
+                <tr class="hover:bg-blue-200 text-center text-wrap" *ngFor="let item of dohAccreditation; let i = index;">
+                  <td class="text-left" colspan="6">{{ (i + 1) + '. ' + item.category?.desc }}</td>
+                  <td colspan="2">{{ statusLabel(item.doh_status) }}</td>
+                  <td colspan="2">{{ item.doh_date ? (item.doh_date | date: 'yyyy-MM-dd') : '-' }}</td>
+                  <td colspan="2">{{ item.doh_date_end ? (item.doh_date_end | date: 'yyyy-MM-dd') : '-' }}</td>
+                </tr>
+              </table>
+
+              <p class="px-2 pt-4 font-semibold">B. PhilHealth Accreditations</p>
+
+              <table class="mx-4 w-1/2 table-fixed text-sm text-black col-span-12">
+                <tr>
+                  <th colspan="6">Category</th>
+                  <th colspan="2">Status</th>
+                  <th colspan="2">Start Date</th>
+                  <th colspan="2">End Date</th>
+                </tr>
+                <tr class="hover:bg-blue-200 text-center text-wrap" *ngFor="let item of philhealthAccreditation; let i = index;">
+                  <td class="text-left" colspan="6">{{ (i + 1) + '. ' + item.category?.desc }}</td>
+                  <td colspan="2">{{ statusLabel(item.accreditation_status) }}</td>
+                  <td colspan="2">{{ item.accreditation_date ? (item.accreditation_date | date: 'yyyy-MM-dd') : '-' }}</td>
+                  <td colspan="2">{{ item.accreditation_date_end ? (item.accreditation_date_end | date: 'yyyy-MM-dd') : '-' }}</td>
+                </tr>
+              </table>
+          </div>
+          
+          <div class="py-2 pt-4 text-sm">
+            <span class="font-semibold">Staff</span>
+
+            <div *ngFor="let item of staff_details; let i = index">
+              <div class="m-2 border-2 border-gray-200 p-2 rounded-md" (click)="toggle(i)" [ngClass]="[getStaffRowClass(item), item.isNew ? 'bg-green-200' : '']">
+                <span class="font-semibold">
+                  {{ (i + 1) + '. ' + item.first_name + ' ' + (item.middle_name ? item.middle_name : '') + ' ' + item.last_name + ', ' }} <i class="text-italic font-semibold">{{ item.designations?.desc }}</i>
+                  - {{ item.email ? item.email : '-' }}
+                  - {{ item.contact_number ? item.contact_number : '-' }}
+                  - {{ item.status ?? (item.status == 1 || item.status == true) ? 'Active' : 'Inactive'}}
+                </span>
+                <div class="mx-2 p-2 rounded-md" *ngIf="accordions[i]">
+                  <table class="w-full bg-white table-fixed text-sm text-black border-spacing-2 border-separate show-textarea">
+                    <thead class="bg-blue-200">
+                      <th>System Admin Roles</th>
+                      <th>Current Credentials</th>
+                      <th>Target for This Year</th>
+                    </thead>
+                    <tbody>
+                      <td>
+                        <li class="mx-4" *ngFor="let roles of item.admin_roles">{{ roles.admin_roles?.desc ? roles.admin_roles.desc : '-' }}</li>
+                      </td>
+                      <td>
+                        @for (current of item.staff_credentials; track $index) {
+                          @if (current.credentialStatus.id == 2 && !current.deleted_at) {
+                            <li class="mx-4">
+                              @if (current.doh == 1) {
+                                {{ current.credential?.desc ? current.credential.desc + ' - DOH' : ''}}
+                              } @else {
+                                {{ current.credential?.desc ? current.credential.desc + ' - PhilHealth' : ''}}
+                              }
+                            </li>
+                          }
+                        }
+                      </td>
+                      <td>
+                        @for (plan of item.staff_credentials; track $index) {
+                          @if (plan.credentialStatus.id == 8 && !plan.deleted_at) {
+                            <li class="mx-4">
+                              @if (plan.doh == 1) {
+                                {{ plan.credential?.desc ? plan.credential?.desc + ' - DOH' : ''}}
+                              } @else {
+                                {{ plan.credential?.desc ? plan.credential?.desc + ' - PhilHealth' : ''}}
+                              }
+                            </li>
+                          }
+                        }
+                      </td>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+
+          <div class="py-2 pt-4 text-sm">
+            <span class="font-semibold">Technical</span>
+            
+            <p class="px-2 pt-2 font-semibold">HCI Equipments</p>
+            <div class="grid grid-cols-4 gap-2 px-2 pt-2">
+              <div class="py-1 bg-blue-100 items-center" *ngFor="let item of equipmentCounts | keyvalue">
+                <div style="text-align: center;"><span class="font-semibold">{{ item.value }}</span></div>
+                <div style="text-align: center;"><span class="text-sm">Total No. of {{ toStringKey(item.key) | titlecase }}</span></div>
+              </div>
+            </div>
+
+            <table class="col-span-12 border-spacing-2 border-separate table-fixed w-full text-sm text-black show-textarea">
+              <thead class="bg-blue-200">
+                <tr>
+                  <th scope="col" class="px-6 py-3" colspan="2">
+                    Device Type
+                  </th>
+                  <th scope="col" class="px-6 py-3" colspan="2">
+                    Date Acquired
+                  </th>
+                  <th scope="col" class="px-6 py-3" colspan="2">
+                    Brand
+                  </th>
+                  <th scope="col" class="px-6 py-3" colspan="3">
+                    Specs
+                  </th>
+                  <th scope="col" class="px-6 py-3" colspan="2">
+                    Date Divested
+                  </th>
+                </tr>
+              </thead>
+              @for (item of activeEquipments; track $index; let odd = $odd) {
+                <tbody class="text-center font-normal hover:bg-blue-200 cursor-pointer" [ngClass]="odd ? 'blue' : 'bg-blue-50'">
+                  <tr>
+                    <td scope="col" class="px-3 py-2" colspan="2">
+                      {{ item.type.desc }}
+                    </td>
+                    <td scope="col" class="px-3 py-2" colspan="2">
+                      {{ item.date_acquired | date:'MM/dd/yyyy' }}
+                    </td>
+                    <td scope="col" class="px-3 py-2" colspan="2">
+                      {{ item.brand.desc == 'Others' ? item.brand_others : item.brand.desc }}
+                    </td>
+                    <td scope="col" class="px-3 py-2" colspan="3">
+                      {{ item.device_specs }}
+                    </td>
+                    <td scope="col" class="px-3 py-2" colspan="2">
+                      @if (item.date_divested) {
+                          {{ item.date_divested | date:'MM/dd/yyyy' }}
+                      } @else {
+                          {{ '-' }}
+                      }
+                    </td>
+                  </tr>
+                </tbody>
+              }
+            </table>
+
+            <div class="px-2 text-sm">
+              <table class="col-span-2 border-spacing-2 border-separate table-fixed w-full text-sm text-black show-textarea">
+                <thead class="bg-blue-200">
+                  <tr>
+                    <th scope="col" class="p2">
+                      Internet
+                    </th>
+                    <th scope="col" class="p2">
+                      Mobile Data
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="text-center font-normal cursor-pointer">
+                  @for (i of range; track i) {
+                    <tr>
+                      <td>
+                        @if (activeInternet[i]) {
+                          <div><b>Internet:</b> {{ activeInternet[i].internet.id == 7 ? activeInternet[i].internet_others : activeInternet[i].internet.desc }}</div>
+                          <div><b>Provider:</b> {{ activeInternet[i].provider.id == 12 ? activeInternet[i].provider_others : activeInternet[i].provider.desc }}</div>
+                          <div><b>Name:</b> {{ activeInternet[i].network_name ? activeInternet[i].network_name : '-' }}</div>
+                          <div><b>Password:</b> {{ activeInternet[i].network_password ? activeInternet[i].network_password : '-' }}</div>
+                          <div><b>UL Speed:</b> {{ activeInternet[i].upload_speed }}</div>
+                          <div><b>DL Speed:</b> {{ activeInternet[i].download_speed }}</div>
+                          <div><b>Ping:</b> {{ activeInternet[i].ping }}</div>
+                        } @else {
+                          -
+                        }
+                      </td>
+                      <td>
+                        @if (activeMobileData[i]) {
+                          <div><b>Internet:</b> {{ activeMobileData[i].data.id == 6 ? activeMobileData[i].data_others : activeMobileData[i].data.desc }}</div>
+                          <div><b>Provider:</b> {{ activeMobileData[i].provider.id == 11 ? activeMobileData[i].provider_others : activeMobileData[i].provider.desc }}</div>
+                          <div><b>UL Speed:</b> {{ activeMobileData[i].upload_speed }}</div>
+                          <div><b>DL Speed:</b> {{ activeMobileData[i].download_speed }}</div>
+                          <div><b>Ping:</b> {{ activeMobileData[i].ping }}</div>
+                        } @else {
+                          -
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="py-2 pt-4 text-sm">
+            <span class="font-semibold">Survey</span>
+
+            <div class="px-2">
+              <p>WAHtermelon has robust reports and analytics features. Are you using these features of the WAHtermelon system? <strong>{{ survey_details.system_usage == 1 ? 'Yes' : 'No' }}</strong></p>
+              <div class="px-2" *ngIf="survey_details.system_usage == 1">
+                <p class="py-1">1. For what purpose are the system-generated reports being used in the facility?</p>
+                <ul class="px-4">
+                  <li *ngFor="let item of activePurposes">
+                    {{ item }}
+                  </li>
+                </ul>
+                <p class="py-1">2. In what format do you submit electronically generated reports?</p>
+                <ul class="px-4">
+                  <li *ngFor="let item of activeFormats">
+                    {{ item }}
+                  </li>
+                </ul>
+                <p class="py-1">3. How frequent?</p>
+                <ul class="px-4">
+                  <li *ngFor="let item of activeFrequencies">
+                    {{ item }}
+                  </li>
+                </ul>
+              </div>
+              <div *ngIf="survey_details.system_usage == 0">
+                <p class="py-1"><strong>Reason: </strong>{{ survey_details.remarks }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="w-auto grid grid-cols-2 gap-1 pt-2" *ngIf="facility_update.status == null">
+            <button type="button"
+              class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none w-full py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4 select-none"
+              (click)="rejectModal()"
+              [disabled]="is_saving">
+                @if (is_saving && rejected) {
+                  <fa-icon [icon]="faCircleNotch" [animation]="'spin'"></fa-icon>
+                } @else {
+                  <span>Reject</span>
+                }
+            </button>
+            <button type="button"
+            class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none w-full py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4 select-none"
+            (click)="onSubmit()"
+            [disabled]="is_saving">
+              @if (is_saving && accepted) {
+                <fa-icon [icon]="faCircleNotch" [animation]="'spin'"></fa-icon>
+              } @else {
+                <span>Accept Changes</span>
+              }
+          </button>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
