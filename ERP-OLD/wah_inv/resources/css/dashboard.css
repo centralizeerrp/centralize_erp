@@ -1,0 +1,81 @@
+/* Extracted dashboard styles (moved from inline styles) */
+:root{
+    --purple-600: #6420AA;
+    --purple-500: #824ac2;
+}
+
+body {
+    font-family: "Open Sans", sans-serif;
+}
+
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu{ position: absolute; }
+.dropbtn { background-color: var(--purple-600); color: white; font-size: 19px; border: none; cursor: pointer; width: 100%; text-align: center; }
+.arrow-right { display: inline-block; margin-left: 5px; transition: transform 0.5s ease; }
+.rotate { transform: rotate(360deg); }
+.dropdown-content { display: none; position: absolute; background-color: #7600ff; min-width: 160px; box-shadow: 0 8px 16px rgba(0,0,0,0.2); z-index: 1; width: 100%; border-radius: 10px; left: 0; top: 100%; margin-top: 5px; padding: 5px 0; }
+.dropdown-content a { color: white; padding: 2px; text-decoration: none; display: block; text-align: center; }
+.dropdown-content a:hover { background-color: #9B6AD6; }
+.arrow-down { font-size: 30px; transition: transform 0.5s ease; }
+.show { display: block; }
+
+.navbar { height: 60px; }
+.navbar-custom .navbar-brand, .navbar-custom .nav-link, .navbar-custom .dropdown-item { color: white; }
+.navbar-custom { color: white; }
+
+.sidebar { position: fixed; top: 60px; left: 0; width: 220px; height: calc(100vh - 60px); background-color: var(--purple-600); padding: 20px 8px 20px 20px; overflow-y: auto; z-index: 1000; }
+.sidebar img { width: 100%; }
+.sidebar a, .sidebar .dropbtn { color: white; font-size: 18px; margin-bottom: 2px; display: block; font-family: "Open Sans", sans-serif; padding: 5px 3px 5px 6px; }
+.sidebar a.active { background-color: var(--purple-500); border-radius: 5px; }
+
+.main-content { width: 100%; margin: 80px 10px 20px 230px; transition: margin 0.3s ease; }
+.main-content.full{ margin-left: 0; }
+
+.stats-row { display:flex; gap:16px; margin-bottom:16px; }
+.stats-card { flex:1; background:#e9e9e9; border-radius: 12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; min-height:84px; }
+.stats-card .stats-content { display:flex; flex-direction:column; }
+.stats-card small { color:#222; opacity:0.85; }
+.stats-card h3 { margin:6px 0 0; font-weight:700; font-size:28px; text-align:left; }
+
+.panels { display:flex; gap:16px; }
+.left-panel { flex: 1 1 70%; }
+.right-panel { flex: 0 0 28%; }
+
+.panel { background:white; border-radius:6px; box-shadow:0 0 0 1px rgba(0,0,0,0.05); overflow:hidden; }
+.panel .panel-header { background: var(--purple-600); color:white; padding:12px 16px; font-size:18px; display:flex; align-items:center; justify-content:space-between; }
+.panel .panel-header .panel-title { font-weight:600; }
+.panel .panel-header .panel-search { width:48%; }
+.panel .panel-header .panel-search input { width:100%; border-radius:20px; padding:6px 12px; border: none; }
+.panel .panel-body { padding:12px 16px; max-height:360px; overflow-y:auto; }
+
+.pending-item { padding:12px 0; border-bottom:1px solid #e6e6e6; display:flex; justify-content:space-between; align-items:center; }
+.pending-item .pending-meta { flex:1; }
+.pending-actions { display:flex; gap:12px; justify-content:flex-end; }
+.btn-accept { background:#21c07a; color:white; border:none; padding:8px 18px; border-radius:20px; }
+.btn-decline { background:#ff6b6b; color:white; border:none; padding:8px 18px; border-radius:20px; }
+
+.pagination-custom { display:flex; gap:6px; flex-wrap:wrap; }
+.pagination-custom a, .pagination-custom span { display:inline-block; padding:6px 8px; border-radius:6px; border:1px solid #ddd; }
+
+.out-stock-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f1f1; }
+.restock-btn { background:#bfe9ff; border:none; padding:8px 14px; border-radius:18px; color:#0b4a5a; }
+
+.table-container { margin-top:18px; }
+
+/* Table styles reused from previous inline CSS */
+.full-width-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.full-width-section th, .full-width-section td { width: auto; padding: 8px; border: 1px solid #ccc; text-align: left; }
+
+.blue-1 { background: oklch(0.8376 0.0861 254.128) !important; }
+.red-2 { background:oklch(0.8553 0.0886 18.334) !important; }
+.bluetolight:hover { background: oklch(0.8759 0.0466 254.128) !important; }
+.redtolight:hover { background: oklch(88.5% 0.062 18.334) !important; }
+
+.btn-outline-indigo { border-color: indigo; color: indigo; }
+.btn-outline-indigo:hover { background-color: indigo; border-color: indigo; color: white; }
+
+@media (max-width: 992px) {
+    .main-content { margin-left: 0; }
+    .panels { flex-direction: column; }
+    .right-panel { order: 2; }
+}

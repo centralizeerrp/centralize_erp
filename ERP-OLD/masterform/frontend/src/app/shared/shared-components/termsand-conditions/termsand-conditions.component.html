@@ -1,0 +1,56 @@
+
+
+<!-- terms modal -->
+<div *ngIf="showTermsConditions" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <!-- Modal container -->
+    <div class="bg-white relative p-10 w-full max-w-4xl h-auto md:h-auto rounded-2xl shadow-lg overflow-y-auto border-4 border-violet-950">
+      <div class="flex justify-between items-start "></div>
+
+      <button class="absolute top-6 right-5 rounded-full w-6 h-6 flex items-center justify-center" (click)="showTermsConditions = false">
+        <fa-icon [icon]="faTimesCircle" class="text-red-500 text-lg"></fa-icon>
+      </button>
+
+      <!-- Modal content -->
+
+        <div class="overflow-y-auto h-96 custom-scrollbar">
+          <div class="grid grid-cols-1 m-5">
+            <div class="col-span-1 flex flex-col text-justify">
+
+              <h2 class="text-2xl font-bold text-gray-900 mb-4 mx-4">Terms and Conditions</h2>
+              <h3 class="text-xl font-bold text-violet-900 mb-4 mx-4">Introduction</h3>
+                <p class="mb-4 mx-4">
+                  <a class = "text-blue-600 font-semibold"> Digital Masterform </a>  respects your individual privacy and protects any personal information that you share with us. We commit to secure the individual’s right to privacy and ensure the trustworthiness of processing of individual’s personal information.
+                </p>
+                <p class="mb-4 mx-4">
+                  <a class = "text-blue-600 font-semibold"> Digital Masterform </a> strives to comply with the Data Privacy Act of 2012 that is designed to protect your privacy. We intend to adhere to the principles set forth in this Privacy Statement and recognize your need for appropriate protection and management of any personal information. In other words, our goal is to provide protection for your privacy regardless of what types of device or application to access our Services. By using our Services, you consent to the collection, storage, processing, transferring, disclosure, and other usage of the Information described in this Privacy Statement and Terms of Service Agreement.
+                </p>
+              </div>
+
+          <div class="col-span-1 flex flex-col text-justify mt-2">
+            <h3 class="text-xl font-bold text-violet-900 mb-4 mx-4">Personal Data Collected</h3>
+            <p class="mb-4 mx-4">
+              We may collect, store and process the following information:
+            </p>
+            <ul class="list-disc ml-10">
+              <li>Personal data and employment details</li>
+              <li>Contact information including email address</li>
+              <li>Demographic information such as postcode, preferences and interests</li>
+              <li>Other information relevant to individual’s request and/or offers</li>
+            </ul>
+          </div>
+
+          <div class="col-span-1 flex flex-col text-justify mt-3">
+            <h3 class="text-xl font-bold text-violet-900 mb-4 mx-4">Purpose of Collected Data</h3>
+            <p class="mb-4 mx-4">
+              You consent that your collected Personal Information may be used:
+            </p>
+          </div>
+
+          <div class="flex py-4 px-5 space-x-4 justify-center">
+            <button type="button" class="w-1/2 px-4 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4" (click)="showTermsConditions = !showTermsConditions" >Ok</button>
+          </div>
+      </div>
+      </div>
+    </div>
+  </div>
+

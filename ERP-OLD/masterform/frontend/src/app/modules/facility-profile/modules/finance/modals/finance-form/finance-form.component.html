@@ -1,0 +1,74 @@
+<div id="defaultModal" tabindex="-1"
+  class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 w-full md:inset-0 h-modal md:h-full justify-center items-center flex"
+  aria-modal="true" role="dialog" style="z-index:60">
+    <div class="bg-white relative p-2 w-1/2 max-w-6xl rounded-2xl shadow-lg overflow-y-auto border-4 border-violet-950">
+        @if (show_form) {
+            <div class="overflow-y-auto custom-scrollbar hide-scrollbar" style="height: fit-content;">
+                <div class="grid grid-cols-1 m-2">
+                    <div class="col-span-1 flex flex-col justify-center">
+                        <span class="mb-2 mt-2 text-center" style="display: flex; flex-wrap: nowrap; align-items: center;">
+                            <h2 class="text-lg font-bold justify-center" style="flex-grow: 1; text-align: center;">{{ 'Finance Details' }}</h2>
+                            @if (finance_details) {
+                                <button (click)="onDelete()" class="ml-2 hover:text-red-300" style="margin-left: auto">
+                                    <fa-icon [icon]="faTrashCan" class="fa-md"></fa-icon>
+                                </button>
+                            }
+                        </span>
+
+                        <form [formGroup]="financeForm" class="w-full text-left text-gray-500 dark:text-gray-400">
+                            <div class="grid item-start flex-wrap p-2 mb-4 rounded-md shadow overflow-y-auto custom-scrollbar">
+                                <div class="grid grid-cols-2 gap-4 item-start flex-wrap pb-2 mb-2">
+                                    <div class="w-full grid space-y-1 col-span-2">
+                                        <label for="moa_id" class="text-sm font-semibold text-gray-900">MOA</label>
+                                        <select id="moa_id" formControlName="moa_id" class="input" (change)="loadMoa(financeForm.value.moa_id)">
+                                            <option value="">{{ '' }}</option>
+                                            <!-- @for (item of moa_list; track $index) {
+                                                <option [value]="item.id">{{ 'MOA Notarial Date: ' + item.notarial_date.slice(0,10) }}</option>
+                                            } -->
+                                            @for (item of moa_list; track $index; let i = $index) {
+                                                <option [value]="item.id">{{ 'MOA Notarial Date: ' + item.notarial_date?.slice(0,10) }}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="w-full grid space-y-1">
+                                        <label for="start_date" class="text-sm font-semibold text-gray-900">Start Date</label>
+                                        @if (finance_details) {
+                                            <input type="date" formControlName="start_date" class="input" (change)="updateDate(financeForm.value.start_date, 'start')">
+                                        } @else {
+                                            <input type="date" formControlName="start_date" class="input" [value]="moa_start_date | date:'yyyy-MM-dd'" (change)="updateDate(financeForm.value.start_date, 'start')">
+                                        }
+                                        <!-- <input type="date" formControlName="start_date" class="input" [value]="moa_start_date | date:'yyyy-MM-dd'"> -->
+                                    </div>
+                                    <div class="w-full grid space-y-1">
+                                        <label for="end_date" class="text-sm font-semibold text-gray-900">End Date</label>
+                                        @if (finance_details) {
+                                            <input type="date" formControlName="end_date" class="input" (change)="updateDate(financeForm.value.end_date, 'end')">
+                                        } @else {
+                                            <input type="date" formControlName="end_date" class="input" [value]="moa_expiry_date | date:'yyyy-MM-dd'" (change)="updateDate(financeForm.value.end_date, 'end')">
+                                        }
+                                    </div>
+                                    <div class="w-full grid space-y-1 col-span-2">
+                                        <div class="w-full space-y-1 grid col-span-8">
+                                            <label for="remarks" class="text-sm font-semibold text-gray-900">Remarks</label>
+                                            <textarea id="remarks" formControlName="remarks" rows="3" type="text" class="col-span-8 input-textarea resize-none"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex py-2 space-x-4 justify-between">
+                                    <button type="button"
+                                      class="left w-1/3 py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white-500 rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4"
+                                      (click)="closeModal()">Cancel</button>
+                                      
+                                    <button type="button" 
+                                    class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+                                    (click)="onSubmit()">{{ 'Save' }}</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

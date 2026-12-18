@@ -21,6 +21,33 @@
   }
 }
 
+@keyframes glow-pop {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(0, 153, 255, 0.7),
+      0 0 0 rgba(0, 153, 255, 0);
+  }
+  60% {
+    box-shadow:
+      0 0 0 10px rgba(0, 153, 255, 0),
+      0 0 36px 6px rgba(0, 153, 255, 0.75);
+  }
+}
+
+@keyframes glow-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(0, 153, 255, 0.2),
+      0 0 12px 0 rgba(0, 153, 255, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(0, 153, 255, 0.3),
+      0 0 22px 3px rgba(0, 153, 255, 0.6);
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -1092,6 +1119,19 @@
   color: var(--text);
 }
 
+.motion-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow:
+    0 0 0 2px rgba(0, 153, 255, 0.2),
+    0 0 16px 1px rgba(0, 153, 255, 0.45);
+  animation: glow-breathe 2.8s ease-in-out infinite;
+}
+
+.motion-toggle[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+
 .motion-toggle--corner {
   position: absolute;
   top: 20px;
@@ -1102,5 +1142,695 @@
 @media (max-width: 640px) {
   .motion-toggle--header {
     display: none;
+  }
+}
+
+/* ==================================================================
+   Login / register switch link
+   ================================================================== */
+.auth-switch {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.auth-switch a {
+  font-weight: 650;
+  color: var(--brand-ink);
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+/* ==================================================================
+   Public landing page
+   ================================================================== */
+.land {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.land-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.land-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.land-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.land-header__actions .btn {
+  min-height: 40px;
+}
+
+.land-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+}
+
+.btn--light {
+  background: #ffffff;
+  color: #3a1260;
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.55);
+}
+
+.btn--light:hover {
+  transform: translateY(-1px);
+  background: #f4effb;
+}
+
+.btn--outline-light {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.btn--outline-light:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero--landing {
+  margin-top: 90px;
+  padding: 56px 48px 60px;
+}
+
+.hero--landing .hero__content {
+  max-width: 540px;
+}
+
+.hero--landing .hero__title {
+  font-size: clamp(2.1rem, 4vw, 3.1rem);
+}
+
+.hero--landing .hero__text {
+  margin-top: 16px;
+  font-size: 1.05rem;
+}
+
+.hero--landing .hero__clip {
+  width: min(440px, 42%);
+  right: 36px;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.land {
+  --display: 'Bricolage Grotesque Variable', var(--font);
+}
+
+.land .hero__title,
+.land-title,
+.land-cta__title,
+.journey__title {
+  font-family: var(--display);
+}
+
+.hero--landing .hero__title {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+
+.hero__facts {
+  margin-top: 22px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.land-title {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.land-lead {
+  margin-top: 10px;
+  max-width: 34ch;
+  color: var(--muted);
+}
+
+/* Role explorer: pick a role, see what it can open. */
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  gap: 48px;
+  align-items: start;
+  margin-top: 88px;
+}
+
+.role-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.role-picker__item {
+  min-height: 42px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 650;
+  color: var(--muted);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.role-picker__item:hover {
+  border-color: var(--brand-ink);
+  color: var(--text);
+}
+
+.role-picker__item[aria-pressed='true'] {
+  background: var(--brand);
+  border-color: var(--accent);
+  color: var(--on-brand);
+  box-shadow:
+    0 0 0 3px rgba(0, 153, 255, 0.28),
+    0 0 22px 2px rgba(0, 153, 255, 0.55),
+    0 10px 22px -10px rgba(75, 27, 120, 0.9);
+  animation: glow-pop 0.55s ease-out;
+}
+
+.explorer__summary {
+  margin-top: 22px;
+  font-size: 1.05rem;
+}
+
+.access-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.access-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  transition:
+    background-color 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.access-row + .access-row {
+  border-top: 1px solid var(--border);
+}
+
+.access-row__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  border-radius: 12px;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.access-row__name {
+  font-weight: 700;
+}
+
+.access-row__text {
+  margin-top: 2px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.access-row__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.access-row--off {
+  background: var(--surface-muted);
+}
+
+.access-row--off .access-row__name,
+.access-row--off .access-row__text {
+  opacity: 0.6;
+}
+
+.access-row--off .access-row__icon {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.access-row--off .access-row__state {
+  background: transparent;
+  color: var(--muted);
+}
+
+/* Three steps joined by a line, because they happen in order. */
+.journey {
+  margin-top: 88px;
+}
+
+.journey__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey__steps::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+  opacity: 0.35;
+}
+
+.journey__step {
+  position: relative;
+}
+
+.journey__marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  background: var(--brand);
+  color: var(--on-brand);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px var(--bg);
+}
+
+.journey__count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.journey__title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.journey__text {
+  margin-top: 6px;
+  max-width: 36ch;
+  color: var(--muted);
+}
+
+.land-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 88px;
+  padding: 36px 40px;
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(
+      70% 140% at 100% 0%,
+      rgba(0, 153, 255, 0.35),
+      rgba(0, 153, 255, 0) 60%
+    ),
+    linear-gradient(135deg, #4b1b78 0%, #2f0f50 100%);
+}
+
+.land-cta__title {
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.land-cta__text {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.land-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .hero--landing {
+    margin-top: 0;
+    padding: 36px 26px 40px;
+  }
+
+  .explorer {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 64px;
+  }
+
+  .journey {
+    margin-top: 64px;
+  }
+
+  .journey__steps {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .journey__steps::before {
+    top: 24px;
+    bottom: 24px;
+    left: 23px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .journey__step {
+    padding-left: 70px;
+  }
+
+  .journey__marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+
+  .land-cta {
+    margin-top: 64px;
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .land-header__inner {
+    padding: 10px 16px;
+  }
+
+  .land-main {
+    padding: 20px 16px 40px;
+  }
+
+  .land-header__actions .btn--ghost {
+    display: none;
+  }
+
+  .access-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .access-row__state {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* ==================================================================
+   Landing polish: spotlight, hero chips, access meter, footer, backdrop
+   ================================================================== */
+.land {
+  background-image: radial-gradient(
+    rgba(75, 27, 120, 0.12) 1px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+  background-position: 0 0;
+  background-repeat: repeat;
+  background-color: var(--bg);
+  -webkit-mask-image: none;
+}
+
+.hero--landing {
+  overflow: visible;
+}
+
+/* A soft light follows the pointer across the hero. */
+.hero--landing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    380px circle at var(--mx, 72%) var(--my, 30%),
+    rgba(0, 153, 255, 0.32),
+    rgba(0, 153, 255, 0) 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.hero--landing:hover::after {
+  opacity: 1;
+}
+
+.hero--landing .hero__content,
+.hero--landing .hero__clip {
+  z-index: 1;
+}
+
+.hero__chips {
+  z-index: 2;
+}
+
+.hero__chips {
+  position: absolute;
+  right: 36px;
+  bottom: 0;
+  width: min(440px, 42%);
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero__chips .chip-float--1 {
+  left: -28px;
+  top: 96px;
+}
+
+.hero__chips .chip-float--2 {
+  right: -6px;
+  top: 52px;
+}
+
+.hero__chips .chip-float--3 {
+  left: -4px;
+  top: 262px;
+}
+
+.hero__chips .chip-float--4 {
+  right: -26px;
+  top: 168px;
+}
+
+.hero__chips .chip-float--5 {
+  display: none;
+}
+
+.hero__chips .chip-float {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+/* Five segments, one per system. Filled segments are what the role can open. */
+.meter {
+  display: flex;
+  gap: 6px;
+  max-width: 280px;
+  margin-top: 22px;
+}
+
+.meter__seg {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 999px;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.meter__seg--on {
+  background: var(--accent);
+  box-shadow: 0 0 12px 1px rgba(0, 153, 255, 0.6);
+}
+
+.meter + .explorer__summary {
+  margin-top: 12px;
+}
+
+.land-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.land-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 22px 24px;
+}
+
+.land-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.land-footer__links {
+  display: flex;
+  gap: 20px;
+}
+
+.land-footer__links a {
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--brand-ink);
+  text-decoration: none;
+}
+
+.land-footer__links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .hero__chips {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .land {
+    background-image: radial-gradient(
+      rgba(205, 182, 242, 0.1) 1px,
+      transparent 1.2px
+    );
+  }
+}
+
+/* ------------------------------------------------------------------
+   Glowing card edge, shown on hover only. Follows the Animations
+   toggle: it only exists while html[data-motion] is not 'off'.
+   Locked cards stay plain.
+   ------------------------------------------------------------------ */
+@property --glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.card {
+  position: relative;
+}
+
+html:not([data-motion='off']) .card:not(.card--locked)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 0 55%,
+    var(--brand-2) 72%,
+    var(--accent) 88%,
+    transparent 100%
+  );
+  /* Keep only the 2px ring, so the card body is not tinted. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  animation: card-glow-spin 3s linear infinite;
+  transition: opacity 0.25s ease;
+}
+
+html:not([data-motion='off']) .card:not(.card--locked):hover::before {
+  opacity: 1;
+}
+
+html:not([data-motion='off']) .card:not(.card--locked):hover {
+  box-shadow:
+    var(--shadow-sm),
+    0 0 24px -4px rgba(94, 38, 150, 0.45);
+}
+
+@keyframes card-glow-spin {
+  to {
+    --glow-angle: 360deg;
   }
 }
