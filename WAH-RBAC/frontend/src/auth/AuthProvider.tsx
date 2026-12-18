@@ -11,7 +11,21 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [session, setSession] = useState<Session | null>(() => readSession())
+  const [session, setSession] = useState<Session | null>(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('logout') === '1') {
+      clearSession()
+      params.delete('logout')
+      const qs = params.toString()
+      window.history.replaceState(
+        {},
+        '',
+        `${window.location.pathname}${qs ? `?${qs}` : ''}`,
+      )
+      return null
+    }
+    return readSession()
+  })
 
   const login = useCallback(async (credentials: LoginCredentials) => {
     const next = await authApi.login(credentials)

@@ -182,6 +182,10 @@ export default function App() {
   function handleLogout() {
     authStorage.clearToken();
     setToken(null);
+    const rbacUrl =
+      (import.meta.env.VITE_RBAC_URL as string | undefined) ||
+      'http://localhost:5176';
+    window.location.assign(`${rbacUrl}/login?logout=1`);
   }
 
   if (!token) {
