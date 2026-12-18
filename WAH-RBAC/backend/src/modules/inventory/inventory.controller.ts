@@ -11,7 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { InvItemStatus } from '@prisma/client';
+import { InvItemStatus } from '@prisma/inventory-client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { DevAuthGuard } from '../../common/guards/dev-auth.guard';
 import { CurrentUserPayload } from '../../common/interfaces/current-user.interface';
@@ -200,6 +200,18 @@ export class InventoryController {
     @Body() dto: ReturnBorrowedDto,
   ) {
     return this.inventory.returnBorrowedItem(id, dto);
+  }
+
+  @UseGuards(DevAuthGuard)
+  @Delete('assets/assign/:id/dispose')
+  disposeAssignedItem(@Param('id', ParseIntPipe) id: number) {
+    return this.inventory.disposeAssignedItem(id);
+  }
+
+  @UseGuards(DevAuthGuard)
+  @Delete('assets/borrow/:id/dispose')
+  disposeBorrowedItem(@Param('id', ParseIntPipe) id: number) {
+    return this.inventory.disposeBorrowedItem(id);
   }
 
   // -------------------------------------------------------------------------

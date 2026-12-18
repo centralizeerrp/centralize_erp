@@ -1,4 +1,4 @@
-import { InvItemStatus, InvScannerContext } from '@prisma/client';
+import { InvItemStatus } from '@prisma/inventory-client';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -190,8 +190,8 @@ export class BulkIdsDto {
 }
 
 export class CreateScannerSessionDto {
-  @IsEnum(InvScannerContext)
-  context!: InvScannerContext;
+  @IsEnum(['ASSIGN', 'BORROW'])
+  context!: 'ASSIGN' | 'BORROW';
 }
 
 export class MobileScanActionDto {

@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
 import type { InvItem, InvItemStatus } from '../types/inventory';
 
 interface Props {
   items: InvItem[];
   onRefresh: () => void;
+  onNotify?: (msg: string) => void;
   onError: (msg: string) => void;
 }
+
+type QueueFilter = 'ALL' | 'FOR_DISPOSAL' | 'FOR_DONATION' | 'FOR_RETURN';
 
 const TARGET_MAP: Partial<Record<InvItemStatus, InvItemStatus>> = {
   FOR_DISPOSAL: 'DISPOSED',
@@ -13,30 +17,83 @@ const TARGET_MAP: Partial<Record<InvItemStatus, InvItemStatus>> = {
   FOR_RETURN: 'RETURNED',
 };
 
-export function DocumentsTab({ items, onRefresh, onError }: Props) {
-  const pendingDocs = items.filter(
-    (i) =>
+export function DocumentsTab({ items, onRefresh, onNotify, onError }: Props) {
+  const [filter, setFilter] = useState<QueueFilter>('ALL');
+
+  const pendingDocs = items.filter((i) => {
+    const isDoc =
       i.status === 'FOR_DISPOSAL' ||
       i.status === 'FOR_DONATION' ||
-      i.status === 'FOR_RETURN',
-  );
+      i.status === 'FOR_RETURN';
+    if (!isDoc) return false;
+    return filter === 'ALL' || i.status === filter;
+  });
 
   async function finalize(item: InvItem) {
     const nextStatus = TARGET_MAP[item.status];
     if (!nextStatus) return;
     try {
       await inventoryApi.bulkUpdateStatus([item.id], nextStatus);
+      onNotify?.(`${item.itemCode} marked ${nextStatus}.`);
       onRefresh();
     } catch (err: unknown) {
       onError(err instanceof Error ? err.message : 'Failed to finalize status');
     }
   }
 
+  async function finalizeAllVisible() {
+    if (filter === 'ALL' || pendingDocs.length === 0) return;
+    const nextStatus = TARGET_MAP[filter];
+    if (!nextStatus) return;
+    try {
+      await inventoryApi.bulkUpdateStatus(
+        pendingDocs.map((d) => d.id),
+        nextStatus,
+      );
+      onNotify?.(`${pendingDocs.length} item(s) marked ${nextStatus}.`);
+      onRefresh();
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : 'Bulk finalize failed');
+    }
+  }
+
   return (
     <div className="card">
-      <h3 style={{ marginTop: 0 }}>
-        Documents Queue (For Disposal / For Donation / For Return)
-      </h3>
+      <div className="subtabs" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+          <button
+            className={`btn ${filter === 'ALL' ? 'btn-primary' : ''}`}
+            onClick={() => setFilter('ALL')}
+          >
+            All Queued
+          </button>
+          <button
+            className={`btn ${filter === 'FOR_DISPOSAL' ? 'btn-primary' : ''}`}
+            onClick={() => setFilter('FOR_DISPOSAL')}
+          >
+            For Disposal
+          </button>
+          <button
+            className={`btn ${filter === 'FOR_DONATION' ? 'btn-primary' : ''}`}
+            onClick={() => setFilter('FOR_DONATION')}
+          >
+            For Donation
+          </button>
+          <button
+            className={`btn ${filter === 'FOR_RETURN' ? 'btn-primary' : ''}`}
+            onClick={() => setFilter('FOR_RETURN')}
+          >
+            For Return
+          </button>
+        </div>
+
+        {filter !== 'ALL' && pendingDocs.length > 0 && (
+          <button className="btn btn-primary btn-sm" onClick={finalizeAllVisible}>
+            Finalize All ({pendingDocs.length})
+          </button>
+        )}
+      </div>
+
       <table>
         <thead>
           <tr>
@@ -51,7 +108,7 @@ export function DocumentsTab({ items, onRefresh, onError }: Props) {
         <tbody>
           {pendingDocs.map((item) => (
             <tr key={item.id}>
-              <td>{item.itemCode}</td>
+              <td><strong>{item.itemCode}</strong></td>
               <td>{item.name}</td>
               <td>{item.category}</td>
               <td>{item.quantity}</td>
@@ -68,7 +125,7 @@ export function DocumentsTab({ items, onRefresh, onError }: Props) {
           {pendingDocs.length === 0 && (
             <tr>
               <td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>
-                No items queued for disposal, donation, or return.
+                No items queued in this document view.
               </td>
             </tr>
           )}

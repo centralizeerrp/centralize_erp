@@ -1,4 +1,4 @@
-import { QrCode } from 'lucide-react';
+import { FileText, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
 import type {
@@ -14,8 +14,11 @@ interface Props {
   assigned: InvAssignedItem[];
   borrowed: InvBorrowedItem[];
   onRefresh: () => void;
+  onNotify: (msg: string) => void;
   onError: (msg: string) => void;
 }
+
+type AssetSubTab = 'ASSIGN' | 'BORROW' | 'HISTORY' | 'MR';
 
 export function AssetsTab({
   items,
@@ -23,18 +26,30 @@ export function AssetsTab({
   assigned,
   borrowed,
   onRefresh,
+  onNotify,
   onError,
 }: Props) {
-  const [mode, setMode] = useState<'ASSIGN' | 'BORROW'>('ASSIGN');
+  const [subTab, setSubTab] = useState<AssetSubTab>('ASSIGN');
   const [itemId, setItemId] = useState<number>(0);
   const [userId, setUserId] = useState<number>(1);
   const [quantity, setQuantity] = useState<number>(1);
+  const [historyYear, setHistoryYear] = useState<string>(
+    String(new Date().getFullYear()),
+  );
+  const [transferTarget, setTransferTarget] = useState<InvAssignedItem | null>(
+    null,
+  );
+  const [transferToUserId, setTransferToUserId] = useState<number>(1);
+  const [mrUserId, setMrUserId] = useState<number>(1);
+
   const [scannerSession, setScannerSession] = useState<{
     token: string;
     context: string;
     expiresAt: string;
   } | null>(null);
+  const [scanCode, setScanCode] = useState('');
 
+  const mode = subTab === 'BORROW' ? 'BORROW' : 'ASSIGN';
   const availableItems = items.filter((i) =>
     mode === 'ASSIGN' ? i.consumable === 2 && i.quantity > 0 : i.quantity > 0,
   );
@@ -45,8 +60,10 @@ export function AssetsTab({
     try {
       if (mode === 'ASSIGN') {
         await inventoryApi.assignItem({ itemId, userId, quantity });
+        onNotify('Asset assigned.');
       } else {
         await inventoryApi.borrowItem({ itemId, userId, quantity });
+        onNotify('Item borrowed.');
       }
       setItemId(0);
       onRefresh();
@@ -59,186 +76,460 @@ export function AssetsTab({
     try {
       const session = await inventoryApi.createScannerSession(mode);
       setScannerSession(session);
+      onNotify(`Created ${mode} mobile scanner session (30 min).`);
     } catch (err: unknown) {
       onError(err instanceof Error ? err.message : 'Failed to create scanner session');
     }
   }
 
+  async function handleQuickScan(e: React.FormEvent) {
+    e.preventDefault();
+    if (!scannerSession || !scanCode.trim()) return;
+    try {
+      await inventoryApi.scanTokenAction(scannerSession.token, {
+        itemCode: scanCode.trim(),
+        userId,
+        quantity,
+      });
+      onNotify(`Scanned ${scanCode.trim()} (${scannerSession.context}).`);
+      setScanCode('');
+      onRefresh();
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : 'Scan action failed');
+    }
+  }
+
+  async function handleTransfer(e: React.FormEvent) {
+    e.preventDefault();
+    if (!transferTarget) return;
+    try {
+      await inventoryApi.transferAssigned(transferTarget.id, transferToUserId);
+      onNotify(`Transferred ${transferTarget.item.itemCode} to user #${transferToUserId}.`);
+      setTransferTarget(null);
+      onRefresh();
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : 'Transfer failed');
+    }
+  }
+
+  const activeAssigned = assigned.filter((a) => !a.returnDate);
+  const activeBorrowed = borrowed.filter((b) => !b.returnDate);
+
+  const historyRows = [
+    ...assigned.map((a) => ({
+      key: `a-${a.id}`,
+      type: 'Assign',
+      code: a.item.itemCode,
+      name: a.item.name,
+      userId: a.userId,
+      qty: a.quantity,
+      date: a.assignDate,
+      returnDate: a.returnDate,
+    })),
+    ...borrowed.map((b) => ({
+      key: `b-${b.id}`,
+      type: 'Borrow',
+      code: b.item.itemCode,
+      name: b.item.name,
+      userId: b.userId,
+      qty: b.quantity,
+      date: b.borrowDate,
+      returnDate: b.returnDate,
+    })),
+  ]
+    .filter((row) =>
+      !historyYear ? true : new Date(row.date).getFullYear() === Number(historyYear),
+    )
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const mrItems = activeAssigned.filter((a) => a.userId === mrUserId);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div className="card">
-        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="subtabs" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
             <button
-              className={`btn ${mode === 'ASSIGN' ? 'btn-primary' : ''}`}
-              onClick={() => setMode('ASSIGN')}
+              className={`btn ${subTab === 'ASSIGN' ? 'btn-primary' : ''}`}
+              onClick={() => setSubTab('ASSIGN')}
             >
-              Assign Asset
+              Assign ({activeAssigned.length})
             </button>
             <button
-              className={`btn ${mode === 'BORROW' ? 'btn-primary' : ''}`}
-              onClick={() => setMode('BORROW')}
+              className={`btn ${subTab === 'BORROW' ? 'btn-primary' : ''}`}
+              onClick={() => setSubTab('BORROW')}
             >
-              Borrow Item
+              Borrow ({activeBorrowed.length})
+            </button>
+            <button
+              className={`btn ${subTab === 'HISTORY' ? 'btn-primary' : ''}`}
+              onClick={() => setSubTab('HISTORY')}
+            >
+              History
+            </button>
+            <button
+              className={`btn ${subTab === 'MR' ? 'btn-primary' : ''}`}
+              onClick={() => setSubTab('MR')}
+            >
+              <FileText size={15} /> Generate MR
             </button>
           </div>
-          <button className="btn" onClick={handleCreateScanner}>
-            <QrCode size={16} /> Create Mobile Scanner Session
-          </button>
+          {(subTab === 'ASSIGN' || subTab === 'BORROW') && (
+            <button className="btn" onClick={handleCreateScanner}>
+              <QrCode size={16} /> Mobile Scanner Session
+            </button>
+          )}
         </div>
 
-        <form className="toolbar" onSubmit={handleSubmit}>
-          <select
-            value={itemId}
-            onChange={(e) => setItemId(Number(e.target.value))}
-            required
-          >
-            <option value={0}>Select Item...</option>
-            {availableItems.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.itemCode} — {i.name} (Avail: {i.quantity})
-              </option>
-            ))}
-          </select>
+        {(subTab === 'ASSIGN' || subTab === 'BORROW') && (
+          <>
+            <form className="toolbar" onSubmit={handleSubmit}>
+              <select
+                value={itemId}
+                onChange={(e) => setItemId(Number(e.target.value))}
+                required
+              >
+                <option value={0}>Select Item...</option>
+                {availableItems.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.itemCode} — {i.name} (Avail: {i.quantity})
+                  </option>
+                ))}
+              </select>
 
-          {employees.length > 0 ? (
-            <select
-              value={userId}
-              onChange={(e) => setUserId(Number(e.target.value))}
-            >
-              {employees.map((emp) => (
-                <option key={emp.id} value={emp.id}>
-                  {emp.name} ({emp.position})
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              type="number"
-              min={1}
-              value={userId}
-              onChange={(e) => setUserId(Number(e.target.value))}
-              placeholder="Employee User ID"
-            />
-          )}
+              {employees.length > 0 ? (
+                <select
+                  value={userId}
+                  onChange={(e) => setUserId(Number(e.target.value))}
+                >
+                  {employees.map((emp) => (
+                    <option key={emp.id} value={emp.id}>
+                      {emp.name} ({emp.position})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="number"
+                  min={1}
+                  value={userId}
+                  onChange={(e) => setUserId(Number(e.target.value))}
+                  placeholder="Employee User ID"
+                />
+              )}
 
-          <input
-            type="number"
-            min={1}
-            value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
-            style={{ width: '90px' }}
-          />
-          <button type="submit" className="btn btn-primary">
-            {mode === 'ASSIGN' ? 'Assign' : 'Borrow'}
-          </button>
-        </form>
+              <input
+                type="number"
+                min={1}
+                value={quantity}
+                onChange={(e) => setQuantity(Number(e.target.value))}
+                style={{ width: '90px' }}
+              />
+              <button type="submit" className="btn btn-primary">
+                {subTab === 'ASSIGN' ? 'Assign Asset' : 'Borrow Item'}
+              </button>
+            </form>
 
-        {scannerSession && (
-          <div className="badge badge-blue" style={{ padding: '0.5rem 0.75rem' }}>
-            Scanner Token ({scannerSession.context}): <code>{scannerSession.token}</code>{' '}
-            (expires {new Date(scannerSession.expiresAt).toLocaleTimeString()})
-          </div>
+            {scannerSession && (
+              <form
+                className="toolbar"
+                onSubmit={handleQuickScan}
+                style={{
+                  background: '#eff6ff',
+                  padding: '0.75rem',
+                  borderRadius: '0.5rem',
+                  border: '1px solid #bfdbfe',
+                }}
+              >
+                <span className="badge badge-blue">
+                  Session ({scannerSession.context}): {scannerSession.token.slice(0, 12)}...
+                </span>
+                <input
+                  placeholder="Scan or enter ITM00001..."
+                  value={scanCode}
+                  onChange={(e) => setScanCode(e.target.value)}
+                  required
+                />
+                <button type="submit" className="btn btn-primary btn-sm">
+                  Execute Scan
+                </button>
+              </form>
+            )}
+          </>
         )}
-      </div>
 
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Assigned Assets ({assigned.length})</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>User ID</th>
-              <th>Qty</th>
-              <th>Assigned</th>
-              <th>Returned</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {assigned.map((a) => (
-              <tr key={a.id}>
-                <td>
-                  {a.item.itemCode} — {a.item.name}
-                </td>
-                <td>#{a.userId}</td>
-                <td>{a.quantity}</td>
-                <td>{new Date(a.assignDate).toLocaleDateString()}</td>
-                <td>
-                  {a.returnDate ? (
-                    <span className="badge badge-green">
-                      {new Date(a.returnDate).toLocaleDateString()}
-                    </span>
-                  ) : (
-                    <span className="badge badge-amber">Active</span>
-                  )}
-                </td>
-                <td>
-                  {!a.returnDate && (
+        {subTab === 'ASSIGN' && (
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>User ID</th>
+                <th>Qty</th>
+                <th>Assigned</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {activeAssigned.map((a) => (
+                <tr key={a.id}>
+                  <td>
+                    <strong>{a.item.itemCode}</strong> — {a.item.name}
+                  </td>
+                  <td>#{a.userId}</td>
+                  <td>{a.quantity}</td>
+                  <td>{new Date(a.assignDate).toLocaleDateString()}</td>
+                  <td style={{ display: 'flex', gap: '0.35rem' }}>
                     <button
                       className="btn btn-sm"
-                      onClick={() => inventoryApi.returnAssigned(a.id).then(onRefresh)}
+                      onClick={() =>
+                        inventoryApi
+                          .returnAssigned(a.id)
+                          .then(() => {
+                            onNotify('Assigned item returned.');
+                            onRefresh();
+                          })
+                          .catch((err) => onError(err.message))
+                      }
                     >
                       Return
                     </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => {
+                        setTransferTarget(a);
+                        setTransferToUserId(1);
+                      }}
+                    >
+                      Transfer
+                    </button>
+                    <button
+                      className="btn btn-sm btn-danger"
+                      onClick={() =>
+                        inventoryApi
+                          .disposeAssigned(a.id)
+                          .then(() => {
+                            onNotify('Assigned item disposed.');
+                            onRefresh();
+                          })
+                          .catch((err) => onError(err.message))
+                      }
+                    >
+                      Dispose
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {activeAssigned.length === 0 && (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                    No active assigned assets.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
 
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Borrowed Items ({borrowed.length})</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>User ID</th>
-              <th>Qty (Returned)</th>
-              <th>Borrowed</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {borrowed.map((b) => (
-              <tr key={b.id}>
-                <td>
-                  {b.item.itemCode} — {b.item.name}
-                </td>
-                <td>#{b.userId}</td>
-                <td>
-                  {b.quantity} ({b.returnItems})
-                </td>
-                <td>{new Date(b.borrowDate).toLocaleDateString()}</td>
-                <td>
-                  {b.returnDate ? (
-                    <span className="badge badge-green">Returned</span>
-                  ) : (
-                    <span className="badge badge-amber">Borrowed</span>
-                  )}
-                </td>
-                <td>
-                  {!b.returnDate && (
+        {subTab === 'BORROW' && (
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>User ID</th>
+                <th>Qty (Returned)</th>
+                <th>Borrowed</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {activeBorrowed.map((b) => (
+                <tr key={b.id}>
+                  <td>
+                    <strong>{b.item.itemCode}</strong> — {b.item.name}
+                  </td>
+                  <td>#{b.userId}</td>
+                  <td>
+                    {b.quantity} ({b.returnItems})
+                  </td>
+                  <td>{new Date(b.borrowDate).toLocaleDateString()}</td>
+                  <td style={{ display: 'flex', gap: '0.35rem' }}>
                     <button
                       className="btn btn-sm"
                       onClick={() =>
                         inventoryApi
                           .returnBorrowed(b.id, b.quantity - b.returnItems)
-                          .then(onRefresh)
+                          .then(() => {
+                            onNotify('Borrowed item returned.');
+                            onRefresh();
+                          })
+                          .catch((err) => onError(err.message))
                       }
                     >
                       Return All
                     </button>
+                    <button
+                      className="btn btn-sm btn-danger"
+                      onClick={() =>
+                        inventoryApi
+                          .disposeBorrowed(b.id)
+                          .then(() => {
+                            onNotify('Borrowed item disposed.');
+                            onRefresh();
+                          })
+                          .catch((err) => onError(err.message))
+                      }
+                    >
+                      Dispose
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {activeBorrowed.length === 0 && (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                    No active borrowed items.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
+
+        {subTab === 'HISTORY' && (
+          <>
+            <div className="toolbar">
+              <label>
+                Filter Year:{' '}
+                <input
+                  type="number"
+                  value={historyYear}
+                  onChange={(e) => setHistoryYear(e.target.value)}
+                  style={{ width: '100px' }}
+                />
+              </label>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Item</th>
+                  <th>User ID</th>
+                  <th>Qty</th>
+                  <th>Issued</th>
+                  <th>Returned</th>
+                </tr>
+              </thead>
+              <tbody>
+                {historyRows.map((row) => (
+                  <tr key={row.key}>
+                    <td>
+                      <span className="badge badge-blue">{row.type}</span>
+                    </td>
+                    <td>
+                      <strong>{row.code}</strong> — {row.name}
+                    </td>
+                    <td>#{row.userId}</td>
+                    <td>{row.qty}</td>
+                    <td>{new Date(row.date).toLocaleDateString()}</td>
+                    <td>
+                      {row.returnDate
+                        ? new Date(row.returnDate).toLocaleDateString()
+                        : 'Active'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        {subTab === 'MR' && (
+          <div>
+            <div className="toolbar no-print">
+              <label>
+                Employee User ID:{' '}
+                <input
+                  type="number"
+                  min={1}
+                  value={mrUserId}
+                  onChange={(e) => setMrUserId(Number(e.target.value))}
+                  style={{ width: '100px' }}
+                />
+              </label>
+              <button className="btn btn-primary" onClick={() => window.print()}>
+                Print Memorandum Receipt
+              </button>
+            </div>
+
+            <div style={{ border: '1px solid #cbd5e1', padding: '1.25rem', borderRadius: '0.5rem' }}>
+              <h3 style={{ marginTop: 0 }}>
+                Memorandum Receipt (MR) — Employee #{mrUserId}
+              </h3>
+              <p style={{ color: '#64748b', fontSize: '0.82rem' }}>
+                Generated on {new Date().toLocaleDateString()}
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                    <th>Assigned Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mrItems.map((m) => (
+                    <tr key={m.id}>
+                      <td>{m.item.itemCode}</td>
+                      <td>{m.item.name}</td>
+                      <td>{m.item.category}</td>
+                      <td>{m.quantity} {m.item.unit}</td>
+                      <td>{new Date(m.assignDate).toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                  {mrItems.length === 0 && (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                        No active assigned assets for Employee #{mrUserId}.
+                      </td>
+                    </tr>
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
+
+      {transferTarget && (
+        <div className="modal-backdrop">
+          <form className="modal-card" onSubmit={handleTransfer}>
+            <h3 style={{ margin: 0 }}>
+              Transfer {transferTarget.item.itemCode} — {transferTarget.item.name}
+            </h3>
+            <label>
+              New Employee User ID
+              <input
+                type="number"
+                min={1}
+                value={transferToUserId}
+                onChange={(e) => setTransferToUserId(Number(e.target.value))}
+                style={{ width: '100%', marginTop: '0.25rem' }}
+                required
+              />
+            </label>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+              <button type="button" className="btn" onClick={() => setTransferTarget(null)}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                Confirm Transfer
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

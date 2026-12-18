@@ -5,10 +5,11 @@ import type { DashboardData, InvItem } from '../types/inventory';
 interface Props {
   data: DashboardData | null;
   onRefresh: () => void;
+  onNotify: (msg: string) => void;
   onError: (msg: string) => void;
 }
 
-export function DashboardTab({ data, onRefresh, onError }: Props) {
+export function DashboardTab({ data, onRefresh, onNotify, onError }: Props) {
   const [restockTarget, setRestockTarget] = useState<InvItem | null>(null);
   const [restockQty, setRestockQty] = useState(10);
 
@@ -17,6 +18,7 @@ export function DashboardTab({ data, onRefresh, onError }: Props) {
     if (!restockTarget) return;
     try {
       await inventoryApi.restockItem(restockTarget.id, restockQty);
+      onNotify(`Restocked ${restockTarget.itemCode} (+${restockQty}).`);
       setRestockTarget(null);
       onRefresh();
     } catch (err: unknown) {
@@ -29,23 +31,23 @@ export function DashboardTab({ data, onRefresh, onError }: Props) {
   return (
     <div>
       <div className="kpi-grid">
-        <div className="card">
+        <div className="card kpi-card">
           <div className="kpi-label">Total Items</div>
           <div className="kpi-value">{data.kpis.totalItems}</div>
         </div>
-        <div className="card">
+        <div className="card kpi-card success">
           <div className="kpi-label">Total Units</div>
           <div className="kpi-value">{data.kpis.totalQuantity}</div>
         </div>
-        <div className="card">
+        <div className="card kpi-card warn">
           <div className="kpi-label">Low Stock (&le; 5)</div>
           <div className="kpi-value">{data.kpis.lowStockCount}</div>
         </div>
-        <div className="card">
+        <div className="card kpi-card danger">
           <div className="kpi-label">Out of Stock</div>
           <div className="kpi-value">{data.kpis.outOfStockCount}</div>
         </div>
-        <div className="card">
+        <div className="card kpi-card warn">
           <div className="kpi-label">Pending Requests</div>
           <div className="kpi-value">{data.kpis.pendingRequests}</div>
         </div>
@@ -69,7 +71,7 @@ export function DashboardTab({ data, onRefresh, onError }: Props) {
             <tbody>
               {data.lowStockItems.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.itemCode}</td>
+                  <td><strong>{item.itemCode}</strong></td>
                   <td>{item.name}</td>
                   <td>{item.category}</td>
                   <td>

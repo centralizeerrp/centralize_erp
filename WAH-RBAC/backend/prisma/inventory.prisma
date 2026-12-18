@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/inventory-client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("INVENTORY_DATABASE_URL")
+}
+
+enum InvItemStatus {
+  WORKING      @map("Working")
+  NOT_WORKING  @map("Not Working")
+  FOR_RETURN   @map("For Return")
+  FOR_DONATION @map("For Donation")
+  FOR_DISPOSAL @map("For Disposal")
+  IN_STOCK     @map("In Stock")
+  OUT_OF_STOCK @map("Out of Stock")
+  RETURNED     @map("Returned")
+  DONATED      @map("Donated")
+  DISPOSED     @map("Disposed")
+}
+
+enum InvRequestStatus {
+  PENDING  @map("pending")
+  APPROVED @map("approved")
+  REJECTED @map("rejected")
+}
+
+model InvItem {
+  id            BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  itemCode      String        @unique @map("item_code") @db.VarChar(255)
+  name          String        @db.VarChar(255)
+  brand         String?       @db.VarChar(255)
+  description   String?       @db.Text
+  quantity      Int
+  totalReturned BigInt        @default(0) @map("total_returned") @db.UnsignedBigInt
+  unit          String        @db.VarChar(255)
+  category      String        @db.VarChar(255)
+  consumable    Int           @default(0) @db.TinyInt
+  status        InvItemStatus
+  createdAt     DateTime?     @default(now()) @map("created_at")
+  updatedAt     DateTime?     @updatedAt @map("updated_at")
+
+  requests      InvItemRequest[]
+  assignedItems InvAssignedItem[]
+  borrowedItems InvBorrowedItem[]
+
+  @@map("items")
+}
+
+model InvItemRequest {
+  id           BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  userId       BigInt           @map("user_id") @db.UnsignedBigInt
+  itemId       BigInt           @map("item_id") @db.UnsignedBigInt
+  quantity     Int
+  reason       String?          @db.Text
+  forBorrowing Boolean          @default(false) @map("for_borrowing")
+  status       InvRequestStatus @default(PENDING)
+  createdAt    DateTime?        @default(now()) @map("created_at")
+  updatedAt    DateTime?        @updatedAt @map("updated_at")
+
+  item InvItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("item_requests")
+}
+
+model InvAssignedItem {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  userId     BigInt    @map("user_id") @db.UnsignedBigInt
+  itemId     BigInt    @map("item_id") @db.UnsignedBigInt
+  quantity   Int
+  assignDate DateTime  @default(now()) @map("assign_date")
+  returnDate DateTime? @map("return_date")
+  createdAt  DateTime? @default(now()) @map("created_at")
+  updatedAt  DateTime? @updatedAt @map("updated_at")
+
+  item InvItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("assigned_items")
+}
+
+model InvBorrowedItem {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  itemId      BigInt    @map("item_id") @db.UnsignedBigInt
+  userId      BigInt    @map("user_id") @db.UnsignedBigInt
+  quantity    Int
+  borrowDate  DateTime  @default(now()) @map("borrow_date")
+  returnDate  DateTime? @map("return_date")
+  returnItems Int       @default(0) @map("return_items")
+  createdAt   DateTime? @default(now()) @map("created_at")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+
+  item InvItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("borrowed_items")
+}
+
+model InvScannerSession {
+  id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  token     String    @unique @db.VarChar(64)
+  userId    BigInt    @map("user_id") @db.UnsignedBigInt
+  context   String    @default("assign") @db.VarChar(10)
+  expiresAt DateTime  @map("expires_at")
+  createdAt DateTime? @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@map("scanner_sessions")
+}
