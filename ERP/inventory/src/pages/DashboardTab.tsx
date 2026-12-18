@@ -56,7 +56,7 @@ export function DashboardTab({ data, onRefresh, onNotify, onError }: Props) {
       <div className="card" style={{ marginBottom: '1.25rem' }}>
         <h3 style={{ marginTop: 0 }}>Low Stock Consumables (&le; 5)</h3>
         {data.lowStockItems.length === 0 ? (
-          <p style={{ color: '#64748b', margin: 0 }}>All consumables are sufficiently stocked.</p>
+          <p style={{ color: 'var(--muted)', margin: 0 }}>All consumables are sufficiently stocked.</p>
         ) : (
           <table>
             <thead>

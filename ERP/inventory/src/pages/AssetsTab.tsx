@@ -1,6 +1,7 @@
 import { FileText, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type {
   InvAssignedItem,
   InvBorrowedItem,
@@ -115,13 +116,16 @@ export function AssetsTab({
   const activeAssigned = assigned.filter((a) => !a.returnDate);
   const activeBorrowed = borrowed.filter((b) => !b.returnDate);
 
+  const getEmployeeName = (id: number, fallback?: string) =>
+    fallback ?? employees.find((e) => e.id === id)?.name ?? 'N/A';
+
   const historyRows = [
     ...assigned.map((a) => ({
       key: `a-${a.id}`,
       type: 'Assign',
       code: a.item.itemCode,
       name: a.item.name,
-      userId: a.userId,
+      userName: getEmployeeName(a.userId, a.userName),
       qty: a.quantity,
       date: a.assignDate,
       returnDate: a.returnDate,
@@ -131,7 +135,7 @@ export function AssetsTab({
       type: 'Borrow',
       code: b.item.itemCode,
       name: b.item.name,
-      userId: b.userId,
+      userName: getEmployeeName(b.userId, b.userName),
       qty: b.quantity,
       date: b.borrowDate,
       returnDate: b.returnDate,
@@ -184,30 +188,32 @@ export function AssetsTab({
         {(subTab === 'ASSIGN' || subTab === 'BORROW') && (
           <>
             <form className="toolbar" onSubmit={handleSubmit}>
-              <select
-                value={itemId}
-                onChange={(e) => setItemId(Number(e.target.value))}
-                required
-              >
-                <option value={0}>Select Item...</option>
-                {availableItems.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.itemCode} — {i.name} (Avail: {i.quantity})
-                  </option>
-                ))}
-              </select>
+              <SearchableSelect
+                options={availableItems.map((i) => ({
+                  value: i.id,
+                  label: `${i.itemCode} — ${i.name}`,
+                  sublabel: `Avail: ${i.quantity}`,
+                }))}
+                value={itemId || ''}
+                onChange={(val) => setItemId(Number(val) || 0)}
+                placeholder="Select Item..."
+                searchPlaceholder="Search item code or name..."
+                minWidth="260px"
+              />
 
               {employees.length > 0 ? (
-                <select
+                <SearchableSelect
+                  options={employees.map((emp) => ({
+                    value: emp.id,
+                    label: emp.name,
+                    sublabel: emp.position,
+                  }))}
                   value={userId}
-                  onChange={(e) => setUserId(Number(e.target.value))}
-                >
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.name} ({emp.position})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setUserId(Number(val) || 1)}
+                  placeholder="Select Employee..."
+                  searchPlaceholder="Search employee..."
+                  minWidth="220px"
+                />
               ) : (
                 <input
                   type="number"
@@ -235,10 +241,10 @@ export function AssetsTab({
                 className="toolbar"
                 onSubmit={handleQuickScan}
                 style={{
-                  background: '#eff6ff',
+                  background: 'var(--brand-soft)',
                   padding: '0.75rem',
                   borderRadius: '0.5rem',
-                  border: '1px solid #bfdbfe',
+                  border: '1px solid var(--border)',
                 }}
               >
                 <span className="badge badge-blue">
@@ -263,7 +269,7 @@ export function AssetsTab({
             <thead>
               <tr>
                 <th>Item</th>
-                <th>User ID</th>
+                <th>Employee</th>
                 <th>Qty</th>
                 <th>Assigned</th>
                 <th>Actions</th>
@@ -275,7 +281,7 @@ export function AssetsTab({
                   <td>
                     <strong>{a.item.itemCode}</strong> — {a.item.name}
                   </td>
-                  <td>#{a.userId}</td>
+                  <td>{getEmployeeName(a.userId, a.userName)}</td>
                   <td>{a.quantity}</td>
                   <td>{new Date(a.assignDate).toLocaleDateString()}</td>
                   <td style={{ display: 'flex', gap: '0.35rem' }}>
@@ -321,7 +327,7 @@ export function AssetsTab({
               ))}
               {activeAssigned.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                     No active assigned assets.
                   </td>
                 </tr>
@@ -335,7 +341,7 @@ export function AssetsTab({
             <thead>
               <tr>
                 <th>Item</th>
-                <th>User ID</th>
+                <th>Employee</th>
                 <th>Qty (Returned)</th>
                 <th>Borrowed</th>
                 <th>Actions</th>
@@ -347,7 +353,7 @@ export function AssetsTab({
                   <td>
                     <strong>{b.item.itemCode}</strong> — {b.item.name}
                   </td>
-                  <td>#{b.userId}</td>
+                  <td>{getEmployeeName(b.userId, b.userName)}</td>
                   <td>
                     {b.quantity} ({b.returnItems})
                   </td>
@@ -386,7 +392,7 @@ export function AssetsTab({
               ))}
               {activeBorrowed.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                     No active borrowed items.
                   </td>
                 </tr>
@@ -413,7 +419,7 @@ export function AssetsTab({
                 <tr>
                   <th>Type</th>
                   <th>Item</th>
-                  <th>User ID</th>
+                  <th>Employee</th>
                   <th>Qty</th>
                   <th>Issued</th>
                   <th>Returned</th>
@@ -428,7 +434,7 @@ export function AssetsTab({
                     <td>
                       <strong>{row.code}</strong> — {row.name}
                     </td>
-                    <td>#{row.userId}</td>
+                    <td>{row.userName}</td>
                     <td>{row.qty}</td>
                     <td>{new Date(row.date).toLocaleDateString()}</td>
                     <td>
@@ -446,26 +452,41 @@ export function AssetsTab({
         {subTab === 'MR' && (
           <div>
             <div className="toolbar no-print">
-              <label>
-                Employee User ID:{' '}
-                <input
-                  type="number"
-                  min={1}
-                  value={mrUserId}
-                  onChange={(e) => setMrUserId(Number(e.target.value))}
-                  style={{ width: '100px' }}
-                />
-              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span>Employee:</span>
+                {employees.length > 0 ? (
+                  <SearchableSelect
+                    options={employees.map((emp) => ({
+                      value: emp.id,
+                      label: emp.name,
+                      sublabel: emp.position,
+                    }))}
+                    value={mrUserId}
+                    onChange={(val) => setMrUserId(Number(val) || 1)}
+                    placeholder="Select Employee..."
+                    searchPlaceholder="Search employee..."
+                    minWidth="230px"
+                  />
+                ) : (
+                  <input
+                    type="number"
+                    min={1}
+                    value={mrUserId}
+                    onChange={(e) => setMrUserId(Number(e.target.value))}
+                    style={{ width: '100px' }}
+                  />
+                )}
+              </div>
               <button className="btn btn-primary" onClick={() => window.print()}>
                 Print Memorandum Receipt
               </button>
             </div>
 
-            <div style={{ border: '1px solid #cbd5e1', padding: '1.25rem', borderRadius: '0.5rem' }}>
+            <div style={{ border: '1px solid var(--border)', padding: '1.25rem', borderRadius: '0.5rem' }}>
               <h3 style={{ marginTop: 0 }}>
-                Memorandum Receipt (MR) — Employee #{mrUserId}
+                Memorandum Receipt (MR) — {getEmployeeName(mrUserId)}
               </h3>
-              <p style={{ color: '#64748b', fontSize: '0.82rem' }}>
+              <p style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
                 Generated on {new Date().toLocaleDateString()}
               </p>
               <table>
@@ -490,8 +511,8 @@ export function AssetsTab({
                   ))}
                   {mrItems.length === 0 && (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
-                        No active assigned assets for Employee #{mrUserId}.
+                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)' }}>
+                        No active assigned assets for {getEmployeeName(mrUserId)}.
                       </td>
                     </tr>
                   )}
@@ -508,17 +529,34 @@ export function AssetsTab({
             <h3 style={{ margin: 0 }}>
               Transfer {transferTarget.item.itemCode} — {transferTarget.item.name}
             </h3>
-            <label>
-              New Employee User ID
-              <input
-                type="number"
-                min={1}
-                value={transferToUserId}
-                onChange={(e) => setTransferToUserId(Number(e.target.value))}
-                style={{ width: '100%', marginTop: '0.25rem' }}
-                required
-              />
-            </label>
+            <div>
+              <div style={{ marginBottom: '0.35rem', fontSize: '0.84rem' }}>
+                Transfer To Employee
+              </div>
+              {employees.length > 0 ? (
+                <SearchableSelect
+                  options={employees.map((emp) => ({
+                    value: emp.id,
+                    label: emp.name,
+                    sublabel: emp.position,
+                  }))}
+                  value={transferToUserId}
+                  onChange={(val) => setTransferToUserId(Number(val) || 1)}
+                  placeholder="Select Employee..."
+                  searchPlaceholder="Search employee..."
+                  minWidth="100%"
+                />
+              ) : (
+                <input
+                  type="number"
+                  min={1}
+                  value={transferToUserId}
+                  onChange={(e) => setTransferToUserId(Number(e.target.value))}
+                  style={{ width: '100%' }}
+                  required
+                />
+              )}
+            </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
               <button type="button" className="btn" onClick={() => setTransferTarget(null)}>
                 Cancel

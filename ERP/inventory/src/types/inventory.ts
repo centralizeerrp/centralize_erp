@@ -50,6 +50,7 @@ export interface InvItemRequest {
 export interface InvAssignedItem {
   id: number;
   userId: number;
+  userName?: string;
   itemId: number;
   quantity: number;
   assignDate: string;
@@ -60,6 +61,7 @@ export interface InvAssignedItem {
 export interface InvBorrowedItem {
   id: number;
   userId: number;
+  userName?: string;
   itemId: number;
   quantity: number;
   returnItems: number;
