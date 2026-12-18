@@ -83,7 +83,7 @@ export function ReportsTab({ reports, onYearChange, onError }: Props) {
           ))}
           {reports.mostRequested.length === 0 && (
             <tr>
-              <td colSpan={4} style={{ textAlign: 'center', color: '#64748b' }}>
+              <td colSpan={4} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                 No approved requests recorded for {reports.year}.
               </td>
             </tr>

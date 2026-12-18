@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type { InvItem, InvItemRequest } from '../types/inventory';
 
 interface Props {
@@ -85,20 +86,20 @@ export function RequestsTab({
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Request Cart</h3>
         <form className="toolbar" onSubmit={addToCart}>
-          <select
-            value={itemId}
-            onChange={(e) => setItemId(Number(e.target.value))}
-            required
-          >
-            <option value={0}>Select Item...</option>
-            {items
+          <SearchableSelect
+            options={items
               .filter((i) => i.quantity > 0)
-              .map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.itemCode} — {i.name} (Avail: {i.quantity})
-                </option>
-              ))}
-          </select>
+              .map((i) => ({
+                value: i.id,
+                label: `${i.itemCode} — ${i.name}`,
+                sublabel: `Avail: ${i.quantity}`,
+              }))}
+            value={itemId || ''}
+            onChange={(val) => setItemId(Number(val) || 0)}
+            placeholder="Select Item..."
+            searchPlaceholder="Search item code or name..."
+            minWidth="260px"
+          />
           <input
             type="number"
             min={1}

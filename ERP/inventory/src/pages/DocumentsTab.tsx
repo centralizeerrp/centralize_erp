@@ -124,7 +124,7 @@ export function DocumentsTab({ items, onRefresh, onNotify, onError }: Props) {
           ))}
           {pendingDocs.length === 0 && (
             <tr>
-              <td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>
+              <td colSpan={6} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                 No items queued in this document view.
               </td>
             </tr>
