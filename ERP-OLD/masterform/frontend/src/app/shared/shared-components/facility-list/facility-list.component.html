@@ -1,0 +1,197 @@
+<div class="mx-2 my-2 px-2 py-2 gap-4 fit-content" *ngIf="!show_list">
+  <header class="flex justify-between">
+    <div>
+      <span class="text-lg font-bold">Facility List</span>
+      <button *ngIf="load_list" type="button" class="btn-add mx-2 hover:bg-blue-400 hover:text-black" (click)="toggleModal('add')"><span class="text-center" *ngIf="[is_admin]">
+        <fa-icon [icon]="faAdd"></fa-icon><span class="ml-1">Add New</span></span>
+      </button>
+    </div>
+    <div class="flex justify-end">
+      <select class="filter-input max-w-40" [(ngModel)]="selectedRegion" (change)="loadDemog('regions', selectedRegion, 'provinces')">
+        <option [ngValue]="null">All Region</option>
+        <option *ngFor="let item of regions" [value]="item.psgc_10_digit_code">{{ item.name }}</option>
+      </select>
+
+      <select class="filter-input max-w-40" [(ngModel)]="selectedProvince">
+        <option [ngValue]="null">All Province</option>
+        <option *ngFor="let item of provinces" [value]="item.psgc_10_digit_code">{{ item.name }}</option>
+      </select>
+
+      <select class="filter-input max-w-40" [(ngModel)]="selectedSystem">
+        <option [ngValue]="null">All System</option>
+        <option *ngFor="let item of server_list" [value]="item.id">{{ item.desc }}</option>
+      </select>
+
+      <select class="filter-input max-w-40"[(ngModel)]="selectedStatus">
+        <option [ngValue]="null">All Status</option>
+        <option *ngFor="let item of statuses" [value]="item.id">{{ item.desc }}</option>
+      </select>
+
+      <select class="filter-input max-w-40"[(ngModel)]="selectedHpp">
+        <option [ngValue]="null">All HPP</option>
+        <option *ngFor="let item of hpp_list" [value]="item.id">{{ item.last_name }}, {{ item.first_name }}</option>
+      </select>
+
+      <select class="filter-input max-w-40"[(ngModel)]="selectedTech">
+        <option [ngValue]="null">All Tech</option>
+        <option *ngFor="let item of tech_list" [value]="item.id">{{ item.last_name }}, {{ item.first_name }}</option>
+      </select>
+
+      <select class="filter-input max-w-40"[(ngModel)]="selectedFacilityUpdateStatus">
+        <option value="all">All Update Status</option>
+        <option value="pending">Pending Updates</option>
+        <option value="1">Accepted Updates</option>
+        <option value="0">Rejected Updates</option>
+      </select>
+
+      <button (click)="loadFacility(1)" class="bg-blue-500 text-white px-2 rounded-md hover:opacity-75">
+        <fa-icon [icon]="faFilter"></fa-icon> Filter
+      </button>
+    </div>
+  </header>
+
+  <div class="overflow-y-auto p-2 my-2 sm:rounded-lg shadow-md">
+    <!-- <div class="overflow-y-auto custom-scrollbar scrollbar-thin scrollbar-thumb-blue-600 scrollbar-track-white"
+      style="height: 65vh;"> -->
+    <div class="overflow-y-auto custom-scrollbar " style="height: 70vh;">
+      <table class="table-fixed w-full text-sm text-left text-black col-span-18">
+        <thead class="text-s text-black text-center bg-white -webkit-sticky"
+          style="z-index: 20; position: sticky; top: 0;">
+          <tr>
+            <th scope="col" class="px-6 py-3" colspan="3">
+              System
+            </th>
+            <th scope="col" class="px-6 py-3" colspan="6">
+              Facility Name
+            </th>
+            <th scope="col" class="px-6 py-3" colspan="4">
+              Partners
+            </th>
+            <th scope="col" class="px-6 py-3" colspan="2">
+              Transactions
+            </th>
+            <th scope="col" class="px-6 py-3" colspan="2">
+              Status
+            </th>
+            <th scope="col" class="px-6 py-3">
+              <span class="sr-only">Edit</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hover:bg-blue-200 text-center text-wrap font-semibold text-black cursor-pointer"
+            *ngFor="let facility of facility_list">
+            <th scope="row" class="px-3 py-2 text-center" colspan="3" (click)="facilityProfile(facility?.id)">
+              {{ facility.server.desc }}
+            </th>
+            <td class="px-3 py-2 text-left" colspan="6" (click)="facilityProfile(facility?.id)">
+              <p>{{ facility.facility.facility_name }}</p>
+              <p class="text-xs font-normal">{{ facility.address === null ? '' : facility.address + ',' }} {{ facility.facility.barangay_name }}, {{ facility.facility.municipality_name }}, {{ facility.facility.province_name }}, {{ facility.facility.region_name }}</p>
+            </td>
+            <td class="px-3 py-2" colspan="4" (click)="facilityProfile(facility?.id)">
+              <div class="text-left space-y-1">
+                <p class="m-0 text-xs font-bold uppercase tracking-wide text-gray-500">HPP</p>
+                <p class="m-0" *ngFor="let hpp of facilityPartners(facility, 'hpps', 'hpp')">
+                  {{ partnerDisplayName(hpp) }}
+                </p>
+                <p class="m-0 text-xs text-gray-400" *ngIf="!facilityPartners(facility, 'hpps', 'hpp').length">-</p>
+                <p class="m-0 mt-2 text-xs font-bold uppercase tracking-wide text-gray-500">Tech</p>
+                <p class="m-0" *ngFor="let tech of facilityPartners(facility, 'techs', 'tech')">
+                  {{ partnerDisplayName(tech) }}
+                </p>
+                <p class="m-0 text-xs text-gray-400" *ngIf="!facilityPartners(facility, 'techs', 'tech').length">-</p>
+              </div>
+            </td>
+            <td class="px-3 py-2" colspan="2">
+              @if (facility.latestFacilityUpdate?.id) {
+              <div class="rounded-md text-white" [routerLink]="['/self-updater', facility?.id]"
+                [ngStyle]="{'background-color': getStatusColor(facility.latestFacilityUpdate.status)}">
+                {{ facility.latestFacilityUpdate?.status === null ? 'Pending' : facility.latestFacilityUpdate?.status === 1 ? 'Accepted' : 'Rejected' }}
+              </div>
+              }
+            </td>
+            <td class="px-3 py-2" colspan="2" (click)="toggleModal('status', facility)">
+              <div class="rounded-md text-white" *ngIf="facility.facilityStatus.length > 0"
+                [ngStyle]="{'background-color' : (facility.facilityStatus[0].status.id == 1) ? ('#3F0F88') : (facility.facilityStatus[0].status.id == 2) ? ('#EB3223') : (facility.facilityStatus[0].status.id == 3) ? ('#4BB503') : ('#FFAC30')}">
+                {{ facility.facilityStatus[0] ? facility.facilityStatus[0].status.desc : '' }}
+              </div>
+              <div class="rounded-md text-gray-700" *ngIf="facility.facilityStatus.length === 0"
+                [ngStyle]="{'background-color' : ('#EEEEEE')}">
+                {{ 'Set Status' }}
+              </div>
+            </td>
+            <td class="py-2">
+              <button class="px-1 text-sm font-medium" (click)="toggleModal('add', facility)">
+                <fa-icon [icon]="faEdit" class="block h-15 w-15 text-gray-500 pr-1 hover:text-purple-950"
+                  title="Edit"></fa-icon>
+              </button>
+              <!-- <button class="px-1 text-sm font-medium">
+                <fa-icon [icon]="faTrashCan" class="block h-15 w-15 text-gray-500 pr-1 hover:text-red-700"
+                  title="Delete"></fa-icon>
+              </button> -->
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div *ngIf="!load_list" class="h-auto w-auto mt-40 content-center">
+        <div class="h-auto w-auto">
+          <div class="flex justify-center">
+            <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+          </div>
+
+          <div class="flex justify-center">
+            Just keep swimming...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between">
+    <div class="text-sm">
+      Showing {{ from }} to {{ to }} of {{ total }}
+    </div>
+
+    <nav class="relative z-0 inline-flex shadow-md -space-x-px mt-1 float-right" aria-label="Pagination">
+      <button [disabled]="current_page===1" (click)="loadFacility(1)"
+        class="relative inline-flex items-center px-2 py-1 rounded-l-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+        <fa-icon [icon]="faAnglesLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>
+      </button>
+
+      <button [disabled]="current_page===1" (click)="loadFacility(current_page-1)"
+        class="relative inline-flex items-center px-4 py-1 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+        <fa-icon [icon]="faChevronLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>Previous
+      </button>
+      <button [disabled]="current_page===last_page" (click)="loadFacility(current_page+1)"
+        class="relative inline-flex items-center px-4 py-1 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+        Next<fa-icon [icon]="faChevronRight" class="h-5 w-5 text-gray-500"></fa-icon>
+      </button>
+
+      <button [disabled]="current_page===last_page" (click)="loadFacility(last_page)"
+        class="relative inline-flex items-center px-2 py-1 rounded-r-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+        <fa-icon [icon]="faAnglesRight" class="h-5 w-5 text-gray-500"></fa-icon>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<app-facility-form *ngIf="modals['add']" [facility_to_edit]="facility_to_edit"
+  [facilities]="facilities"
+  [server_list]="server_list"
+  [regions]="regions"
+  [class_list]="class_list"
+  [hpp_list]="hpp_list"
+  [tech_list]="tech_list"
+  [staff_list]="staff_list"
+  (toggleModal)="toggleModal($event)">
+</app-facility-form>
+
+<app-facility-status-form *ngIf="modals['status']"
+  [facilities]="facilities"
+  [facility_to_edit]="facility_to_edit"
+  (toggleModal)="toggleModal($event)">
+</app-facility-status-form>
+
+<!-- <app-self-updater *ngIf="modals['update']" [facility_to_edit]="facility_to_edit"
+  (toggleModal)="toggleModal($event)">
+</app-self-updater> -->

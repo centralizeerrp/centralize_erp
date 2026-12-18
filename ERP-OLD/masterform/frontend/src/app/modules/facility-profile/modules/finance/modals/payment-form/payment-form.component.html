@@ -1,0 +1,104 @@
+<div id="defaultModal" tabindex="-1"
+  class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 w-full md:inset-0 h-modal md:h-full justify-center items-center flex"
+  aria-modal="true" role="dialog" style="z-index:60">
+  <div class="bg-white relative p-2 w-1/2 max-w-6xl rounded-2xl shadow-lg overflow-y-auto border-4 border-violet-950">
+    <div class="overflow-y-auto custom-scrollbar hide-scrollbar" style="height: fit-content;">
+        <div class="grid grid-cols-1 m-2">
+            <div class="col-span-1 flex flex-col justify-center">
+                <span class="mb-2 mt-2 text-center" style="display: flex; flex-wrap: nowrap; align-items: center;">
+                    <h2 class="text-lg font-bold justify-center" style="flex-grow: 1; text-align: center;">{{ 'Payment Details' }}</h2>
+                </span>
+
+                <form [formGroup]="paymentForm" class="w-full text-left text-gray-500 dark:text-gray-400">
+                    <div class="grid item-start flex-wrap p-2 mb-4 rounded-md shadow overflow-y-auto custom-scrollbar">
+                        <div class="grid grid-cols-2 gap-1 item-start flex-wrap pb-2">
+                            <div class="w-full grid space-y-1">
+                                <label class="text-sm font-semibold text-gray-900">Start Date: {{ finance_to_edit.start_date | date: 'MM/dd/yyyy' }}</label>
+                            </div>
+                            <div class="w-full grid space-y-1">
+                                <label class="text-sm font-semibold text-gray-900 text-right">End Date: {{ finance_to_edit.end_date | date: 'MM/dd/yyyy' }}</label>
+                            </div>
+                            <div class="w-full grid space-y-1 col-span-1 my-2">
+                                <label for="end_date" class="text-sm font-semibold text-gray-900 mt-1">Fees</label>
+                            </div>
+                            <div class="w-full grid space-y-1 col-span-1 my-2">
+                                <div class="w-full grid grid-cols-2">
+                                    <label class="text-sm font-semibold text-gray-900 text-right mt-1"><span class="text-red-600">*</span>Payment Date:</label>
+                                    <input type="date" formControlName="date" class="input ml-2 h-6 text-sm" max="{{ max_date | date:'YYYY-MM-dd' }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="overflow-y-auto custom-scrollbar" style="height: 35vh;">
+                            <table *ngIf="hasValidBilling; else noBilling" class="table-fixed w-full text-sm text-left text-black col-span-12">
+                                <thead class="text-center bg-white -webkit-sticky" style="z-index: 20; position: sticky; top: 0;">
+                                    <tr>
+                                        <th scope="col" class="px-1 pb-2" colspan="3">Category Name</th>
+                                        <th scope="col" class="px-1 pb-2" colspan="3">Balance</th>
+                                        <th scope="col" class="px-1 pb-2" colspan="3">Amount Paid</th>
+                                        <th scope="col" class="px-1 pb-2" colspan="3">Withholding Tax</th>
+                                    </tr>
+                                </thead>
+                                <tbody formArrayName="payments">
+                                    <tr *ngFor="let item of finance_to_edit.billing; let i = index" [formGroupName]="i" class="text-center text-wrap text-black">
+                                        @if (item.amount !== '0.00' && item.remaining_balance !== '0.00') {
+                                            <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                                <p>{{ item.accreditation?.desc || item.category?.desc }}</p>
+                                            </td>
+                                            <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                                <p>{{ item.remaining_balance }}</p>
+                                            </td>
+                                            <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                                <input [currencyMask]="{ prefix: '', thousands: ',', decimal: '.' }" formControlName="paid_amount" class="input w-full font-normal">
+                                            </td>
+                                            <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                                <input [currencyMask]="{ prefix: '', thousands: ',', decimal: '.' }" formControlName="tax_amount" class="input w-full font-normal">
+                                            </td>
+                                        }
+                                    </tr>
+
+                                    <tr class="text-center text-wrap text-black text-sm font-semibold bg-gray-100">
+                                        <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                            <p>Total</p>
+                                        </td>
+                                        <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                            <p>{{ totalBalance }}</p>
+                                        </td>
+                                        <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                            <p>{{ totalPaid }}</p>
+                                        </td>
+                                        <td scope="row" class="px-1 py-2 text-center" colspan="3">
+                                            <p>{{ totalTax }}</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <ng-template #noBilling>
+                                <div class="text-center text-gray-600 p-4">
+                                  <p class="text-sm italic">No available fee details to pay.</p>
+                                </div>
+                            </ng-template>
+
+                            </div>
+                            <div class="w-full space-y-1 grid col-span-2 pt-2">
+                                <label for="remarks" class="text-sm font-semibold text-gray-900">Remarks</label>
+                                <textarea id="remarks" formControlName="remarks" rows="2" type="text" class="col-span-8 input-textarea resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <div class="flex py-2 space-x-4 justify-between">
+                    <button type="button"
+                      class="left w-1/3 py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white-500 rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4"
+                      (click)="closeModal()">Cancel</button>
+                      
+                    <button type="button" [disabled]="f['date'].invalid || isValueInvalid()"
+                    class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+                    (click)="onSubmit()">{{ 'Save' }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
