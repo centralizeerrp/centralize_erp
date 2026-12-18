@@ -4,14 +4,30 @@ import { Logo } from '../components/Logo'
 import { MotionToggle } from '../components/MotionToggle'
 import { RoleBadge } from '../components/RoleBadge'
 import { useAuth } from '../hooks/useAuth'
+import { useLoading } from '../hooks/useLoading'
 
 export function AppHeader() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { run } = useLoading()
 
   const handleLogout = () => {
-    logout()
-    navigate('/login', { replace: true })
+    void run(
+      'Signing you out…',
+      () => {
+        logout()
+        navigate('/login', { replace: true })
+      },
+      {
+        hint: 'See you soon.',
+        steps: [
+          'Closing your session',
+          'Clearing your saved sign-in',
+          'Returning to sign in',
+        ],
+        minMs: 1200,
+      },
+    )
   }
 
   return (

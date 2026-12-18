@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import { ArrowUpRight, Link2Off, Lock } from 'lucide-react'
 import type { Subsystem } from '../types/subsystem'
+import { openSystem } from '../utils/openSystem'
 import { formatRoles } from '../utils/roles'
 
 interface SystemCardProps {
@@ -16,6 +17,15 @@ export function SystemCard({ system, allowed, index = 0 }: SystemCardProps) {
   const Icon = system.icon
   const hasUrl = system.url !== ''
   const openable = allowed && hasUrl
+
+  const handleOpen = (event: MouseEvent<HTMLAnchorElement>) => {
+    // Keep the browser's own behavior for ctrl/cmd/shift/middle clicks.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
+      return
+    }
+    event.preventDefault()
+    openSystem(system.url, system.name)
+  }
 
   const body = (
     <>
@@ -62,6 +72,7 @@ export function SystemCard({ system, allowed, index = 0 }: SystemCardProps) {
         className="card card--link"
         style={style}
         href={system.url}
+        onClick={handleOpen}
         target="_blank"
         rel="noopener noreferrer"
       >
