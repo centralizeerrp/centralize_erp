@@ -10,16 +10,35 @@ import type {
   ReportsData,
 } from '../types/inventory';
 
+const TOKEN_KEY = 'wah_inv_access_token';
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1',
-  headers: {
-    'x-dev-user-id': '1',
-    'x-dev-user-email': 'inventory.dev@wah.ph',
-    'x-dev-user-name': 'Inventory Dev',
-  },
 });
 
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+export const authStorage = {
+  getToken: () => localStorage.getItem(TOKEN_KEY),
+  setToken: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clearToken: () => localStorage.removeItem(TOKEN_KEY),
+};
+
 export const inventoryApi = {
+  login: async (identifier: string, password: string) => {
+    const res = await api.post<{
+      accessToken: string;
+      user: { id: string; fullName?: string; email: string };
+    }>('/auth/login', { identifier, password });
+    authStorage.setToken(res.data.accessToken);
+    return res.data;
+  },
   getDashboard: async () =>
     (await api.get<DashboardData>('/inventory/dashboard')).data,
 
