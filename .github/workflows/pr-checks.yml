@@ -37,12 +37,12 @@ jobs:
       - name: Type-check & build
         run: npm run build
 
-  erp-masterform-frontend:
-    name: ERP Masterform Frontend (Build)
+  erp-backend:
+    name: ERP Backend (NestJS Build)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ERP/masterform/frontend
+        working-directory: ERP/backend
 
     steps:
       - name: Checkout repository
@@ -53,10 +53,44 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: ERP/masterform/frontend/package-lock.json
+          cache-dependency-path: ERP/backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Angular app
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Build NestJS app
+        run: npm run build
+
+  erp-frontends:
+    name: ERP Frontend (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [masterform, payroll, inventory, ems, eval]
+    defaults:
+      run:
+        working-directory: ERP/${{ matrix.app }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ERP/${{ matrix.app }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Type-check & build
         run: npm run build

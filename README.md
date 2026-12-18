@@ -1,6 +1,6 @@
 # Centralize ERP
 
-Monorepo for the centralized WAH ERP and RBAC platform.
+Monorepo for the centralized WAH ERP & RBAC platform (**NestJS + Prisma** backend, **Vite 7 + React 19 + TypeScript** frontends), alongside archived legacy systems in `ERP-OLD/` for migration reference.
 
 ---
 
@@ -10,15 +10,23 @@ Monorepo for the centralized WAH ERP and RBAC platform.
 centralized_erp/
 ├── .github/
 │   └── workflows/
-│       └── pr-checks.yml            # CI checks on pull requests to main
-├── WAH-RBAC/                        # Central Auth, RBAC & System Portal
-│   ├── frontend/                    # React 19 + TypeScript + Vite 7
-│   └── backend/                     # (Planned)
-├── ERP/                             # Domain systems (consistent frontend/ + backend/ + database/ layout)
-│   └── masterform/
-│       ├── frontend/                # Angular 18 + TypeScript + Tailwind 3.4
-│       └── database/                # masterform_proposed_ddl.sql
-├── .gitignore                       # Root ignore rules (node_modules, dist, .angular, .env)
+│       └── pr-checks.yml            # CI checks for WAH-RBAC, ERP/backend, and ERP frontends
+├── WAH-RBAC/
+│   └── frontend/                    # Central RBAC & System Portal (Vite 7 + React 19 + TS)
+├── ERP/                             # New Centralized ERP (NestJS + Vite 7)
+│   ├── backend/                     # Unified NestJS 11 + Prisma 6 API
+│   ├── masterform/                  # Masterform frontend (Vite 7 + React 19 + TS)
+│   ├── payroll/                     # Payroll frontend (Vite 7 + React 19 + TS)
+│   ├── inventory/                   # Inventory frontend (Vite 7 + React 19 + TS)
+│   ├── ems/                         # Event Management frontend (Vite 7 + React 19 + TS)
+│   └── eval/                        # Employee Evaluation frontend (Vite 7 + React 19 + TS)
+├── ERP-OLD/                         # Legacy systems (read-only reference during migration)
+│   ├── masterform/                  # Legacy Angular 18 client + masterform_structure.sql
+│   ├── WahPayroll/                  # Legacy Express + React Payroll
+│   ├── wah_inv/                     # Legacy Laravel 11 Inventory
+│   ├── wahemsReact/                 # Legacy Laravel 12 + Inertia EMS
+│   └── WAHEvalApp/                  # Legacy React + Firestore Eval
+├── .gitignore
 └── README.md
 ```
 
@@ -26,42 +34,27 @@ centralized_erp/
 
 ## Tech Stack
 
-### `WAH-RBAC/frontend`
-- **Framework:** React 19 (`react`, `react-dom`)
-- **Language:** TypeScript (`~6.0`)
-- **Build Tool:** Vite 7 (`@vitejs/plugin-react`)
-- **Routing:** React Router v7 (`react-router-dom`)
-- **HTTP Client:** Axios
-- **Icons:** Lucide React
-- **Linting:** ESLint 10 (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`)
-
-### `ERP/masterform/frontend`
-- **Framework:** Angular 18 (`@angular/core`, `@angular/ssr`, Express)
-- **Language:** TypeScript (`~5.4`)
-- **Styling:** Tailwind CSS 3.4, Flowbite 2.3, FontAwesome
-- **State / Async / Realtime:** RxJS 7.8, `laravel-echo`, `pusher-js`
-- **UI Utilities:** `@ng-select/ng-select`, `ngx-toastr`, `ngx-cookie-service`
-
-### `ERP/masterform/database`
-- **Engine:** MySQL 8.0 (`utf8mb4` / `utf8mb4_unicode_ci`, InnoDB)
+- **Centralized Backend (`ERP/backend`):** NestJS 11, Prisma 6, MySQL 8, Passport JWT, `class-validator`
+- **Frontends (`WAH-RBAC/frontend`, `ERP/*`):** Vite 7, React 19, TypeScript, ESLint 10
+- **Database:** MySQL 8.0 (`utf8mb4` / `utf8mb4_unicode_ci`, InnoDB)
 
 ---
 
 ## Local Development
 
-### WAH-RBAC Frontend
+### Centralized Backend (`ERP/backend`)
 ```powershell
-cd WAH-RBAC/frontend
-copy .env.example .env
+cd ERP/backend
 npm ci
-npm run dev
+npx prisma generate
+npm run start:dev
 ```
 
-### Masterform Frontend
+### Any Frontend (`WAH-RBAC/frontend` or `ERP/<module>`)
 ```powershell
-cd ERP/masterform/frontend
+cd ERP/masterform   # or payroll, inventory, ems, eval, ../../WAH-RBAC/frontend
 npm ci
-npm start
+npm run dev
 ```
 
 ---
@@ -71,10 +64,10 @@ npm start
 `main` is a **protected branch** (enforced for all contributors, including admins):
 
 1. **No direct pushes to `main`.** Always branch from an up-to-date `main` using scoped names (`feat/<module>-...`, `fix/<module>-...`, `docs/...`) and open a Pull Request.
-2. **Required CI Checks:** All checks in [pr-checks.yml](.github/workflows/pr-checks.yml) must pass and the branch must be **up to date with `main`** before merging.
-3. **Merge Strategy:** **Squash and merge** only (merged branches are deleted automatically). No force pushes or deletions on `main`.
-4. **Same Shape Per Module:** Every system under `ERP/` follows `frontend/`, `backend/`, and `database/`—no nested `.git` directories or committed build artifacts (`dist/`, `node_modules/`, `.angular/`).
-5. **Never Commit Secrets:** Keep `.env` files untracked and provide `.env.example` templates instead.
+2. **`ERP-OLD/` is frozen reference code.** Do not build new features in `ERP-OLD/`; migrate them into `ERP/backend` and `ERP/<module>`.
+3. **Required CI Checks:** All checks in [pr-checks.yml](.github/workflows/pr-checks.yml) must pass and the branch must be **up to date with `main`** before merging.
+4. **Merge Strategy:** **Squash and merge** only (merged branches are deleted automatically). No force pushes or deletions on `main`.
+5. **Never Commit Secrets or Build Artifacts:** Keep `.env`, `node_modules/`, `dist/`, `.angular/`, and `vendor/` untracked.
 6. **Run Checks Locally Before Pushing:**
-   - `WAH-RBAC/frontend`: `npm run lint` and `npm run build`
-   - `ERP/masterform/frontend`: `npm run build`
+   - Frontends: `npm run lint` and `npm run build`
+   - Backend: `npx prisma generate` and `npm run build`
