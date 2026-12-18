@@ -43,3 +43,32 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     role: 'employee',
   },
 ]
+
+const REGISTERED_KEY = 'wah.mock.registered'
+
+/**
+ * Accounts created through the Register page while the backend is mocked.
+ * They live in localStorage so a refresh does not lose them. This is for
+ * trying the flow only: never store real passwords in the browser.
+ */
+export function readRegisteredAccounts(): DemoAccount[] {
+  try {
+    const raw = window.localStorage.getItem(REGISTERED_KEY)
+    return raw ? (JSON.parse(raw) as DemoAccount[]) : []
+  } catch {
+    return []
+  }
+}
+
+export function saveRegisteredAccount(account: DemoAccount): void {
+  try {
+    const next = [...readRegisteredAccounts(), account]
+    window.localStorage.setItem(REGISTERED_KEY, JSON.stringify(next))
+  } catch {
+    /* storage unavailable: the account only lasts until the page closes */
+  }
+}
+
+export function allMockAccounts(): DemoAccount[] {
+  return [...DEMO_ACCOUNTS, ...readRegisteredAccounts()]
+}
