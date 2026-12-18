@@ -238,10 +238,10 @@ export function AssetsTab({
                 className="toolbar"
                 onSubmit={handleQuickScan}
                 style={{
-                  background: '#eff6ff',
+                  background: 'var(--brand-soft)',
                   padding: '0.75rem',
                   borderRadius: '0.5rem',
-                  border: '1px solid #bfdbfe',
+                  border: '1px solid var(--border)',
                 }}
               >
                 <span className="badge badge-blue">
@@ -324,7 +324,7 @@ export function AssetsTab({
               ))}
               {activeAssigned.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                     No active assigned assets.
                   </td>
                 </tr>
@@ -389,7 +389,7 @@ export function AssetsTab({
               ))}
               {activeBorrowed.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                     No active borrowed items.
                   </td>
                 </tr>
@@ -481,7 +481,7 @@ export function AssetsTab({
               <h3 style={{ marginTop: 0 }}>
                 Memorandum Receipt (MR) — {getEmployeeName(mrUserId)}
               </h3>
-              <p style={{ color: '#64748b', fontSize: '0.82rem' }}>
+              <p style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
                 Generated on {new Date().toLocaleDateString()}
               </p>
               <table>

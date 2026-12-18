@@ -254,7 +254,7 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
           ))}
           {filtered.length === 0 && (
             <tr>
-              <td colSpan={7} style={{ textAlign: 'center', color: '#64748b' }}>
+              <td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                 No items found.
               </td>
             </tr>
@@ -358,16 +358,16 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
             <h3 style={{ margin: 0 }}>Asset Label — {barcodeItem.itemCode}</h3>
             <div
               style={{
-                border: '1px dashed #94a3b8',
+                border: '1px dashed var(--border)',
                 padding: '1rem',
                 borderRadius: '0.5rem',
-                background: '#f8fafc',
+                background: 'var(--surface-muted)',
               }}
             >
               <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>
                 {barcodeItem.name}
               </div>
-              <div style={{ color: '#475569', fontSize: '0.8rem', marginBottom: '0.75rem' }}>
+              <div style={{ color: 'var(--muted)', fontSize: '0.8rem', marginBottom: '0.75rem' }}>
                 {barcodeItem.category} {barcodeItem.brand ? `• ${barcodeItem.brand}` : ''}
               </div>
               <svg width="220" height="48" viewBox="0 0 220 48" aria-label={barcodeItem.itemCode}>
@@ -380,7 +380,7 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
                       y={4}
                       width={w * 3}
                       height={38}
-                      fill="#0f172a"
+                      fill="currentColor"
                     />
                   );
                 })}

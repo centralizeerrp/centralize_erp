@@ -97,7 +97,7 @@ export function MyItemsTab({
             ))}
             {myAssigned.length === 0 && (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>
+                <td colSpan={6} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                   No assigned items for user #{currentUserId}.
                 </td>
               </tr>
@@ -137,7 +137,7 @@ export function MyItemsTab({
             ))}
             {myBorrowed.length === 0 && (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>
+                <td colSpan={6} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                   No borrowed items for user #{currentUserId}.
                 </td>
               </tr>
@@ -194,7 +194,7 @@ export function MyItemsTab({
             ))}
             {myRequests.length === 0 && (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', color: '#64748b' }}>
+                <td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                   No requests submitted yet.
                 </td>
               </tr>
