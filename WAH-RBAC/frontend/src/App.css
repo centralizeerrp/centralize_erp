@@ -1780,8 +1780,9 @@
 }
 
 /* ------------------------------------------------------------------
-   Glowing card edge. Follows the Animations toggle: it only exists
-   while html[data-motion] is not 'off'. Locked cards stay plain.
+   Glowing card edge, shown on hover only. Follows the Animations
+   toggle: it only exists while html[data-motion] is not 'off'.
+   Locked cards stay plain.
    ------------------------------------------------------------------ */
 @property --glow-angle {
   syntax: '<angle>';
@@ -1812,22 +1813,20 @@ html:not([data-motion='off']) .card:not(.card--locked)::before {
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0.55;
+  opacity: 0;
   pointer-events: none;
-  animation: card-glow-spin 5s linear infinite;
-  animation-delay: calc(var(--i, 0) * -400ms);
+  animation: card-glow-spin 3s linear infinite;
   transition: opacity 0.25s ease;
 }
 
-/* Soft halo around the card. */
-html:not([data-motion='off']) .card:not(.card--locked) {
-  box-shadow:
-    var(--shadow-sm),
-    0 0 18px -4px rgba(94, 38, 150, 0.28);
+html:not([data-motion='off']) .card:not(.card--locked):hover::before {
+  opacity: 1;
 }
 
-html:not([data-motion='off']) .card--link:hover::before {
-  opacity: 1;
+html:not([data-motion='off']) .card:not(.card--locked):hover {
+  box-shadow:
+    var(--shadow-sm),
+    0 0 24px -4px rgba(94, 38, 150, 0.45);
 }
 
 @keyframes card-glow-spin {
