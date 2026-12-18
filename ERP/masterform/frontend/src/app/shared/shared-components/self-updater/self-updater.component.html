@@ -1,0 +1,92 @@
+<div class="mx-2 my-2 px-2 py-2 gap-4 fit-content">
+  <header class="flex justify-between">
+    <div>
+      <span class="text-lg font-bold">Self-Updater Entries: {{ facility_details?.facility?.facility_name }}</span>
+    </div>
+  </header>
+
+  <div class="overflow-y-auto p-2 my-2 sm:rounded-lg shadow-md" *ngIf="show_form">
+    <!-- <div class="overflow-y-auto custom-scrollbar scrollbar-thin scrollbar-thumb-blue-600 scrollbar-track-white"
+      style="height: 65vh;"> -->
+    <!-- <span class="text-sm font-semibold">{{ 'Facility: ' + facility_details?.facility?.facility_name }}</span> -->
+    <div class="overflow-y-auto custom-scrollbar " style="height: 70vh;">
+      <table class="table-fixed w-full text-sm text-left text-black col-span-3">
+        <thead class="text-s text-black text-center bg-white -webkit-sticky"
+          style="z-index: 20; position: sticky; top: 0;">
+          <tr>
+            <th scope="col" class="px-6 py-3">
+              File Name
+            </th>
+            <th scope="col" class="px-6 py-3">
+              Submission Date
+            </th>
+            <th scope="col" class="px-6 py-3">
+              Status
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hover:bg-blue-200 text-center text-wrap text-black cursor-pointer"
+            *ngFor="let item of facility_update; let i = index" (click)="loadJson(item.path, item)">
+            <td class="px-3 py-2 text-left">
+              <p>{{ ((i + 1) + '. ') + item.path }}</p>
+            </td>
+            <td class="px-3 py-2">
+              <p>{{ item.created_at }}</p>
+            </td>
+            <td class="px-3 py-2">
+              <p>{{ (item.status === null) ? 'Pending' : (item.status === 1) ? 'Accepted' : 'Rejected' }}</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <!-- <div *ngIf="!load_list" class="h-auto w-auto mt-40 content-center">
+        <div class="h-auto w-auto">
+          <div class="flex justify-center">
+            <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+          </div>
+
+          <div class="flex justify-center">
+            Just keep swimming...
+          </div>
+        </div>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="flex justify-between">
+    <!-- <div class="text-sm">
+      Showing {{ from }} to {{ to }} of {{ total }}
+    </div> -->
+
+    <!-- <nav class="relative z-0 inline-flex shadow-md -space-x-px mt-1 float-right" aria-label="Pagination">
+      <button [disabled]="current_page===1" (click)="loadFacility(1)"
+        class="relative inline-flex items-center px-2 py-1 rounded-l-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+        <fa-icon [icon]="faAnglesLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>
+      </button>
+
+      <button [disabled]="current_page===1" (click)="loadFacility(current_page-1)"
+        class="relative inline-flex items-center px-4 py-1 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+        <fa-icon [icon]="faChevronLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>Previous
+      </button>
+      <button [disabled]="current_page===last_page" (click)="loadFacility(current_page+1)"
+        class="relative inline-flex items-center px-4 py-1 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+        Next<fa-icon [icon]="faChevronRight" class="h-5 w-5 text-gray-500"></fa-icon>
+      </button>
+
+      <button [disabled]="current_page===last_page" (click)="loadFacility(last_page)"
+        class="relative inline-flex items-center px-2 py-1 rounded-r-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+        <fa-icon [icon]="faAnglesRight" class="h-5 w-5 text-gray-500"></fa-icon>
+      </button>
+    </nav> -->
+  </div>
+</div>
+
+<!-- <app-self-updater *ngIf="modals['update']" [facility_to_edit]="facility_to_edit"
+  (toggleModal)="toggleModal($event)">
+</app-self-updater> -->
+
+<app-entry-form *ngIf="modals['entry']" [entry]="jsonContent"
+  [facility_update]="update"
+  [facility_current_details]="facility_details"
+  (toggleEntry)="toggleEntry($event)">
+</app-entry-form>

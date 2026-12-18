@@ -1,0 +1,94 @@
+<div id="defaultModal" tabindex="-1"
+    class="overflow-x-auto fixed top-0 right-0 left-0 w-full max-w-2xl min-w-full md:inset-0 h-modal md:h-full  justify-center items-center flex mx-auto"
+    aria-modal="true" role="dialog" style="z-index:60">
+
+    <div class="flex flex-col justify-center relative w-2/5 bg-white rounded-lg border border-slate-200 mx-auto my-28 ">
+            <div class="bg-blue-600 text-white text-lg rounded-t-lg p-2">
+                Upload Document
+                <button (click)="closeModal()" class="hover:text-red-500" style="position: sticky; float: right;">
+                    <fa-icon [icon]="faExit" class="fa-md"></fa-icon>
+                </button>
+            </div>
+               
+            <div class="grid grid-cols-5 mt-2 mx-5 gap-4 w-auto text-left text-gray-500">
+                <div [formGroup]="galleryForm" class="flex flex-col col-span-2">
+                    <label for="file_type" class="block mb-2 text-sm font-semibold text-gray-700">Document Type</label>
+                    <select id="file_type" formControlName="file_type" placeholder="MOA/ADDE" class="input block w-full p-2 border rounded-md focus:outline-none focus:ring focus:border-blue-300">
+                        @for(item of moa_types_list; track $index){
+                            <option [value]="item.id">
+                                {{ item.desc }}
+                            </option>
+                        } 
+                    </select>
+                </div>
+            
+                <div class="col-span-2 flex flex-col">
+                    <label for="file_upload" class="block mb-2 text-sm font-semibold text-gray-700">Upload File</label>
+                    <input (change)="readPdf($event)" type="file" id="file_upload" class="w-full p-2 border rounded-md focus:outline-none focus:ring focus:border-blue-300">
+                </div>
+            
+               
+                <div class="flex justify-center mt-6">
+                    <button (click)="uploadPdf(file_to_upload)" [disabled]="!file_to_upload || is_uploading" 
+                            class="bg-blue-500 text-white h-10 w-10 rounded-md flex items-center justify-center disabled:bg-gray-300">
+                        <fa-icon [icon]="faAdd" *ngIf="!is_uploading"></fa-icon>
+                        <fa-icon [icon]="faCircleNotch" *ngIf="is_uploading" animation="spin"></fa-icon>
+                    </button>
+                </div>
+            
+            </div>
+            
+                <div class="grid flex-wrap p-2 mb-4 mx-2 rounded-md shadow mt-4">
+                    <div class="flex-wrap pb-2 mb-2">
+                        <div class="w-auto grid space-y-1 col-span-2">
+                            <p class="text-sm font-semibold text-gray-900 text-left">History</p>
+                        </div>
+
+                        <div class="overflow-y-auto custom-scrollbar w-full">
+                            <table class="table-auto w-full text-sm">
+                                <thead class="text-sm text-center bg-white -webkit-sticky"
+                                style="z-index: 20; position: sticky; top: 0;">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 w-5/12"> 
+                                            File
+                                        </th>
+                                        <th scope="col" class="px-6 py-3 w-5/12">
+                                            Date Uploaded
+                                        </th> 
+                                        <th>
+
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    @for(item of selected_moa.gallery; track $index) {
+                                        <tr>
+                                            <td>
+                                                <a [href]="item .url" class="hover:text-purple-900 hover:underline"> {{item.moa_type.desc}}</a>
+                                            </td>
+                                        
+                                            <td>
+                                                {{ item.created_at | date: 'MM/d/yyyy, h:mm a' }}
+                                            </td>
+
+                                            <!-- <td>
+                                                <button
+                                                    (click)="deleteFile()"
+                                                    type="button"
+                                                    class="ml-2 hover:text-red-300"
+                                                    >
+                                                    <fa-icon [icon]="faTrashCan" class="fa-md"></fa-icon>
+                                                </button>
+                                            </td> -->
+                                       
+                                        </tr>
+                                    }
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+
+<div class="opacity-50 fixed inset-0 z-50 bg-black"></div>

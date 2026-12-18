@@ -1,0 +1,54 @@
+<router-outlet></router-outlet>
+
+<div class="mx-10 my-3 px-2 py-2 gap-2">
+    <div class="items-center mx-auto">
+
+        <header>
+        <span class="text-2xl font-bold">Settings</span>
+        </header>
+
+        <div class="grid grid-cols-2 gap-20 overflow-y-auto mt-10">
+            <!-- change email column -->
+            <div>
+               <!--  <span class="text-2xl font-bold">Change Email</span> -->
+                <div class="grid grid-cols-subgrid gap-4 col-span-2">
+                    <label class="text-lg mt-10"> Current Email</label>
+                    <span class="block font-bold">
+                        {{user.email}}
+                      </span>
+
+                    <!-- <label class="text-lg mt-10"> Enter New Email </label>
+                        <input
+                        class="px-4 py-2 transition duration-300 bg-gray-300 border border-gray-300 rounded focus:border-transparent focus:outline-none"
+                        /> -->
+                </div>
+<!--                 <button class="my-20 w-full px-4 py-2 text-lg font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-2 disabled:bg-gray-400"> Save </button>
+ -->            </div>
+            <!-- change password column -->
+            <div>
+                <span class="text-2xl font-bold">Change Password</span>
+                <div class="grid grid-cols-subgrid gap-4 col-span-2">
+                    <label class="text-lg mt-10"> Enter Current Password </label>
+                        <input
+                        class="px-4 py-2 transition duration-300 bg-gray-300 border border-gray-300 rounded focus:border-transparent focus:outline-none"
+                        />
+
+                    <label class="text-lg mt-10"> Enter New Password </label>
+                        <input
+                        class="px-4 py-2 transition duration-300 bg-gray-300 border border-gray-300 rounded focus:border-transparent focus:outline-none"
+                        />
+
+                    <label class="text-lg mt-10"> Confirm New Password </label>
+                        <input
+                        class="px-4 py-2 transition duration-300 bg-gray-300 border border-gray-300 rounded focus:border-transparent focus:outline-none"
+                        />
+                </div>
+                <button class="my-20 w-full px-4 py-2 text-lg font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-2 disabled:bg-gray-400"> Save </button>
+            </div>
+
+        </div>  
+
+    </div>
+</div>
+
+    

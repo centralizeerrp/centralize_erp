@@ -1,0 +1,104 @@
+<!-- <p>facility-list works!</p> -->
+
+<div class="">
+    <div class="mx-8 my-2 px-2 py-2 gap-4">
+      <header>
+        <span class="text-lg font-bold">Active</span>
+      </header>
+    <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+        <div>
+        </div>
+      <table class="table-fixed w-full text-sm text-left text-black col-span-18">
+        
+          <thead class="text-s text-black text-center">
+              <tr>
+                  <th scope="col" class="px-6 py-3" colspan="3">
+                      Employee Name
+                  </th>
+                  <th scope="col" class="px-6 py-3" colspan="4">
+                      Designation
+                  </th>
+                  <th scope="col" class="px-6 py-3" colspan="3">
+                      Email
+                  </th>
+                  <th scope="col" class="px-6 py-3" colspan="3">
+                      Status
+                  </th>
+                  <!-- <th scope="col" class="px-6 py-3">
+                      <span class="sr-only">Save</span>
+                  </th> -->
+              </tr>
+          </thead>
+
+          <tbody>
+              <tr class="hover:bg-blue-200 text-center text-wrap font-semibold text-black" *ngFor="let employee of employee_list">
+                  <th scope="row" class="px-3 py-2 text-center" colspan="3">
+                      {{ employee.first_name }} {{ employee.last_name }}
+                  </th>
+
+
+              <!-- designation -->
+                  <td class="px-3 py-2 object-center" colspan="4"> 
+                    <ng-select
+                    class="col-span-1"
+                    [(ngModel)]="selectedDepartment" required
+                    notFoundText="No records found"
+                    [ngModelOptions]="{standalone: true}">
+                    <ng-option *ngFor="let dep of department_list" [value]="dep.id">
+                      {{dep.desc}}
+                    </ng-option>
+                  </ng-select>
+                  </td>
+
+
+              <!-- email -->
+                  <td class="px-3 py-2" colspan="3">
+                      {{ employee.email }} 
+                  </td>
+
+              <!-- status -->
+                  <td class="px-3 py-2" colspan="3">
+                    <!-- <mat-slide-toggle color="primary">    -->
+                       <!-- {{ employee.status}} </mat-slide-toggle> -->
+                  </td>
+
+                  <!-- <td class="px-3 py-2" colspan="3" *ngFor="let status of status">
+                    <mat-slide-toggle color="primary">
+                       {{ employee.status}} </mat-slide-toggle>
+                  </td> -->
+
+              
+
+              <!--delete -->
+                  <td class="py-2">
+                      <button class="px-1 text-sm font-medium">
+                        <fa-icon [icon]="faTrashCan" class="block h-15 w-15 text-gray-500 pr-1 hover:text-red-700"></fa-icon>
+                      </button>
+                  </td>
+
+              </tr>
+          </tbody>
+      </table>
+
+    <!-- pagination -->
+      <nav class="relative z-0 inline-flex shadow-sm -space-x-px" aria-label="Pagination">
+        <button [disabled]="current_page===1" (click)="loadEmployee(1)" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+          <fa-icon [icon]="faAnglesLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>
+        </button>
+  
+          <button [disabled]="current_page===1" (click)="loadEmployee(current_page-1)" class="relative inline-flex items-center px-4 py-2 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+            <fa-icon [icon]="faChevronLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>Previous
+          </button>
+          <button [disabled]="current_page===last_page" (click)="loadEmployee(current_page+1)" class="relative inline-flex items-center px-4 py-2 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Next<fa-icon [icon]="faChevronRight" class="h-5 w-5 text-gray-500"></fa-icon>
+          </button>
+  
+        <button [disabled]="current_page===last_page" (click)="loadEmployee(last_page)" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+          <fa-icon [icon]="faAnglesRight" class="h-5 w-5 text-gray-500"></fa-icon>
+        </button>
+      </nav>
+    </div>
+  </div>
+</div>
+ 
+  
