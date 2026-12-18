@@ -265,3 +265,121 @@ model UserReconciliationIssue {
   @@index([systemCode, externalTable, externalUserId])
   @@map("user_reconciliation_issues")
 }
+
+// ---------------------------------------------------------------------------
+// Inventory Module (migrated from ERP-OLD/wah_inv)
+// ---------------------------------------------------------------------------
+
+enum InvItemStatus {
+  WORKING
+  NOT_WORKING
+  FOR_RETURN
+  FOR_DONATION
+  FOR_DISPOSAL
+  IN_STOCK
+  OUT_OF_STOCK
+  RETURNED
+  DONATED
+  DISPOSED
+}
+
+enum InvRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum InvScannerContext {
+  ASSIGN
+  BORROW
+}
+
+model InvItem {
+  id            BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  itemCode      String        @unique @map("item_code") @db.VarChar(32)
+  name          String        @db.VarChar(255)
+  brand         String?       @db.VarChar(150)
+  description   String?       @db.Text
+  quantity      Int           @default(0)
+  totalReturned BigInt        @default(0) @map("total_returned") @db.UnsignedBigInt
+  unit          String        @db.VarChar(50)
+  category      String        @db.VarChar(120)
+  consumable    Int           @default(0) @db.TinyInt // 0=Equipment, 1=Consumable, 2=Assignable Asset
+  status        InvItemStatus @default(IN_STOCK)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  requests      InvItemRequest[]
+  assignedItems InvAssignedItem[]
+  borrowedItems InvBorrowedItem[]
+
+  @@index([category, status])
+  @@index([consumable, status])
+  @@map("inv_items")
+}
+
+model InvItemRequest {
+  id           BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  userId       BigInt           @map("user_id") @db.UnsignedBigInt
+  itemId       BigInt           @map("item_id") @db.UnsignedBigInt
+  quantity     Int
+  reason       String?          @db.Text
+  forBorrowing Boolean          @default(false) @map("for_borrowing")
+  status       InvRequestStatus @default(PENDING)
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  item InvItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([itemId, status])
+  @@map("inv_item_requests")
+}
+
+model InvAssignedItem {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  userId     BigInt    @map("user_id") @db.UnsignedBigInt
+  itemId     BigInt    @map("item_id") @db.UnsignedBigInt
+  quantity   Int
+  assignDate DateTime  @default(now()) @map("assign_date")
+  returnDate DateTime? @map("return_date")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  item InvItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, returnDate])
+  @@index([itemId])
+  @@map("inv_assigned_items")
+}
+
+model InvBorrowedItem {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  itemId      BigInt    @map("item_id") @db.UnsignedBigInt
+  userId      BigInt    @map("user_id") @db.UnsignedBigInt
+  quantity    Int
+  borrowDate  DateTime  @default(now()) @map("borrow_date")
+  returnDate  DateTime? @map("return_date")
+  returnItems Int       @default(0) @map("return_items")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  item InvItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, returnDate])
+  @@index([itemId])
+  @@map("inv_borrowed_items")
+}
+
+model InvScannerSession {
+  id        BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  token     String            @unique @db.VarChar(64)
+  userId    BigInt            @map("user_id") @db.UnsignedBigInt
+  context   InvScannerContext @default(ASSIGN)
+  expiresAt DateTime          @map("expires_at")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  @@index([userId, expiresAt])
+  @@map("inv_scanner_sessions")
+}
