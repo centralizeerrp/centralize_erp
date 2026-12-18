@@ -114,6 +114,12 @@ export const inventoryApi = {
     (await api.patch(`/inventory/assets/borrow/${id}/return`, { returnItems }))
       .data,
 
+  disposeAssigned: async (id: number) =>
+    (await api.delete(`/inventory/assets/assign/${id}/dispose`)).data,
+
+  disposeBorrowed: async (id: number) =>
+    (await api.delete(`/inventory/assets/borrow/${id}/dispose`)).data,
+
   createScannerSession: async (context: 'ASSIGN' | 'BORROW') =>
     (
       await api.post<{ token: string; context: string; expiresAt: string }>(

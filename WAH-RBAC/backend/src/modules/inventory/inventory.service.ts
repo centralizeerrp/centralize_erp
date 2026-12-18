@@ -615,6 +615,46 @@ export class InventoryService {
     });
   }
 
+  async disposeAssignedItem(assignedId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const assigned = await tx.invAssignedItem.findUnique({
+        where: { id: BigInt(assignedId) },
+      });
+      if (!assigned) {
+        throw new NotFoundException(`Assigned record #${assignedId} not found`);
+      }
+      await tx.invItem.update({
+        where: { id: assigned.itemId },
+        data: { status: InvItemStatus.DISPOSED },
+      });
+      await tx.invAssignedItem.update({
+        where: { id: assigned.id },
+        data: { returnDate: assigned.returnDate ?? new Date() },
+      });
+      return { disposed: true, id: assignedId };
+    });
+  }
+
+  async disposeBorrowedItem(borrowedId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const borrowed = await tx.invBorrowedItem.findUnique({
+        where: { id: BigInt(borrowedId) },
+      });
+      if (!borrowed) {
+        throw new NotFoundException(`Borrowed record #${borrowedId} not found`);
+      }
+      await tx.invItem.update({
+        where: { id: borrowed.itemId },
+        data: { status: InvItemStatus.DISPOSED },
+      });
+      await tx.invBorrowedItem.update({
+        where: { id: borrowed.id },
+        data: { returnDate: borrowed.returnDate ?? new Date() },
+      });
+      return { disposed: true, id: borrowedId };
+    });
+  }
+
   // -------------------------------------------------------------------------
   // Mobile Scanner Sessions
   // -------------------------------------------------------------------------

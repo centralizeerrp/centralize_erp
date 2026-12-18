@@ -202,6 +202,18 @@ export class InventoryController {
     return this.inventory.returnBorrowedItem(id, dto);
   }
 
+  @UseGuards(DevAuthGuard)
+  @Delete('assets/assign/:id/dispose')
+  disposeAssignedItem(@Param('id', ParseIntPipe) id: number) {
+    return this.inventory.disposeAssignedItem(id);
+  }
+
+  @UseGuards(DevAuthGuard)
+  @Delete('assets/borrow/:id/dispose')
+  disposeBorrowedItem(@Param('id', ParseIntPipe) id: number) {
+    return this.inventory.disposeBorrowedItem(id);
+  }
+
   // -------------------------------------------------------------------------
   // Mobile Scanner Sessions (create protected, token scan public)
   // -------------------------------------------------------------------------
