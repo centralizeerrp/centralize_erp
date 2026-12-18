@@ -16,6 +16,27 @@ const TYPE_LABELS: Record<number, string> = {
   2: 'Assignable Asset',
 };
 
+const STATUS_OPTIONS: {
+  value: InvItemStatus;
+  label: string;
+  tone: 'green' | 'amber' | 'red' | 'purple';
+}[] = [
+  { value: 'WORKING', label: 'Working', tone: 'green' },
+  { value: 'IN_STOCK', label: 'In Stock', tone: 'green' },
+  { value: 'NOT_WORKING', label: 'Not Working', tone: 'red' },
+  { value: 'OUT_OF_STOCK', label: 'Out of Stock', tone: 'red' },
+  { value: 'FOR_RETURN', label: 'For Return', tone: 'amber' },
+  { value: 'FOR_DONATION', label: 'For Donation', tone: 'amber' },
+  { value: 'FOR_DISPOSAL', label: 'For Disposal', tone: 'amber' },
+  { value: 'RETURNED', label: 'Returned', tone: 'purple' },
+  { value: 'DONATED', label: 'Donated', tone: 'purple' },
+  { value: 'DISPOSED', label: 'Disposed', tone: 'red' },
+];
+
+function getStatusTone(status: InvItemStatus): string {
+  return STATUS_OPTIONS.find((o) => o.value === status)?.tone ?? 'purple';
+}
+
 const EMPTY_FORM = {
   name: '',
   brand: '',
@@ -184,18 +205,17 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
               </td>
               <td>
                 <select
+                  className={`status-select status-select--${getStatusTone(item.status)}`}
                   value={item.status}
                   onChange={(e) =>
                     handleStatusChange(item.id, e.target.value as InvItemStatus)
                   }
                 >
-                  <option value="WORKING">WORKING</option>
-                  <option value="NOT_WORKING">NOT_WORKING</option>
-                  <option value="IN_STOCK">IN_STOCK</option>
-                  <option value="OUT_OF_STOCK">OUT_OF_STOCK</option>
-                  <option value="FOR_RETURN">FOR_RETURN</option>
-                  <option value="FOR_DONATION">FOR_DONATION</option>
-                  <option value="FOR_DISPOSAL">FOR_DISPOSAL</option>
+                  {STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </td>
               <td style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
