@@ -443,6 +443,122 @@ tbody tr:hover {
   border-color: var(--border);
 }
 
+.searchable-select {
+  position: relative;
+  display: inline-block;
+}
+
+.searchable-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.52rem 0.78rem;
+  font-size: 0.85rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.searchable-trigger:hover {
+  border-color: var(--brand);
+}
+
+.searchable-placeholder {
+  color: var(--muted);
+}
+
+.searchable-clear {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 9999px;
+  color: var(--muted);
+}
+
+.searchable-clear:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.searchable-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  min-width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  z-index: 70;
+  overflow: hidden;
+}
+
+.searchable-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.searchable-input {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0.2rem 0 !important;
+  width: 100%;
+  box-shadow: none !important;
+}
+
+.searchable-list {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.searchable-option {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.83rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.searchable-option:hover,
+.searchable-option.active {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+.searchable-sublabel {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.searchable-empty {
+  padding: 0.65rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

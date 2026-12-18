@@ -1,6 +1,7 @@
 import { FileText, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type {
   InvAssignedItem,
   InvBorrowedItem,
@@ -187,30 +188,32 @@ export function AssetsTab({
         {(subTab === 'ASSIGN' || subTab === 'BORROW') && (
           <>
             <form className="toolbar" onSubmit={handleSubmit}>
-              <select
-                value={itemId}
-                onChange={(e) => setItemId(Number(e.target.value))}
-                required
-              >
-                <option value={0}>Select Item...</option>
-                {availableItems.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.itemCode} — {i.name} (Avail: {i.quantity})
-                  </option>
-                ))}
-              </select>
+              <SearchableSelect
+                options={availableItems.map((i) => ({
+                  value: i.id,
+                  label: `${i.itemCode} — ${i.name}`,
+                  sublabel: `Avail: ${i.quantity}`,
+                }))}
+                value={itemId || ''}
+                onChange={(val) => setItemId(Number(val) || 0)}
+                placeholder="Select Item..."
+                searchPlaceholder="Search item code or name..."
+                minWidth="260px"
+              />
 
               {employees.length > 0 ? (
-                <select
+                <SearchableSelect
+                  options={employees.map((emp) => ({
+                    value: emp.id,
+                    label: emp.name,
+                    sublabel: emp.position,
+                  }))}
                   value={userId}
-                  onChange={(e) => setUserId(Number(e.target.value))}
-                >
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.name} ({emp.position})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setUserId(Number(val) || 1)}
+                  placeholder="Select Employee..."
+                  searchPlaceholder="Search employee..."
+                  minWidth="220px"
+                />
               ) : (
                 <input
                   type="number"
@@ -449,19 +452,21 @@ export function AssetsTab({
         {subTab === 'MR' && (
           <div>
             <div className="toolbar no-print">
-              <label>
-                Employee:{' '}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span>Employee:</span>
                 {employees.length > 0 ? (
-                  <select
+                  <SearchableSelect
+                    options={employees.map((emp) => ({
+                      value: emp.id,
+                      label: emp.name,
+                      sublabel: emp.position,
+                    }))}
                     value={mrUserId}
-                    onChange={(e) => setMrUserId(Number(e.target.value))}
-                  >
-                    {employees.map((emp) => (
-                      <option key={emp.id} value={emp.id}>
-                        {emp.name} ({emp.position})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setMrUserId(Number(val) || 1)}
+                    placeholder="Select Employee..."
+                    searchPlaceholder="Search employee..."
+                    minWidth="230px"
+                  />
                 ) : (
                   <input
                     type="number"
@@ -471,7 +476,7 @@ export function AssetsTab({
                     style={{ width: '100px' }}
                   />
                 )}
-              </label>
+              </div>
               <button className="btn btn-primary" onClick={() => window.print()}>
                 Print Memorandum Receipt
               </button>
@@ -524,31 +529,34 @@ export function AssetsTab({
             <h3 style={{ margin: 0 }}>
               Transfer {transferTarget.item.itemCode} — {transferTarget.item.name}
             </h3>
-            <label>
-              Transfer To Employee
+            <div>
+              <div style={{ marginBottom: '0.35rem', fontSize: '0.84rem' }}>
+                Transfer To Employee
+              </div>
               {employees.length > 0 ? (
-                <select
+                <SearchableSelect
+                  options={employees.map((emp) => ({
+                    value: emp.id,
+                    label: emp.name,
+                    sublabel: emp.position,
+                  }))}
                   value={transferToUserId}
-                  onChange={(e) => setTransferToUserId(Number(e.target.value))}
-                  style={{ width: '100%', marginTop: '0.25rem' }}
-                >
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.name} ({emp.position})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setTransferToUserId(Number(val) || 1)}
+                  placeholder="Select Employee..."
+                  searchPlaceholder="Search employee..."
+                  minWidth="100%"
+                />
               ) : (
                 <input
                   type="number"
                   min={1}
                   value={transferToUserId}
                   onChange={(e) => setTransferToUserId(Number(e.target.value))}
-                  style={{ width: '100%', marginTop: '0.25rem' }}
+                  style={{ width: '100%' }}
                   required
                 />
               )}
-            </label>
+            </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
               <button type="button" className="btn" onClick={() => setTransferTarget(null)}>
                 Cancel

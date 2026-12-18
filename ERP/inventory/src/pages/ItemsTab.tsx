@@ -1,6 +1,7 @@
 import { Barcode, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type { InvItem, InvItemStatus } from '../types/inventory';
 
 interface Props {
@@ -156,14 +157,15 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
             onChange={(e) => setSearch(e.target.value)}
             style={{ minWidth: '240px' }}
           />
-          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <SearchableSelect
+            options={categories.map((c) => ({ value: c, label: c }))}
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            placeholder="All Categories"
+            searchPlaceholder="Filter category..."
+            allowClear
+            minWidth="190px"
+          />
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
             <option value="">All Types</option>
             <option value="0">Equipment</option>
