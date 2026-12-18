@@ -1,5 +1,6 @@
 import logo from '../assets/wah-logo.png'
 import mascot from '../assets/wah-mascot.png'
+import { readSession } from './storage'
 
 const SHOW_MS = 900
 
@@ -69,10 +70,17 @@ setInterval(function(){if(n>=items.length-1)return;items[n].className='done';ite
  * to the real address.
  */
 export function openSystem(url: string, name: string): void {
+  const session = readSession()
+  let targetUrl = url
+  if (session?.token) {
+    const sep = url.includes('?') ? '&' : '?'
+    targetUrl = `${url}${sep}token=${encodeURIComponent(session.token)}`
+  }
+
   const tab = window.open('', '_blank')
   if (!tab) {
     // Popup blocked: fall back to a normal visit in this tab.
-    window.location.assign(url)
+    window.location.assign(targetUrl)
     return
   }
 
@@ -84,6 +92,6 @@ export function openSystem(url: string, name: string): void {
   tab.document.close()
 
   window.setTimeout(() => {
-    tab.location.replace(url)
+    tab.location.replace(targetUrl)
   }, SHOW_MS)
 }

@@ -25,14 +25,49 @@ import { allMockAccounts, saveRegisteredAccount } from './mockUsers'
  *
  * Errors should return a JSON body with a "message" field.
  */
+interface BackendLoginResponse {
+  accessToken: string;
+  user: {
+    id: string;
+    fullName?: string;
+    firstName?: string;
+    lastName?: string;
+    email: string;
+    roles?: { slug?: string }[];
+  };
+}
+
+function mapRole(roles?: { slug?: string }[]): Session['user']['role'] {
+  const slugs = (roles ?? []).map((r) => (r.slug ?? '').toLowerCase());
+  if (slugs.some((s) => s.includes('admin'))) return 'admin';
+  if (slugs.some((s) => s.includes('hr'))) return 'hr';
+  if (slugs.some((s) => s.includes('supervisor'))) return 'supervisor';
+  return 'employee';
+}
+
 export async function login(credentials: LoginCredentials): Promise<Session> {
   if (USE_MOCK_AUTH) {
     return mockLogin(credentials)
   }
 
   try {
-    const response = await client.post<Session>('/auth/login', credentials)
-    return response.data
+    const response = await client.post<BackendLoginResponse>('/auth/login', {
+      identifier: credentials.email,
+      password: credentials.password,
+    })
+    const { accessToken, user } = response.data
+    return {
+      token: accessToken,
+      user: {
+        id: user.id,
+        name:
+          user.fullName ||
+          [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+          user.email,
+        email: user.email,
+        role: mapRole(user.roles),
+      },
+    }
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const message = (error.response?.data as { message?: string } | undefined)
@@ -79,8 +114,36 @@ export async function register(payload: RegisterPayload): Promise<Session> {
   }
 
   try {
-    const response = await client.post<Session>('/auth/register', payload)
-    return response.data
+    const parts = payload.name.trim().split(/\s+/)
+    const firstName = parts[0] || 'User'
+    const lastName = parts.slice(1).join(' ') || '-'
+    const response = await client.post<{
+      token?: string
+      accessToken?: string
+      message?: string
+      user: { id: string; fullName?: string; email: string }
+    }>('/auth/register', {
+      firstName,
+      lastName,
+      email: payload.email,
+      password: payload.password,
+    })
+    const token = response.data.accessToken ?? response.data.token
+    if (!token) {
+      throw new Error(
+        response.data.message ??
+          'Registration submitted. Wait for an Admin to approve your account.',
+      )
+    }
+    return {
+      token,
+      user: {
+        id: response.data.user.id,
+        name: response.data.user.fullName || payload.name.trim(),
+        email: response.data.user.email,
+        role: 'employee',
+      },
+    }
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const message = (error.response?.data as { message?: string } | undefined)
