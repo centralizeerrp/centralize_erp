@@ -115,13 +115,16 @@ export function AssetsTab({
   const activeAssigned = assigned.filter((a) => !a.returnDate);
   const activeBorrowed = borrowed.filter((b) => !b.returnDate);
 
+  const getEmployeeName = (id: number, fallback?: string) =>
+    fallback ?? employees.find((e) => e.id === id)?.name ?? 'N/A';
+
   const historyRows = [
     ...assigned.map((a) => ({
       key: `a-${a.id}`,
       type: 'Assign',
       code: a.item.itemCode,
       name: a.item.name,
-      userId: a.userId,
+      userName: getEmployeeName(a.userId, a.userName),
       qty: a.quantity,
       date: a.assignDate,
       returnDate: a.returnDate,
@@ -131,7 +134,7 @@ export function AssetsTab({
       type: 'Borrow',
       code: b.item.itemCode,
       name: b.item.name,
-      userId: b.userId,
+      userName: getEmployeeName(b.userId, b.userName),
       qty: b.quantity,
       date: b.borrowDate,
       returnDate: b.returnDate,
@@ -263,7 +266,7 @@ export function AssetsTab({
             <thead>
               <tr>
                 <th>Item</th>
-                <th>User ID</th>
+                <th>Employee</th>
                 <th>Qty</th>
                 <th>Assigned</th>
                 <th>Actions</th>
@@ -275,7 +278,7 @@ export function AssetsTab({
                   <td>
                     <strong>{a.item.itemCode}</strong> — {a.item.name}
                   </td>
-                  <td>#{a.userId}</td>
+                  <td>{getEmployeeName(a.userId, a.userName)}</td>
                   <td>{a.quantity}</td>
                   <td>{new Date(a.assignDate).toLocaleDateString()}</td>
                   <td style={{ display: 'flex', gap: '0.35rem' }}>
@@ -335,7 +338,7 @@ export function AssetsTab({
             <thead>
               <tr>
                 <th>Item</th>
-                <th>User ID</th>
+                <th>Employee</th>
                 <th>Qty (Returned)</th>
                 <th>Borrowed</th>
                 <th>Actions</th>
@@ -347,7 +350,7 @@ export function AssetsTab({
                   <td>
                     <strong>{b.item.itemCode}</strong> — {b.item.name}
                   </td>
-                  <td>#{b.userId}</td>
+                  <td>{getEmployeeName(b.userId, b.userName)}</td>
                   <td>
                     {b.quantity} ({b.returnItems})
                   </td>
@@ -413,7 +416,7 @@ export function AssetsTab({
                 <tr>
                   <th>Type</th>
                   <th>Item</th>
-                  <th>User ID</th>
+                  <th>Employee</th>
                   <th>Qty</th>
                   <th>Issued</th>
                   <th>Returned</th>
@@ -428,7 +431,7 @@ export function AssetsTab({
                     <td>
                       <strong>{row.code}</strong> — {row.name}
                     </td>
-                    <td>#{row.userId}</td>
+                    <td>{row.userName}</td>
                     <td>{row.qty}</td>
                     <td>{new Date(row.date).toLocaleDateString()}</td>
                     <td>
@@ -447,23 +450,36 @@ export function AssetsTab({
           <div>
             <div className="toolbar no-print">
               <label>
-                Employee User ID:{' '}
-                <input
-                  type="number"
-                  min={1}
-                  value={mrUserId}
-                  onChange={(e) => setMrUserId(Number(e.target.value))}
-                  style={{ width: '100px' }}
-                />
+                Employee:{' '}
+                {employees.length > 0 ? (
+                  <select
+                    value={mrUserId}
+                    onChange={(e) => setMrUserId(Number(e.target.value))}
+                  >
+                    {employees.map((emp) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.name} ({emp.position})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="number"
+                    min={1}
+                    value={mrUserId}
+                    onChange={(e) => setMrUserId(Number(e.target.value))}
+                    style={{ width: '100px' }}
+                  />
+                )}
               </label>
               <button className="btn btn-primary" onClick={() => window.print()}>
                 Print Memorandum Receipt
               </button>
             </div>
 
-            <div style={{ border: '1px solid #cbd5e1', padding: '1.25rem', borderRadius: '0.5rem' }}>
+            <div style={{ border: '1px solid var(--border)', padding: '1.25rem', borderRadius: '0.5rem' }}>
               <h3 style={{ marginTop: 0 }}>
-                Memorandum Receipt (MR) — Employee #{mrUserId}
+                Memorandum Receipt (MR) — {getEmployeeName(mrUserId)}
               </h3>
               <p style={{ color: '#64748b', fontSize: '0.82rem' }}>
                 Generated on {new Date().toLocaleDateString()}
@@ -490,8 +506,8 @@ export function AssetsTab({
                   ))}
                   {mrItems.length === 0 && (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: '#64748b' }}>
-                        No active assigned assets for Employee #{mrUserId}.
+                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)' }}>
+                        No active assigned assets for {getEmployeeName(mrUserId)}.
                       </td>
                     </tr>
                   )}
@@ -509,15 +525,29 @@ export function AssetsTab({
               Transfer {transferTarget.item.itemCode} — {transferTarget.item.name}
             </h3>
             <label>
-              New Employee User ID
-              <input
-                type="number"
-                min={1}
-                value={transferToUserId}
-                onChange={(e) => setTransferToUserId(Number(e.target.value))}
-                style={{ width: '100%', marginTop: '0.25rem' }}
-                required
-              />
+              Transfer To Employee
+              {employees.length > 0 ? (
+                <select
+                  value={transferToUserId}
+                  onChange={(e) => setTransferToUserId(Number(e.target.value))}
+                  style={{ width: '100%', marginTop: '0.25rem' }}
+                >
+                  {employees.map((emp) => (
+                    <option key={emp.id} value={emp.id}>
+                      {emp.name} ({emp.position})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="number"
+                  min={1}
+                  value={transferToUserId}
+                  onChange={(e) => setTransferToUserId(Number(e.target.value))}
+                  style={{ width: '100%', marginTop: '0.25rem' }}
+                  required
+                />
+              )}
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
               <button type="button" className="btn" onClick={() => setTransferTarget(null)}>
