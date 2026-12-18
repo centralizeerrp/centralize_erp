@@ -1,0 +1,250 @@
+<div id="defaultModal" tabindex="-1"
+  class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 w-full md:inset-0 h-modal md:h-full justify-center items-center flex"
+  aria-modal="true" role="dialog" style="z-index:60">
+  <div
+    class="bg-white relative p-2 w-85 max-w-6xl rounded-2xl shadow-lg overflow-y-auto border-4 border-violet-950">
+    <div *ngIf="show_form" class="overflow-y-auto custom-scrollbar" style="height: 90vh;">
+      <div class="grid grid-cols-1 m-2">
+        <div class="col-span-1 flex flex-col justify-center text-center">
+          <h2 class="text-lg font-bold mb-2 mt-2">Create Facility Profile</h2>
+          <form [formGroup]="facilityForm" class="w-full text-left text-gray-500 dark:text-gray-400">
+            <div class="grid item-start flex-wrap p-2 mb-4 rounded-md shadow">
+              <!--------- Designation --------->
+              <h2 class="text-base text-black font-bold mb-2">Designation</h2>
+              <div class="grid gap-4 grid-cols-2 item-start flex-wrap pb-2 mb-2">
+
+                <div class="w-full grid space-y-1">
+                  <label for="hpp_ids" class="text-sm font-semibold text-gray-900">Health Program Partners</label>
+                  <ng-select
+                    formControlName="hpp_ids"
+                    [multiple]="true"
+                    [closeOnSelect]="false"
+                    [clearSearchOnAdd]="true"
+                    placeholder="Select one or more HPPs..."
+                    notFoundText="No records found"
+                    class="w-full"
+                  >
+                    <ng-option *ngFor="let hpp of hpp_list" [value]="hpp.id">
+                      {{ hpp.first_name + ' ' + hpp.last_name }}
+                    </ng-option>
+                  </ng-select>
+                  <p class="text-xs text-gray-500">You can assign multiple HPPs. The first selected is the primary partner.</p>
+                </div>
+
+                <div class="w-full grid space-y-1">
+                  <label for="tech_ids" class="text-sm font-semibold text-gray-900">Tech Partners</label>
+                  <ng-select
+                    formControlName="tech_ids"
+                    [multiple]="true"
+                    [closeOnSelect]="false"
+                    [clearSearchOnAdd]="true"
+                    placeholder="Select one or more Tech partners..."
+                    notFoundText="No records found"
+                    class="w-full"
+                  >
+                    <ng-option *ngFor="let tech of tech_list" [value]="tech.id">
+                      {{ tech.first_name + ' ' + tech.last_name }}
+                    </ng-option>
+                  </ng-select>
+                  <p class="text-xs text-gray-500">You can assign multiple Tech partners. The first selected is the primary partner.</p>
+                </div>
+              </div>
+              <!--------- Info and Demographics --------->
+              <h2 class="text-base text-black font-bold">Info and Demographics</h2>
+              <div class="grid gap-4 grid-cols-8 item-start flex-wrap my-2">
+                <div class="w-full space-y-1 grid col-span-4">
+                  <label for="region_code" class="text-sm font-semibold text-gray-900">Region</label>
+                  <select placeholder="Select region..." notFoundText="No records found"
+                    formControlName="region_code" required name="region_code" appendTo="body"
+                    (change)="loadDemog('regions', facilityForm.value.region_code, 'provinces')" class="input">
+                    <option *ngFor="let region of regions" [value]="region.psgc_10_digit_code">
+                      {{ region.name }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="w-full space-y-1 grid col-span-4">
+                  <label for="province_code" class="text-sm font-semibold text-gray-900">Province</label>
+                  <select placeholder="Select province..." notFoundText="No records found"
+                    formControlName="province_code" required name="province_code" appendTo="body"
+                    (change)="loadDemog('provinces', facilityForm.value.province_code, 'municipalities')" class="input">
+                    <option *ngFor="let province of data.provinces" [value]="province.psgc_10_digit_code">
+                      {{ province.name }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="w-full space-y-1 grid col-span-4">
+                  <label for="municipality_code" class="text-sm font-semibold text-gray-900">Municipality</label>
+                  <select placeholder="Select municipality.." notFoundText="No records found"
+                    formControlName="municipality_code" required name="municipality_code" appendTo="body"
+                    (change)="onMunicipalityChange()" class="input">
+                    <option *ngFor="let municipality of data.municipalities"
+                      [value]="municipality.psgc_10_digit_code">
+                      {{ municipality.name }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="w-full space-y-1 grid col-span-4">
+                  <label for="barangay_code" class="text-sm font-semibold text-gray-900">Barangay</label>
+                  <select placeholder="Select barangay..." notFoundText="No records found"
+                    formControlName="barangay_code" required name="barangay_code" appendTo="body" class="input">
+                    <option *ngFor="let barangay of data.barangays" [value]="barangay.psgc_10_digit_code || barangay.code">
+                      {{ barangay.name }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="w-full grid space-y-1 col-span-8">
+                  <label for="address" class="text-sm font-semibold text-gray-900">Address (optional)</label>
+                  <input type="text" placeholder="Enter additional address details..." id="address"
+                    formControlName="address" autofocus
+                    class="px-2 py-2 h-9 transition duration-300 border border-gray-300 rounded focus:border-transparent focus:outline-none focus:ring-4 focus:ring-blue-200" />
+                </div>
+
+                <div class="w-full grid space-y-1 col-span-6">
+                  <label for="code" class="text-sm font-semibold text-gray-900">Facility Name</label>
+                  <select placeholder="Select facility name..." notFoundText="No records found" appendTo="body"
+                    formControlName="code" required (change)="loadCode(facilityForm.value.code)" class="input">
+                    <option *ngFor="let facility of facilities" [value]="facility.code">
+                      {{ facility.facility_name }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="w-full grid space-y-1 col-span-2">
+                  <label for="doh_code" class="text-sm font-semibold text-gray-900">DOH Facility Code</label>
+                  <input type="text" value="{{ doh_code }}" [readonly]="true" class="px-2 h-9 rounded bg-gray-100">
+                </div>
+
+                <div class="w-full space-y-1 grid col-span-4">
+                  <label for="facility_classification"
+                    class="text-sm font-semibold text-gray-900">Classification</label>
+                  <select placeholder="Select classification..." notFoundText="No records found"
+                    formControlName="facility_classification" required name="facility_classification" appendTo="body" class="input">
+                    <option *ngFor="let classification of class_list" [value]="classification.id">
+                      {{ classification.desc }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="w-full grid space-y-1 col-span-4">
+                  <label for="server_version"
+                    class="text-sm font-semibold text-gray-900">Server Version</label>
+                  <select placeholder="Select server version..." notFoundText="No records found"
+                    formControlName="server_version" required name="server_version" appendTo="body" class="input">
+                    <option *ngFor="let server of server_list" [value]="server.id">
+                      {{ server.desc }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <!--------- Update Details --------->
+              <h2 class="text-base text-black font-bold my-2">Other Details</h2>
+              <div class="grid gap-4 grid-cols-8 item-start flex-wrap pb-2 mb-2">
+
+                    <div class="w-full grid col-span-8 space-y-1">
+                      <label for="facility_email" class="text-sm font-semibold text-gray-900">Facility Email</label>
+                        <input
+                        type="email"
+                        placeholder="Enter facility email..."
+                        id="facility_email"
+                        formControlName="facility_email"
+                        autofocus
+                        class="px-2 py-2 transition duration-300 border border-gray-300 rounded focus:border-transparent focus:outline-none focus:ring-4 focus:ring-blue-200"
+                      />
+                    </div>
+
+                    <div class="w-full grid space-y-1 col-span-2">
+                      <label for="barangay_count" class="text-sm font-semibold text-gray-900">Barangay Count</label>
+                        <input
+                        (keypress)="onKeyPress($event)"
+                        (input)="onInput($event, 'barangay_count')"
+                        placeholder="Enter barangay count..."
+                        id="barangay_count"
+                        formControlName="barangay_count"
+                        autofocus
+                        class="px-2 py-2 transition duration-300 border border-gray-300 rounded focus:border-transparent focus:outline-none focus:ring-4 focus:ring-blue-200"
+                      />
+                    </div>
+
+                    <div class="w-full grid space-y-1 col-span-2">
+                      <label for="population_count" class="text-sm font-semibold text-gray-900">Population Count</label>
+                        <input
+                        (keypress)="onKeyPress($event)"
+                        (input)="onInput($event, 'population_count')"
+                        placeholder="Enter population count..."
+                        id="population_count"
+                        formControlName="population_count"
+                        autofocus
+                        class="px-2 py-2 transition duration-300 border border-gray-300 rounded focus:border-transparent focus:outline-none focus:ring-4 focus:ring-blue-200"
+                      />
+                    </div>
+
+                    <div class="w-full grid space-y-1 col-span-2">
+                      <label for="income_class"
+                        class="text-sm font-semibold text-gray-900">Income Class</label>
+                      <select placeholder="Select income class..." notFoundText="No records found"
+                        formControlName="income_class" required name="income_class" appendTo="body" class="input">
+                        <option *ngFor="let income_class of income_class_list" [value]="income_class.desc">
+                          {{ income_class.desc }}
+                        </option>
+                      </select>
+                    </div>
+
+                    <div class="w-full grid space-y-1 col-span-1">
+                      <label for="special" class="text-sm font-semibold text-gray-900 text-center">Special</label>
+                        <input
+                        type="checkbox"
+                        id="special"
+                        formControlName="special"
+                        autofocus
+                        class="border border-gray-300 rounded focus:border-transparent"
+                      />
+                    </div>
+
+                    <div class="w-full grid space-y-1 col-span-1">
+                      <label for="gida" class="text-sm font-semibold text-gray-900 text-center">GIDA</label>
+                        <input
+                        type="checkbox"
+                        id="gida"
+                        formControlName="gida"
+                        autofocus
+                        class="border border-gray-300 rounded focus:border-transparent"
+                      />
+                    </div>
+
+              </div>
+            </div>
+          </form>
+
+
+          <div class="flex py-2 space-x-4 justify-between">
+            <button type="button"
+              class="left w-1/3 py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white-500 rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4"
+              (click)="closeModal()">Cancel</button>
+            <button type="button" [disabled]="f['code'].invalid || f['barangay_code'].invalid || f['municipality_code'].invalid || f['province_code'].invalid || f['region_code'].invalid || f['facility_classification'].invalid || f['hpp_ids'].invalid || f['tech_ids'].invalid || f['server_version'].invalid"
+              class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+              (click)="onSubmit()">Save</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!show_form" class="h-auto w-auto">
+      <div class="h-auto w-auto">
+        <div class="flex justify-center">
+          <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+        </div>
+    
+        <div class="flex justify-center">
+          Just keep swimming...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="opacity-50 fixed inset-0 z-50 bg-black"></div>
+<!-- <app-error-prompt *ngIf="errors['error']">
+</app-error-prompt> -->

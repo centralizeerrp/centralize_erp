@@ -1,0 +1,142 @@
+<div class="bg-gray-200 px-4 py-2 rounded-lg flex justify-between">
+  <div>
+    <button *ngIf="!show_form && show_ticket" class="mr-3" (click)="toggleTicketView()">
+      <fa-icon [icon]="faArrowLeft" ></fa-icon>
+    </button>
+    <span class="font-semibold">Logs</span>
+    <!-- <button class="ml-2 cursor-not-allowed text-gray-400">
+        <fa-icon [icon]="faPrint" class="fa-md"></fa-icon>
+    </button> -->
+    <button class="mx-1 hover:text-blue-300" (click)="toggleModal('addLogs')">
+        <fa-icon [icon]="faAdd" class="fa-md"></fa-icon>
+    </button>
+  </div>
+  <div>
+    <select [(ngModel)]="department_id" class="w-40 rounded-md py-1 mr-3">
+      <option [ngValue]="null">-</option>
+      <option *ngFor="let item of dept_list" [value]="item.id">{{ item.desc }}</option>
+    </select>
+    <select [(ngModel)]="status_id" class="w-40 rounded-md py-1 mr-3">
+      <option [ngValue]="null">-</option>
+      <option *ngFor="let item of status_list" [value]="item.id">{{ item.desc }}</option>
+    </select>
+    <select [(ngModel)]="year" class="w-40 rounded-md py-1 mr-3">
+      <option [ngValue]="null">-</option>
+      <option *ngFor="let item of years" [value]="item">{{ item }}</option>
+    </select>
+    <button (click)="loadList(1)" class="py-1 px-3 text-sm text-white bg-blue-500 rounded-md" type="button">
+      Filter <fa-icon [icon]="faFilter" ></fa-icon>
+    </button>
+  </div>
+  <!-- <div class="mt-2" *ngFor="let item of logs_list">
+    <div class="bg-white border-2 border-gray-200 p-2 my-2 rounded-md font-semibold">
+      {{ item.year }}
+    </div>
+  </div> -->
+</div>
+
+<div class="bg-gray-200 px-2 py-2 rounded-lg mt-2">
+  <div class="m-2 bg-white block rounded-lg p-3">
+    <table *ngIf="show_form && !show_ticket" class="table-auto w-full">
+      <thead>
+        <tr class="text-center text-xs uppercase bg-gray-100 h-16">
+          <th class="w-1/12">Department</th>
+          <th class="w-5/12">Title</th>
+          <th class="w-1/12">Status</th>
+          <th class="w-2/12">Date Opened<br /> Opened By</th>
+          <th class="w-2/12">Date Closed <br /> Closed By</th>
+          <th class="w-1/12">Age</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of log_list; let odd = odd" (click)="toggleTicketView(item)" class="text-center h-16 text-sm hover:cursor-pointer hover:bg-blue-200" [ngClass]="odd ? 'blue' : 'bg-blue-50'">
+          <td>{{ item.department.desc }}</td>
+          <td>{{ item.title }}</td>
+          <td class="uppercase">
+            <span
+              class="status"
+              [ngStyle]="statusBadgeStyle(item.status)"
+            >{{ item.status.desc}}</span>
+          </td>
+          <td>
+            {{ item.start_date | date: 'MM/dd/yyyy' }} <br />
+            <!-- {{ item.user.last_name }}, {{ item.user.first_name }} -->
+            {{
+              item.user
+              ? item.user.last_name + ', ' + item.user.first_name
+              : item.reporter_name
+            }}
+          </td>
+          <td>
+            {{ item.close_by_user ? item.close_by_user.last_name + ", " + item.close_by_user.first_name : '' }}
+            {{ item.end_date ? (item.end_date | date: 'MM/dd/yyyy') : '-' }} <br />
+            <!-- {{
+              item.user
+              ? item.user.last_name + ', ' + item.user.first_name
+              : item.reporter_name
+            }} -->
+          </td>
+          <td>
+            {{ getTimeElapsed(item.start_date, item.end_date) }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="!show_form && show_ticket">
+      <app-ticket-form (toggleTicketView)="toggleTicketView()" [selected_ticket]="selected_ticket"></app-ticket-form>
+    </div>
+
+    <div *ngIf="!show_form && !show_ticket">
+      <div class="flex flex-col text-center w-full my-20">
+        <div>
+          Loading {{ item_to_load }}
+        </div>
+        <div>
+          <fa-icon [icon]="faCircleNotch" [animation]="'spin'"></fa-icon>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="show_form && total >= 1">
+      <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm text-gray-700">
+              Showing <span class="font-medium">{{ from }}</span>
+              to <span class="font-medium">{{ to }}</span>
+              of <span class="font-medium">{{ total }}</span> results
+            </p>
+          </div>
+          <div *ngIf="total >= 6">
+            <nav class="relative z-0 inline-flex shadow-sm -space-x-px" aria-label="Pagination">
+              <button [disabled]="current_page===1" (click)="loadList(1)" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+                <fa-icon [icon]="faAnglesLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>
+              </button>
+
+                <button [disabled]="current_page===1" (click)="loadList(current_page-1)" class="relative inline-flex items-center px-4 py-2 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                  <fa-icon [icon]="faChevronLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>Previous
+                </button>
+                <button [disabled]="current_page===last_page" (click)="loadList(current_page+1)" class="relative inline-flex items-center px-4 py-2 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                  Next<fa-icon [icon]="faChevronRight" class="h-5 w-5 text-gray-500"></fa-icon>
+                </button>
+
+              <button [disabled]="current_page===last_page" (click)="loadList(last_page)" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+                <fa-icon [icon]="faAnglesRight" class="h-5 w-5 text-gray-500"></fa-icon>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-log-form *ngIf="modals['addLogs']" [facility_id]="facility"
+  [selected_logs]="selected_logs"
+  [status_list]="status_list"
+  [cat_list]="cat_list"
+  [subcat_list]="subcat_list"
+  [dept_list]="dept_list"
+  (toggleModal)="toggleModal($event)">
+</app-log-form>

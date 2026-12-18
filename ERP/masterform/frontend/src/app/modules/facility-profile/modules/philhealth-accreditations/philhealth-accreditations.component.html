@@ -1,0 +1,76 @@
+<div class="bg-gray-200 px-2 py-2 rounded-lg">
+    <span class="font-semibold">PhilHealth Accreditations</span>
+    <!-- <button class="ml-2 cursor-not-allowed text-gray-400">
+        <fa-icon [icon]="faPrint" class="fa-md"></fa-icon>
+    </button> -->
+    <button class="mx-1 hover:text-blue-300" (click)="toggleModal('addAccreditation')">
+        <fa-icon [icon]="faAdd" class="fa-md"></fa-icon>
+    </button>
+
+    <div class="mt-2" *ngFor="let item of accreditation_list; let i=index">
+        <!-- pag object dapat specific siya sa kukunin using ng-for din -->
+        <div class="bg-white border-2 border-gray-200 p-2 mt-2 rounded-md font-semibold flex cursor-pointer" (click)="toggle(item.year)">
+                {{ item.year }}
+            <fa-icon [icon]="accordions[item.year] ? faChevronUp : faChevronDown" style="margin-left: auto"></fa-icon>
+        </div>
+
+        <div class="bg-white border-2 border-gray-200 p-1 rounded-md font-semibold" *ngIf="accordions[item.year]">
+            <table class="col-span-6 border-spacing-2 border-separate table-fixed w-full text-sm text-black show-textarea">
+                <thead class="bg-blue-200">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">
+                            Category
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            DOH Requirements
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            PhilHealth Accredited
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Cipher Keysmaster
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Filing Claims
+                        </th>
+                        <th colspan="2" scope="col" class="px-6 py-3">
+                            Remarks
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="text-center font-normal hover:bg-blue-200 cursor-pointer" *ngFor="let program of accreditation_list[i].program; let odd = odd" [ngClass]="odd ? 'blue' : 'bg-blue-50'">
+                    <tr (click)="toggleModal('addAccreditation', program)">
+                        <td scope="col" class="px-3 py-2 font-bold">{{ program.program.desc }}</td>
+                        <td scope="col" class="px-3 py-2 font-bold"
+                        [ngStyle]="{'color' : (program.doh_status.id == 1) ? ('#FFAC30') : (program.doh_status.id == 2) ? ('#4BB503') : (program.doh_status.id == 3) ? ('#EB3223') : ('#FFAC30')}">
+                        {{ program.doh_status.id === 2 ? 'Accredited' : program.doh_status.id === 3 ? 'Not Accredited' : program.doh_status.desc }}
+                        </td>
+
+                        <td scope="col" class="px-3 py-2 font-bold"
+                        [ngStyle]="{'color' : (program.accreditation_status.id == 1) ? ('#FFAC30') : (program.accreditation_status.id == 2) ? ('#4BB503') : (program.accreditation_status.id == 3) ? ('#EB3223') : ('#FFAC30')}">
+                        {{ program.accreditation_status.id === 2 ? 'Accredited' : program.accreditation_status.id === 3 ? 'Not Accredited' : program.accreditation_status.desc }}
+                        </td>
+
+                        <td scope="col" class="px-3 py-2"
+                        [ngStyle]="program.cipher_key_status ? ((program.cipher_key_status.id == 1) ? {'color' : '#FFAC30', 'font-weight' : 'bold'} : (program.cipher_key_status.id == 3) ? {'color' : '#EB3223', 'font-weight' : 'bold'} : {'color' : '#000000', 'font-weight' : 'normal'}) : {'color' : '#000000', 'font-weight' : 'normal'}">
+                        {{ program.cipher_key_status ? (program.cipher_key_status?.desc === 'Yes' ? program.cipher_keys : program.cipher_key_status.desc) : '-' }}</td>
+
+                        <td scope="col" class="px-3 py-2 font-bold"
+                        [ngStyle]="program.filing_claim_status ? {'color' : (program.filing_claim_status.id == 1) ? ('#FFAC30') : (program.filing_claim_status.id == 2) ? ('#4BB503') : (program.filing_claim_status.id == 3) ? ('#EB3223') : ('#FFAC30')} : {'color': '#000000'}">
+                        {{ program.filing_claim_status?.desc || '-' }}</td>
+
+                        <td colspan="2" scope="col" class="px-3 py-2">{{ program.remarks ?? '-' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+    </div>
+</div>
+
+<app-philhealth-form *ngIf="modals['addAccreditation']" [accreditation_to_edit]="selected_accreditation"
+    [facility_to_edit]="facility"
+    [years]="years"
+    [program_list]="program_list"
+    [status_list]="status_list"
+    [accreditation_list]="accreditation_list"
+    (toggleModal)="toggleModal($event)">
+</app-philhealth-form>

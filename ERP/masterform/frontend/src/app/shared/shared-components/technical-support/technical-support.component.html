@@ -1,0 +1,1337 @@
+<div class="mx-2 my-2 px-2 py-2 text-gray-900" *ngIf="show_list">
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col gap-0.5">
+      <span class="text-lg font-extrabold tracking-tight">
+        {{ listTitle }}
+      </span>
+      <span class="text-sm text-gray-500">
+        {{ listSubtitle }}
+      </span>
+    </div>
+    <div class="relative flex flex-wrap items-center justify-end gap-1.5 sm:justify-end max-sm:justify-start">
+      <div class="relative inline-flex min-w-[12rem] max-w-[16rem] flex-1 items-center" (click)="$event.stopPropagation()">
+        <fa-icon class="pointer-events-none absolute left-2.5 text-xs text-slate-400" [icon]="faSearch"></fa-icon>
+        <input
+          type="search"
+          class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-8 text-sm text-gray-900 focus:border-[#3f0f88] focus:outline-none focus:ring-2 focus:ring-[#3f0f88]/20"
+          placeholder="Search facility..."
+          [(ngModel)]="facilitySearch"
+          (ngModelChange)="onFacilitySearchInput()"
+          aria-label="Search tickets by facility name"
+        />
+        <button
+          type="button"
+          class="absolute right-1 inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-[#f8f5ff] hover:text-[#3f0f88]"
+          *ngIf="facilitySearch"
+          (click)="clearFacilitySearch()"
+          aria-label="Clear facility search"
+        >
+          <fa-icon [icon]="faTimes"></fa-icon>
+        </button>
+      </div>
+
+      <div class="filter-menu" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          (click)="toggleFilterPanel($event)"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+          [class.ring-2]="showFilterPanel"
+          [class.ring-blue-300]="showFilterPanel"
+        >
+          <fa-icon [icon]="faFilter"></fa-icon> Filter
+        </button>
+
+        <div class="filter-menu__panel" *ngIf="showFilterPanel">
+          <section class="filter-menu__section">
+            <h3 class="filter-menu__label">Tickets</h3>
+            <div class="filter-menu__row filter-menu__row--4">
+              <label class="filter-check">
+                <input type="checkbox" [checked]="draftTicketScope === 'pending'" (change)="setTicketScope('pending')" />
+                Pending
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" [checked]="draftTicketScope === 'open'" (change)="setTicketScope('open')" />
+                Ongoing
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" [checked]="draftTicketScope === 'closed'" (change)="setTicketScope('closed')" />
+                Closed
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" [checked]="draftTicketScope === 'all'" (change)="setTicketScope('all')" />
+                All
+              </label>
+            </div>
+          </section>
+
+          <section class="filter-menu__section">
+            <h3 class="filter-menu__label">Facility assignment</h3>
+            <label class="filter-check">
+              <input type="checkbox" [(ngModel)]="draftShowAllTickets" />
+              Show all facilities
+            </label>
+            <p class="filter-menu__empty">
+              Off = your assigned facilities first. On = every facility.
+            </p>
+          </section>
+
+          <section class="filter-menu__section" *ngIf="draftTicketScope === 'open'">
+            <h3 class="filter-menu__label">Ongoing type</h3>
+            <div class="filter-menu__row filter-menu__row--3">
+              <label class="filter-check" *ngFor="let opt of ongoingStatusOptions">
+                <input
+                  type="checkbox"
+                  [checked]="isOngoingStatusSelected(opt.id)"
+                  (change)="toggleOngoingStatus(opt.id)"
+                />
+                {{ opt.label }}
+              </label>
+            </div>
+            <p class="filter-menu__empty" *ngIf="!draftOngoingStatusIds.length">
+              Leave unchecked to show all Ongoing tickets
+            </p>
+          </section>
+
+          <section class="filter-menu__section">
+            <h3 class="filter-menu__label">HPP</h3>
+            <div class="filter-menu__grid" *ngIf="hpp_list?.length; else noHpp">
+              <label class="filter-check" *ngFor="let item of hpp_list">
+                <input type="checkbox" [checked]="isHppSelected(item.id)" (change)="toggleHpp(item.id)" />
+                {{ staffLabel(item) }}
+              </label>
+            </div>
+            <ng-template #noHpp>
+              <p class="filter-menu__empty">No HPP users found</p>
+            </ng-template>
+          </section>
+
+          <section class="filter-menu__section">
+            <h3 class="filter-menu__label">Tech</h3>
+            <div class="filter-menu__grid" *ngIf="tech_list?.length; else noTech">
+              <label class="filter-check" *ngFor="let item of tech_list">
+                <input type="checkbox" [checked]="isTechSelected(item.id)" (change)="toggleTech(item.id)" />
+                {{ staffLabel(item) }}
+              </label>
+            </div>
+            <ng-template #noTech>
+              <p class="filter-menu__empty">No Tech users found</p>
+            </ng-template>
+          </section>
+
+          <section class="filter-menu__section" *ngIf="showDateRange">
+            <h3 class="filter-menu__label">Date created</h3>
+            <div class="filter-menu__dates">
+              <label class="filter-date">
+                <span>Date start</span>
+                <input type="date" class="filter-input" [(ngModel)]="draftDateStart" />
+              </label>
+              <label class="filter-date">
+                <span>Date end</span>
+                <input type="date" class="filter-input" [(ngModel)]="draftDateEnd" />
+              </label>
+            </div>
+          </section>
+
+          <div class="filter-menu__actions">
+            <button
+              type="button"
+              class="inline-flex items-center justify-center rounded-lg bg-[#3f0f88] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#2e0b63]"
+              (click)="applyFilters()"
+            >
+              Apply
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <ng-container *ngIf="deskView === 'tickets'; else reportsView">
+    <section class="ticket-insights my-3" aria-label="Ticket insights">
+      <div class="ticket-insights__header">
+        <span class="ticket-insights__title">{{ ticketsCountLabel }} : {{ ticketsCountValue }}</span>
+        <div class="ticket-insights__header-actions">
+          <span class="ticket-insights__hint" *ngIf="selectedPriority">
+            Filtered by {{ selectedPriority }} — click again to clear
+          </span>
+          <nav class="desk-tabs" aria-label="Service desk views">
+            <button
+              type="button"
+              class="desk-tabs__tab desk-tabs__tab--active"
+              (click)="setDeskView('tickets')"
+            >
+              Tickets
+            </button>
+            <button
+              type="button"
+              class="desk-tabs__tab"
+              (click)="setDeskView('reports')"
+            >
+              Reports
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="ticket-insights__row" *ngIf="load_priority_stats; else priorityLoading">
+        <div class="sla-donut-wrap">
+          <div class="sla-donut" role="img" [attr.aria-label]="'SLA compliance ' + slaPercent + ' percent'" [style.--sla-color]="slaColor">
+            <svg class="sla-donut__svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="sla-donut__track" cx="60" cy="60" r="46"></circle>
+              <circle
+                class="sla-donut__progress"
+                cx="60"
+                cy="60"
+                r="46"
+                [attr.stroke-dasharray]="slaDashArray"
+                [attr.stroke-dashoffset]="0"
+              ></circle>
+            </svg>
+            <div class="sla-donut__core">
+              <span class="sla-donut__value">{{ slaPercent }}%</span>
+            </div>
+          </div>
+          <p class="ticket-insights__caption">SLA compliance</p>
+        </div>
+
+        <button
+          type="button"
+          class="priority-card"
+          *ngFor="let stat of priorityStats"
+          [class.priority-card--active]="selectedPriority === stat.code"
+          [ngStyle]="priorityCardStyle(stat)"
+          (click)="filterByPriority(stat.code)"
+        >
+          <div
+            class="priority-card__accent"
+            [ngStyle]="{'background-color': stat.color}"
+          ></div>
+          <div class="priority-card__body">
+            <span class="priority-card__count" [ngStyle]="{'color': stat.color}">
+              {{ stat.count }}
+            </span>
+            <span class="priority-card__label">{{ stat.desc }}</span>
+            <span class="priority-card__meta">
+              {{ stat.code === 'Overdue' ? 'Past SLA' : ('SLA ' + stat.estimated_time + 'h') }}
+            </span>
+          </div>
+          <div
+            class="priority-card__chip"
+            [ngStyle]="{'background-color': stat.color}"
+          >
+            {{ stat.code }}
+          </div>
+        </button>
+      </div>
+
+      <ng-template #priorityLoading>
+        <div class="priority-counters__loading">
+          <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+          <span>Loading ticket stats...</span>
+        </div>
+      </ng-template>
+    </section>
+
+    <div class="ticket-panel" *ngIf="load_priority_stats">
+      <div class="ticket-panel__scroll custom-scrollbar">
+        <table class="ticket-table">
+          <thead>
+            <tr>
+              <th>Ticket Number</th>
+              <th>Reported By</th>
+              <th>Facility</th>
+              <th>Reason</th>
+              <th class="ticket-table__col-hpp">HPP &amp; Tech</th>
+              <th>Priority</th>
+              <th>Reviewed By</th>
+              <th *ngIf="showClosedByColumn">Closed By</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="load_list && support_list?.length">
+            <tr
+              *ngFor="let support of support_list; let i = index"
+              class="ticket-table__row"
+              [class.ticket-table__row--alt]="i % 2 === 1"
+              (click)="openTicketModal(support)"
+            >
+              <td>
+                <span class="ticket-cell__primary">{{ support.ticket_number || '-' }}</span>
+              </td>
+              <td>
+                <div class="ticket-cell">
+                  <span class="ticket-cell__primary">{{ support.reporter_name || '-' }}</span>
+                  <span class="ticket-cell__secondary" *ngIf="ticketReporterDesignation(support)">
+                    {{ ticketReporterDesignation(support) }}
+                  </span>
+                  <span class="ticket-cell__secondary">{{ support.opened_date | date: 'MMM dd, yyyy · hh:mm a' : 'Asia/Manila' : 'en-US' }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="ticket-cell ticket-cell--left">
+                  <span class="ticket-cell__primary ticket-cell__primary--left">
+                    {{ support.facility?.facility?.facility_name || '-' }}
+                  </span>
+                  <span class="ticket-cell__secondary">
+                    {{ ticketFacilityLocation(support) }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="ticket-cell__text">{{ ticketReasonDisplay(support) }}</span>
+              </td>
+              <td class="ticket-table__col-hpp">
+                <div class="ticket-cell ticket-cell--left">
+                  <span class="ticket-cell__secondary">
+                    <span class="ticket-cell__tag">HPP</span>
+                    {{ facilityPartnerNames(support.facility, 'hpps', 'hpp') }}
+                  </span>
+                  <span class="ticket-cell__secondary">
+                    <span class="ticket-cell__tag">Tech</span>
+                    {{ facilityPartnerNames(support.facility, 'techs', 'tech') }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span
+                  class="priority-badge"
+                  [ngStyle]="{'background-color': support.sla_time?.color || '#9ca3af'}"
+                >
+                  {{ support.sla_time?.desc || support.priority_level || '-' }}
+                </span>
+              </td>
+              <td>
+                <span class="ticket-cell__text">{{ formatUserName(support.user) }}</span>
+              </td>
+              <td *ngIf="showClosedByColumn">
+                <span class="ticket-cell__text">{{ formatUserName(support.close_by_user) }}</span>
+              </td>
+              <td>
+                <span
+                  class="status-badge"
+                  [ngStyle]="statusBadgeStyle(support.status, support.status_id)"
+                >
+                  {{ support.status?.desc || '-' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div *ngIf="!load_list" class="ticket-panel__state">
+          <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+          <span>Loading tickets...</span>
+        </div>
+
+        <div *ngIf="load_list && !support_list?.length" class="ticket-panel__state">
+          <fa-icon [icon]="faTicket"></fa-icon>
+          <span>No tickets match the current filters</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-4" *ngIf="load_priority_stats">
+      <div class="text-sm text-gray-600">
+        Showing <strong class="text-gray-900">{{ from || 0 }}</strong> to <strong class="text-gray-900">{{ to || 0 }}</strong> of <strong class="text-gray-900">{{ total || 0 }}</strong>
+      </div>
+
+      <nav class="service-desk__pager" aria-label="Pagination">
+        <button type="button" [disabled]="current_page===1" (click)="loadTechSupport(1)">
+          <fa-icon [icon]="faAnglesLeft"></fa-icon>
+        </button>
+        <button type="button" [disabled]="current_page===1" (click)="loadTechSupport(current_page-1)">
+          <fa-icon [icon]="faChevronLeft"></fa-icon> Previous
+        </button>
+        <button type="button" [disabled]="current_page===last_page" (click)="loadTechSupport(current_page+1)">
+          Next <fa-icon [icon]="faChevronRight"></fa-icon>
+        </button>
+        <button type="button" [disabled]="current_page===last_page" (click)="loadTechSupport(last_page)">
+          <fa-icon [icon]="faAnglesRight"></fa-icon>
+        </button>
+      </nav>
+    </div>
+  </ng-container>
+
+  <ng-template #reportsView>
+    <section class="ticket-insights my-3" aria-label="Reviewer reports" *ngIf="!selectedReviewer">
+      <div class="ticket-insights__header">
+        <span class="ticket-insights__title">Tickets reviewed by HPP &amp; Tech</span>
+        <div class="ticket-insights__header-actions">
+          <span class="ticket-insights__hint">Click a name to view their reviewed tickets</span>
+          <nav class="desk-tabs" aria-label="Service desk views">
+            <button
+              type="button"
+              class="desk-tabs__tab"
+              (click)="setDeskView('tickets')"
+            >
+              Tickets
+            </button>
+            <button
+              type="button"
+              class="desk-tabs__tab desk-tabs__tab--active"
+              (click)="setDeskView('reports')"
+            >
+              Reports
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="reviewer-report" *ngIf="load_reviewer_report; else reviewerLoading">
+        <div class="reviewer-report__column">
+          <h3 class="reviewer-report__heading">HPP</h3>
+          <ul class="reviewer-report__list" *ngIf="reviewerReport.hpp?.length; else noHppReviewers">
+            <li *ngFor="let reviewer of reviewerReport.hpp">
+              <button
+                type="button"
+                class="reviewer-report__row"
+                (click)="openReviewerTickets(reviewer, 'HPP')"
+                [disabled]="!reviewer.reviewed_count"
+              >
+                <span class="reviewer-report__name">{{ formatUserName(reviewer) }}</span>
+                <span class="reviewer-report__count">{{ reviewer.reviewed_count }}</span>
+              </button>
+            </li>
+          </ul>
+          <ng-template #noHppReviewers>
+            <p class="reviewer-report__empty">No HPP users found</p>
+          </ng-template>
+        </div>
+
+        <div class="reviewer-report__column">
+          <h3 class="reviewer-report__heading">Tech</h3>
+          <ul class="reviewer-report__list" *ngIf="reviewerReport.tech?.length; else noTechReviewers">
+            <li *ngFor="let reviewer of reviewerReport.tech">
+              <button
+                type="button"
+                class="reviewer-report__row"
+                (click)="openReviewerTickets(reviewer, 'Tech')"
+                [disabled]="!reviewer.reviewed_count"
+              >
+                <span class="reviewer-report__name">{{ formatUserName(reviewer) }}</span>
+                <span class="reviewer-report__count">{{ reviewer.reviewed_count }}</span>
+              </button>
+            </li>
+          </ul>
+          <ng-template #noTechReviewers>
+            <p class="reviewer-report__empty">No Tech users found</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <ng-template #reviewerLoading>
+        <div class="priority-counters__loading">
+          <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+          <span>Loading reviewer report...</span>
+        </div>
+      </ng-template>
+    </section>
+
+    <ng-container *ngIf="selectedReviewer">
+      <div class="reviewer-drilldown__header my-3">
+        <button type="button" class="reviewer-drilldown__back" (click)="backToReviewerReport()">
+          <fa-icon [icon]="faChevronLeft"></fa-icon>
+          Back to reports
+        </button>
+        <div class="reviewer-drilldown__info">
+          <h3 class="reviewer-drilldown__title">
+            {{ formatUserName(selectedReviewer) }}
+            <span class="reviewer-drilldown__role">{{ selectedReviewer.role }}</span>
+          </h3>
+          <p class="reviewer-drilldown__meta">
+            {{ selectedReviewer.reviewed_count }} ticket{{ selectedReviewer.reviewed_count === 1 ? '' : 's' }} reviewed
+          </p>
+        </div>
+        <nav class="desk-tabs reviewer-drilldown__tabs" aria-label="Service desk views">
+          <button type="button" class="desk-tabs__tab" (click)="setDeskView('tickets')">Tickets</button>
+          <button type="button" class="desk-tabs__tab desk-tabs__tab--active" (click)="setDeskView('reports')">Reports</button>
+        </nav>
+      </div>
+
+      <div class="ticket-panel">
+        <div class="ticket-panel__scroll custom-scrollbar">
+          <table class="ticket-table">
+            <thead>
+              <tr>
+                <th>Ticket Number</th>
+                <th>Reported By</th>
+                <th>Facility</th>
+                <th>Reason</th>
+                <th class="ticket-table__col-hpp">HPP &amp; Tech</th>
+                <th>Priority</th>
+                <th>Reviewed By</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody *ngIf="load_list && support_list?.length">
+              <tr
+                *ngFor="let support of support_list; let i = index"
+                class="ticket-table__row"
+                [class.ticket-table__row--alt]="i % 2 === 1"
+                (click)="openTicketModal(support)"
+              >
+                <td>
+                  <span class="ticket-cell__primary">{{ support.ticket_number || '-' }}</span>
+                </td>
+                <td>
+                  <div class="ticket-cell">
+                    <span class="ticket-cell__primary">{{ support.reporter_name || '-' }}</span>
+                    <span class="ticket-cell__secondary" *ngIf="ticketReporterDesignation(support)">
+                      {{ ticketReporterDesignation(support) }}
+                    </span>
+                    <span class="ticket-cell__secondary">{{ support.opened_date | date: 'MMM dd, yyyy · hh:mm a' : 'Asia/Manila' : 'en-US' }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="ticket-cell ticket-cell--left">
+                    <span class="ticket-cell__primary ticket-cell__primary--left">
+                      {{ support.facility?.facility?.facility_name || '-' }}
+                    </span>
+                    <span class="ticket-cell__secondary">
+                      {{ ticketFacilityLocation(support) }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span class="ticket-cell__text">{{ ticketReasonDisplay(support) }}</span>
+                </td>
+                <td class="ticket-table__col-hpp">
+                  <div class="ticket-cell ticket-cell--left">
+                    <span class="ticket-cell__secondary">
+                      <span class="ticket-cell__tag">HPP</span>
+                      {{ facilityPartnerNames(support.facility, 'hpps', 'hpp') }}
+                    </span>
+                    <span class="ticket-cell__secondary">
+                      <span class="ticket-cell__tag">Tech</span>
+                      {{ facilityPartnerNames(support.facility, 'techs', 'tech') }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    class="priority-badge"
+                    [ngStyle]="{'background-color': support.sla_time?.color || '#9ca3af'}"
+                  >
+                    {{ support.sla_time?.desc || support.priority_level || '-' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="ticket-cell__text">{{ formatUserName(support.user) }}</span>
+                </td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngStyle]="statusBadgeStyle(support.status, support.status_id)"
+                  >
+                    {{ support.status?.desc || '-' }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="!load_list" class="ticket-panel__state">
+            <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+            <span>Loading tickets...</span>
+          </div>
+
+          <div *ngIf="load_list && !support_list?.length" class="ticket-panel__state">
+            <fa-icon [icon]="faTicket"></fa-icon>
+            <span>No reviewed tickets found</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="text-sm text-gray-600">
+          Showing <strong class="text-gray-900">{{ from || 0 }}</strong> to <strong class="text-gray-900">{{ to || 0 }}</strong> of <strong class="text-gray-900">{{ total || 0 }}</strong>
+        </div>
+
+        <nav class="service-desk__pager" aria-label="Pagination">
+          <button type="button" [disabled]="current_page===1" (click)="loadTechSupport(1)">
+            <fa-icon [icon]="faAnglesLeft"></fa-icon>
+          </button>
+          <button type="button" [disabled]="current_page===1" (click)="loadTechSupport(current_page-1)">
+            <fa-icon [icon]="faChevronLeft"></fa-icon> Previous
+          </button>
+          <button type="button" [disabled]="current_page===last_page" (click)="loadTechSupport(current_page+1)">
+            Next <fa-icon [icon]="faChevronRight"></fa-icon>
+          </button>
+          <button type="button" [disabled]="current_page===last_page" (click)="loadTechSupport(last_page)">
+            <fa-icon [icon]="faAnglesRight"></fa-icon>
+          </button>
+        </nav>
+      </div>
+    </ng-container>
+  </ng-template>
+</div>
+
+<!-- Ticket detail popup -->
+<div
+  *ngIf="showTicketModal && selectedTicket"
+  class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="ticket-modal-title"
+>
+  <div
+    class="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-[3px] border-[#3f0f88] bg-white shadow-2xl"
+  >
+    <header class="flex items-start justify-between gap-4 border-b border-gray-200 px-4 pb-3 pt-4">
+      <div>
+        <h2 id="ticket-modal-title" class="m-0 text-lg font-extrabold text-indigo-950">Ticket Details</h2>
+        <p class="mt-0.5 mb-0 text-sm text-gray-500">Review and update ticket status</p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
+        (click)="closeTicketModal()"
+        aria-label="Close"
+      >
+        <fa-icon [icon]="faTimes"></fa-icon>
+      </button>
+    </header>
+
+    <div class="hide-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4">
+      <div class="flex flex-col gap-3.5">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Ticket sender</span>
+          <span class="break-words text-sm text-gray-900">{{ ticketSenderName(selectedTicket) }}</span>
+          <span
+            class="break-words text-xs text-gray-500"
+            *ngIf="ticketReporterDesignation(selectedTicket)"
+          >
+            {{ ticketReporterDesignation(selectedTicket) }}
+          </span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Date sent</span>
+          <span class="break-words text-sm text-gray-900">{{ selectedTicket.opened_date | date: 'MMM dd, yyyy · hh:mm a' : 'Asia/Manila' : 'en-US' }}</span>
+        </div>
+        <div class="flex flex-col gap-1 sm:col-span-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Facility</span>
+          <span class="break-words text-sm text-gray-900">{{ ticketFacilityName(selectedTicket) }}</span>
+        </div>
+        <div class="flex flex-col gap-1 sm:col-span-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Ticket number</span>
+          <span class="break-words text-base font-bold text-gray-900">{{ selectedTicket.ticket_number || '-' }}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" *ngIf="(selectedTicket.subject_name || selectedTicket.type_of_claim) && !showStructuredAccountDetails()">
+        <div class="flex flex-col gap-1" *ngIf="selectedTicket.subject_name">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Patient name</span>
+          <span class="break-words text-sm text-gray-900">{{ selectedTicket.subject_name }}</span>
+        </div>
+        <div class="flex flex-col gap-1" *ngIf="selectedTicket.type_of_claim">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Type of claim</span>
+          <span class="break-words text-sm text-gray-900">{{ selectedTicket.type_of_claim_label || selectedTicket.type_of_claim }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Description</span>
+        <ng-container *ngIf="showStructuredAccountDetails(); else plainTicketDetails">
+          <div class="rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3">
+            <dl class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-[7.5rem_1fr]">
+              <ng-container *ngIf="parsedAccountDetails().name as name">
+                <dt class="font-semibold text-slate-600">Name</dt>
+                <dd class="m-0 text-slate-900">{{ name }}</dd>
+              </ng-container>
+              <ng-container *ngIf="parsedAccountDetails().email as email">
+                <dt class="font-semibold text-slate-600">Email</dt>
+                <dd class="m-0 break-all text-slate-900">{{ email }}</dd>
+              </ng-container>
+              <ng-container *ngIf="parsedAccountDetails().transferFacility as transferFacility">
+                <dt class="font-semibold text-slate-600">Transfer Facility</dt>
+                <dd class="m-0 text-slate-900">{{ transferFacility }}</dd>
+              </ng-container>
+            </dl>
+            <div *ngIf="parsedAccountDetails().description as description" class="mt-3 border-t border-slate-200 pt-3">
+              <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Description</div>
+              <p class="m-0 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{{ description }}</p>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #plainTicketDetails>
+          <p class="m-0 min-h-[6rem] whitespace-pre-wrap break-words rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3 text-sm leading-relaxed text-slate-700">
+            {{ selectedTicket.details || '-' }}
+          </p>
+        </ng-template>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Facility images</span>
+
+        <div *ngIf="isLoadingAttachments" class="flex min-h-[5.5rem] items-center justify-center gap-2 rounded-xl border border-dashed border-violet-200 bg-violet-50/60 text-sm text-violet-700">
+          <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+          <span>Loading images...</span>
+        </div>
+
+        <div
+          *ngIf="!isLoadingAttachments && attachmentPreviews.length"
+          class="grid grid-cols-1 gap-2 sm:grid-cols-3"
+        >
+          <ng-container
+            *ngFor="let preview of attachmentPreviews; let i = index"
+            [ngTemplateOutlet]="attachmentTile"
+            [ngTemplateOutletContext]="{ preview: preview, index: i, tone: 'violet', kind: 'Facility' }"
+          ></ng-container>
+        </div>
+
+        <div
+          *ngIf="!isLoadingAttachments && !attachmentPreviews.length"
+          class="flex min-h-[5.5rem] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-violet-300 bg-gradient-to-br from-violet-50 to-gray-50 text-xs font-semibold text-violet-600"
+        >
+          <fa-icon [icon]="faImage"></fa-icon>
+          <span>No images attached</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1" *ngIf="resolvePreviews.length || (ticketStatusId != null && +ticketStatusId === 7)">
+        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Support attachments</span>
+
+        <div
+          *ngIf="resolvePreviews.length"
+          class="grid grid-cols-1 gap-2 sm:grid-cols-3"
+        >
+          <ng-container
+            *ngFor="let preview of resolvePreviews; let i = index"
+            [ngTemplateOutlet]="attachmentTile"
+            [ngTemplateOutletContext]="{ preview: preview, index: i, tone: 'emerald', kind: 'Support' }"
+          ></ng-container>
+        </div>
+
+        <div
+          *ngIf="!resolvePreviews.length && !(ticketStatusId != null && +ticketStatusId === 7)"
+          class="text-sm text-gray-500"
+        >
+          No support attachments.
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold uppercase tracking-wide text-gray-500" for="ticket-status">Status</label>
+        <select
+          id="ticket-status"
+          class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
+          [(ngModel)]="ticketStatusId"
+          [disabled]="isTicketStatusLocked || isSavingTicket"
+        >
+          <option *ngFor="let item of editableStatuses" [ngValue]="item.id">{{ item.desc }}</option>
+        </select>
+        <p *ngIf="isDoneTicket" class="m-0 text-xs text-gray-500">
+          This ticket is Done and its status can no longer be changed.
+        </p>
+        <p *ngIf="isCancelledTicket" class="m-0 text-xs text-gray-500">
+          This ticket was cancelled by the facility and cannot be updated.
+        </p>
+      </div>
+
+      <!-- Masterform-only Ongoing tracking notes (not visible to facilities). -->
+      <div class="flex flex-col gap-2" *ngIf="showTrackingNotes">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Ongoing tracking notes</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-[#3f0f88]">Masterform only</span>
+        </div>
+
+        <div *ngIf="isLoadingTrackingNotes" class="flex min-h-[4rem] items-center justify-center gap-2 text-sm text-gray-500">
+          <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+          <span>Loading notes...</span>
+        </div>
+
+        <div
+          *ngIf="!isLoadingTrackingNotes && trackingNotes.length"
+          class="flex max-h-56 flex-col gap-2 overflow-y-auto rounded-xl border border-violet-100 bg-violet-50/50 p-3"
+        >
+          <article
+            *ngFor="let note of trackingNotes"
+            class="rounded-lg border border-violet-100 bg-white px-3 py-2.5 shadow-sm"
+          >
+            <div class="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span class="font-semibold text-[#3f0f88]">{{ formatUserName(note.user) }}</span>
+              <span *ngIf="note.created_at">{{ note.created_at | date: 'MMM dd, yyyy · hh:mm a' : 'Asia/Manila' : 'en-US' }}</span>
+            </div>
+            <p class="m-0 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{{ note.body }}</p>
+          </article>
+        </div>
+
+        <div
+          *ngIf="!isLoadingTrackingNotes && !trackingNotes.length && isOngoingDropdownSelected"
+          class="rounded-lg border border-dashed border-violet-200 bg-violet-50/40 px-3 py-3 text-center text-xs text-violet-700"
+        >
+          No tracking notes yet. Add the first update below.
+        </div>
+
+        <ng-container *ngIf="canComposeTrackingNote">
+          <textarea
+            class="min-h-[4.5rem] w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+            rows="3"
+            maxlength="5000"
+            [(ngModel)]="trackingNoteDraft"
+            [placeholder]="isOngoingTicket ? 'Add a free-text tracking note...' : 'Write a tracking note — it will save with your status change...'"
+            [disabled]="isSavingTrackingNote || isSavingTicket"
+          ></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-gray-500">
+              {{ trackingNoteDraft.length }}/5000
+              <ng-container *ngIf="!isOngoingTicket && trackingNoteDraft.trim()">
+                · Saves when you click Save changes
+              </ng-container>
+            </span>
+            <button
+              *ngIf="canSubmitTrackingNoteNow"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#3f0f88] px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-[#2e0b63] disabled:pointer-events-none disabled:opacity-55"
+              (click)="addTrackingNote()"
+              [disabled]="isSavingTrackingNote || !trackingNoteDraft.trim()"
+            >
+              <fa-icon *ngIf="isSavingTrackingNote" [icon]="faCircleNotch" animation="spin"></fa-icon>
+              {{ isSavingTrackingNote ? 'Adding...' : 'Add note' }}
+            </button>
+          </div>
+        </ng-container>
+
+        <p *ngIf="trackingNoteError" class="m-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {{ trackingNoteError }}
+        </p>
+      </div>
+
+      <!-- Clarification chat with the reporter (does not close the ticket). Up to 5 messages per side. -->
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Chat with reporter</span>
+
+        <div *ngIf="chatMessages.length" class="flex max-h-80 flex-col gap-2 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-3">
+          <div
+            *ngFor="let message of chatMessages; let messageIndex = index"
+            class="max-w-[85%] rounded-xl px-3.5 py-2.5"
+            [ngClass]="message.side === 'support'
+              ? 'ml-auto border border-sky-200 bg-sky-50'
+              : 'mr-auto border border-emerald-200 bg-emerald-50'"
+          >
+            <div
+              class="mb-1 text-xs font-semibold tracking-wide"
+              [ngClass]="message.side === 'support' ? 'text-sky-700' : 'text-emerald-700'"
+            >
+              {{ chatAuthorLabel(message) }}
+            </div>
+            <p
+              *ngIf="message.body"
+              class="m-0 whitespace-pre-wrap break-words text-sm leading-relaxed"
+              [ngClass]="message.side === 'support' ? 'text-sky-950' : 'text-emerald-950'"
+            >{{ message.body }}</p>
+            <div *ngIf="chatPreviewsFor(messageIndex).length" class="mt-2 flex flex-wrap gap-2">
+              <button
+                *ngFor="let preview of chatPreviewsFor(messageIndex); let i = index"
+                type="button"
+                class="p-0 border-0 bg-transparent cursor-pointer"
+                (click)="openLightbox(preview)"
+                [attr.aria-label]="preview.isPdf ? 'View chat PDF' : 'View chat image'"
+              >
+                <div
+                  *ngIf="preview.isPdf"
+                  class="flex h-20 w-20 flex-col items-center justify-center rounded border border-gray-200 bg-white px-1 text-center"
+                >
+                  <fa-icon [icon]="faFilePdf" class="text-lg text-red-600"></fa-icon>
+                  <span class="mt-0.5 line-clamp-2 text-[10px] text-gray-600">{{ preview.label }}</span>
+                </div>
+                <img
+                  *ngIf="!preview.isPdf"
+                  [src]="preview.url"
+                  [alt]="preview.label"
+                  class="max-h-28 rounded border border-gray-200"
+                />
+              </button>
+            </div>
+            <p *ngIf="message.created_at" class="mt-1 mb-0 text-[11px] text-gray-500">{{ formatChatTime(message.created_at) }}</p>
+          </div>
+        </div>
+
+        <p *ngIf="isWaitingForReporter" class="m-0 text-xs text-sky-700">
+          Waiting for the reporter to reply. {{ supportMessageCount }} of {{ maxChatMessages }} messages sent.
+        </p>
+        <p *ngIf="supportReachedChatLimit" class="m-0 text-xs text-gray-500">
+          You have sent the maximum of {{ maxChatMessages }} messages on this ticket.
+        </p>
+        <p
+          *ngIf="isTicketStatusLocked && !supportReachedChatLimit"
+          class="m-0 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-3.5 py-3 text-sm text-gray-500"
+        >
+          This ticket is closed, so a message can no longer be sent.
+        </p>
+
+        <ng-container *ngIf="canSendComment">
+          <textarea
+            id="ticket-comment"
+            class="min-h-[5rem] w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+            rows="3"
+            maxlength="2000"
+            [(ngModel)]="ticketComment"
+            placeholder="Ask the reporter to clarify something, or attach a file (max 10 MB)."
+            [disabled]="isSendingComment"
+          ></textarea>
+
+          <div *ngIf="chatFilePreviews.length" class="mt-2 flex flex-col gap-1.5">
+            <div
+              *ngFor="let preview of chatFilePreviews; let i = index"
+              class="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700"
+            >
+              <img
+                *ngIf="preview.url"
+                [src]="preview.url"
+                [alt]="preview.name"
+                class="h-10 w-10 rounded object-cover"
+              />
+              <fa-icon *ngIf="!preview.url" [icon]="faFilePdf" class="text-red-600"></fa-icon>
+              <span class="min-w-0 flex-1 truncate">{{ preview.name }}</span>
+              <button
+                type="button"
+                class="rounded px-1.5 py-0.5 font-semibold text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                (click)="removeChatFile(i)"
+                [disabled]="isSendingComment"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-gray-500">Message {{ supportMessageCount + 1 }} of {{ maxChatMessages }}. {{ ticketComment.length }}/2000 · Max {{ maxChatAttachments }} files · 10 MB each</span>
+            <div class="flex items-center gap-2">
+              <input
+                #chatFileInput
+                type="file"
+                class="sr-only"
+                accept="image/*,.pdf"
+                multiple
+                (change)="onChatFileSelected($event)"
+              />
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-55"
+                (click)="chatFileInput.click()"
+                [disabled]="isSendingComment || chatFiles.length >= maxChatAttachments"
+              >
+                <fa-icon [icon]="faPaperclip"></fa-icon>
+                Attach
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-sky-800 disabled:pointer-events-none disabled:opacity-55"
+                (click)="openCommentConfirm()"
+                [disabled]="!canSubmitComment"
+              >
+                <fa-icon *ngIf="isSendingComment" [icon]="faCircleNotch" animation="spin"></fa-icon>
+                <fa-icon *ngIf="!isSendingComment" [icon]="faPaperPlane"></fa-icon>
+                {{ isSendingComment ? 'Sending...' : 'Send message' }}
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <p *ngIf="commentError" class="m-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {{ commentError }}
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-1" *ngIf="isCancelledTicket">
+        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Cancellation reason</span>
+        <p class="m-0 whitespace-pre-wrap break-words rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-relaxed text-red-900">
+          {{ selectedTicket.cancellation_reason || '-' }}
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-1" *ngIf="ticketStatusId != null && +ticketStatusId === 7">
+        <label class="text-xs font-bold uppercase tracking-wide text-gray-500" for="ticket-remarks">
+          Remarks <span class="text-red-600" *ngIf="!isDoneTicket">*</span>
+        </label>
+        <textarea
+          id="ticket-remarks"
+          class="min-h-[5.5rem] w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+          rows="4"
+          [(ngModel)]="ticketRemarks"
+          placeholder="Add remarks or actions taken..."
+          [disabled]="isSavingTicket || isDoneTicket"
+          [attr.required]="!isDoneTicket ? true : null"
+        ></textarea>
+        <p *ngIf="!isDoneTicket" class="m-0 text-xs text-gray-500">Required when closing the ticket as Done.</p>
+
+        <div class="mt-2 flex flex-col gap-2" *ngIf="!isDoneTicket">
+          <label class="text-xs font-bold uppercase tracking-wide text-gray-500">Attach support images</label>
+          <input
+            type="file"
+            accept="image/*,.pdf"
+            multiple
+            class="block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-violet-100 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-violet-800 hover:file:bg-violet-200"
+            (change)="onResolveFilesSelected($event)"
+            [disabled]="isSavingTicket"
+          />
+          <div *ngIf="resolvePendingPreviews.length" class="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div
+              *ngFor="let preview of resolvePendingPreviews; let i = index"
+              class="relative overflow-hidden rounded-lg border border-gray-200 bg-gray-50"
+            >
+              <button
+                *ngIf="preview.url"
+                type="button"
+                class="block w-full p-0"
+                (click)="openImageLightbox(preview.url, preview.name)"
+              >
+                <img [src]="preview.url" [alt]="preview.name" class="h-28 w-full object-cover" />
+              </button>
+              <div
+                *ngIf="!preview.url"
+                class="flex h-28 w-full flex-col items-center justify-center gap-1 px-2 text-center"
+              >
+                <span class="text-xs font-semibold text-gray-600">PDF</span>
+                <span class="line-clamp-2 text-[11px] text-gray-500">{{ preview.name }}</span>
+              </div>
+              <button
+                type="button"
+                class="absolute right-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-black/80"
+                (click)="removeResolveFile(i)"
+              >
+                Remove
+              </button>
+              <div class="truncate px-1.5 py-1 text-[11px] text-gray-600" [title]="preview.name">
+                {{ preview.name }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p *ngIf="ticketSaveError" class="m-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        {{ ticketSaveError }}
+      </p>
+      </div>
+    </div>
+
+    <footer class="flex flex-col-reverse gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3 sm:flex-row sm:justify-end">
+      <button
+        type="button"
+        class="inline-flex min-w-[7.5rem] items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:pointer-events-none disabled:opacity-55 max-sm:w-full"
+        (click)="closeTicketModal()"
+        [disabled]="isSavingTicket"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="inline-flex min-w-[7.5rem] items-center justify-center gap-2 rounded-lg bg-[#3f0f88] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2e0b63] disabled:pointer-events-none disabled:opacity-55 max-sm:w-full"
+        (click)="saveTicketUpdates()"
+        [disabled]="isSavingTicket || isCancelledTicket"
+      >
+        <fa-icon *ngIf="isSavingTicket" [icon]="faCircleNotch" animation="spin"></fa-icon>
+        {{ isSavingTicket ? 'Saving...' : 'Save changes' }}
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- Close ticket confirmation -->
+<div
+  *ngIf="showCloseConfirmModal && selectedTicket"
+  class="fixed inset-0 z-[85] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="close-confirm-title"
+  (click)="cancelCloseConfirm()"
+>
+  <div
+    class="flex w-full max-w-lg max-h-[90vh] flex-col overflow-hidden rounded-2xl border-[3px] border-[#3f0f88] bg-white shadow-2xl"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="border-b border-violet-100 bg-violet-50 px-4 py-3">
+      <h2 id="close-confirm-title" class="m-0 text-lg font-extrabold text-[#3f0f88]">Confirm ticket closure</h2>
+      <p class="mt-1 mb-0 text-sm text-[#3f0f88]">
+        Review this summary, then confirm to mark the ticket as Done. This cannot be undone.
+      </p>
+    </header>
+
+    <div class="hide-scrollbar flex flex-col gap-3 overflow-y-auto px-4 py-4 text-sm text-gray-800">
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Ticket #</div>
+          <div>{{ selectedTicket.ticket_number || selectedTicket.id }}</div>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Date sent</div>
+          <div>{{ selectedTicket.opened_date | date: 'MMM dd, yyyy · hh:mm a' : 'Asia/Manila' : 'en-US' }}</div>
+        </div>
+        <div class="sm:col-span-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Facility</div>
+          <div>{{ ticketFacilityName(selectedTicket) }}</div>
+        </div>
+        <div class="sm:col-span-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Reported by</div>
+          <div>{{ ticketSenderName(selectedTicket) }}</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Category</div>
+        <div class="font-semibold text-gray-900">{{ selectedTicket.reason || '-' }}</div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" *ngIf="(selectedTicket.subject_name || selectedTicket.type_of_claim) && !showStructuredAccountDetails()">
+        <div *ngIf="selectedTicket.subject_name">
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Patient name</div>
+          <div>{{ selectedTicket.subject_name }}</div>
+        </div>
+        <div *ngIf="selectedTicket.type_of_claim">
+          <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Type of claim</div>
+          <div>{{ selectedTicket.type_of_claim_label || selectedTicket.type_of_claim }}</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wide text-gray-500">Description</div>
+        <ng-container *ngIf="showStructuredAccountDetails(); else mobilePlainTicketDetails">
+          <div class="rounded-lg border border-gray-200 bg-slate-50 px-3 py-2">
+            <dl class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-[7.5rem_1fr]">
+              <ng-container *ngIf="parsedAccountDetails().name as name">
+                <dt class="font-semibold text-slate-600">Name</dt>
+                <dd class="m-0 text-slate-900">{{ name }}</dd>
+              </ng-container>
+              <ng-container *ngIf="parsedAccountDetails().email as email">
+                <dt class="font-semibold text-slate-600">Email</dt>
+                <dd class="m-0 break-all text-slate-900">{{ email }}</dd>
+              </ng-container>
+              <ng-container *ngIf="parsedAccountDetails().transferFacility as transferFacility">
+                <dt class="font-semibold text-slate-600">Transfer Facility</dt>
+                <dd class="m-0 text-slate-900">{{ transferFacility }}</dd>
+              </ng-container>
+            </dl>
+            <div *ngIf="parsedAccountDetails().description as description" class="mt-3 border-t border-slate-200 pt-3">
+              <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Description</div>
+              <p class="m-0 whitespace-pre-wrap break-words text-sm text-slate-700">{{ description }}</p>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #mobilePlainTicketDetails>
+          <p class="m-0 whitespace-pre-wrap break-words rounded-lg border border-gray-200 bg-slate-50 px-3 py-2 text-slate-700">
+            {{ selectedTicket.details || '-' }}
+          </p>
+        </ng-template>
+      </div>
+
+      <div>
+        <div class="mb-1 text-xs font-bold uppercase tracking-wide text-gray-500">Facility attachments</div>
+        <div *ngIf="attachmentPreviews.length" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <ng-container
+            *ngFor="let preview of attachmentPreviews; let i = index"
+            [ngTemplateOutlet]="attachmentTile"
+            [ngTemplateOutletContext]="{ preview: preview, index: i, tone: 'violet', kind: 'Facility' }"
+          ></ng-container>
+        </div>
+        <div *ngIf="!attachmentPreviews.length" class="text-xs italic text-gray-500">No facility attachments.</div>
+      </div>
+
+      <div>
+        <div class="mb-1 text-xs font-bold uppercase tracking-wide text-gray-500">Resolution remarks</div>
+        <p class="m-0 whitespace-pre-wrap break-words rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-slate-800">
+          {{ ticketRemarks.trim() ? ticketRemarks : 'No remarks provided.' }}
+        </p>
+      </div>
+
+      <div>
+        <div class="mb-1 text-xs font-bold uppercase tracking-wide text-gray-500">Support attachments</div>
+        <div
+          *ngIf="resolvePreviews.length || resolveFilePreviewUrls.length"
+          class="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        >
+          <ng-container
+            *ngFor="let preview of resolvePreviews; let i = index"
+            [ngTemplateOutlet]="attachmentTile"
+            [ngTemplateOutletContext]="{ preview: preview, index: i, tone: 'emerald', kind: 'Support' }"
+          ></ng-container>
+          <button
+            type="button"
+            *ngFor="let url of resolveFilePreviewUrls; let i = index"
+            class="overflow-hidden rounded-lg border border-violet-300 p-0"
+            (click)="openImageLightbox(url, 'New support image ' + (i + 1))"
+          >
+            <img [src]="url" [alt]="'New support image ' + (i + 1)" class="h-20 w-full object-cover" />
+          </button>
+        </div>
+        <ul *ngIf="resolveFiles.length" class="mt-2 mb-0 list-disc pl-5 text-xs text-gray-600">
+          <li *ngFor="let file of resolveFiles">{{ file.name }}</li>
+        </ul>
+        <div
+          *ngIf="!resolvePreviews.length && !resolveFiles.length"
+          class="text-xs italic text-gray-500"
+        >
+          No support attachments.
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-[#3f0f88]">
+        Are you sure you want to mark this ticket as <strong>Done</strong>? The facility will see your remarks and support attachments, and the ticket will become view-only.
+      </div>
+    </div>
+
+    <footer class="flex flex-col-reverse gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3 sm:flex-row sm:justify-end">
+      <button
+        type="button"
+        class="inline-flex min-w-[7.5rem] items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-55 max-sm:w-full"
+        (click)="cancelCloseConfirm()"
+        [disabled]="isSavingTicket"
+      >
+        Go back
+      </button>
+      <button
+        type="button"
+        class="inline-flex min-w-[7.5rem] items-center justify-center gap-2 rounded-lg bg-[#3f0f88] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2e0b63] disabled:opacity-55 max-sm:w-full"
+        (click)="confirmCloseTicket()"
+        [disabled]="isSavingTicket"
+      >
+        <fa-icon *ngIf="isSavingTicket" [icon]="faCircleNotch" animation="spin"></fa-icon>
+        {{ isSavingTicket ? 'Closing...' : 'Confirm & mark Done' }}
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- Attachment lightbox (image or PDF) -->
+<div
+  *ngIf="lightboxPreview"
+  class="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Attachment preview"
+  (click)="closeLightbox()"
+>
+  <div
+    class="relative max-h-[90vh] max-w-[90vw] rounded-xl bg-white p-2 shadow-2xl"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      type="button"
+      class="absolute -right-2 -top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-white shadow transition hover:bg-slate-700"
+      (click)="closeLightbox()"
+      aria-label="Close"
+    >
+      <fa-icon [icon]="faTimes"></fa-icon>
+    </button>
+
+    <ng-container *ngIf="lightboxPreview.isPdf; else lightboxImage">
+      <div class="flex items-center justify-between gap-3 px-1 pb-2">
+        <span class="truncate text-sm font-semibold text-slate-700" [title]="lightboxPreview.label">
+          {{ lightboxPreview.label }}
+        </span>
+        <a
+          [href]="lightboxPreview.url"
+          target="_blank"
+          rel="noopener"
+          class="shrink-0 text-xs font-semibold text-violet-700 underline hover:text-violet-900"
+        >
+          Open in new tab
+        </a>
+      </div>
+      <iframe
+        [src]="lightboxPdfUrl"
+        title="Ticket PDF attachment"
+        class="h-[80vh] w-[85vw] max-w-[60rem] rounded-lg border border-gray-200 bg-white"
+      ></iframe>
+    </ng-container>
+
+    <ng-template #lightboxImage>
+      <img
+        [src]="lightboxPreview.url"
+        alt="Ticket attachment preview"
+        class="max-h-[85vh] max-w-[85vw] rounded-lg object-contain"
+      />
+    </ng-template>
+  </div>
+</div>
+
+<!-- Send comment confirmation -->
+<div
+  *ngIf="showCommentConfirmModal && selectedTicket"
+  class="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Confirm comment"
+>
+  <div class="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl">
+    <header class="border-b border-gray-200 px-4 py-3">
+      <h3 class="m-0 text-base font-bold text-[#3f0f88]">Send this message?</h3>
+    </header>
+    <div class="flex flex-col gap-3 px-4 py-4 text-sm">
+      <p
+        *ngIf="ticketComment.trim()"
+        class="m-0 whitespace-pre-wrap break-words rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-slate-800"
+      >
+        {{ ticketComment }}
+      </p>
+      <div *ngIf="chatFilePreviews.length" class="flex flex-col gap-2">
+        <div
+          *ngFor="let preview of chatFilePreviews"
+          class="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-slate-800"
+        >
+          <img
+            *ngIf="preview.url"
+            [src]="preview.url"
+            [alt]="preview.name"
+            class="h-12 w-12 rounded object-cover"
+          />
+          <fa-icon *ngIf="!preview.url" [icon]="faFilePdf" class="text-red-600"></fa-icon>
+          <span class="truncate">{{ preview.name }}</span>
+        </div>
+      </div>
+      <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+        You can send up to <strong>5</strong> messages on this ticket. This one cannot be edited
+        or withdrawn afterwards. The ticket stays open and is <strong>not</strong> marked as Done.
+      </div>
+    </div>
+    <footer class="flex flex-col-reverse gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3 sm:flex-row sm:justify-end">
+      <button
+        type="button"
+        class="inline-flex min-w-[7.5rem] items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-55 max-sm:w-full"
+        (click)="cancelCommentConfirm()"
+        [disabled]="isSendingComment"
+      >
+        Go back
+      </button>
+      <button
+        type="button"
+        class="inline-flex min-w-[7.5rem] items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-800 disabled:opacity-55 max-sm:w-full"
+        (click)="confirmSendComment()"
+        [disabled]="isSendingComment"
+      >
+        <fa-icon *ngIf="isSendingComment" [icon]="faCircleNotch" animation="spin"></fa-icon>
+        {{ isSendingComment ? 'Sending...' : 'Send message' }}
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- Shared attachment tile: image thumbnail or PDF card -->
+<ng-template #attachmentTile let-preview="preview" let-index="index" let-tone="tone" let-kind="kind">
+  <button
+    type="button"
+    class="group relative block w-full overflow-hidden rounded-xl border bg-slate-50 p-0"
+    [ngClass]="tone === 'emerald' ? 'border-emerald-200 bg-emerald-50/40' : 'border-violet-200'"
+    [attr.aria-label]="(preview.isPdf ? kind + ' PDF ' : kind + ' image ') + (index + 1)"
+    (click)="openLightbox(preview)"
+  >
+    <img
+      *ngIf="!preview.isPdf"
+      [src]="preview.url"
+      [alt]="kind + ' image ' + (index + 1)"
+      class="h-28 w-full object-cover transition group-hover:scale-[1.02]"
+    />
+    <div
+      *ngIf="preview.isPdf"
+      class="flex h-28 w-full flex-col items-center justify-center gap-1 px-2 text-center transition group-hover:bg-red-50"
+    >
+      <fa-icon [icon]="faFilePdf" class="text-2xl text-red-600"></fa-icon>
+      <span class="text-xs font-bold uppercase tracking-wide text-red-700">PDF</span>
+      <span class="line-clamp-2 break-all text-[11px] text-gray-600" [title]="preview.label">
+        {{ preview.label }}
+      </span>
+    </div>
+  </button>
+</ng-template>
