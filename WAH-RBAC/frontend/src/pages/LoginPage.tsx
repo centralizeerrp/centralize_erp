@@ -12,6 +12,7 @@ import { DEMO_ACCOUNTS } from '../api/mockUsers'
 import { USE_MOCK_AUTH } from '../api/client'
 import { AuthShell } from '../components/AuthShell'
 import { useAuth } from '../hooks/useAuth'
+import { useLoading } from '../hooks/useLoading'
 import { ROLE_LABELS } from '../utils/roles'
 
 interface LocationState {
@@ -20,6 +21,7 @@ interface LocationState {
 
 export function LoginPage() {
   const { user, login } = useAuth()
+  const { run } = useLoading()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -42,7 +44,15 @@ export function LoginPage() {
     setError('')
     setSubmitting(true)
     try {
-      await login({ email, password })
+      await run('Signing you in…', () => login({ email, password }), {
+        hint: 'Almost there. This only takes a moment.',
+        steps: [
+          'Verifying your account',
+          'Loading your systems',
+          'Applying your role access',
+        ],
+        minMs: 1500,
+      })
       navigate(redirectTo, { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.')
