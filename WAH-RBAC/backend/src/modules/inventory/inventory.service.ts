@@ -7,11 +7,11 @@ import {
   InvItem,
   InvItemStatus,
   InvRequestStatus,
-  InvScannerContext,
   Prisma,
-} from '@prisma/client';
+} from '@prisma/inventory-client';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
+import { InventoryPrismaService } from './inventory-prisma.service';
 import {
   AssignItemDto,
   BorrowItemDto,
@@ -43,7 +43,10 @@ function serializeItem(item: InvItem) {
 
 @Injectable()
 export class InventoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly invPrisma: InventoryPrismaService,
+    private readonly corePrisma: PrismaService,
+  ) {}
 
   private async generateNextItemCode(
     tx: Prisma.TransactionClient,
@@ -58,8 +61,8 @@ export class InventoryService {
 
   async getDashboard() {
     const [items, pendingRequests] = await Promise.all([
-      this.prisma.invItem.findMany({ orderBy: { id: 'desc' } }),
-      this.prisma.invItemRequest.count({
+      this.invPrisma.invItem.findMany({ orderBy: { id: 'desc' } }),
+      this.invPrisma.invItemRequest.count({
         where: { status: InvRequestStatus.PENDING },
       }),
     ]);
@@ -122,7 +125,7 @@ export class InventoryService {
       ];
     }
 
-    const items = await this.prisma.invItem.findMany({
+    const items = await this.invPrisma.invItem.findMany({
       where,
       orderBy: { id: 'desc' },
     });
@@ -130,7 +133,7 @@ export class InventoryService {
   }
 
   async getItem(id: number) {
-    const item = await this.prisma.invItem.findUnique({
+    const item = await this.invPrisma.invItem.findUnique({
       where: { id: BigInt(id) },
     });
     if (!item) throw new NotFoundException(`Item #${id} not found`);
@@ -138,7 +141,7 @@ export class InventoryService {
   }
 
   async createItem(dto: CreateItemDto) {
-    const created = await this.prisma.$transaction(async (tx) => {
+    const created = await this.invPrisma.$transaction(async (tx) => {
       const itemCode = await this.generateNextItemCode(tx);
       const defaultStatus =
         dto.status ??
@@ -168,7 +171,7 @@ export class InventoryService {
 
   async updateItem(id: number, dto: UpdateItemDto) {
     await this.getItem(id);
-    const updated = await this.prisma.invItem.update({
+    const updated = await this.invPrisma.invItem.update({
       where: { id: BigInt(id) },
       data: {
         name: dto.name,
@@ -186,7 +189,7 @@ export class InventoryService {
 
   async deleteItem(id: number) {
     await this.getItem(id);
-    await this.prisma.invItem.delete({ where: { id: BigInt(id) } });
+    await this.invPrisma.invItem.delete({ where: { id: BigInt(id) } });
     return { deleted: true, id };
   }
 
@@ -200,7 +203,7 @@ export class InventoryService {
           : InvItemStatus.WORKING
         : existing.status;
 
-    const updated = await this.prisma.invItem.update({
+    const updated = await this.invPrisma.invItem.update({
       where: { id: BigInt(id) },
       data: { quantity: nextQty, status: nextStatus },
     });
@@ -215,7 +218,7 @@ export class InventoryService {
     ];
     const zeroQuantity = terminalStatuses.includes(dto.status);
 
-    await this.prisma.invItem.updateMany({
+    await this.invPrisma.invItem.updateMany({
       where: { id: { in: dto.itemIds.map((i) => BigInt(i)) } },
       data: zeroQuantity
         ? { status: dto.status, quantity: 0 }
@@ -226,7 +229,7 @@ export class InventoryService {
   }
 
   async listEmployees() {
-    const users = await this.prisma.erpUser.findMany({
+    const users = await this.corePrisma.erpUser.findMany({
       where: { isActive: true, deletedAt: null },
       select: {
         id: true,
@@ -254,7 +257,7 @@ export class InventoryService {
     const where: Prisma.InvItemRequestWhereInput = userId
       ? { userId: BigInt(userId) }
       : {};
-    const rows = await this.prisma.invItemRequest.findMany({
+    const rows = await this.invPrisma.invItemRequest.findMany({
       where,
       include: { item: true },
       orderBy: { createdAt: 'desc' },
@@ -278,7 +281,7 @@ export class InventoryService {
       throw new BadRequestException('At least one request line is required');
     }
 
-    const created = await this.prisma.$transaction(async (tx) => {
+    const created = await this.invPrisma.$transaction(async (tx) => {
       const results: Prisma.InvItemRequestGetPayload<{
         include: { item: true };
       }>[] = [];
@@ -325,7 +328,7 @@ export class InventoryService {
     requestId: number,
     status: 'APPROVED' | 'REJECTED',
   ) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.invPrisma.$transaction(async (tx) => {
       const req = await tx.invItemRequest.findUnique({
         where: { id: BigInt(requestId) },
         include: { item: true },
@@ -383,7 +386,7 @@ export class InventoryService {
   }
 
   async cancelRequest(requestId: number, userId: number) {
-    const req = await this.prisma.invItemRequest.findUnique({
+    const req = await this.invPrisma.invItemRequest.findUnique({
       where: { id: BigInt(requestId) },
     });
     if (!req) throw new NotFoundException(`Request #${requestId} not found`);
@@ -394,7 +397,7 @@ export class InventoryService {
       throw new BadRequestException('You can only cancel your own requests');
     }
 
-    await this.prisma.invItemRequest.delete({ where: { id: req.id } });
+    await this.invPrisma.invItemRequest.delete({ where: { id: req.id } });
     return { cancelled: true, id: requestId };
   }
 
@@ -404,12 +407,12 @@ export class InventoryService {
 
   async getAssetManagement(userId?: number) {
     const [assigned, borrowed] = await Promise.all([
-      this.prisma.invAssignedItem.findMany({
+      this.invPrisma.invAssignedItem.findMany({
         where: userId ? { userId: BigInt(userId) } : undefined,
         include: { item: true },
         orderBy: { assignDate: 'desc' },
       }),
-      this.prisma.invBorrowedItem.findMany({
+      this.invPrisma.invBorrowedItem.findMany({
         where: userId ? { userId: BigInt(userId) } : undefined,
         include: { item: true },
         orderBy: { borrowDate: 'desc' },
@@ -440,7 +443,7 @@ export class InventoryService {
   }
 
   async assignItem(dto: AssignItemDto) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.invPrisma.$transaction(async (tx) => {
       const item = await tx.invItem.findUnique({
         where: { id: BigInt(dto.itemId) },
       });
@@ -483,7 +486,7 @@ export class InventoryService {
   }
 
   async returnAssignedItem(assignedId: number) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.invPrisma.$transaction(async (tx) => {
       const assigned = await tx.invAssignedItem.findUnique({
         where: { id: BigInt(assignedId) },
         include: { item: true },
@@ -513,14 +516,14 @@ export class InventoryService {
   }
 
   async transferAssignedItem(assignedId: number, toUserId: number) {
-    const assigned = await this.prisma.invAssignedItem.findUnique({
+    const assigned = await this.invPrisma.invAssignedItem.findUnique({
       where: { id: BigInt(assignedId) },
     });
     if (!assigned || assigned.returnDate) {
       throw new NotFoundException('Active assigned record not found');
     }
 
-    const updated = await this.prisma.invAssignedItem.update({
+    const updated = await this.invPrisma.invAssignedItem.update({
       where: { id: assigned.id },
       data: { userId: BigInt(toUserId) },
     });
@@ -528,7 +531,7 @@ export class InventoryService {
   }
 
   async borrowItem(dto: BorrowItemDto) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.invPrisma.$transaction(async (tx) => {
       const item = await tx.invItem.findUnique({
         where: { id: BigInt(dto.itemId) },
       });
@@ -567,7 +570,7 @@ export class InventoryService {
   }
 
   async returnBorrowedItem(borrowedId: number, dto: ReturnBorrowedDto) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.invPrisma.$transaction(async (tx) => {
       const borrowed = await tx.invBorrowedItem.findUnique({
         where: { id: BigInt(borrowedId) },
         include: { item: true },
@@ -616,7 +619,7 @@ export class InventoryService {
   }
 
   async disposeAssignedItem(assignedId: number) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.invPrisma.$transaction(async (tx) => {
       const assigned = await tx.invAssignedItem.findUnique({
         where: { id: BigInt(assignedId) },
       });
@@ -636,7 +639,7 @@ export class InventoryService {
   }
 
   async disposeBorrowedItem(borrowedId: number) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.invPrisma.$transaction(async (tx) => {
       const borrowed = await tx.invBorrowedItem.findUnique({
         where: { id: BigInt(borrowedId) },
       });
@@ -659,23 +662,28 @@ export class InventoryService {
   // Mobile Scanner Sessions
   // -------------------------------------------------------------------------
 
-  async createScannerSession(userId: number, context: InvScannerContext) {
+  async createScannerSession(userId: number, context: 'ASSIGN' | 'BORROW') {
     const token = randomBytes(24).toString('hex');
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
-    const session = await this.prisma.invScannerSession.create({
-      data: { token, userId: BigInt(userId), context, expiresAt },
+    const session = await this.invPrisma.invScannerSession.create({
+      data: {
+        token,
+        userId: BigInt(userId),
+        context: context.toLowerCase(),
+        expiresAt,
+      },
     });
 
     return {
       id: Number(session.id),
       token: session.token,
-      context: session.context,
+      context: session.context.toUpperCase(),
       expiresAt: session.expiresAt,
     };
   }
 
   async getScannerSession(token: string) {
-    const session = await this.prisma.invScannerSession.findUnique({
+    const session = await this.invPrisma.invScannerSession.findUnique({
       where: { token },
     });
     if (!session || session.expiresAt < new Date()) {
@@ -683,7 +691,7 @@ export class InventoryService {
     }
     return {
       token: session.token,
-      context: session.context,
+      context: session.context.toUpperCase(),
       expiresAt: session.expiresAt,
     };
   }
@@ -695,12 +703,12 @@ export class InventoryService {
     quantity: number,
   ) {
     const session = await this.getScannerSession(token);
-    const item = await this.prisma.invItem.findUnique({ where: { itemCode } });
+    const item = await this.invPrisma.invItem.findUnique({ where: { itemCode } });
     if (!item) {
       throw new NotFoundException(`Item with code ${itemCode} not found`);
     }
 
-    if (session.context === InvScannerContext.ASSIGN) {
+    if (session.context === 'ASSIGN') {
       return this.assignItem({ itemId: Number(item.id), userId, quantity });
     }
     return this.borrowItem({ itemId: Number(item.id), userId, quantity });
@@ -716,8 +724,8 @@ export class InventoryService {
     const end = new Date(Date.UTC(targetYear + 1, 0, 1));
 
     const [items, approvedRequests] = await Promise.all([
-      this.prisma.invItem.findMany(),
-      this.prisma.invItemRequest.findMany({
+      this.invPrisma.invItem.findMany(),
+      this.invPrisma.invItemRequest.findMany({
         where: {
           status: InvRequestStatus.APPROVED,
           createdAt: { gte: start, lt: end },

@@ -11,7 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { InvItemStatus } from '@prisma/client';
+import { InvItemStatus } from '@prisma/inventory-client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { DevAuthGuard } from '../../common/guards/dev-auth.guard';
 import { CurrentUserPayload } from '../../common/interfaces/current-user.interface';
