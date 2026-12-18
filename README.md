@@ -17,7 +17,7 @@ centralized_erp/
 ├── ERP/                             # Domain systems (consistent frontend/ + backend/ + database/ layout)
 │   └── masterform/
 │       ├── frontend/                # Angular 18 + TypeScript + Tailwind 3.4
-│       └── database/                # masterform_proposed_ddl.sql
+│       └── database/                # masterform_structure.sql (90 tables)
 ├── .gitignore                       # Root ignore rules (node_modules, dist, .angular, .env)
 └── README.md
 ```
