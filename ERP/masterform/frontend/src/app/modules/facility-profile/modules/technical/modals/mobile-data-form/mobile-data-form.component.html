@@ -1,0 +1,138 @@
+<div id="defaultModal" tabindex="-1"
+  class="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 w-full md:inset-0 h-modal md:h-full justify-center items-center flex"
+  aria-modal="true" role="dialog" style="z-index:60">
+    <div class="bg-white relative w-1/2 p-2 max-w-6xl rounded-2xl shadow-lg overflow-y-auto border-4 border-violet-950">
+        @if (show_form) {
+            <div class="overflow-y-auto custom-scrollbar hide-scrollbar" style="height: fit-content;">
+                <div class="grid grid-cols-1 m-2">
+                    <div class="col-span-1 flex flex-col justify-center">
+                        <span class="mb-2 mt-2 text-center" style="display: flex; flex-wrap: nowrap; align-items: center;">
+                            <h2 class="text-lg font-bold justify-center" style="flex-grow: 1; text-align: center;">{{ 'Mobile Data Details' }}</h2>
+                        </span>
+
+                        <form [formGroup]="mobileDataForm" class="grid grid-cols-1 w-full text-left text-gray-500 dark:text-gray-400 flex-wrap p-2 mb-4 rounded-md shadow">
+                            <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="data_id" class="py-1"><span class="text-red-600">*</span>Data Type:</label>
+                                    <select id="data_id" formControlName="data_id" class="input col-span-3">
+                                        <option value="">{{ '' }}</option>
+                                        @for (item of mobile_data_list; track $index) {
+                                            <option [value]="item.id">{{ item.desc }}</option>
+                                        }
+                                    </select>
+                            </div>
+                            @if (mobileDataForm.value.data_id == 6) {
+                            <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="data_others" class="py-1"><span class="text-red-600">*</span>Data (Other):</label>
+                                <input type="text" id="data_others" formControlName="data_others" class="col-span-3 input">
+                            </div>
+                            }
+                            <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="provider_id" class="py-1"><span class="text-red-600">*</span>Data Network:</label>
+                                <select id="provider_id" formControlName="provider_id" class="input col-span-3">
+                                    <option value="">{{ '' }}</option>
+                                    @for (item of mobile_data_provider_list; track $index) {
+                                        <option [value]="item.id">{{ item.desc }}</option>
+                                    }
+                                </select>
+                            </div>
+                            @if (mobileDataForm.value.provider_id == 11) {
+                                <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                    <label for="provider_others" class="py-1"><span class="text-red-600">*</span>Data Network (Other):</label>
+                                    <input type="text" formControlName="provider_others" class="input col-span-3">
+                                </div>
+                            }
+                            <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="upload_speed" class="py-1"><span class="text-red-600">*</span>Upload Speed:</label>
+                                <input formControlName="upload_speed" class="input col-span-2" maxlength="3">
+                                <label for="upload_speed" class="py-1">Mbps</label>
+                            </div>
+                            <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="download_speed" class="py-1"><span class="text-red-600">*</span>Download Speed:</label>
+                                <input formControlName="download_speed" class="input col-span-2" maxlength="3">
+                                <label for="upload_speed" class="py-1">Mbps</label>
+                            </div>
+                            <div class="grid grid-cols-4 space-x-4 item-start pb-2">
+                                <label for="ping" class="py-1"><span class="text-red-600">*</span>Ping:</label>
+                                <input formControlName="ping" class="input col-span-2" maxlength="3">
+                                <label for="upload_speed" class="py-1">ms</label>
+                            </div>
+                        </form>
+
+                        <div class="grid flex-wrap p-2 mb-4 rounded-md shadow">
+                        <div class="flex-wrap pb-2 mb-2">
+                            <div class="w-auto grid space-y-1 col-span-2">
+                                <p class="text-sm font-semibold text-gray-900 text-left">History</p>
+                            </div>
+
+                            <div class="overflow-y-auto custom-scrollbar">
+                                <table class="table-fixed w-full text-sm col-span-7">
+                                  <thead class="text-sm text-center bg-white -webkit-sticky"
+                                    style="z-index: 20; position: sticky; top: 0;">
+                                    <tr>
+                                      <th scope="col" class="px-6 py-3" colspan="3">
+                                        Internet
+                                      </th>
+                                      <th scope="col" class="px-6 py-3" colspan="3">
+                                        Provider
+                                      </th>
+                                      <th scope="col" class="px-6 py-3" colspan="1">
+                                      </th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    @for (item of technical_to_edit.data; track $index) {
+                                    <tr class="hover:bg-blue-200 text-center font-normal text-sm text-wrap cursor-pointer">
+                                        <td scope="row" class="px-3 text-center" colspan="3" (click)="editData(item)">
+                                            <div class="rounded-md text-black">
+                                                {{ item.data.desc }}
+                                            </div>
+                                        </td>
+                                        <td scope="row" class="px-3 text-center" colspan="3" (click)="editData(item)">
+                                            <div class="rounded-md text-black">
+                                                {{ item.provider.desc }}
+                                            </div>
+                                        </td>
+                                        <td scope="row" class="px-3 text-center" colspan="1">
+                                            <button class="px-1 text-sm font-medium">
+                                            <fa-icon [icon]="faTrashCan" class="block h-15 w-15 text-gray-500 pr-1 hover:text-red-700"
+                                              title="Delete"></fa-icon>
+                                          </button>
+                                        </td>
+                                      <!-- <td class="px-3 py-2 text-center" colspan="3" (click)="editStatus(facility_status)">
+                                        <p>{{ facility_status.date }}</p>
+                                      </td>
+                                      <td class="px-3 py-2" colspan="1">
+                                        <button class="px-1 text-sm font-medium" (click)="onDelete(facility_status.id)">
+                                            <fa-icon [icon]="faTrashCan" class="block h-15 w-15 text-gray-500 pr-1 hover:text-red-700"
+                                              title="Delete"></fa-icon>
+                                          </button>
+                                      </td> -->
+                                    </tr>
+                                }
+                                  </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="flex py-2 space-x-4 justify-between">
+                            <button type="button"
+                              class="left w-1/3 py-2 text-sm font-semibold text-red-600 transition-colors duration-300 bg-white-500 rounded-md shadow hover:bg-red-600 hover:text-white focus:outline-none focus:ring-blue-200 focus:ring-4"
+                              (click)="closeModal()">Cancel</button>
+                            <button type="button" [disabled]="is_saving || f['data_id'].invalid || f['provider_id'].invalid || f['upload_speed'].invalid || f['download_speed'].invalid || f['ping'].invalid"
+                            class="disabled:bg-gray-400 disabled:opacity-50 disabled:pointer-events-none right w-1/3 py-2 text-sm font-semibold text-white transition-colors duration-300 bg-blue-500 rounded-md shadow hover:bg-blue-600 focus:outline-none focus:ring-blue-200 focus:ring-4"
+                            (click)="onSubmit()">
+                            @if (is_saving) {
+                                <fa-icon [icon]="faCircleNotch" [animation]="'spin'"></fa-icon>
+                              }
+                              {{ is_saving ? '' : (mobileDataForm.value.id ? 'Update' : 'Save') }}
+                            </button>
+                            <!-- [disabled]="f['date_acquired'].invalid || f['device_type'].invalid || f['device_brand'].invalid || f['device_specs'].invalid" -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="opacity-50 fixed inset-0 z-50 bg-black"></div>
