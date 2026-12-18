@@ -122,6 +122,13 @@ a {
 html[data-motion='off'] .motion,
 html[data-motion='off'] .card,
 html[data-motion='off'] .login__card,
-html[data-motion='off'] .chip-float {
+html[data-motion='off'] .chip-float,
+html[data-motion='off'] .motion-toggle,
+html[data-motion='off'] .role-picker__item {
   animation: none !important;
+}
+
+/* The pointer spotlight is motion too, so the switch turns it off. */
+html[data-motion='off'] .hero--landing::after {
+  display: none;
 }
