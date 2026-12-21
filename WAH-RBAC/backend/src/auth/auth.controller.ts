@@ -3,92 +3,67 @@ import {
   Controller,
   Get,
   Headers,
+  HttpCode,
+  HttpStatus,
   Post,
   Req,
-  UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 import { AuthService } from './auth.service';
+import { LoginDto } from './dto/login.dto';
+import { LogoutDto } from './dto/logout.dto';
+import { RefreshDto } from './dto/refresh.dto';
+import { RegisterDto } from './dto/register.dto';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
-class LoginDto {
-  @IsString()
-  @MinLength(1)
-  identifier!: string;
-
-  @IsString()
-  @MinLength(1)
-  password!: string;
-}
-
-class RegisterDto {
-  @IsString()
-  @MinLength(1)
-  firstName!: string;
-
-  @IsString()
-  @MinLength(1)
-  lastName!: string;
-
-  @IsEmail()
-  email!: string;
-
-  @IsString()
-  @MinLength(6)
-  password!: string;
-
-  @IsOptional()
-  @IsString()
-  empCode?: string;
-
-  @IsOptional()
-  @IsString()
-  department?: string;
-
-  @IsOptional()
-  @IsString()
-  position?: string;
-}
-
-@Controller('auth')
+@Controller('api/auth')
 export class AuthController {
-  constructor(
-    private readonly authService: AuthService,
-    private readonly jwt: JwtService,
-  ) {}
+  constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  async register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  async register(
+    @Body() dto: RegisterDto,
+    @Req() req: any,
+    @Headers('user-agent') userAgent?: string,
+  ) {
+    return this.authService.register(dto, req.ip, userAgent);
   }
 
   @Post('login')
+  @HttpCode(HttpStatus.OK)
   async login(
     @Body() dto: LoginDto,
     @Req() req: any,
     @Headers('user-agent') userAgent?: string,
   ) {
-    return this.authService.login(
-      dto.identifier,
-      dto.password,
-      req.ip,
-      userAgent,
-    );
+    return this.authService.login(dto, req.ip, userAgent);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('me')
-  async me(@Headers('authorization') authHeader?: string) {
-    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
-    if (!token) {
-      throw new UnauthorizedException('Missing bearer token');
-    }
+  async me(@Req() req: any) {
+    const user = await this.authService.getProfile(req.user.sub);
+    return { user };
+  }
 
-    try {
-      const payload = await this.jwt.verifyAsync(token);
-      const user = await this.authService.getProfile(payload.sub);
-      return { user };
-    } catch {
-      throw new UnauthorizedException('Invalid or expired token');
-    }
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Body() dto: RefreshDto,
+    @Req() req: any,
+    @Headers('user-agent') userAgent?: string,
+  ) {
+    return this.authService.refresh(dto.refreshToken, req.ip, userAgent);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(
+    @Req() req: any,
+    @Body() dto: LogoutDto,
+    @Headers('user-agent') userAgent?: string,
+  ) {
+    return this.authService.logout(req.user, dto, req.ip, userAgent);
   }
 }
