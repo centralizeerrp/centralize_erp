@@ -229,7 +229,20 @@ export class InventoryService {
   }
 
   async listEmployees() {
-    const users = await this.corePrisma.erpUser.findMany({
+    const users = await this.invPrisma.invUser.findMany({
+      orderBy: { fname: 'asc' },
+    });
+
+    if (users.length > 0) {
+      return users.map((u) => ({
+        id: Number(u.id),
+        name: `${u.fname} ${u.lname}`.trim(),
+        email: u.email,
+        position: u.position ?? 'staff',
+      }));
+    }
+
+    const coreUsers = await this.corePrisma.erpUser.findMany({
       where: { isActive: true, deletedAt: null },
       select: {
         id: true,
@@ -241,12 +254,17 @@ export class InventoryService {
       orderBy: { firstName: 'asc' },
     });
 
-    return users.map((u) => ({
+    return coreUsers.map((u) => ({
       id: Number(u.id),
       name: `${u.firstName} ${u.lastName}`.trim(),
       email: u.email,
       position: u.position ?? 'staff',
     }));
+  }
+
+  private async getUserNameMap(): Promise<Map<number, string>> {
+    const employees = await this.listEmployees();
+    return new Map(employees.map((e) => [e.id, e.name]));
   }
 
   // -------------------------------------------------------------------------
@@ -406,7 +424,7 @@ export class InventoryService {
   // -------------------------------------------------------------------------
 
   async getAssetManagement(userId?: number) {
-    const [assigned, borrowed] = await Promise.all([
+    const [assigned, borrowed, userMap] = await Promise.all([
       this.invPrisma.invAssignedItem.findMany({
         where: userId ? { userId: BigInt(userId) } : undefined,
         include: { item: true },
@@ -417,12 +435,14 @@ export class InventoryService {
         include: { item: true },
         orderBy: { borrowDate: 'desc' },
       }),
+      this.getUserNameMap(),
     ]);
 
     return {
       assigned: assigned.map((a) => ({
         id: Number(a.id),
         userId: Number(a.userId),
+        userName: userMap.get(Number(a.userId)) ?? 'N/A',
         itemId: Number(a.itemId),
         quantity: a.quantity,
         assignDate: a.assignDate,
@@ -432,6 +452,7 @@ export class InventoryService {
       borrowed: borrowed.map((b) => ({
         id: Number(b.id),
         userId: Number(b.userId),
+        userName: userMap.get(Number(b.userId)) ?? 'N/A',
         itemId: Number(b.itemId),
         quantity: b.quantity,
         returnItems: b.returnItems,

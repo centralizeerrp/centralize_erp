@@ -107,3 +107,16 @@ model InvScannerSession {
 
   @@map("scanner_sessions")
 }
+
+model InvUser {
+  id         BigInt  @id @default(autoincrement()) @db.UnsignedBigInt
+  fname      String  @db.VarChar(255)
+  lname      String  @db.VarChar(255)
+  mname      String? @db.VarChar(255)
+  suffix     String? @db.VarChar(255)
+  email      String  @unique @db.VarChar(255)
+  position   String  @default("staff") @db.VarChar(255)
+  isApproved Int     @default(0) @map("is_approved") @db.TinyInt
+
+  @@map("users")
+}

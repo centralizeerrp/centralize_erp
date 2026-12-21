@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { InvItemStatus } from '@prisma/inventory-client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { DevAuthGuard } from '../../common/guards/dev-auth.guard';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUserPayload } from '../../common/interfaces/current-user.interface';
 import {
   AssignItemDto,
@@ -38,13 +38,13 @@ export class InventoryController {
   // Dashboard & Lookups
   // -------------------------------------------------------------------------
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('dashboard')
   getDashboard() {
     return this.inventory.getDashboard();
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('employees')
   listEmployees() {
     return this.inventory.listEmployees();
@@ -54,7 +54,7 @@ export class InventoryController {
   // Items CRUD, Restock & Status
   // -------------------------------------------------------------------------
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('items')
   listItems(
     @Query('search') search?: string,
@@ -70,19 +70,19 @@ export class InventoryController {
     });
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('items/:id')
   getItem(@Param('id', ParseIntPipe) id: number) {
     return this.inventory.getItem(id);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('items')
   createItem(@Body() dto: CreateItemDto) {
     return this.inventory.createItem(dto);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Put('items/:id')
   updateItem(
     @Param('id', ParseIntPipe) id: number,
@@ -91,13 +91,13 @@ export class InventoryController {
     return this.inventory.updateItem(id, dto);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Delete('items/:id')
   deleteItem(@Param('id', ParseIntPipe) id: number) {
     return this.inventory.deleteItem(id);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('items/:id/restock')
   restockItem(
     @Param('id', ParseIntPipe) id: number,
@@ -106,7 +106,7 @@ export class InventoryController {
     return this.inventory.restockItem(id, dto);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('items/bulk-status')
   bulkUpdateStatus(@Body() dto: BulkStatusUpdateDto) {
     return this.inventory.bulkUpdateStatus(dto);
@@ -116,7 +116,7 @@ export class InventoryController {
   // Item Requests
   // -------------------------------------------------------------------------
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('requests')
   listRequests(@Query('mine') mine?: string, @CurrentUser() user?: CurrentUserPayload) {
     return this.inventory.listRequests(
@@ -124,7 +124,7 @@ export class InventoryController {
     );
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('requests')
   createRequests(
     @CurrentUser() user: CurrentUserPayload,
@@ -133,7 +133,7 @@ export class InventoryController {
     return this.inventory.createRequests(Number(user.id), dto);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Put('requests/:id/:status')
   updateRequestStatus(
     @Param('id', ParseIntPipe) id: number,
@@ -142,7 +142,7 @@ export class InventoryController {
     return this.inventory.updateRequestStatus(id, status);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Delete('requests/:id')
   cancelRequest(
     @Param('id', ParseIntPipe) id: number,
@@ -155,7 +155,7 @@ export class InventoryController {
   // Asset Management (Assign / Transfer / Borrow / Return)
   // -------------------------------------------------------------------------
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('assets')
   getAssetManagement(
     @Query('mine') mine?: string,
@@ -166,19 +166,19 @@ export class InventoryController {
     );
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('assets/assign')
   assignItem(@Body() dto: AssignItemDto) {
     return this.inventory.assignItem(dto);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Patch('assets/assign/:id/return')
   returnAssignedItem(@Param('id', ParseIntPipe) id: number) {
     return this.inventory.returnAssignedItem(id);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Patch('assets/assign/:id/transfer')
   transferAssignedItem(
     @Param('id', ParseIntPipe) id: number,
@@ -187,13 +187,13 @@ export class InventoryController {
     return this.inventory.transferAssignedItem(id, dto.toUserId);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('assets/borrow')
   borrowItem(@Body() dto: BorrowItemDto) {
     return this.inventory.borrowItem(dto);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Patch('assets/borrow/:id/return')
   returnBorrowedItem(
     @Param('id', ParseIntPipe) id: number,
@@ -202,13 +202,13 @@ export class InventoryController {
     return this.inventory.returnBorrowedItem(id, dto);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Delete('assets/assign/:id/dispose')
   disposeAssignedItem(@Param('id', ParseIntPipe) id: number) {
     return this.inventory.disposeAssignedItem(id);
   }
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Delete('assets/borrow/:id/dispose')
   disposeBorrowedItem(@Param('id', ParseIntPipe) id: number) {
     return this.inventory.disposeBorrowedItem(id);
@@ -218,7 +218,7 @@ export class InventoryController {
   // Mobile Scanner Sessions (create protected, token scan public)
   // -------------------------------------------------------------------------
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('scanner-sessions')
   createScannerSession(
     @CurrentUser() user: CurrentUserPayload,
@@ -249,7 +249,7 @@ export class InventoryController {
   // Reports
   // -------------------------------------------------------------------------
 
-  @UseGuards(DevAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('reports')
   getReports(@Query('year') year?: string) {
     return this.inventory.getReports(year ? Number(year) : undefined);

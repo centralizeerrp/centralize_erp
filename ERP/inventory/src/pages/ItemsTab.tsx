@@ -1,6 +1,7 @@
 import { Barcode, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type { InvItem, InvItemStatus } from '../types/inventory';
 
 interface Props {
@@ -15,6 +16,27 @@ const TYPE_LABELS: Record<number, string> = {
   1: 'Consumable',
   2: 'Assignable Asset',
 };
+
+const STATUS_OPTIONS: {
+  value: InvItemStatus;
+  label: string;
+  tone: 'green' | 'amber' | 'red' | 'purple';
+}[] = [
+  { value: 'WORKING', label: 'Working', tone: 'green' },
+  { value: 'IN_STOCK', label: 'In Stock', tone: 'green' },
+  { value: 'NOT_WORKING', label: 'Not Working', tone: 'red' },
+  { value: 'OUT_OF_STOCK', label: 'Out of Stock', tone: 'red' },
+  { value: 'FOR_RETURN', label: 'For Return', tone: 'amber' },
+  { value: 'FOR_DONATION', label: 'For Donation', tone: 'amber' },
+  { value: 'FOR_DISPOSAL', label: 'For Disposal', tone: 'amber' },
+  { value: 'RETURNED', label: 'Returned', tone: 'purple' },
+  { value: 'DONATED', label: 'Donated', tone: 'purple' },
+  { value: 'DISPOSED', label: 'Disposed', tone: 'red' },
+];
+
+function getStatusTone(status: InvItemStatus): string {
+  return STATUS_OPTIONS.find((o) => o.value === status)?.tone ?? 'purple';
+}
 
 const EMPTY_FORM = {
   name: '',
@@ -135,14 +157,15 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
             onChange={(e) => setSearch(e.target.value)}
             style={{ minWidth: '240px' }}
           />
-          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <SearchableSelect
+            options={categories.map((c) => ({ value: c, label: c }))}
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            placeholder="All Categories"
+            searchPlaceholder="Filter category..."
+            allowClear
+            minWidth="190px"
+          />
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
             <option value="">All Types</option>
             <option value="0">Equipment</option>
@@ -184,18 +207,17 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
               </td>
               <td>
                 <select
+                  className={`status-select status-select--${getStatusTone(item.status)}`}
                   value={item.status}
                   onChange={(e) =>
                     handleStatusChange(item.id, e.target.value as InvItemStatus)
                   }
                 >
-                  <option value="WORKING">WORKING</option>
-                  <option value="NOT_WORKING">NOT_WORKING</option>
-                  <option value="IN_STOCK">IN_STOCK</option>
-                  <option value="OUT_OF_STOCK">OUT_OF_STOCK</option>
-                  <option value="FOR_RETURN">FOR_RETURN</option>
-                  <option value="FOR_DONATION">FOR_DONATION</option>
-                  <option value="FOR_DISPOSAL">FOR_DISPOSAL</option>
+                  {STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </td>
               <td style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
@@ -234,7 +256,7 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
           ))}
           {filtered.length === 0 && (
             <tr>
-              <td colSpan={7} style={{ textAlign: 'center', color: '#64748b' }}>
+              <td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                 No items found.
               </td>
             </tr>
@@ -338,16 +360,16 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
             <h3 style={{ margin: 0 }}>Asset Label — {barcodeItem.itemCode}</h3>
             <div
               style={{
-                border: '1px dashed #94a3b8',
+                border: '1px dashed var(--border)',
                 padding: '1rem',
                 borderRadius: '0.5rem',
-                background: '#f8fafc',
+                background: 'var(--surface-muted)',
               }}
             >
               <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>
                 {barcodeItem.name}
               </div>
-              <div style={{ color: '#475569', fontSize: '0.8rem', marginBottom: '0.75rem' }}>
+              <div style={{ color: 'var(--muted)', fontSize: '0.8rem', marginBottom: '0.75rem' }}>
                 {barcodeItem.category} {barcodeItem.brand ? `• ${barcodeItem.brand}` : ''}
               </div>
               <svg width="220" height="48" viewBox="0 0 220 48" aria-label={barcodeItem.itemCode}>
@@ -360,7 +382,7 @@ export function ItemsTab({ items, onRefresh, onNotify, onError }: Props) {
                       y={4}
                       width={w * 3}
                       height={38}
-                      fill="#0f172a"
+                      fill="currentColor"
                     />
                   );
                 })}
