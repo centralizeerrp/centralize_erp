@@ -7,7 +7,7 @@ import {
   LoaderCircle,
   LogIn,
 } from 'lucide-react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { DEMO_ACCOUNTS } from '../api/mockUsers'
 import { USE_MOCK_AUTH } from '../api/client'
 import { AuthShell } from '../components/AuthShell'
@@ -32,10 +32,10 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
 
   if (user) {
-    return <Navigate to="/systems" replace />
+    return <Navigate to="/start" replace />
   }
 
-  const redirectTo = (location.state as LocationState | null)?.from ?? '/systems'
+  const redirectTo = (location.state as LocationState | null)?.from ?? '/start'
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -146,7 +146,7 @@ export function LoginPage() {
       </form>
 
       <p className="auth-switch">
-        New to WAH Systems? <Link to="/register">Create an account</Link>
+        Need an account? Ask your HR team to create one in WAH Payroll.
       </p>
 
       {USE_MOCK_AUTH && (
