@@ -110,25 +110,3 @@ a {
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Manual switch (the Animations button). Same effect as reduced motion. */
-html[data-motion='off'] .motion,
-html[data-motion='off'] .card,
-html[data-motion='off'] .login__card,
-html[data-motion='off'] .chip-float,
-html[data-motion='off'] .motion-toggle,
-html[data-motion='off'] .role-picker__item {
-  animation: none !important;
-}
-
-/* The pointer spotlight is motion too, so the switch turns it off. */
-html[data-motion='off'] .hero--landing::after {
-  display: none;
-}

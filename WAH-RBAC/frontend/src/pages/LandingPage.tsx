@@ -13,7 +13,6 @@ import { ArcMotif } from '../components/ArcMotif'
 import { FloatingChips } from '../components/FloatingChips'
 import { Logo } from '../components/Logo'
 import { Mascot } from '../components/Mascot'
-import { MotionToggle } from '../components/MotionToggle'
 import { useAuth } from '../hooks/useAuth'
 import { SUBSYSTEMS } from '../subsystems/registry'
 import type { Role } from '../types/auth'
@@ -72,7 +71,6 @@ export function LandingPage() {
           </div>
 
           <nav className="land-header__actions" aria-label="Account">
-            <MotionToggle className="motion-toggle--header" />
             <Link to="/login" className="btn btn--primary">
               Sign in
             </Link>

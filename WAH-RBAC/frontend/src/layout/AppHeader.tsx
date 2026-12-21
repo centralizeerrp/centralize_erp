@@ -1,7 +1,6 @@
 import { KeyRound, LogOut } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Logo'
-import { MotionToggle } from '../components/MotionToggle'
 import { RoleBadge } from '../components/RoleBadge'
 import { useAdminSystems } from '../hooks/useAdminSystems'
 import { useAuth } from '../hooks/useAuth'
@@ -64,7 +63,6 @@ export function AppHeader() {
               <span className="app-header__name">{user.name}</span>
               <RoleBadge role={user.role} />
             </div>
-            <MotionToggle className="motion-toggle--header" />
             <button
               type="button"
               className="btn btn--ghost"

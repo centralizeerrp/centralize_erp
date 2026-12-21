@@ -1098,54 +1098,6 @@
 }
 
 /* ==================================================================
-   Animations toggle
-   ================================================================== */
-.motion-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.motion-toggle:hover {
-  border-color: var(--brand-ink);
-  color: var(--text);
-}
-
-.motion-toggle[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--text);
-  box-shadow:
-    0 0 0 2px rgba(0, 153, 255, 0.2),
-    0 0 16px 1px rgba(0, 153, 255, 0.45);
-  animation: glow-breathe 2.8s ease-in-out infinite;
-}
-
-.motion-toggle[aria-pressed='true'] svg {
-  color: var(--accent);
-}
-
-.motion-toggle--corner {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 2;
-}
-
-@media (max-width: 640px) {
-  .motion-toggle--header {
-    display: none;
-  }
-}
-
-/* ==================================================================
    Login / register switch link
    ================================================================== */
 .auth-switch {
@@ -1780,9 +1732,7 @@
 }
 
 /* ------------------------------------------------------------------
-   Glowing card edge, shown on hover only. Follows the Animations
-   toggle: it only exists while html[data-motion] is not 'off'.
-   Locked cards stay plain.
+   Glowing card edge, shown on hover only. Locked cards stay plain.
    ------------------------------------------------------------------ */
 @property --glow-angle {
   syntax: '<angle>';
@@ -1794,7 +1744,7 @@
   position: relative;
 }
 
-html:not([data-motion='off']) .card:not(.card--locked)::before {
+.card:not(.card--locked)::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -1819,11 +1769,11 @@ html:not([data-motion='off']) .card:not(.card--locked)::before {
   transition: opacity 0.25s ease;
 }
 
-html:not([data-motion='off']) .card:not(.card--locked):hover::before {
+.card:not(.card--locked):hover::before {
   opacity: 1;
 }
 
-html:not([data-motion='off']) .card:not(.card--locked):hover {
+.card:not(.card--locked):hover {
   box-shadow:
     var(--shadow-sm),
     0 0 24px -4px rgba(94, 38, 150, 0.45);
@@ -1839,7 +1789,7 @@ html:not([data-motion='off']) .card:not(.card--locked):hover {
    Full-screen loading page (sign in, sign out). A card in the same
    style as the hero banner, with a halo that breathes around it. Opaque
    light lavender, so the page changing underneath never flashes
-   through. The Animations toggle freezes the motion but keeps the card.
+   through.
    ------------------------------------------------------------------ */
 .loading-screen {
   position: fixed;
@@ -2134,16 +2084,6 @@ html:not([data-motion='off']) .card:not(.card--locked):hover {
   from {
     opacity: 0;
   }
-}
-
-html[data-motion='off'] .loading-screen,
-html[data-motion='off'] .loading-screen::before,
-html[data-motion='off'] .loading-screen__panel::before,
-html[data-motion='off'] .loading-screen__mascot,
-html[data-motion='off'] .loading-screen__ecg-beam,
-html[data-motion='off'] .loading-screen__step-icon,
-html[data-motion='off'] .loading-screen__bar span {
-  animation: none !important;
 }
 
 @media (max-width: 480px) {
@@ -2692,12 +2632,6 @@ html[data-motion='off'] .loading-screen__bar span {
 @media (max-width: 480px) {
   .modal__actions .btn {
     flex: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modal[open] {
-    animation: none;
   }
 }
 
@@ -3524,11 +3458,5 @@ button.module-access__chip:hover .module-access__remove {
   .module-access__given,
   .module-access__foot {
     padding-inline: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .module-access__chip {
-    animation: none;
   }
 }
