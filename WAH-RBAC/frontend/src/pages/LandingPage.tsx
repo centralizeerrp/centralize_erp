@@ -13,19 +13,18 @@ import { ArcMotif } from '../components/ArcMotif'
 import { FloatingChips } from '../components/FloatingChips'
 import { Logo } from '../components/Logo'
 import { Mascot } from '../components/Mascot'
-import { MotionToggle } from '../components/MotionToggle'
 import { useAuth } from '../hooks/useAuth'
 import { SUBSYSTEMS } from '../subsystems/registry'
 import type { Role } from '../types/auth'
 import { ROLE_LABELS, canAccess } from '../utils/roles'
 
-const ROLES: Role[] = ['admin', 'hr', 'supervisor', 'employee']
+const ROLES: Role[] = ['superadmin', 'admin', 'hr', 'supervisor', 'employee']
 
 const STEPS = [
   {
     icon: UserPlus,
-    title: 'Create an account',
-    text: 'Register with your name and email. New accounts start with Employee access.',
+    title: 'Get your account',
+    text: 'Your HR team creates your account in WAH Payroll, and an admin approves it.',
   },
   {
     icon: LogIn,
@@ -72,12 +71,8 @@ export function LandingPage() {
           </div>
 
           <nav className="land-header__actions" aria-label="Account">
-            <MotionToggle className="motion-toggle--header" />
-            <Link to="/login" className="btn btn--ghost">
+            <Link to="/login" className="btn btn--primary">
               Sign in
-            </Link>
-            <Link to="/register" className="btn btn--primary">
-              Register
             </Link>
           </nav>
         </div>
@@ -103,12 +98,9 @@ export function LandingPage() {
               is allowed to use.
             </p>
             <div className="hero__actions">
-              <Link to="/register" className="btn btn--light">
-                Create an account
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link to="/login" className="btn btn--outline-light">
+              <Link to="/login" className="btn btn--light">
                 Sign in
+                <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
             <p className="hero__facts">
@@ -222,14 +214,11 @@ export function LandingPage() {
           <div>
             <h2 className="land-cta__title">Ready to open your systems?</h2>
             <p className="land-cta__text">
-              Create an account, or sign in if you already have one.
+              Sign in with the account your HR team set up for you.
             </p>
           </div>
           <div className="land-cta__actions">
-            <Link to="/register" className="btn btn--light">
-              Create an account
-            </Link>
-            <Link to="/login" className="btn btn--outline-light">
+            <Link to="/login" className="btn btn--light">
               Sign in
             </Link>
           </div>
@@ -244,7 +233,6 @@ export function LandingPage() {
           </div>
           <nav className="land-footer__links" aria-label="Footer">
             <Link to="/login">Sign in</Link>
-            <Link to="/register">Register</Link>
           </nav>
         </div>
       </footer>

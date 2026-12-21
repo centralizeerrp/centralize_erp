@@ -11,9 +11,18 @@ export interface DemoAccount {
   email: string
   password: string
   role: Role
+  /** Set for approved accounts that still use their temporary password. */
+  mustChangePassword?: boolean
 }
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
+  {
+    id: 'u-superadmin',
+    name: 'Sofia Mendoza',
+    email: 'superadmin@wah.local',
+    password: 'superadmin123',
+    role: 'superadmin',
+  },
   {
     id: 'u-admin',
     name: 'Alex Admin',
@@ -47,7 +56,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
 const REGISTERED_KEY = 'wah.mock.registered'
 
 /**
- * Accounts created through the Register page while the backend is mocked.
+ * Accounts approved on the Approvals page while the backend is mocked.
  * They live in localStorage so a refresh does not lose them. This is for
  * trying the flow only: never store real passwords in the browser.
  */
@@ -69,6 +78,40 @@ export function saveRegisteredAccount(account: DemoAccount): void {
   }
 }
 
+const OVERRIDES_KEY = 'wah.mock.overrides'
+
+interface AccountOverride {
+  password?: string
+  mustChangePassword?: boolean
+}
+
+function readOverrides(): Record<string, AccountOverride> {
+  try {
+    const raw = window.localStorage.getItem(OVERRIDES_KEY)
+    return raw ? (JSON.parse(raw) as Record<string, AccountOverride>) : {}
+  } catch {
+    return {}
+  }
+}
+
+/** Remembers a changed password (and clears the "must change" flag). */
+export function saveAccountOverride(
+  email: string,
+  patch: AccountOverride,
+): void {
+  try {
+    const overrides = readOverrides()
+    overrides[email] = { ...overrides[email], ...patch }
+    window.localStorage.setItem(OVERRIDES_KEY, JSON.stringify(overrides))
+  } catch {
+    /* storage unavailable: the change only lasts until the page closes */
+  }
+}
+
 export function allMockAccounts(): DemoAccount[] {
-  return [...DEMO_ACCOUNTS, ...readRegisteredAccounts()]
+  const overrides = readOverrides()
+  return [...DEMO_ACCOUNTS, ...readRegisteredAccounts()].map((account) => ({
+    ...account,
+    ...overrides[account.email],
+  }))
 }

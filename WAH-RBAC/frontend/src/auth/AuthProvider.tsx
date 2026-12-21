@@ -1,7 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import * as authApi from '../api/authApi'
-import type { LoginCredentials, RegisterPayload, Session } from '../types/auth'
+import type {
+  ChangePasswordPayload,
+  LoginCredentials,
+  RegisterPayload,
+  Session,
+} from '../types/auth'
 import { clearSession, readSession, writeSession } from '../utils/storage'
 import { AuthContext } from './AuthContext'
 import type { AuthContextValue } from './AuthContext'
@@ -25,14 +30,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setSession(next)
   }, [])
 
+  const changePassword = useCallback(
+    async (payload: ChangePasswordPayload) => {
+      await authApi.changePassword(payload)
+      setSession((current) => {
+        if (!current) return current
+        const next = {
+          ...current,
+          user: { ...current.user, mustChangePassword: false },
+        }
+        writeSession(next)
+        return next
+      })
+    },
+    [],
+  )
+
   const logout = useCallback(() => {
     clearSession()
     setSession(null)
   }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user: session?.user ?? null, login, register, logout }),
-    [session, login, register, logout],
+    () => ({
+      user: session?.user ?? null,
+      login,
+      register,
+      changePassword,
+      logout,
+    }),
+    [session, login, register, changePassword, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

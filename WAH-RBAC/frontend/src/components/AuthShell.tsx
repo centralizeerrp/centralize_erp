@@ -3,7 +3,6 @@ import { ArcMotif } from './ArcMotif'
 import { FloatingChips } from './FloatingChips'
 import { Logo } from './Logo'
 import { Mascot } from './Mascot'
-import { MotionToggle } from './MotionToggle'
 
 interface AuthShellProps {
   headline: string
@@ -39,7 +38,6 @@ export function AuthShell({ headline, lead, children }: AuthShellProps) {
       </aside>
 
       <section className="login__panel">
-        <MotionToggle className="motion-toggle--corner" />
         <div className="login__card">{children}</div>
       </section>
     </div>

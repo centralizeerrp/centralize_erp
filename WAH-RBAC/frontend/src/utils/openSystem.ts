@@ -48,7 +48,6 @@ li.active{color:#1d1530}li.active i{width:16px;height:16px;margin:0 2px;backgrou
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(240%)}}
 @keyframes beat{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
 @keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.aura,.panel::before,.hero img,.ecg .beam,.bar span,li.active i{animation:none}}
 </style></head><body><div class="aura"></div>
 <div class="panel"><div class="card">
 <div class="hero"><svg class="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0099ff"/></linearGradient></defs><path class="base" d="M0 60 H130 L145 44 L160 60 H195 L205 68 L222 6 L240 108 L252 60 H290 Q315 30 340 60 H600 H730 L745 44 L760 60 H795 L805 68 L822 6 L840 108 L852 60 H890 Q915 30 940 60 H1200"/><path class="beam" pathLength="1" d="M0 60 H130 L145 44 L160 60 H195 L205 68 L222 6 L240 108 L252 60 H290 Q315 30 340 60 H600 H730 L745 44 L760 60 H795 L805 68 L822 6 L840 108 L852 60 H890 Q915 30 940 60 H1200"/></svg><img src="${mascotUrl}" alt=""></div>
