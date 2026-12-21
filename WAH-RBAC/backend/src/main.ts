@@ -5,7 +5,15 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('api/v1', {
+    exclude: [
+      'api/auth/login',
+      'api/auth/register',
+      'api/auth/me',
+      'api/auth/refresh',
+      'api/auth/logout',
+    ],
+  });
   app.enableCors({
     origin: (process.env.CORS_ORIGINS || 'http://localhost:5173').split(','),
     credentials: true,
