@@ -71,7 +71,7 @@ export default function Events({ eventsList, filters }: EventsProps) {
         <AppLayout>
             <Head title="Events" />
 
-            <div className="flex flex-col gap-6 p-6 md:p-12">
+            <div className="flex flex-col gap-4 p-4 md:p-6">
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                     <Header
                         mainIcon={CalendarDays}
@@ -111,7 +111,7 @@ export default function Events({ eventsList, filters }: EventsProps) {
                     clusterMissing={clusterMissing}
                 />
 
-                <Card className="w-full">
+                <Card className="w-full gap-3 py-4">
                     <Header
                         label=" Filters"
                         description="Search and narrow down the event list."
@@ -126,7 +126,7 @@ export default function Events({ eventsList, filters }: EventsProps) {
                     ></FilterCard>
                 </Card>
 
-                <Card className="w-full overflow-hidden">
+                <Card className="w-full gap-3 overflow-hidden py-4">
                     <Header
                         label=" Event List"
                         description="Review and manage existing events."

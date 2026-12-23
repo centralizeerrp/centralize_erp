@@ -131,13 +131,13 @@ function ExamStatusPill({ label, active }: { label: string; active: boolean }) {
             title={`${label}: ${active ? 'Active' : 'Inactive'}`}
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                 active
-                    ? 'border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400'
+                    ? 'border-muted-foreground/20 bg-muted/50 text-foreground'
                     : 'border-muted-foreground/20 bg-muted/50 text-muted-foreground'
             }`}
         >
             <span
                 className={`h-2 w-2 rounded-full ${
-                    active ? 'bg-emerald-500' : 'bg-muted-foreground/60'
+                    active ? 'bg-green-500' : 'bg-muted-foreground/60'
                 }`}
                 aria-hidden="true"
             />

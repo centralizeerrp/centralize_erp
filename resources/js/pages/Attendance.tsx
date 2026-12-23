@@ -33,7 +33,7 @@ export default function Attendance({ eventsList, filters }: AttendanceProps) {
         <AppLayout>
             <Head title="Attendance" />
 
-            <div className="flex flex-col gap-6 p-6 md:p-12">
+            <div className="flex flex-col gap-4 p-4 md:p-6">
                 <Header
                     label=" Attendance"
                     description="Review attendance-eligible events and filter them by
@@ -41,7 +41,7 @@ export default function Attendance({ eventsList, filters }: AttendanceProps) {
                     subHeader={false}
                     mainIcon={CalendarCheck2}
                 ></Header>
-                <Card className="w-full">
+                <Card className="w-full gap-3 py-4">
                     <Header
                         label=" Filters"
                         description=" Search and narrow down the attendance event
@@ -59,7 +59,7 @@ export default function Attendance({ eventsList, filters }: AttendanceProps) {
                     ></FilterCard>
                 </Card>
 
-                <Card className="w-full overflow-hidden">
+                <Card className="w-full gap-3 overflow-hidden py-4">
                     <Header
                         label="  Attendance Events"
                         description=" Review available events for attendance

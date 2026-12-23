@@ -1,9 +1,11 @@
 import {
     ChartColumnBig,
     ChevronDown,
+    ChevronRight,
     ChevronUp,
     ClipboardList,
     Home,
+    MapPin,
     QrCodeIcon,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -126,11 +128,11 @@ const SurveyContainer = ({
     };
 
     return (
-        <Card className="group gap-3 py-4 transition-shadow hover:shadow-sm">
+        <Card className="group gap-3 py-4 transition-all duration-300 hover:shadow-md motion-safe:hover:-translate-y-1">
             <CardHeader className="px-4">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-1 items-start gap-3">
-                        <div className="mt-0.5 rounded-md border bg-muted/40 p-1.5">
+                        <div className="mt-0.5 rounded-md border bg-muted/40 p-1.5 transition-transform duration-300 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-110">
                             <ClipboardList className="h-4 w-4 text-muted-foreground" />
                         </div>
 
@@ -139,48 +141,56 @@ const SurveyContainer = ({
 
                             <div className="mt-1.5 flex flex-wrap gap-1.5">
                                 <Badge
-                                    variant={
-                                        localIsActive ? 'default' : 'secondary'
-                                    }
+                                    variant="outline"
+                                    className={`gap-1.5 ${
+                                        localIsActive
+                                            ? 'border-transparent bg-green-500 text-white'
+                                            : 'border-transparent bg-red-400 text-white'
+                                    }`}
                                 >
+                                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
                                     {localIsActive ? 'Active' : 'Inactive'}
                                 </Badge>
-                                <Badge>{facility.type}</Badge>
+                                <Badge variant="outline">{facility.type}</Badge>
 
                                 {facility.facility && (
                                     <Badge
-                                        variant="secondary"
-                                        className="max-w-full whitespace-normal text-left"
+                                        variant="outline"
+                                        className="max-w-full gap-1 rounded-md border-transparent bg-muted whitespace-normal text-left font-normal text-muted-foreground"
                                     >
+                                        <MapPin className="h-3 w-3 shrink-0" />
                                         {facility.facility}
                                     </Badge>
                                 )}
-
-                                {facility?.clusters?.length > 0 && (
+                            </div>
+                            {facility?.clusters?.length > 0 && (
+                                <div className="mt-1.5">
                                     <Badge
                                         onClick={() =>
                                             toggleInvolvedFacilities(
                                                 (prev) => !prev,
                                             )
                                         }
-                                        className="cursor-pointer"
+                                        variant="outline"
+                                        className="cursor-pointer border-primary bg-transparent text-primary transition-transform duration-200 hover:bg-primary/10 motion-safe:hover:scale-105 motion-safe:active:scale-95"
                                     >
                                         <div className="flex items-center gap-1.5">
                                             <Home className="h-3.5 w-3.5" />
                                             <span className="text-[13px]">
                                                 Involved facilities
                                             </span>
+                                            <ChevronRight className="h-3.5 w-3.5" />
                                         </div>
                                     </Badge>
-                                )}
-                            </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
             </CardHeader>
 
             <CardContent className="space-y-2.5 px-4">
-                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2.5 py-1.5">
+                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2.5 py-1.5 transition-colors hover:bg-muted/60">
                     <div>
                         <div className="text-[13px] font-medium leading-tight">Event Evaluation Status</div>
                         <div className="text-[11px] leading-tight text-muted-foreground">
@@ -194,13 +204,14 @@ const SurveyContainer = ({
                         </Label>
                         <Switch
                             checked={localIsActive}
+                            className="transition-transform duration-200 motion-safe:hover:scale-110"
                             onCheckedChange={handleSurveyToggle}
                         />
                     </div>
                 </div>
 
                 {/* ✅ Facilitator Evaluation Switch */}
-                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2.5 py-1.5">
+                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2.5 py-1.5 transition-colors hover:bg-muted/60">
                             {hasFacilitatorSurvey ? (<>
                               <div>
                         <div className="text-[13px] font-medium leading-tight">Facilitator Evaluation Status</div>
@@ -215,6 +226,7 @@ const SurveyContainer = ({
                         </Label>
                         <Switch
                             checked={localIsFacilitatorActive}
+                            className="transition-transform duration-200 motion-safe:hover:scale-110"
                             onCheckedChange={handleFacilitatorToggle}
                         />
                     </div>
@@ -231,14 +243,18 @@ const SurveyContainer = ({
                     <Button
                         onClick={handleCreateEventNavigate}
                         size="sm"
-                        className="flex-1 gap-2"
+                        className="flex-1 gap-2 transition-transform duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95"
                         variant="outline"
                     >
                         QR Code
                         <QrCodeIcon className="h-4 w-4" />
                     </Button>
 
-                    <Button asChild size="sm" className="flex-1 gap-2">
+                    <Button
+                        asChild
+                        size="sm"
+                        className="flex-1 gap-2 transition-transform duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95"
+                    >
                         <Link
                             href={route('survey.statistics', {
                                 event: event_id,
