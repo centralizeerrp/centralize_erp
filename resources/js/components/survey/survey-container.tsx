@@ -1,7 +1,7 @@
 import {
     ChartColumnBig,
     ChevronDown,
-    ChevronRight,
+    ChevronUp,
     ClipboardList,
     Home,
     QrCodeIcon,
@@ -13,7 +13,7 @@ import { Switch } from '../ui/switch';
 import { Link, router } from '@inertiajs/react';
 import { route } from 'ziggy-js';
 import { Button } from '../ui/button';
-import { memo, useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import InvolvedFacilitiesModal from '../event/involved-facilities-modal';
 
 type SurveyContainerprops = {
@@ -25,6 +25,50 @@ type SurveyContainerprops = {
     survey_id: number;
     event_id: number;
     facility: surveyEvent;
+};
+
+const SurveyTitle = ({ name }: { name: string }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const [expanded, setExpanded] = useState(false);
+    const [overflowing, setOverflowing] = useState(false);
+
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el || expanded) return;
+        const check = () => setOverflowing(el.scrollWidth > el.clientWidth + 1);
+        check();
+        const ro = new ResizeObserver(check);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [name, expanded]);
+
+    return (
+        <div className="flex items-start gap-1">
+            <CardTitle
+                ref={ref}
+                className={`min-w-0 flex-1 break-words text-sm leading-snug ${
+                    expanded ? '' : 'truncate'
+                }`}
+            >
+                {name}
+            </CardTitle>
+            {(overflowing || expanded) && (
+                <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    aria-expanded={expanded}
+                    aria-label={expanded ? 'Hide full name' : 'Show full name'}
+                    className="-my-1 shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted"
+                >
+                    {expanded ? (
+                        <ChevronUp className="h-4 w-4" />
+                    ) : (
+                        <ChevronDown className="h-4 w-4" />
+                    )}
+                </button>
+            )}
+        </div>
+    );
 };
 
 const SurveyContainer = ({
@@ -82,20 +126,18 @@ const SurveyContainer = ({
     };
 
     return (
-        <Card className="group transition-shadow hover:shadow-sm">
-            <CardHeader className="pb-3">
+        <Card className="group gap-3 py-4 transition-shadow hover:shadow-sm">
+            <CardHeader className="px-4">
                 <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                        <div className="mt-0.5 rounded-md border bg-muted/40 p-2">
-                            <ClipboardList className="h-5 w-5 text-muted-foreground" />
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <div className="mt-0.5 rounded-md border bg-muted/40 p-1.5">
+                            <ClipboardList className="h-4 w-4 text-muted-foreground" />
                         </div>
 
-                        <div className="min-w-0">
-                            <CardTitle className="text-base">
-                                {title} 
-                            </CardTitle>
+                        <div className="min-w-0 flex-1">
+                            <SurveyTitle name={title} />
 
-                            <div className="mt-2 flex flex-wrap gap-2">
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
                                 <Badge
                                     variant={
                                         localIsActive ? 'default' : 'secondary'
@@ -106,7 +148,10 @@ const SurveyContainer = ({
                                 <Badge>{facility.type}</Badge>
 
                                 {facility.facility && (
-                                    <Badge variant="secondary">
+                                    <Badge
+                                        variant="secondary"
+                                        className="max-w-full whitespace-normal text-left"
+                                    >
                                         {facility.facility}
                                     </Badge>
                                 )}
@@ -131,16 +176,14 @@ const SurveyContainer = ({
                             </div>
                         </div>
                     </div>
-
-                    <ChevronRight className="h-5 w-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
             </CardHeader>
 
-            <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
+            <CardContent className="space-y-2.5 px-4">
+                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2.5 py-1.5">
                     <div>
-                        <div className="text-sm font-medium">Event Evaluation Status</div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-[13px] font-medium leading-tight">Event Evaluation Status</div>
+                        <div className="text-[11px] leading-tight text-muted-foreground">
                             Enable or disable this survey
                         </div>
                     </div>
@@ -157,11 +200,11 @@ const SurveyContainer = ({
                 </div>
 
                 {/* ✅ Facilitator Evaluation Switch */}
-                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
+                <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2.5 py-1.5">
                             {hasFacilitatorSurvey ? (<>
                               <div>
-                        <div className="text-sm font-medium">Facilitator Evaluation Status</div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-[13px] font-medium leading-tight">Facilitator Evaluation Status</div>
+                        <div className="text-[11px] leading-tight text-muted-foreground">
                             Enable or disable facilitator evaluation
                         </div>
                     </div>
@@ -177,7 +220,7 @@ const SurveyContainer = ({
                     </div>
                             </>)
                             :<>
-                                <p className='text-red-800 text-sm'>No Facilitators for this event(Old Events)</p>
+                                <p className='text-red-800 text-xs'>No Facilitators for this event(Old Events)</p>
                             </>}
 
 
@@ -187,6 +230,7 @@ const SurveyContainer = ({
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <Button
                         onClick={handleCreateEventNavigate}
+                        size="sm"
                         className="flex-1 gap-2"
                         variant="outline"
                     >
@@ -194,7 +238,7 @@ const SurveyContainer = ({
                         <QrCodeIcon className="h-4 w-4" />
                     </Button>
 
-                    <Button asChild className="flex-1 gap-2">
+                    <Button asChild size="sm" className="flex-1 gap-2">
                         <Link
                             href={route('survey.statistics', {
                                 event: event_id,
@@ -207,7 +251,7 @@ const SurveyContainer = ({
                     </Button>
                 </div>
 
-                <div className="text-xs text-muted-foreground">
+                <div className="text-[11px] text-muted-foreground">
                     Manage survey access and view evaluation results.
                 </div>
             </CardContent>

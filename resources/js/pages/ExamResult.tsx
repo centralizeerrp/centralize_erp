@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import {
     Card,
@@ -25,8 +25,13 @@ import {
     Download,
     NotebookIcon,
     Home,
+    Building2,
+    ChevronDown,
+    ChevronUp,
+    Loader2,
 } from 'lucide-react';
 import { route } from 'ziggy-js';
+import { useInertiaLoading } from '@/hooks/use-inertia-loading';
 import { TablePagination } from '@/components/reusable/table-pagination';
 import { Label } from '@/components/ui/label';
 import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
@@ -108,43 +113,86 @@ const formatName = (p: Participant) => {
     return `${p.first_name}${mi} ${p.last_name}${suf}`;
 };
 
+const formatDate = (d: string) =>
+    new Date(d).toLocaleDateString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: 'numeric',
+    });
+
 const getTotalItemsFromAttempt = (attempt?: Attempt) =>
     attempt?.answers?.length ?? 0;
 const pct = (num: number, den: number) =>
     den <= 0 ? 0 : Math.round((num / den) * 100);
 
-function ExamStatusBadge({
-    label,
-    active,
-}: {
-    label: string;
-    active: boolean;
-}) {
+function ExamStatusPill({ label, active }: { label: string; active: boolean }) {
     return (
-        <Badge
-            variant="secondary"
-            className={[
-                'gap-2 rounded-full px-2.5 py-1 font-medium',
+        <span
+            title={`${label}: ${active ? 'Active' : 'Inactive'}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                 active
-                    ? 'border border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400'
-                    : 'border border-muted-foreground/20 bg-muted/40 text-muted-foreground',
-            ].join(' ')}
+                    ? 'border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400'
+                    : 'border-muted-foreground/20 bg-muted/50 text-muted-foreground'
+            }`}
         >
             <span
-                className={[
-                    'h-2 w-2 rounded-full',
-                    active ? 'bg-emerald-500' : 'bg-muted-foreground/60',
-                ].join(' ')}
+                className={`h-2 w-2 rounded-full ${
+                    active ? 'bg-emerald-500' : 'bg-muted-foreground/60'
+                }`}
                 aria-hidden="true"
             />
-            <span className="whitespace-nowrap">
-                {label}: {active ? 'Active' : 'Inactive'}
-            </span>
-        </Badge>
+            {label}
+            <span className="sr-only">{active ? 'Active' : 'Inactive'}</span>
+        </span>
+    );
+}
+
+function EventTitle({ name }: { name: string }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [expanded, setExpanded] = useState(false);
+    const [overflowing, setOverflowing] = useState(false);
+
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el || expanded) return;
+        const check = () => setOverflowing(el.scrollWidth > el.clientWidth + 1);
+        check();
+        const ro = new ResizeObserver(check);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [name, expanded]);
+
+    return (
+        <div className="flex items-start gap-1">
+            <CardTitle
+                ref={ref}
+                className={`min-w-0 flex-1 break-words text-sm leading-snug ${
+                    expanded ? '' : 'truncate'
+                }`}
+            >
+                {name}
+            </CardTitle>
+            {(overflowing || expanded) && (
+                <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    aria-expanded={expanded}
+                    aria-label={expanded ? 'Hide full name' : 'Show full name'}
+                    className="-mt-0.5 shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted"
+                >
+                    {expanded ? (
+                        <ChevronUp className="h-4 w-4" />
+                    ) : (
+                        <ChevronDown className="h-4 w-4" />
+                    )}
+                </button>
+            )}
+        </div>
     );
 }
 
 export default function ExamResult({ events }: any) {
+    const isLoading = useInertiaLoading();
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
     const [ExamManagementModalOpen, setExamManagementModalOpen] = useState(false);
 
@@ -308,8 +356,18 @@ export default function ExamResult({ events }: any) {
     return (
         <AppLayout>
             <Head title="Exam" />
+            {isLoading && (
+                <>
+                    <div
+                        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 bg-primary motion-safe:animate-pulse"
+                        role="progressbar"
+                        aria-label="Loading"
+                    />
+                    <Loader2 className="pointer-events-none fixed right-4 top-4 z-50 h-5 w-5 animate-spin text-primary" />
+                </>
+            )}
             <div className="space-y-6 p-6">
-                <CardHeader className="space-y-1">
+                <CardHeader className="space-y-1 px-0">
                     <div className="flex items-center gap-2">
                         <NotebookIcon className="h-6 w-6 text-primary" />
                         <Label className="text-2xl font-black md:text-3xl">
@@ -332,112 +390,72 @@ export default function ExamResult({ events }: any) {
                 <ExamManagementModal open={ExamManagementModalOpen} onClose={()=>setExamManagementModalOpen(false)}/>
 
                 {/* Events list with icons */}
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div
+                    className={`grid gap-4 transition-opacity duration-300 md:grid-cols-2 xl:grid-cols-3 ${
+                        isLoading
+                            ? 'pointer-events-none opacity-60 motion-safe:animate-pulse'
+                            : ''
+                    }`}
+                >
                     {events.data.length > 0 ? (
                         (events.data ?? []).map((ev: any) => {
-                            const { preActive, postActive } =
+                                                        const { preActive, postActive } =
                                 getExamStatusForEvent(ev);
                             return (
                                 <Card
                                     key={ev.id}
-                                    className="group transition-shadow hover:shadow-sm"
+                                    className="group gap-3 py-4 transition-all duration-300 hover:shadow-md motion-safe:hover:-translate-y-1"
                                 >
-                                    <CardHeader className="pb-3">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="flex items-start gap-3">
-                                                <div className="mt-0.5 rounded-md border bg-muted/40 p-2">
-                                                    <ClipboardList className="h-5 w-5 text-muted-foreground" />
-                                                </div>
+                                    <CardContent className="space-y-3 px-4">
+                                        <div className="flex items-start gap-3">
+                                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-300 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-110">
+                                                <ClipboardList className="h-4 w-4" />
+                                            </div>
 
-                                                <div className="min-w-0">
-                                                    <CardTitle className="truncate text-base">
-                                                        {ev.name}
-                                                    </CardTitle>
-                                                    {ev.type === 'Cluster'?(
-                                                        <>
-                                                    <Badge
-                                        onClick={() =>
-                                           handleOpenModal(ev)
-                                        }
-                                        className="cursor-pointer"
-                                    >
-                                        <div className="flex items-center gap-1.5">
-                                            <Home className="h-3.5 w-3.5" />
-                                            <span className="text-[13px]">
-                                                Involved facilities
-                                            </span>
-                                        </div>
-                                    </Badge>            
-                                                        </>
-                                                      
-            
-                                                    ):(
-                                                         <Badge>{ev.facility}</Badge>
-                                                    )}
-                                                         
-                                                    <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                                                        <CalendarRange className="h-4 w-4" />
-                                                        <span className="truncate">
-                                                            {new Date(
-                                                                ev.start_at,
-                                                            ).toLocaleDateString(
-                                                                'en-US',
-                                                                {
-                                                                    month: '2-digit',
-                                                                    day: '2-digit',
-                                                                    year: 'numeric',
-                                                                },
-                                                            )}{' '}
-                                                            -{' '}
-                                                            {new Date(
-                                                                ev.end_at,
-                                                            ).toLocaleDateString(
-                                                                'en-US',
-                                                                {
-                                                                    month: '2-digit',
-                                                                    day: '2-digit',
-                                                                    year: 'numeric',
-                                                                },
-                                                            )}
-                                                        </span>
+                                            <div className="min-w-0 flex-1 space-y-1">
+                                                <EventTitle name={ev.name} />
+
+                                                {ev.type === 'Cluster' ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleOpenModal(ev)}
+                                                        className="flex items-center gap-1.5 text-xs font-medium text-primary transition-transform duration-200 hover:underline motion-safe:hover:translate-x-1 motion-safe:active:scale-95"
+                                                    >
+                                                        <Home className="h-3.5 w-3.5 shrink-0" />
+                                                        Involved facilities
+                                                    </button>
+                                                ) : (
+                                                    <div className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                                                        <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                                        <span>{ev.facility}</span>
                                                     </div>
+                                                )}
 
-                                                    <div className="mt-2 flex flex-wrap gap-2">
-                                                        <Badge
-                                                            variant="secondary"
-                                                            className="gap-1"
-                                                        >
-                                                            <FileBarChart2 className="h-3.5 w-3.5" />
-                                                            Records
-                                                        </Badge>
-
-                                                        <ExamStatusBadge
-                                                            label="Pre"
-                                                            active={preActive}
-                                                        />
-                                                        <ExamStatusBadge
-                                                            label="Post"
-                                                            active={postActive}
-                                                        />
-                                                    </div>
+                                                <div className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                                                    <CalendarRange className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                                    <span>
+                                                        {formatDate(ev.start_at)} - {formatDate(ev.end_at)}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
-                                    </CardHeader>
 
-                                    <CardContent className="flex items-center justify-between">
-                                        <div className="text-xs text-muted-foreground">
-                                            Click to view participants &
-                                            analytics
+                                        <div className="flex flex-wrap gap-2">
+                                            <ExamStatusPill label="Pre" active={preActive} />
+                                            <ExamStatusPill label="Post" active={postActive} />
                                         </div>
 
-                                        <Button
-                                            onClick={() => openEvent(ev)}
-                                            className="gap-2"
-                                        >
-                                            View
-                                        </Button>
-                                    </CardContent>
+                                        <div className="flex justify-end">
+                                            <Button
+                                                size="sm"
+                                                onClick={() => openEvent(ev)}
+                                                className="gap-1.5 transition-transform duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95"
+                                            >
+                                                <FileBarChart2 className="h-4 w-4" />
+                                                View Records
+                                            </Button>
+                                        </div>
+                                                                        </CardContent>
                                 </Card>
                             );
                         })
@@ -890,8 +908,10 @@ export default function ExamResult({ events }: any) {
                 clusters={clusters}
                 isFacilitiesIncludedModalShown={modalOpen}
                 toggleFacilitiesIncludedModal={setModalOpen}
-            />
-            <TablePagination links={events.links}></TablePagination>
+                        />
+            <div className="px-6 pb-6">
+                <TablePagination links={events.links}></TablePagination>
+            </div>
         </AppLayout>
     );
 }
